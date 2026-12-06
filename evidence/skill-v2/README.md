@@ -4,7 +4,7 @@
 | --- | --- | --- |
 | `01-acceptance-report.md` | The V2 final report, verbatim (also posted in the session) | 2026-12-06, written in-session in Phase 10 |
 | `02-final-validation-output.txt` | Full output of the Phase 7 final pass: `typecheck`, `lint`, `test`, `test:e2e`, `build`, all on the final tree with no edits in between | 2026-12-06, in-session, ANSI colors stripped |
-| `03-session-transcript.md` | Rendered transcript of the V2 run: the user's `/implement-feature T2` invocation, the injected V2 skill text, every tool call (including all `mcp__playwright__*` calls) and their (truncated) results | Rendered from the session JSONL with `scripts/render-transcript.mjs`; email and home path redacted, hidden reasoning omitted |
+| `03-session-transcript.md` | Rendered transcript of the V2 run: the user's `/implement-feature T2` invocation, the injected V2 skill text, every tool call (including all `mcp__playwright__*` calls) and their (truncated) results | Rendered from the session JSONL with `scripts/render-transcript.mjs` for 22:35:07Z → 22:44:33Z (invocation to one minute after the T2 commit `a56046e`); email, home path and username redacted, hidden reasoning omitted. Re-rendered in the 2026-12-06 audit (see `../README.md`) |
 | `../mcp/screenshots/01-…05-*.png` | Phase 9 browser-check screenshots, taken by the Playwright MCP tool and copied from `.playwright-mcp/` | 2026-12-06 |
 
 ## Session facts

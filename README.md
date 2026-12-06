@@ -47,8 +47,16 @@ Data stays in your browser's `localStorage`.
 ```bash
 npm install
 npx playwright install chromium   # browser for e2e tests
+npx next typegen                  # generate route types (needed once before typecheck on a fresh clone)
 npm run dev                       # http://localhost:3000
 ```
+
+On a fresh clone, `npm run typecheck` fails with
+`Cannot find name 'LayoutProps'` until Next.js has generated its route types.
+`npx next typegen` (or any `npm run dev` / `npm run build`) creates them; see
+the bundled Next.js docs, `next typegen`. Verified on a clean clone on
+2026-12-06: after `npm ci` and `npx next typegen`, typecheck, lint, 74 unit
+tests, 4 e2e tests and `node scripts/mcp-handshake.mjs` all pass.
 
 ## Scripts
 

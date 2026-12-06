@@ -5,6 +5,8 @@
 | `00-setup-handshake.log` | `node scripts/mcp-handshake.mjs`: server starts, 25 tools listed | 2026-12-05 |
 | `01-mcp-list.log` | `claude mcp list` from the CLI: `playwright` is `⏸ Pending approval` there (the CLI's project-server approval was never given; the desktop app session used the tools anyway) | 2026-12-05 |
 | `02-mcp-demo-tool-calls.md` | All 45 `mcp__playwright__*` tool calls from the demo, with their results (the Playwright code each one ran, snapshots and find results), rendered from the session JSONL with `node scripts/render-transcript.mjs … mcp__playwright__` | 2026-12-06, 22:39–22:40Z |
+| `03-cli-status-rejected.log` | `claude mcp list`, `claude mcp get playwright` and the gitignored `.claude/settings.local.json` from the CLI: `playwright` is `✘ Rejected` (disabled for this project at 15:04 local). No screenshot: the CLI's re-approval is a user step | 2026-12-06 15:07 local |
+| `04-desktop-session-live-check.md` | Two `mcp__playwright__*` calls (`browser_navigate` about:blank, `browser_close`) from the same desktop session **after** the CLI rejection; both succeeded. Shows the session's existing connection still works | 2026-12-06 23:08Z (15:08 local) |
 | `screenshots/01-home.png` | Home page with both module links | 2026-12-06, by `browser_take_screenshot` |
 | `screenshots/02-profile-four-statuses.png` | Career Profile with one skill per status: TypeScript Demonstrated (1 evidence item with link), React Self-reported, Kubernetes Confirmed gap, SQL Unknown | 2026-12-06 |
 | `screenshots/03-gap-analysis-results.png` | Gap Analysis for "Frontend Engineer" with TypeScript, react, Kubernetes, SQL, Docker. Counts 1/1/1/2; Docker (not in the profile) is in Unknown; the duplicate " docker " is rejected with a message | 2026-12-06 |

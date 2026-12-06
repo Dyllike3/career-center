@@ -28,7 +28,7 @@ rubric the project has worked from.)
 | Relevant MCP server chosen | ✅ | Playwright MCP (browser validation of the app) |
 | Configured with `claude mcp add` | ✅ | `--scope project` → `.mcp.json` (`docs/mcp-setup.md`) |
 | Server starts and lists tools | ✅ | `evidence/mcp/00-setup-handshake.log` |
-| Connection verified inside Claude Code | 🟡 | The tools worked from the Claude Code desktop session (45 calls, `evidence/mcp/02-mcp-demo-tool-calls.md`). The CLI `claude mcp list` still shows `⏸ Pending approval` (`evidence/mcp/01-mcp-list.log`). **User step:** run `claude` in the repo, approve `playwright`, and capture `claude mcp list` showing `✔ Connected` |
+| Connection verified inside Claude Code | 🟡 | **Desktop app: verified by use.** 45 successful `mcp__playwright__*` calls (`evidence/mcp/02-mcp-demo-tool-calls.md`), plus a live re-check after the CLI rejection (`evidence/mcp/04-desktop-session-live-check.md`). **Standalone CLI: not connected.** `claude mcp get playwright` → `✘ Rejected` because `disabledMcpjsonServers` was written to `.claude/settings.local.json` at 15:04 on 2026-12-06 (`evidence/mcp/03-cli-status-rejected.log`). Diagnosis and re-enable steps: `docs/mcp-setup.md` → "Desktop app vs standalone CLI". **User step:** re-approve, then capture `claude mcp list` and a `/mcp` screenshot |
 | Complete task demonstrated via MCP browser tools | ✅ | `evidence/mcp/README.md` walkthrough, 5 screenshots, tool-call log |
 | Setup + reproduction documented | ✅ | `docs/mcp-setup.md` (setup, verification log, "Reproduce the demo", troubleshooting) |
 
@@ -39,7 +39,7 @@ rubric the project has worked from.)
 | How the skill changed the workflow | ✅ | `docs/retrospective.md` §1 |
 | What MCP enabled | ✅ | `docs/retrospective.md` §2 |
 | Next hooks / sub-agents / skills | ✅ | `docs/retrospective.md` §3 |
-| Length 1–2 pages | ✅ | ~1,040 words |
+| Length 1–2 pages | ✅ | ~710 words; prints to 2 Letter pages at 11pt with 1" margins (measured with headless Chromium) |
 
 ## Product scope (T1, T2)
 
@@ -81,5 +81,5 @@ rubric the project has worked from.)
 
 ## Remaining before submission
 
-- [ ] (User) Approve the `playwright` project server in the CLI and capture `claude mcp list` showing `✔ Connected` into `evidence/mcp/`.
+- [ ] (User) Re-enable `playwright` in the CLI (`claude mcp reset-project-choices`, then `claude` and approve). Capture `claude mcp list` output and a `/mcp` screenshot into `evidence/mcp/`.
 - [ ] (User) Push to GitHub when ready. Nothing has been pushed.

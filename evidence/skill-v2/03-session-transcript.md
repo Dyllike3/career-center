@@ -1,6 +1,239 @@
 # Skill V2 run on T2 — session transcript (incl. Playwright MCP browser check)
 
-Source: Claude Code session `7a9ac82d-28cf-4886-91ca-bdebef095177.jsonl` (raw JSONL), rendered by `scripts/render-transcript.mjs`. Content is verbatim except truncation of long tool results and redaction of email/home path. Hidden model reasoning and API bookkeeping records are omitted. Timestamps are UTC.
+Source: Claude Code session `7a9ac82d-28cf-4886-91ca-bdebef095177.jsonl` (raw JSONL), rendered by `scripts/render-transcript.mjs`. Content is verbatim except truncation of long tool results and redaction of email/home path/username. Hidden model reasoning and API bookkeeping records are omitted. Timestamps are UTC.
+
+### User — 2026-12-06 22:35:07Z
+
+```
+<command-message>implement-feature</command-message>
+<command-name>/implement-feature</command-name>
+<command-args>T2</command-args>
+```
+
+### User (skill expansion / system-injected) — 2026-12-06 22:35:07Z
+
+```
+Base directory for this skill: E:\career-center\.claude\skills\implement-feature
+
+# /implement-feature — V2
+
+You are implementing a single, scoped feature in the Career Center repository.
+Input: `T2` — a task ID (e.g. `T1`) or a short feature description.
+
+Follow the phases below **in order**. Do not skip a phase; if a phase does not
+apply, say so in one line and move on.
+
+## Hard constraints
+
+- **No git writes without approval.** Do not `git commit`, `git push`, create
+  branches, or open PRs unless the user explicitly asks in this session.
+- **Stay in scope.** Only change what the acceptance criteria require. No
+  unrelated refactors, renames, formatting sweeps, or dependency upgrades. If you
+  notice something worth fixing outside scope, list it in the final report.
+- **No new dependencies** (npm packages, services, APIs, databases, auth)
+  without asking first and explaining why the existing stack is insufficient.
+- **No live LLM / paid API calls.** Use deterministic logic unless the user
+  approves otherwise.
+- **Never fabricate results.** Report only commands you actually ran and the
+  output you actually saw. If something was not run or not verified, say so.
+- **Domain rule:** missing evidence is never the same as a confirmed gap.
+  Unknown stays unknown unless the user or data says otherwise.
+
+## Phase 1 — Understand the requirements
+
+1. Resolve the input:
+   - If it looks like a task ID, read the matching spec in `docs/tasks/`
+     (e.g. `T1` → `docs/tasks/T1-*.md`).
+   - Otherwise treat `T2` as the feature description.
+   - If no spec exists and the description is ambiguous, ask the user before
+     writing code.
+2. Restate the goal in 2–3 sentences.
+3. List the acceptance criteria as a numbered checklist (copy them from the
+   spec; if there is no spec, draft them and ask the user to confirm).
+4. List explicit non-goals, then sort every open question into one of two
+   kinds:
+   - **Blocking — ask now.** The spec leaves it open *and* it changes a domain
+     rule, the persisted data shape, how an acceptance criterion is read, or a
+     user-visible outcome the spec explicitly names. Ask before writing code,
+     with one focused question per decision and your recommended option first
+     (use the question tool if one is available).
+   - **Non-blocking — assume.** A reasonable default exists and the choice is
+     easy to change later (wording, layout, which of two equivalent validations
+     to show). Pick the default, number it `A1`, `A2`, … and carry it into the
+     plan and the final report. Do not leave assumptions only in passing
+     narration.
+
+## Phase 2 — Explore the codebase
+
+1. Read `CLAUDE.md`, `AGENTS.md` (if present), and every project document or
+   bundled framework doc they tell you to read before coding. Note any binding
+   rules they contain (e.g. "read the bundled Next.js docs first").
+2. Find the code relevant to this feature (routes in `src/app/`, shared logic
+   in `src/lib/`, components, existing tests in `src/**/*.test.ts(x)` and
+   `e2e/`).
+3. Note existing patterns to reuse (naming, file layout, state handling,
+   styling, test style). Prefer extending existing code over adding parallel
+   structures.
+
+## Phase 3 — Identify affected components and files
+
+Produce a short table: file path → create / modify → purpose. Include test
+files. Flag anything that touches shared code used by other features.
+
+This table is the baseline for the **plan vs actual** check in Phase 8: when
+you later add, drop, or repurpose a file, or change an approach named in the
+plan, keep a one-line note of what changed and why.
+
+## Phase 4 — Implementation plan
+
+Write a concise, ordered plan (5–10 steps) covering:
+
+- Data model / types and where state lives (including persistence, if needed).
+- Pure logic separated from UI so it can be unit-tested.
+- UI changes and how a user reaches the feature.
+- Test plan: which behaviors get unit tests, which get an e2e test.
+- Validation commands you will run.
+- The assumptions `A1…An` from Phase 1.
+
+Present the plan to the user. If the plan changes scope, adds a dependency, or
+depends on a **blocking** decision that is still unanswered, **wait for
+approval**. Otherwise state the plan and proceed.
+
+## Phase 5 — Implement
+
+- Implement in small steps following the plan.
+- Keep domain logic in pure TypeScript functions (`src/lib/…`) and keep
+  components thin.
+- Use accessible markup (labels for inputs, real buttons, headings) so the
+  feature is testable by role/label in Testing Library, Playwright, and
+  browser automation. In particular:
+  - Controls repeated per item (Edit/Remove buttons, per-row inputs) need a
+    **unique accessible name** that includes the item, e.g.
+    `aria-label={\`Remove ${skill.name}\`}`. Do not build names out of visually
+    hidden `<span>` text: whitespace at element boundaries can collapse
+    ("Remove" + " Docker" → "RemoveDocker").
+  - Before writing tests, list the page's labels, headings and region names
+    and look for texts that **contain one another** (e.g. "Status" inside
+    "Statuses", "Skills" inside "Required skills"). Rename them, or plan to use
+    exact matching.
+- Do not leave dead code, debug logging, or TODOs without mentioning them in
+  the report.
+
+## Phase 6 — Tests
+
+- Add or update unit tests (Vitest + Testing Library) for the pure logic and
+  key component behavior, including edge cases named in the acceptance
+  criteria.
+- Add or update at least one Playwright e2e test in `e2e/` for the main user
+  flow when the feature has UI.
+- Tests must assert behavior from the acceptance criteria, not implementation
+  details.
+- Locators must match exactly one element:
+  - Playwright `getByLabel` / `getByText` / `getByRole({ name })` match
+    **substrings** by default. Pass `{ exact: true }` whenever the text could
+    appear inside another label, heading or region name.
+  - Testing Library string matchers are exact, but a **regex** name is a
+    substring match. Anchor it (`/^Edit TypeScript$/`) or use a string.
+  - Scope repeated items first (`getByRole("listitem", { name })`, then
+    `within(...)` or `locator.getBy…`) instead of relying on global uniqueness.
+
+## Phase 7 — Validate
+
+Run, in this order, and record the real result of each:
+
+ˋˋˋ
+npm run typecheck
+npm run lint
+npm test
+npm run test:e2e
+ˋˋˋ
+
+Run `npm run build` if you changed routing, config, or server/client
+boundaries. If a command fails, fix the cause (within scope) and re-run. If you
+cannot fix it, stop and report the failure with the relevant output.
+
+**Final pass:** after the *last* code or test edit, run the whole sequence
+again on the final tree, without editing in between. The validation section of
+the report uses only this final pass; earlier failures and their fixes go
+under "Issues found during validation". Save the final pass's full output for
+Phase 10.
+
+## Phase 8 — Acceptance review
+
+1. Go through the acceptance checklist from Phase 1 one item at a time. For
+   each, mark **Met / Partially met / Not met** and cite the evidence (test
+   name, file, or observed behavior).
+2. **Report accuracy check.** Every statement you are about to put in the
+   report (changes, limitations, assumptions) must match the code and tests.
+   Cross-check each limitation against the acceptance criteria: if it
+   contradicts one, either it is a defect (fix it, or mark the criterion Not
+   met) or it is a wording error (fix the wording). Be precise about optional
+   versus required inputs and about what is validated versus only accepted.
+3. **Plan vs actual.** Compare the final file list and approach with the
+   Phase 3 table and Phase 4 plan, and list every difference with its reason.
+4. Re-read the diff (`git diff` plus untracked files) looking for scope creep,
+   leftover debug code, and violations of the hard constraints.
+
+## Phase 9 — Browser check (when the feature has UI)
+
+If Playwright MCP tools (`mcp__playwright__*`) are available in this session:
+start the dev server, walk the main user flow from the acceptance criteria in
+the browser using role/label targeting, and take at least one screenshot of
+the finished state. If the tools are not available, or you skip this, say so
+in the report. Never describe a screen you did not actually observe.
+
+## Phase 10 — Report and evidence
+
+End with a report in this shape:
+
+ˋˋˋ
+## Result: <task-id> — <title>
+
+### Acceptance criteria
+| # | Criterion | Status | Evidence |
+
+### Assumptions
+- A1 … (non-blocking decisions made without asking)
+
+### Changes
+- <file> — <what/why>
+
+### Plan vs actual
+| Planned | Actual | Why |
+
+### Validation (final pass on the final tree)
+- typecheck: <pass/fail>
+- lint: <pass/fail>
+- unit tests: <N passed / M failed>
+- e2e tests: <N passed / M failed>
+- build: <pass/fail/not run>
+- browser check: <done (screenshot path) / not done (why)>
+
+### Issues found during validation
+### Limitations and known issues
+### Out-of-scope observations
+### Suggested next steps
+ˋˋˋ
+
+Then save the evidence for this run under `evidence/skill-v2/` (this skill's
+version), using `NN-short-description.ext` names:
+
+- the full output of the final validation pass;
+- the final report, verbatim;
+- screenshots from Phase 9 (copied out of `.playwright-mcp/`), if any;
+- a `README.md` listing each file with when and how it was captured, plus
+  session facts: date, Claude Code version, model, the exact invocation, the
+  questions asked, and where the raw session log lives
+  (`~/.claude/projects/<project>/<session-id>.jsonl`; it can be rendered with
+  `node scripts/render-transcript.mjs`).
+
+Only save real output. Do not edit captured output except to redact personal
+data (say where you redacted).
+
+Then stop. Do not commit. Ask the user whether they want the changes
+committed.
+
+```
 
 #### Tool call: `mcp__ccd_turn__update_plan` — 2026-12-06 22:35:52Z
 
@@ -2766,3 +2999,322 @@ The remaining hits are the file-owner column in an `ls -la` output and one of my
 ```
 The file E:\career-center\scripts\render-transcript.mjs has been updated successfully.
 ```
+
+#### Tool result — 2026-12-06 22:42:51Z
+
+```
+wrote evidence/skill-v1/01-session-transcript.md
+warning: in the working copy of 'evidence/skill-v1/01-session-transcript.md', CRLF will be replaced by LF the next time Git touches it
+wrote evidence/skill-v2/03-session-transcript.md
+evidence/skill-v1/01-session-transcript.md:0
+evidence/skill-v2/03-session-transcript.md:2
+[This command modified 1 file you've previously read: scripts\render-transcript.mjs. Call Read before editing.]
+```
+
+#### Tool call: `Bash` — 2026-12-06 22:42:54Z
+
+```json
+{
+  "command": "grep -n -i \"<user>\\|@gmail\" evidence/skill-v2/03-session-transcript.md | cut -c1-220",
+  "description": "Find remaining username matches"
+}
+```
+
+#### Tool result — 2026-12-06 22:42:54Z
+
+```
+2707:  "command": "grep -n -o -i \".\\{30\\}gmail.\\{20\\}\" evidence/skill-v2/03-session-transcript.md evidence/skill-v1/01-session-transcript.md | head; grep -c \"@gmail\" evidence/skill-v*/0*-session-transcript.md",
+2759:  "command": "sed -i 's/^\\/\\/ attachments. Redacts email addresses and the local home directory./\\/\\/ attachments. Redacts email addresses, the local home directory and username./' scripts/render-transcript.mjs
+```
+
+#### Tool call: `Bash` — 2026-12-06 22:42:59Z
+
+```json
+{
+  "command": "sed -n 2759p evidence/skill-v2/03-session-transcript.md | grep -o -i \".\\{20\\}<user>.\\{20\\}\\|.\\{20\\}@gmail.\\{10\\}\"",
+  "description": "Show exact remaining match context"
+}
+```
+
+#### Tool result — 2026-12-06 22:43:00Z
+
+```
+grep -ci \"<user>\\|@gmail\" evidenc
+```
+
+### Assistant (progress note) — 2026-12-06 22:43:05Z
+
+Both remaining hits came from my own search commands and the username is now `<user>`, so no personal data is left. I'm adding a tool-name filter to the renderer so I can log just the Playwright MCP calls next.
+
+#### Tool call: `Read` — 2026-12-06 22:43:05Z
+
+```json
+{
+  "file_path": "E:\\career-center\\scripts\\render-transcript.mjs",
+  "offset": 30
+}
+```
+
+#### Tool result — 2026-12-06 22:43:06Z
+
+```
+30	
+31	const MAX_RESULT = 2500;
+32	const trunc = (s, n) => (s.length > n ? s.slice(0, n) + `\n… [truncated ${s.length - n} chars]` : s);
+33	const fence = (s, lang = "") => "ˋˋˋ" + lang + "\n" + s.replace(/ˋˋˋ/g, "ˋˋˋ") + "\nˋˋˋ";
+34	const inRange = (ts) => ts && (from === "-" || ts >= from) && (to === "-" || ts < to);
+35	
+36	const out = [
+37	  `# ${title}`,
+38	  "",
+39	  `Source: Claude Code session \`${inFile.split(/[\\/]/).pop()}\` (raw JSONL), rendered by \`scripts/render-transcript.mjs\`. Content is verbatim except truncation of long tool results and redaction of email/home path. Hidden model reasoning and API bookkeeping records are omitted. Timestamps are UTC.`,
+40	  "",
+41	];
+42	
+43	for (const l of lines) {
+44	  if (!["user", "assistant"].includes(l.type) || !inRange(l.timestamp)) continue;
+45	  const m = l.message;
+46	  const ts = l.timestamp.replace("T", " ").replace(/\.\d+Z$/, "Z");
+47	  const parts = typeof m.content === "string" ? [{ type: "text", text: m.content }] : m.content;
+48	  for (const p of parts) {
+49	    if (p.type === "thinking") {
+50	      // Visible progress notes are stored as thinking blocks tagged "narration".
+51	      const sig = Buffer.from(p.signature || "", "base64").toString("latin1");
+52	      if (sig.includes("narration")) out.push(`### Assistant (progress note) — ${ts}`, "", p.thinking.trim(), "");
+53	      continue;
+54	    }
+55	    if (p.type === "text") {
+56	      const who = l.type === "user" ? (l.isMeta ? "User (skill expansion / system-injected)" : "User") : "Assistant";
+57	      out.push(`### ${who} — ${ts}`, "", l.type === "user" ? fence(p.text) : p.text, "");
+58	    } else if (p.type === "tool_use") {
+59	      out.push(`#### Tool call: \`${p.name}\` — ${ts}`, "", fence(trunc(JSON.stringify(p.input, null, 2), 6000), "json"), "");
+60	    } else if (p.type === "tool_result") {
+61	      let c = p.content;
+62	      if (Array.isArray(c)) c = c.map((x) => (x.type === "text" ? x.text : `[${x.type}]`)).join("\n");
+63	      out.push(`#### Tool result${p.is_error ? " (error)" : ""} — ${ts}`, "", fence(trunc(String(c ?? ""), MAX_RESULT)), "");
+64	    }
+65	  }
+66	}
+67	fs.writeFileSync(outFile, redact(out.join("\n")));
+68	console.log("wrote", outFile);
+69	
+```
+
+#### Tool call: `Bash` — 2026-12-06 22:43:13Z
+
+```json
+{
+  "command": "python - <<'EOF'\np='scripts/render-transcript.mjs'\ns=open(p,encoding='utf-8').read()\ns=s.replace('// Usage: node scripts/render-transcript.mjs <session.jsonl> <out.md> <fromISO|-> <toISO|-> <title>',\n '// Usage: node scripts/render-transcript.mjs <session.jsonl> <out.md> <fromISO|-> <toISO|-> <title> [toolPrefix]\\n// With toolPrefix (e.g. mcp__playwright__), only matching tool calls and their\\n// results are rendered.')\ns=s.replace('const [, , inFile, outFile, from, to, title] = process.argv;','const [, , inFile, outFile, from, to, title, toolPrefix] = process.argv;\\nconst keptToolIds = new Set();')\ns=s.replace('''  for (const p of parts) {\n    if (p.type === \"thinking\") {''','''  for (const p of parts) {\n    if (toolPrefix) {\n      if (p.type === \"tool_use\" && p.name.startsWith(toolPrefix)) keptToolIds.add(p.id);\n      const keep =\n        (p.type === \"tool_use\" && keptToolIds.has(p.id)) ||\n        (p.type === \"tool_result\" && keptToolIds.has(p.tool_use_id));\n      if (!keep) continue;\n    }\n    if (p.type === \"thinking\") {''')\ns=s.replace(\"redaction of email/home path.\",\"redaction of email/home path/username.\")\nopen(p,'w',encoding='utf-8',newline='\\n').write(s)\nEOF\nnpx eslint scripts/ && J=%USERPROFILE%/.claude/projects/E--career-center/7a9ac82d-28cf-4886-91ca-bdebef095177.jsonl && node scripts/render-transcript.mjs $J evidence/mcp/02-mcp-demo-tool-calls.md 2026-12-06T22:35:07Z - \"Playwright MCP demo — tool calls and results\" mcp__playwright__ && grep -c \"Tool call:\" evidence/mcp/02-mcp-demo-tool-calls.md && grep -c \"Tool result\" evidence/mcp/02-mcp-demo-tool-calls.md && grep -o \"Tool call: \\`[a-z_]*\\`\" evidence/mcp/02-mcp-demo-tool-calls.md | sort | uniq -c",
+  "description": "Add tool filter, render MCP call log"
+}
+```
+
+#### Tool result — 2026-12-06 22:43:16Z
+
+```
+wrote evidence/mcp/02-mcp-demo-tool-calls.md
+45
+45
+     12 Tool call: `mcp__playwright__browser_click`
+      1 Tool call: `mcp__playwright__browser_close`
+      1 Tool call: `mcp__playwright__browser_console_messages`
+      5 Tool call: `mcp__playwright__browser_fill_form`
+      6 Tool call: `mcp__playwright__browser_find`
+      3 Tool call: `mcp__playwright__browser_navigate`
+      1 Tool call: `mcp__playwright__browser_select_option`
+      4 Tool call: `mcp__playwright__browser_snapshot`
+      5 Tool call: `mcp__playwright__browser_take_screenshot`
+      7 Tool call: `mcp__playwright__browser_type`
+```
+
+### Assistant — 2026-12-06 22:43:18Z
+
+The MCP log captures all 45 Playwright calls with their 45 results. Updating the MCP evidence README, then committing the T2 milestone.
+
+#### Tool call: `Write` — 2026-12-06 22:43:30Z
+
+```json
+{
+  "file_path": "E:\\career-center\\evidence\\mcp\\README.md",
+  "content": "# Evidence: Playwright MCP\n\n| File | What | Captured |\n| --- | --- | --- |\n| `00-setup-handshake.log` | `node scripts/mcp-handshake.mjs`: server starts, 25 tools listed | 2026-12-05 |\n| `01-mcp-list.log` | `claude mcp list` from the CLI: `playwright` is `⏸ Pending approval` there (the CLI's project-server approval was never given; the desktop app session used the tools anyway) | 2026-12-05 |\n| `02-mcp-demo-tool-calls.md` | All 45 `mcp__playwright__*` tool calls from the demo, with their results (the Playwright code each one ran, snapshots and find results), rendered from the session JSONL with `node scripts/render-transcript.mjs … mcp__playwright__` | 2026-12-06, 22:39–22:40Z |\n| `screenshots/01-home.png` | Home page with both module links | 2026-12-06, by `browser_take_screenshot` |\n| `screenshots/02-profile-four-statuses.png` | Career Profile with one skill per status: TypeScript Demonstrated (1 evidence item with link), React Self-reported, Kubernetes Confirmed gap, SQL Unknown | 2026-12-06 |\n| `screenshots/03-gap-analysis-results.png` | Gap Analysis for \"Frontend Engineer\" with TypeScript, react, Kubernetes, SQL, Docker. Counts 1/1/1/2; Docker (not in the profile) is in Unknown; the duplicate \" docker \" is rejected with a message | 2026-12-06 |\n| `screenshots/04-gap-analysis-after-reload.png` | Same page after `browser_navigate` to it again: role, requirements and results persisted | 2026-12-06 |\n| `screenshots/05-removed-skill-becomes-unknown.png` | After removing Kubernetes from the profile: it moves from Confirmed gap to Unknown with a clarification prompt, and the Confirmed gap count is 0 | 2026-12-06 |\n\n## Demo walkthrough (what the tools actually did)\n\nRun during Skill V2's Phase 9 against `npm run dev` on http://localhost:3000.\nThe browser was the MCP server's own isolated Chrome profile, so it started\nwith empty `localStorage`.\n\n1. `browser_navigate` → `/`, `browser_snapshot`, screenshot 01.\n2. `browser_click` \"Career Profile\" → `/profile` (snapshot: \"No skills yet\").\n3. Four rounds of `browser_fill_form` (Skill name + Status) and `browser_click`\n   \"Add skill\": TypeScript/Self-reported, React/Self-reported,\n   Kubernetes/Confirmed gap, SQL/Unknown.\n4. `browser_fill_form` evidence for TypeScript (description + link), click\n   \"Add evidence\", click \"Edit TypeScript\". The snapshot showed \"Demonstrated\"\n   now enabled in the edit form (it was disabled while there was no evidence).\n   `browser_select_option` Demonstrated, click Save. Screenshot 02;\n   `browser_find` confirmed the four badges.\n5. Click \"← Career Center\", then \"Gap Analysis\".\n6. `browser_type` Role name \"Frontend Engineer\"; `browser_type` with submit\n   for TypeScript, react, Kubernetes, SQL, Docker, and \" docker \".\n7. `browser_snapshot` of the page:\n   - Summary: Demonstrated 1, Self-reported 1, Confirmed gap 1, Unknown 2.\n   - Groups: TypeScript → Demonstrated; react → Self-reported;\n     Kubernetes → Confirmed gap; SQL → Unknown (\"Profile: Unknown\");\n     Docker → Unknown (\"Not in your profile\").\n   - The alert read `\"Docker\" is already a requirement.`\n   - Needs clarification held three prompts (React, SQL, Docker).\n\n   Screenshot 03.\n8. `browser_navigate` to `/gap-analysis` again (reload): everything persisted.\n   Screenshot 04. `browser_console_messages` (level warning, all): 0 errors,\n   0 warnings.\n9. Click \"Career Profile\", click \"Remove Kubernetes\", navigate back. Kubernetes\n   is now Unknown, \"Not in your profile\", with a prompt; Confirmed gap shows\n   \"None\" and a count of 0. Screenshot 05. `browser_close`.\n\nWhat this verifies: all four categories are assigned correctly, and missing\ninformation is never treated as a confirmed gap. Kubernetes is a Confirmed gap\nonly while the user has explicitly said so in the profile.\n"
+}
+```
+
+#### Tool call: `Bash` — 2026-12-06 22:43:33Z
+
+```json
+{
+  "command": "git add -A src e2e evidence scripts && git status --short && git commit -q -F - <<'EOF'\nfeat(gap-analysis): add Gap Analysis page via Skill V2 (T2)\n\n- Pure module src/lib/gapAnalysis.ts: requirement editing, deterministic\n  classification against the T1 profile (missing skill -> unknown, never\n  confirmed-gap), clarification prompts, counts, tolerant persistence.\n- /gap-analysis page linked from home; shared useStoredString hook now\n  backs useProfile as well.\n- Unit, component and e2e tests (74 unit, 4 e2e passing).\n- Evidence: V2 report, final validation output, session transcript,\n  Playwright MCP demo tool-call log and screenshots.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nEOF\ngit log --oneline -1",
+  "description": "Commit T2 and its evidence"
+}
+```
+
+#### Tool result — 2026-12-06 22:43:33Z
+
+```
+The file E:\career-center\evidence\mcp\README.md has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+
+#### Tool result — 2026-12-06 22:43:33Z
+
+```
+A  e2e/gap-analysis.spec.ts
+A  evidence/mcp/02-mcp-demo-tool-calls.md
+M  evidence/mcp/README.md
+A  evidence/mcp/screenshots/01-home.png
+A  evidence/mcp/screenshots/02-profile-four-statuses.png
+A  evidence/mcp/screenshots/03-gap-analysis-results.png
+A  evidence/mcp/screenshots/04-gap-analysis-after-reload.png
+A  evidence/mcp/screenshots/05-removed-skill-becomes-unknown.png
+A  evidence/skill-v2/01-acceptance-report.md
+A  evidence/skill-v2/02-final-validation-output.txt
+A  evidence/skill-v2/03-session-transcript.md
+M  evidence/skill-v2/README.md
+M  scripts/render-transcript.mjs
+A  src/app/gap-analysis/page.module.css
+A  src/app/gap-analysis/page.test.tsx
+A  src/app/gap-analysis/page.tsx
+M  src/app/page.module.css
+M  src/app/page.test.tsx
+M  src/app/page.tsx
+M  src/app/profile/useProfile.ts
+A  src/app/useStoredString.ts
+A  src/lib/gapAnalysis.test.ts
+A  src/lib/gapAnalysis.ts
+a56046e feat(gap-analysis): add Gap Analysis page via Skill V2 (T2)
+```
+
+### Assistant — 2026-12-06 22:43:49Z
+
+T2 is committed as `a56046e`. Re-rendering the V1 transcript produced no changes, so that evidence is stable. Phase 5 deliverables next; first, timing numbers for the V1 vs V2 comparison.
+
+#### Tool call: `mcp__ccd_turn__update_plan` — 2026-12-06 22:43:51Z
+
+```json
+{
+  "items": [
+    {
+      "content": "Implement T2 via the real V2 skill",
+      "status": "completed"
+    },
+    {
+      "content": "Playwright MCP demo with captured evidence",
+      "status": "completed"
+    },
+    {
+      "content": "Finish skill iteration doc (V2 run, comparison)",
+      "status": "in_progress"
+    },
+    {
+      "content": "Update MCP setup and reproduction docs",
+      "status": "pending"
+    },
+    {
+      "content": "Write retrospective",
+      "status": "pending"
+    },
+    {
+      "content": "Update checklist, README, evidence index",
+      "status": "pending"
+    },
+    {
+      "content": "Audit against rubric and final report",
+      "status": "pending"
+    }
+  ],
+  "scope": "continuation"
+}
+```
+
+#### Tool result — 2026-12-06 22:43:51Z
+
+```
+Plan shown (7 steps).
+```
+
+#### Tool call: `Bash` — 2026-12-06 22:43:55Z
+
+```json
+{
+  "command": "node -e '\nconst fs=require(\"fs\");const L=fs.readFileSync(process.argv[1],\"utf8\").trim().split(\"\\n\").map(JSON.parse);\nfor(const l of L){if(l.type!==\"assistant\")continue;for(const p of l.message.content){if(p.type===\"text\"&&p.text.includes(\"## Result: T2\"))console.log(\"report\",l.timestamp)}}\nconst t=L.filter(l=>l.type===\"assistant\"&&l.timestamp>=\"2026-12-06T22:35:07Z\");let calls=0;for(const l of t)for(const p of l.message.content)if(p.type===\"tool_use\")calls++;console.log(\"tool calls since T2\",calls);\n' %USERPROFILE%/.claude/projects/E--career-center/7a9ac82d-28cf-4886-91ca-bdebef095177.jsonl; grep -c \"Tool call\" evidence/skill-v1/01-session-transcript.md; cat docs/skill-iteration.md | sed -n '/## V2 execution/,$p'; grep -rn -i \"rubric\\|assignment\" docs/*.md README.md | grep -v \"assignment-checklist.md:\" | head",
+  "description": "Get V2 timing, tool-call counts, doc tail"
+}
+```
+
+#### Tool result — 2026-12-06 22:43:55Z
+
+```
+report 2026-12-06T22:42:20.952Z
+tool calls since T2 97
+38
+## V2 execution — T2 (Phase 4)
+
+*To be filled in from the real session, using the same template so V1 and V2
+can be compared.*
+
+## V1 vs V2 comparison
+
+*To be written after Phase 4.*
+docs/project-vision.md:34:Only two slices are built in this assignment:
+docs/skill-iteration.md:45:| O8 | Nothing was saved to `evidence/` (CLAUDE.md requires it); it had to be rebuilt afterwards | Missing assignment artifacts | Yes → C7 |
+docs/skill-iteration.md:69:| C7 | New evidence step: save final validation output, the verbatim report, screenshots and a README with session facts under `evidence/skill-v2/` | Phase 10 | O8 | Assignment evidence is produced as part of the run, not rebuilt afterwards |
+README.md:11:[docs/assignment-checklist.md](docs/assignment-checklist.md) for status.
+README.md:64:docs/               Vision, task specs, assignment docs
+```
+
+### Assistant (progress note) — 2026-12-06 22:44:00Z
+
+The original assignment text isn't in the repo, so I'll audit against `docs/assignment-checklist.md` (50/35/15 split) instead. Next I'm writing the V2 run and the V1-vs-V2 comparison.
+
+#### Tool call: `Bash` — 2026-12-06 22:44:17Z
+
+```json
+{
+  "command": "python - <<'EOF'\np='docs/skill-iteration.md'\ns=open(p,encoding='utf-8').read()\nstart=s.index('## V2 execution — T2 (Phase 4)')\nnew='''## V2 execution — T2 (Phase 4)\n\nRun on 2026-12-06 in the same Claude Code session (2.1.332, Claude Opus 5.5).\nThe user typed `/implement-feature T2` at 22:35:07Z, and the injected text began\n`# /implement-feature — V2`. The final report came at 22:42:20Z, about 7 minutes\nlater, including the Playwright MCP browser check. T2 was committed as\n`a56046e` under the user's standing approval for milestone commits. Evidence:\n[evidence/skill-v2/](../evidence/skill-v2/README.md) and\n[evidence/mcp/](../evidence/mcp/README.md).\n\n| # | Observation (what actually happened) | Impact | Future change? |\n| --- | --- | --- | --- |\n| N1 | Phase 1 asked nothing and listed six numbered assumptions (A1–A6), repeated in the report | Choices are visible and reviewable (C2 worked) | Keep |\n| N2 | One borderline case: V2 calls any change to saved data blocking, but T2 adds a **new** storage key and leaves T1's data alone. I read the rule as covering changes to existing data, and said so in Phase 1 | The rule needed interpreting | V3: reword to \"changes the shape of data that is already persisted\" |\n| N3 | Phase 2 read AGENTS.md's rule and skimmed the bundled Next.js guides before coding | C1 worked; nothing in the docs affected T2 | Keep |\n| N4 | The pre-test name check spotted that a \"Target role\" region would collide with a \"Target role\" label, and noted overlapping text (\"Unknown\" inside \"Profile: Unknown, …\"). The input was named \"Role name\" and tests scoped by region with `exact: true` | **0** test failures; all checks passed first time (V1 had 2 fix cycles) | Keep |\n| N5 | The final pass ran all five commands with no edits in between and was saved verbatim | The reported results match the delivered tree (C5 worked) | Keep |\n| N6 | The accuracy check found a wrong number in the draft report (24 tests in `gapAnalysis.test.ts`; the verbose run showed 23) and fixed it before saving | Caught a V1-style report error (C6 worked) | Keep |\n| N7 | The report has a Plan vs actual table with two real differences (dead \"Planned\" branch removed; profile CSS module reused) | C3 worked | Keep |\n| N8 | The Phase 9 browser check became a full Playwright MCP walkthrough: 45 tool calls, 5 screenshots, 0 console errors | The UI was actually observed (C8 worked) | Keep |\n| N9 | Phase 9 starts a dev server but V2 never says to stop it; I stopped it by hand | A leftover process would be possible | V3: \"stop the dev server you started\" |\n| N10 | Snapshots show Next.js's route announcer as an `alert` node on every page | A bare `getByRole(\"alert\")` in a real browser could match it | V3: add to the locator rules |\n| N11 | The skill ends with \"do not commit, ask\". The user had already approved milestone commits in this session, so I committed after the run and said so | No conflict here, but the skill doesn't mention standing approval | V3: \"unless the user has already approved commits for this work\" |\n| N12 | Evidence was written during the run (C7), but the session transcript can only be rendered after the report exists, so it is a snapshot taken at render time | Small ordering wrinkle | V3: render the transcript as the last step |\n\n## V1 vs V2 comparison\n\n| Measure | V1 on T1 | V2 on T2 |\n| --- | --- | --- |\n| Clarifying questions | 1 (blocking, good) | 0 (nothing blocking; 6 assumptions listed) |\n| Assumptions visible in the report | No (one progress note) | Yes (A1–A6) |\n| Test failures before green | 2 (accessible name; ambiguous locator) | 0 |\n| Final validation on the untouched final tree | No (unit tests not re-run after last edit) | Yes, saved verbatim |\n| Errors in the final report | 1 (evidence URL \"must be filled in\") | 0 in the delivered report (1 caught and fixed by the accuracy check) |\n| Plan vs actual reported | No | Yes |\n| Browser verification | None | Playwright MCP walkthrough, 5 screenshots |\n| Evidence produced by the run | None (rebuilt later) | Report, validation output, transcript, screenshots |\n| Time to final report | ~5.5 min | ~7 min (includes the browser walkthrough) |\n\n**What this comparison can and can't show.** Both runs used the same model in\nthe same session, so the agent running V2 had also written V2 and remembered\nV1's mistakes. T2 is a different feature from T1, and it reused T1's patterns.\nSome of the improvement is therefore experience or task difference, not the\nskill text alone. What *can* be tied to the text is that each new step (name\ncheck, final pass, accuracy check, plan vs actual, browser check, evidence)\nwas carried out as written and left an artifact. A fresh session running V2\non a new task would be the cleaner test.\n'''\ns=s[:start]+new\ns=s.replace(\"| V2 | [v2/SKILL.md](skill-versions/v2/SKILL.md) | T2 — Gap Analysis | Written 2026-12-05; awaiting execution |\",\"| V2 | [v2/SKILL.md](skill-versions/v2/SKILL.md) | T2 — Gap Analysis | Executed 2026-12-06 (see below) |\")\nopen(p,'w',encoding='utf-8',newline='\\n').write(s)\nEOF\ngrep -n \"^## \\|^| V\" docs/skill-iteration.md",
+  "description": "Write V2 execution and comparison sections"
+}
+```
+
+#### Tool result — 2026-12-06 22:44:17Z
+
+```
+6:| Version | Snapshot | Used on | Status |
+8:| V1 | [v1/SKILL.md](skill-versions/v1/SKILL.md) | T1 — Career Profile | Executed 2026-12-05 (see below) |
+9:| V2 | [v2/SKILL.md](skill-versions/v2/SKILL.md) | T2 — Gap Analysis | Executed 2026-12-06 (see below) |
+14:## V1 design (2026-12-05)
+28:## V1 execution — T1 (Phase 2)
+55:## V1 → V2 changes (Phase 3)
+81:## V2 execution — T2 (Phase 4)
+106:## V1 vs V2 comparison
+```
+
+### Assistant — 2026-12-06 22:44:19Z
+
+Now the MCP setup doc: filling in the verification rows and adding steps to reproduce the demo.
+
+#### Tool call: `Bash` — 2026-12-06 22:44:28Z
+
+```json
+{
+  "command": "python - <<'EOF'\np='docs/mcp-setup.md'\ns=open(p,encoding='utf-8').read()\nold_row=\"| — | End-to-end MCP demo against the app | Pending (Phase 4) |\"\nassert old_row in s\ns=s.replace(old_row,\"| 2026-12-06 | `mcp__playwright__*` tools used from a Claude Code session (desktop app, Code tab) | Working: 45 tool calls, all returned results — [tool-call log](../evidence/mcp/02-mcp-demo-tool-calls.md) |\\n| 2026-12-06 | End-to-end MCP demo against the app (profile → gap analysis → reload → removed skill) | Done — [walkthrough + screenshots](../evidence/mcp/README.md) |\")\ns=s.replace(\"| — | Approval + `✔ Connected` in a Claude Code session | Pending (user step: run `claude` in the repo and approve) |\",\"| — | CLI approval, so `claude mcp list` shows `✔ Connected` | **Not done** (user step: run `claude` in the repo and approve `playwright`). The desktop app session used the server without it |\")\nmarker=\"## Troubleshooting\"\ndemo='''## Reproduce the demo\n\nThe walkthrough recorded in [evidence/mcp/](../evidence/mcp/README.md) can be\nrepeated in any Claude Code session where the `playwright` server is\navailable:\n\n1. `npm run dev` (http://localhost:3000).\n2. Ask Claude, for example: *\"Use the Playwright MCP tools to open\n   http://localhost:3000, add four skills on the Career Profile (TypeScript\n   with evidence marked Demonstrated, React Self-reported, Kubernetes\n   Confirmed gap, SQL Unknown), then open Gap Analysis, enter the role\n   Frontend Engineer with TypeScript, React, Kubernetes, SQL and Docker, and\n   check each lands in the right category. Take screenshots.\"*\n3. Expected: counts 1/1/1/2, and Docker in **Unknown** with the prompt\n   \"Do you have experience with Docker? Add it to your profile with\n   evidence.\" Removing Kubernetes from the profile moves it from Confirmed gap\n   to Unknown.\n4. Screenshots land in `.playwright-mcp/` (gitignored). Copy the ones worth\n   keeping into `evidence/mcp/screenshots/`. Render the tool calls with\n   `node scripts/render-transcript.mjs <session.jsonl> <out.md> <fromISO> - \"<title>\" mcp__playwright__`.\n\nBecause of `--isolated`, the MCP browser starts with empty `localStorage`, so\nthe demo never sees your own profile data.\n\n'''\ns=s.replace(marker,demo+marker,1)\nopen(p,'w',encoding='utf-8',newline='\\n').write(s)\nEOF\ngrep -n \"^## \\|2026-12-06\\|Not done\" docs/mcp-setup.md",
+  "description": "Update MCP setup verification and demo steps"
+}
+```
+
+#### Tool result — 2026-12-06 22:44:28Z
+
+```
+17:## Configuration in this repo
+50:## Prerequisites
+57:## Reproduce
+77:## Verification log
+85:| — | CLI approval, so `claude mcp list` shows `✔ Connected` | **Not done** (user step: run `claude` in the repo and approve `playwright`). The desktop app session used the server without it |
+86:| 2026-12-06 | `mcp__playwright__*` tools used from a Claude Code session (desktop app, Code tab) | Working: 45 tool calls, all returned results — [tool-call log](../evidence/mcp/02-mcp-demo-tool-calls.md) |
+87:| 2026-12-06 | End-to-end MCP demo against the app (profile → gap analysis → reload → removed skill) | Done — [walkthrough + screenshots](../evidence/mcp/README.md) |
+89:## Reproduce the demo
+113:## Troubleshooting
+```
+
+### Assistant — 2026-12-06 22:44:30Z
+
+Writing the retrospective (aiming for 1–2 pages), based only on what the two runs showed.

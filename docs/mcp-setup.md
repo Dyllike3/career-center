@@ -82,9 +82,45 @@ Resulting [`.mcp.json`](../.mcp.json):
 | 2026-12-05 | `claude mcp list` (before approval) | `playwright … ⏸ Pending approval (run 'claude' to approve)` — expected per docs |
 | 2026-12-05 | `node scripts/mcp-handshake.mjs` | Server `Playwright 1.66.0-alpha-2026-11-18`, 25 tools — [log](../evidence/mcp/00-setup-handshake.log) |
 | 2026-12-05 | `claude mcp list` from the CLI (after Skill V2) | `playwright … ⏸ Pending approval` — [log](../evidence/mcp/01-mcp-list.log). The CLI approval is still pending; the desktop app session lists the `mcp__playwright__*` tools |
-| — | CLI approval, so `claude mcp list` shows `✔ Connected` | **Not done** (user step: run `claude` in the repo and approve `playwright`). The desktop app session used the server without it |
+| 2026-12-06 15:04 local | `.claude/settings.local.json` gets `"disabledMcpjsonServers": ["playwright"]` (the record of the server being declined/disabled in the CLI; the file doesn't say who or how) | — |
+| 2026-12-06 15:07 local | `claude mcp list` / `claude mcp get playwright` (CLI 2.1.337) | `playwright` missing from the list; `get` shows `✘ Rejected (see disabledMcpjsonServers in settings)` — [log](../evidence/mcp/03-cli-status-rejected.log) |
+| 2026-12-06 15:08 local | Live call from the still-running desktop session (`browser_navigate` about:blank, `browser_close`) | Succeeded — [log](../evidence/mcp/04-desktop-session-live-check.md). The desktop session connected at start-up, so the later CLI rejection doesn't affect it |
+| — | CLI re-approval, so `claude mcp list` shows `✔ Connected` | **Not done — user step**, see "Desktop app vs standalone CLI" below |
 | 2026-12-06 | `mcp__playwright__*` tools used from a Claude Code session (desktop app, Code tab) | Working: 45 tool calls, all returned results — [tool-call log](../evidence/mcp/02-mcp-demo-tool-calls.md) |
 | 2026-12-06 | End-to-end MCP demo against the app (profile → gap analysis → reload → removed skill) | Done — [walkthrough + screenshots](../evidence/mcp/README.md) |
+
+## Desktop app vs standalone CLI
+
+Both read the same project config (`.mcp.json`) and the same per-user choices
+(`.claude/settings.local.json`, gitignored). What was observed:
+
+| | Claude desktop app session | Standalone CLI (`claude`) |
+| --- | --- | --- |
+| When it loaded the server | At session start, 2026-12-05 22:50 local, before any rejection existed | Checked on 2026-12-05 (`⏸ Pending approval`) and on 2026-12-06 15:07 (`✘ Rejected`) |
+| Result | 45 `mcp__playwright__*` calls succeeded, 2026-12-06 14:39–14:40 local ([log](../evidence/mcp/02-mcp-demo-tool-calls.md)) | Not loaded: the CLI never had an approval, and after 15:04 it had an explicit rejection |
+
+Why the 45 calls still count as a working integration: the calls went from
+Claude Code to the same `.mcp.json` server (`@playwright/mcp@0.0.86`, isolated
+Chrome). Each one returned real results: page snapshots, screenshots and the
+Playwright code it ran. They also happened about 25 minutes **before** the
+rejection was recorded. `node scripts/mcp-handshake.mjs` independently shows
+the server starting and listing 25 tools. The CLI gap concerns approval
+state, not configuration: `claude mcp get playwright` shows the config is
+read correctly.
+
+**To re-enable in the CLI** (a permission decision, so done by the user):
+
+```powershell
+cd E:\career-center
+claude mcp reset-project-choices
+claude
+```
+
+In the session that opens, approve `playwright` when asked, then run `/mcp`
+(it should list `playwright` as connected). Back in PowerShell, run
+`claude mcp list` (expect `playwright: … ✔ Connected`). If the prompt doesn't
+appear, remove `"playwright"` from `disabledMcpjsonServers` in
+`.claude/settings.local.json` and start `claude` again.
 
 ## Reproduce the demo
 
@@ -114,6 +150,7 @@ the demo never sees your own profile data.
 
 | Symptom | Fix |
 | --- | --- |
+| `playwright` missing from `/mcp` / `claude mcp list`; `claude mcp get playwright` says `✘ Rejected` | It was declined for this project (`disabledMcpjsonServers` in `.claude/settings.local.json`). Run `claude mcp reset-project-choices`, then `claude` and approve. |
 | `⏸ Pending approval` in `claude mcp list` | Run `claude` in the repo, trust the folder, approve the server. To re-prompt: `claude mcp reset-project-choices`. |
 | `claude: command not found` (Windows native install) | The CLI lives at `%USERPROFILE%\.local\bin\claude.exe`; add that folder to PATH or call it by full path. |
 | `✘ Failed to connect` on Windows | `npx` is a `.cmd` shim. If Claude Code can't spawn it directly, re-add with a wrapper: `claude mcp add --scope project playwright -- cmd /c npx -y @playwright/mcp@0.0.86 ...` |

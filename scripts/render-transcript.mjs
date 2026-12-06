@@ -34,7 +34,10 @@ const redact = (s) => {
 const MAX_RESULT = 2500;
 const trunc = (s, n) => (s.length > n ? s.slice(0, n) + `\n… [truncated ${s.length - n} chars]` : s);
 const fence = (s, lang = "") => "```" + lang + "\n" + s.replace(/```/g, "ˋˋˋ") + "\n```";
-const inRange = (ts) => ts && (from === "-" || ts >= from) && (to === "-" || ts < to);
+// Compare as instants: string comparison misorders "…45.502Z" vs "…45Z".
+const fromMs = from === "-" ? -Infinity : Date.parse(from);
+const toMs = to === "-" ? Infinity : Date.parse(to);
+const inRange = (ts) => ts && Date.parse(ts) >= fromMs && Date.parse(ts) < toMs;
 
 const out = [
   `# ${title}`,

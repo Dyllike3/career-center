@@ -1,0 +1,24 @@
+# CLI MCP status — captured 2026-12-06T15:07:47-08:00, 2.1.337 (Claude Code), cwd E:\career-center
+
+$ claude mcp list
+Checking MCP server health…
+
+claude.ai Claude Docs: https://api.anthropic.com/v1/pages/mcp - ✔ Connected
+
+$ claude mcp get playwright
+playwright:
+  Scope: Project config (shared via .mcp.json)
+  Status: ✘ Rejected (see disabledMcpjsonServers in settings)
+  Type: stdio
+  Command: npx
+  Args: -y @playwright/mcp@0.0.86 --browser chrome --isolated --output-dir .playwright-mcp
+  Environment:
+
+To remove this server, run: claude mcp remove playwright -s project
+
+$ cat .claude/settings.local.json   # gitignored personal settings, last modified 2026-12-06T15:04:59-08:00
+{
+  "disabledMcpjsonServers": [
+    "playwright"
+  ]
+}
