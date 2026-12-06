@@ -6,7 +6,7 @@ observed while actually running it. Each observation links to evidence.
 | Version | Snapshot | Used on | Status |
 | --- | --- | --- | --- |
 | V1 | [v1/SKILL.md](skill-versions/v1/SKILL.md) | T1 — Career Profile | Executed 2026-12-05 (see below) |
-| V2 | `skill-versions/v2/SKILL.md` | T2 — Gap Analysis | Not yet written (Phase 3) |
+| V2 | [v2/SKILL.md](skill-versions/v2/SKILL.md) | T2 — Gap Analysis | Written 2026-12-05; awaiting execution |
 
 The live skill is always `.claude/skills/implement-feature/SKILL.md`; the
 snapshots are frozen copies, and git history holds every intermediate edit.
@@ -54,7 +54,29 @@ evidence README.
 
 ## V1 → V2 changes (Phase 3)
 
-*To be written after Phase 2. Each change must cite an observation above.*
+Written 2026-12-05 after the V1 evaluation above. Every change cites the
+observation that motivated it; nothing was added without one. Diff:
+`git diff --no-index docs/skill-versions/v1/SKILL.md docs/skill-versions/v2/SKILL.md`.
+
+| # | Change in V2 | Where | Motivated by | Expected benefit |
+| --- | --- | --- | --- | --- |
+| C1 | Phase 2 reads `AGENTS.md` and any docs it or CLAUDE.md marks as required, and records the binding rules | Phase 2.1 | O11 | Framework rules (bundled Next.js 16 docs) are followed on purpose, not by luck |
+| C2 | Open questions are sorted into **blocking** (ask now: domain rules, persisted data, how an AC is read, outcomes the spec names) and **non-blocking** (assume, number as `A1…`, carry into the plan and report). Phase 4 waits only on unanswered blocking questions | Phase 1.4, Phase 4, report `### Assumptions` | O1 (keep), O2 | Keeps V1's good clarification behavior; makes silent choices visible and reviewable; stops the rule from being too broad to follow |
+| C3 | The Phase 3 file table is the baseline; deviations are noted as they happen and reported in a **Plan vs actual** table | Phase 3, Phase 8.3, report | O3 | The reviewer sees why the change differs from the plan |
+| C4 | Accessibility and locator rules: unique per-item accessible names via `aria-label`, no visually hidden text concatenation, a check of labels that contain one another, Playwright `{ exact: true }`, anchored regexes in Testing Library, scope repeated items first | Phase 5, Phase 6 | O4, O5 | Avoids the two fix-and-rerun cycles seen in V1 |
+| C5 | **Final pass**: after the last edit, run all checks once more without changes; the report uses only that pass and lists earlier failures separately | Phase 7, report | O6 | The reported results describe the tree actually delivered |
+| C6 | **Report accuracy check**: every report statement is checked against code and tests, limitations are cross-checked against ACs, and wording must be precise about optional vs required and validated vs accepted | Phase 8.2 | O7 | Prevents contradictions like "URL must be filled in" |
+| C7 | New evidence step: save final validation output, the verbatim report, screenshots and a README with session facts under `evidence/skill-v2/` | Phase 10 | O8 | Assignment evidence is produced as part of the run, not rebuilt afterwards |
+| C8 | Browser check with Playwright MCP when available (walk the main flow, take a screenshot), otherwise say it was skipped | Phase 9 | O9 | Visual criteria are actually observed; honest reporting kept |
+
+**Kept unchanged from V1:** the hard constraints (O10), task-ID resolution,
+phase order through Phase 8, the per-criterion acceptance table, "never
+fabricate", the domain rule, `disable-model-invocation: true` (only the user
+starts it), and ending by asking before committing.
+
+**Not changed (considered, no supporting observation):** splitting work into
+sub-agents, adding hooks, timing or token budgets. V1 showed no problem these
+would fix.
 
 ## V2 execution — T2 (Phase 4)
 
