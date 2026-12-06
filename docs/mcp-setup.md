@@ -85,7 +85,9 @@ Resulting [`.mcp.json`](../.mcp.json):
 | 2026-12-06 15:04 local | `.claude/settings.local.json` gets `"disabledMcpjsonServers": ["playwright"]` (the record of the server being declined/disabled in the CLI; the file doesn't say who or how) | — |
 | 2026-12-06 15:07 local | `claude mcp list` / `claude mcp get playwright` (CLI 2.1.337) | `playwright` missing from the list; `get` shows `✘ Rejected (see disabledMcpjsonServers in settings)` — [log](../evidence/mcp/03-cli-status-rejected.log) |
 | 2026-12-06 15:08 local | Live call from the still-running desktop session (`browser_navigate` about:blank, `browser_close`) | Succeeded — [log](../evidence/mcp/04-desktop-session-live-check.md). The desktop session connected at start-up, so the later CLI rejection doesn't affect it |
-| — | CLI re-approval, so `claude mcp list` shows `✔ Connected` | **Not done — user step**, see "Desktop app vs standalone CLI" below |
+| 2026-12-06 15:22 local | Rejection cleared: `.claude/settings.local.json` set to `{}` (with the user's go-ahead) | `claude mcp get playwright` → `⏸ Pending approval` |
+| 2026-12-06 15:46 local | User starts the CLI by full path, chooses **Use this MCP server**, runs `/mcp` | `/mcp` lists `✔ playwright 25 tools` — [screenshot](../evidence/mcp/screenshots/06-cli-mcp-connected.png) (user, 15:48), [text capture](../evidence/mcp/06-cli-mcp-panel-text.txt); Claude Code wrote `"enabledMcpjsonServers": ["playwright"]` |
+| 2026-12-06 15:49 local | `claude mcp list` / `claude mcp get playwright` (CLI 2.1.337) | **`playwright … ✔ Connected`** — [log](../evidence/mcp/05-cli-mcp-connected.log) |
 | 2026-12-06 | `mcp__playwright__*` tools used from a Claude Code session (desktop app, Code tab) | Working: 45 tool calls, all returned results — [tool-call log](../evidence/mcp/02-mcp-demo-tool-calls.md) |
 | 2026-12-06 | End-to-end MCP demo against the app (profile → gap analysis → reload → removed skill) | Done — [walkthrough + screenshots](../evidence/mcp/README.md) |
 
@@ -97,7 +99,7 @@ Both read the same project config (`.mcp.json`) and the same per-user choices
 | | Claude desktop app session | Standalone CLI (`claude`) |
 | --- | --- | --- |
 | When it loaded the server | At session start, 2026-12-05 22:50 local, before any rejection existed | Checked on 2026-12-05 (`⏸ Pending approval`) and on 2026-12-06 15:07 (`✘ Rejected`) |
-| Result | 45 `mcp__playwright__*` calls succeeded, 2026-12-06 14:39–14:40 local ([log](../evidence/mcp/02-mcp-demo-tool-calls.md)) | Not loaded: the CLI never had an approval, and after 15:04 it had an explicit rejection |
+| Result | 45 `mcp__playwright__*` calls succeeded, 2026-12-06 14:39–14:40 local ([log](../evidence/mcp/02-mcp-demo-tool-calls.md)) | Not loaded until 15:46: first there was no approval, and after 15:04 an explicit rejection. After re-approval: `✔ Connected`, 25 tools ([log](../evidence/mcp/05-cli-mcp-connected.log)) |
 
 Why the 45 calls still count as a working integration: the calls went from
 Claude Code to the same `.mcp.json` server (`@playwright/mcp@0.0.86`, isolated
@@ -108,19 +110,28 @@ the server starting and listing 25 tools. The CLI gap concerns approval
 state, not configuration: `claude mcp get playwright` shows the config is
 read correctly.
 
-**To re-enable in the CLI** (a permission decision, so done by the user):
+**How it was resolved (2026-12-06).** Two things had blocked the CLI:
 
-```powershell
-cd E:\career-center
-claude mcp reset-project-choices
-claude
-```
+1. **The rejection** in `.claude/settings.local.json`. It was cleared with:
 
-In the session that opens, approve `playwright` when asked, then run `/mcp`
-(it should list `playwright` as connected). Back in PowerShell, run
-`claude mcp list` (expect `playwright: … ✔ Connected`). If the prompt doesn't
-appear, remove `"playwright"` from `disabledMcpjsonServers` in
-`.claude/settings.local.json` and start `claude` again.
+   ```powershell
+   Set-Content -Path .claude\settings.local.json -Value '{}' -Encoding utf8
+   ```
+
+   (`claude mcp reset-project-choices` is the documented command for this
+   but wasn't tried here.)
+2. **`claude` not being on PowerShell's PATH**, so typing `claude` printed
+   "not recognized" and no CLI session ever started. Starting it by full path
+   worked:
+
+   ```powershell
+   & "$env:USERPROFILE\.local\bin\claude.exe"
+   ```
+
+The approval prompt's highlighted default is **"Continue without using this
+MCP server"**, so pressing Enter straight away declines the server again.
+Move up to **"Use this MCP server"** first. Then `/mcp` lists
+`✔ playwright 25 tools`, and `claude mcp list` shows `✔ Connected`.
 
 ## Reproduce the demo
 
@@ -152,7 +163,8 @@ the demo never sees your own profile data.
 | --- | --- |
 | `playwright` missing from `/mcp` / `claude mcp list`; `claude mcp get playwright` says `✘ Rejected` | It was declined for this project (`disabledMcpjsonServers` in `.claude/settings.local.json`). Run `claude mcp reset-project-choices`, then `claude` and approve. |
 | `⏸ Pending approval` in `claude mcp list` | Run `claude` in the repo, trust the folder, approve the server. To re-prompt: `claude mcp reset-project-choices`. |
-| `claude: command not found` (Windows native install) | The CLI lives at `%USERPROFILE%\.local\bin\claude.exe`; add that folder to PATH or call it by full path. |
+| `playwright` declined again right after the approval prompt | The highlighted default is "Continue without using this MCP server"; press ↑ to "Use this MCP server" before Enter. |
+| `claude: command not found` / PowerShell "The term 'claude' is not recognized" (Windows native install) | The CLI lives at `%USERPROFILE%\.local\bin\claude.exe`; add that folder to PATH or call it by full path. |
 | `✘ Failed to connect` on Windows | `npx` is a `.cmd` shim. If Claude Code can't spawn it directly, re-add with a wrapper: `claude mcp add --scope project playwright -- cmd /c npx -y @playwright/mcp@0.0.86 ...` |
 | Browser fails to launch / "chrome not found" | Install Chrome, or switch to `--browser msedge`, or `--browser chromium` plus `npx playwright install chromium`. |
 | Profile lock errors with two sessions open | Keep `--isolated` (already set) or use distinct `--user-data-dir`s. |

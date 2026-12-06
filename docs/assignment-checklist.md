@@ -28,7 +28,7 @@ rubric the project has worked from.)
 | Relevant MCP server chosen | ✅ | Playwright MCP (browser validation of the app) |
 | Configured with `claude mcp add` | ✅ | `--scope project` → `.mcp.json` (`docs/mcp-setup.md`) |
 | Server starts and lists tools | ✅ | `evidence/mcp/00-setup-handshake.log` |
-| Connection verified inside Claude Code | 🟡 | **Desktop app: verified by use.** 45 successful `mcp__playwright__*` calls (`evidence/mcp/02-mcp-demo-tool-calls.md`), plus a live re-check after the CLI rejection (`evidence/mcp/04-desktop-session-live-check.md`). **Standalone CLI: not connected.** `claude mcp get playwright` → `✘ Rejected` because `disabledMcpjsonServers` was written to `.claude/settings.local.json` at 15:04 on 2026-12-06 (`evidence/mcp/03-cli-status-rejected.log`). Diagnosis and re-enable steps: `docs/mcp-setup.md` → "Desktop app vs standalone CLI". **User step:** re-approve, then capture `claude mcp list` and a `/mcp` screenshot |
+| Connection verified inside Claude Code | ✅ | **Standalone CLI: `✔ Connected`** after re-approval on 2026-12-06: `claude mcp list` / `claude mcp get playwright` (`evidence/mcp/05-cli-mcp-connected.log`) and `/mcp` listing `✔ playwright 25 tools` (screenshot `evidence/mcp/screenshots/06-cli-mcp-connected.png`, taken by the user; text capture `evidence/mcp/06-cli-mcp-panel-text.txt`). **Desktop app: verified by use.** 45 successful `mcp__playwright__*` calls (`evidence/mcp/02-mcp-demo-tool-calls.md`), plus a live re-check after the CLI rejection (`evidence/mcp/04-desktop-session-live-check.md`). Before re-approval, the CLI showed `✘ Rejected` (`evidence/mcp/03-cli-status-rejected.log`); the diagnosis and fix are in `docs/mcp-setup.md` → "Desktop app vs standalone CLI" |
 | Complete task demonstrated via MCP browser tools | ✅ | `evidence/mcp/README.md` walkthrough, 5 screenshots, tool-call log |
 | Setup + reproduction documented | ✅ | `docs/mcp-setup.md` (setup, verification log, "Reproduce the demo", troubleshooting) |
 
@@ -62,7 +62,7 @@ rubric the project has worked from.)
 | `docs/skill-versions/v1/SKILL.md` | ✅ |
 | `docs/skill-versions/v2/SKILL.md` | ✅ |
 | `docs/skill-iteration.md` | ✅ |
-| `docs/mcp-setup.md` | ✅ (CLI approval row pending, see Part 2) |
+| `docs/mcp-setup.md` | ✅ |
 | `docs/retrospective.md` | ✅ |
 | `evidence/skill-v1/` | ✅ |
 | `evidence/skill-v2/` | ✅ |
@@ -77,9 +77,10 @@ rubric the project has worked from.)
 | 2 — Run V1 on T1, collect evidence | ✅ |
 | 3 — Analyze V1, write V2 | ✅ |
 | 4 — Run V2 on T2 + full Playwright MCP demo | ✅ |
-| 5 — Review deliverables, retrospective | ✅ (CLI MCP approval is a user step) |
+| 5 — Review deliverables, retrospective | ✅ (CLI MCP re-approved and verified 2026-12-06) |
 
 ## Remaining before submission
 
-- [ ] (User) Re-enable `playwright` in the CLI (`claude mcp reset-project-choices`, then `claude` and approve). Capture `claude mcp list` output and a `/mcp` screenshot into `evidence/mcp/`.
+- [x] Re-enable `playwright` in the CLI and capture `✔ Connected` (`evidence/mcp/05-cli-mcp-connected.log`, `06-cli-mcp-panel-text.txt`).
+- [x] Screenshot of `/mcp` showing `✔ playwright 25 tools` (`evidence/mcp/screenshots/06-cli-mcp-connected.png`).
 - [ ] (User) Push to GitHub when ready. Nothing has been pushed.

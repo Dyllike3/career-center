@@ -67,9 +67,10 @@ Side benefits:
 - **A real-browser finding.** The snapshot exposed Next.js's route-announcer
   `alert` node, which jsdom never renders.
 
-One gap remains: the CLI's project-server approval was never given, so
-`claude mcp list` still shows "⏸ Pending approval", although the desktop
-session used the server.
+The standalone CLI only connected later. It first had no approval, then a
+rejection recorded in local settings, and `claude` wasn't on PATH. After
+re-approval, `claude mcp list` showed `✔ Connected`. Approval state is per user,
+so it's worth checking before relying on a server.
 
 ## 3. What to build next
 

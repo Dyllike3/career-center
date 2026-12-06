@@ -84,7 +84,11 @@ tests, 4 e2e tests and `node scripts/mcp-handshake.mjs` all pass.
 ### Demonstration
 
 1. `npm install`, then `node scripts/mcp-handshake.mjs` (expect 25 tools).
-2. Start `claude` in the repo root and approve the `playwright` server.
+2. Start `claude` in the repo root and approve the `playwright` server: move
+   to **"Use this MCP server"**, because the highlighted default declines it.
+   On Windows, if PowerShell says `claude` is not recognized, run
+   `& "$env:USERPROFILE\.local\bin\claude.exe"`. Check with `/mcp` or
+   `claude mcp list` (expect `playwright … ✔ Connected`).
 3. `npm run dev`, then ask Claude to walk the flow with the Playwright MCP
    tools. The exact prompt and expected results are under "Reproduce the
    demo" in [docs/mcp-setup.md](docs/mcp-setup.md).

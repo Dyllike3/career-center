@@ -1,0 +1,27 @@
+# Text capture of the standalone CLI's /mcp panel (not a screenshot)
+# Captured 2026-12-06 ~15:47 local from the Claude desktop app's Terminal panel (tab "MCP approval")
+# with the read_terminal tool. Verbatim except that 24 empty lines between the banner and the panel
+# were collapsed. Claude Code v2.1.337 was started in that tab with
+#   & 'C:\Users\<user>\.local\bin\claude.exe'
+# (`claude` is not on PowerShell's PATH on this machine), the user chose "Use this MCP server",
+# then ran /mcp.
+
+ ▐▛███▛█   Claude Code v2.1.337
+▝▜██████▀  Opus 5.5 · Claude Pro
+ ▝▝   ▝▝   E:\career-center
+
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔  MCP servers
+  3 servers
+
+    Project MCPs (E:\career-center\.mcp.json)
+  ❯ ✔ playwright              25 tools
+
+    claude.ai
+    ✔ claude.ai Claude Docs   9 tools
+
+    Other MCPs
+    ✔ claude-artifacts        42 tools
+
+  Learn more: https://code.claude.com/docs/en/mcp
+
+  ↑/↓ to navigate · Enter to view · Esc to close
