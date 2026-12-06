@@ -81,7 +81,8 @@ Resulting [`.mcp.json`](../.mcp.json):
 | 2026-12-05 | `claude mcp add --scope project …` | `.mcp.json` written |
 | 2026-12-05 | `claude mcp list` (before approval) | `playwright … ⏸ Pending approval (run 'claude' to approve)` — expected per docs |
 | 2026-12-05 | `node scripts/mcp-handshake.mjs` | Server `Playwright 1.66.0-alpha-2026-11-18`, 25 tools — [log](../evidence/mcp/00-setup-handshake.log) |
-| — | Approval + `✔ Connected` in a Claude Code session | Pending (user step) |
+| 2026-12-05 | `claude mcp list` from the CLI (after Skill V2) | `playwright … ⏸ Pending approval` — [log](../evidence/mcp/01-mcp-list.log). The CLI approval is still pending; the desktop app session lists the `mcp__playwright__*` tools |
+| — | Approval + `✔ Connected` in a Claude Code session | Pending (user step: run `claude` in the repo and approve) |
 | — | End-to-end MCP demo against the app | Pending (Phase 4) |
 
 ## Troubleshooting

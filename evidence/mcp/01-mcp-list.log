@@ -1,0 +1,6 @@
+# claude mcp list — captured 2026-12-05T23:03:49-08:00, 2.1.332 (Claude Code)
+$ claude mcp list
+Checking MCP server health…
+
+claude.ai Claude Docs: https://api.anthropic.com/v1/pages/mcp - ✔ Connected
+playwright: npx -y @playwright/mcp@0.0.86 --browser chrome --isolated --output-dir .playwright-mcp - ⏸ Pending approval (run `claude` to approve)
