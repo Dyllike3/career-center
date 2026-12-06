@@ -1,0 +1,77 @@
+# Validation re-run at commit 68a0316 (T1, clean tree) on 2026-12-05T22:59:15-08:00
+# Node v24.13.1; captured verbatim (ANSI colors stripped)
+
+$ npm run typecheck
+
+> career-center@0.1.0 typecheck
+> tsc --noEmit
+
+[exit code: 0]
+
+$ npm run lint
+
+> career-center@0.1.0 lint
+> eslint
+
+[exit code: 0]
+
+$ npm run test
+
+> career-center@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.2 E:/career-center
+
+
+ Test Files  3 passed (3)
+      Tests  45 passed (45)
+   Start at  22:59:20
+   Duration  4.39s (tests 62%, environment 28%, setup 8%, import 2%)
+
+[exit code: 0]
+
+$ npm run test:e2e
+
+> career-center@0.1.0 test:e2e
+> playwright test
+
+
+Running 3 tests using 3 workers
+
+  ok 1 [chromium] › e2e\home.spec.ts:3:1 › home page loads with the Career Center title (445ms)
+  ok 3 [chromium] › e2e\profile.spec.ts:3:1 › add a skill from the home page, refresh, and it is still there (687ms)
+  ok 2 [chromium] › e2e\profile.spec.ts:26:1 › removing the last evidence never turns a skill into a confirmed gap (780ms)
+
+  3 passed (3.3s)
+[exit code: 0]
+
+$ npm run build
+
+> career-center@0.1.0 build
+> next build
+
+▲ Next.js 16.5.0 (Turbopack)
+✓ Running next.config.ts took 24ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 157ms
+  Running TypeScript ...
+  Finished TypeScript in 1014ms ...
+  Collecting page data using 6 workers ...
+  Generating static pages using 6 workers (0/5) ...
+  Generating static pages using 6 workers (1/5) 
+  Generating static pages using 6 workers (2/5) 
+  Generating static pages using 6 workers (3/5) 
+✓ Generating static pages using 6 workers (5/5) in 158ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+└ ○ /profile
+
+
+○  (Static)  prerendered as static content
+
+[exit code: 0]
