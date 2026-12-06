@@ -1,36 +1,73 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Career Center
 
-## Getting Started
+An evidence-based career planning tool. Career Center helps you record what you
+can do, what backs it up, and how that compares to a target role — without
+assuming that a resume (or the lack of a line on it) tells the whole story.
 
-First, run the development server:
+> Core principle: **missing evidence does not imply missing ability.**
+
+This repository is also the submission for the AI Coding course *Project 3 —
+Custom Skill and MCP Integration*. See
+[docs/assignment-checklist.md](docs/assignment-checklist.md) for status.
+
+## Status
+
+| Area | State |
+| --- | --- |
+| App foundation (Next.js shell, tests) | Done |
+| T1 — Career Profile & skills | Not started ([spec](docs/tasks/T1-career-profile.md)) |
+| T2 — Gap Analysis | Not started ([spec](docs/tasks/T2-gap-analysis.md)) |
+| `/implement-feature` skill | V1 ready |
+| Playwright MCP | Configured in `.mcp.json` |
+
+## Requirements
+
+- Node.js 20+ (developed on Node 24)
+- npm
+- Google Chrome (used by the Playwright MCP server); Playwright's Chromium for e2e tests
+- Claude Code (for the skill and MCP parts)
+
+## Getting started
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npx playwright install chromium   # browser for e2e tests
+npm run dev                       # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Scripts
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Start the dev server |
+| `npm run build` / `npm start` | Production build / serve |
+| `npm run typecheck` | TypeScript check |
+| `npm run lint` | ESLint |
+| `npm test` | Vitest unit/component tests |
+| `npm run test:e2e` | Playwright e2e tests (auto-starts a dev server on port 3100) |
+| `node scripts/mcp-handshake.mjs` | Check the Playwright MCP server starts and lists its tools |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Claude Code integration
 
-## Learn More
+- **Custom skill:** [`.claude/skills/implement-feature/SKILL.md`](.claude/skills/implement-feature/SKILL.md)
+  — run `/implement-feature T1` in Claude Code. Version history:
+  [docs/skill-iteration.md](docs/skill-iteration.md).
+- **MCP:** Playwright MCP, project-scoped in [`.mcp.json`](.mcp.json). Setup
+  and troubleshooting: [docs/mcp-setup.md](docs/mcp-setup.md).
 
-To learn more about Next.js, take a look at the following resources:
+## Project layout
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```
+src/app/            Next.js routes (App Router)
+src/lib/            Pure domain logic (added by T1/T2)
+e2e/                Playwright e2e tests
+docs/               Vision, task specs, assignment docs
+evidence/           Real execution evidence (skill V1/V2, MCP)
+scripts/            Dev utilities
+.claude/skills/     Custom Claude Code skills
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Limitations
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Data is stored only in the browser's `localStorage` (single device, no sync).
+- Analysis is deterministic (exact, case-insensitive name matching); no LLM.
