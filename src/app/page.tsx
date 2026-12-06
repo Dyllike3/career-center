@@ -10,7 +10,7 @@ const modules = [
   },
   {
     name: "Gap Analysis",
-    href: null,
+    href: "/gap-analysis",
     summary:
       "Compare a target role's requirements against your profile and surface what still needs clarification.",
   },
@@ -31,9 +31,10 @@ export default function Home() {
         <ul className={styles.modules} aria-label="Modules">
           {modules.map((m) => (
             <li key={m.name} className={styles.module}>
-              <h2>{m.href ? <Link href={m.href}>{m.name}</Link> : m.name}</h2>
+              <h2>
+                <Link href={m.href}>{m.name}</Link>
+              </h2>
               <p>{m.summary}</p>
-              {!m.href && <span className={styles.status}>Planned</span>}
             </li>
           ))}
         </ul>

@@ -1,0 +1,79 @@
+# Final validation pass (Skill V2 Phase 7) on the final T2 tree, base commit cfd12cc + uncommitted T2 changes, 2026-12-06T14:38:59-08:00
+# Node v24.13.1; captured verbatim (ANSI colors stripped)
+
+$ npm run typecheck
+
+> career-center@0.1.0 typecheck
+> tsc --noEmit
+
+[exit code: 0]
+
+$ npm run lint
+
+> career-center@0.1.0 lint
+> eslint
+
+[exit code: 0]
+
+$ npm run test
+
+> career-center@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.2 E:/career-center
+
+
+ Test Files  5 passed (5)
+      Tests  74 passed (74)
+   Start at  14:39:05
+   Duration  4.73s (tests 62%, environment 28%, setup 8%, import 2%)
+
+[exit code: 0]
+
+$ npm run test:e2e
+
+> career-center@0.1.0 test:e2e
+> playwright test
+
+
+Running 4 tests using 4 workers
+
+  ok 1 [chromium] › e2e\home.spec.ts:3:1 › home page loads with the Career Center title (538ms)
+  ok 2 [chromium] › e2e\profile.spec.ts:3:1 › add a skill from the home page, refresh, and it is still there (1.0s)
+  ok 4 [chromium] › e2e\profile.spec.ts:26:1 › removing the last evidence never turns a skill into a confirmed gap (947ms)
+  ok 3 [chromium] › e2e\gap-analysis.spec.ts:10:1 › profile → requirements → results, persisted across refresh (1.7s)
+
+  4 passed (4.5s)
+[exit code: 0]
+
+$ npm run build
+
+> career-center@0.1.0 build
+> next build
+
+▲ Next.js 16.5.0 (Turbopack)
+✓ Running next.config.ts took 25ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 353ms
+  Running TypeScript ...
+  Finished TypeScript in 1499ms ...
+  Collecting page data using 7 workers ...
+  Generating static pages using 7 workers (0/6) ...
+  Generating static pages using 7 workers (1/6) 
+  Generating static pages using 7 workers (2/6) 
+  Generating static pages using 7 workers (4/6) 
+✓ Generating static pages using 7 workers (6/6) in 142ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ○ /gap-analysis
+└ ○ /profile
+
+
+○  (Static)  prerendered as static content
+
+[exit code: 0]

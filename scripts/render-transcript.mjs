@@ -1,13 +1,16 @@
 // Render a Claude Code session JSONL into readable Markdown (evidence tooling).
-// Usage: node scripts/render-transcript.mjs <session.jsonl> <out.md> <fromISO|-> <toISO|-> <title>
+// Usage: node scripts/render-transcript.mjs <session.jsonl> <out.md> <fromISO|-> <toISO|-> <title> [toolPrefix]
+// With toolPrefix (e.g. mcp__playwright__), only matching tool calls and their
+// results are rendered.
 // Session logs live in ~/.claude/projects/<project-slug>/<session-id>.jsonl.
 // Includes user prompts, assistant text and progress notes, tool calls (input)
 // and tool results (truncated). Omits hidden reasoning, API bookkeeping and
-// attachments. Redacts email addresses and the local home directory.
+// attachments. Redacts email addresses, the local home directory and username.
 import fs from "node:fs";
 import os from "node:os";
 
-const [, , inFile, outFile, from, to, title] = process.argv;
+const [, , inFile, outFile, from, to, title, toolPrefix] = process.argv;
+const keptToolIds = new Set();
 const lines = fs.readFileSync(inFile, "utf8").trim().split("\n").map((l) => JSON.parse(l));
 
 const escapeRe = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -23,6 +26,8 @@ const redact = (s) => {
     m.endsWith("@anthropic.com") ? m : "<redacted-email>",
   );
   for (const h of homeVariants) s = s.replace(new RegExp(escapeRe(h), "gi"), "%USERPROFILE%");
+  // Bare OS username (e.g. the owner column of `ls -l` output).
+  s = s.replace(new RegExp(`\\b${escapeRe(os.userInfo().username)}\\b`, "gi"), "<user>");
   return s;
 };
 
@@ -34,7 +39,7 @@ const inRange = (ts) => ts && (from === "-" || ts >= from) && (to === "-" || ts 
 const out = [
   `# ${title}`,
   "",
-  `Source: Claude Code session \`${inFile.split(/[\\/]/).pop()}\` (raw JSONL), rendered by \`scripts/render-transcript.mjs\`. Content is verbatim except truncation of long tool results and redaction of email/home path. Hidden model reasoning and API bookkeeping records are omitted. Timestamps are UTC.`,
+  `Source: Claude Code session \`${inFile.split(/[\\/]/).pop()}\` (raw JSONL), rendered by \`scripts/render-transcript.mjs\`. Content is verbatim except truncation of long tool results and redaction of email/home path/username. Hidden model reasoning and API bookkeeping records are omitted. Timestamps are UTC.`,
   "",
 ];
 
@@ -44,6 +49,13 @@ for (const l of lines) {
   const ts = l.timestamp.replace("T", " ").replace(/\.\d+Z$/, "Z");
   const parts = typeof m.content === "string" ? [{ type: "text", text: m.content }] : m.content;
   for (const p of parts) {
+    if (toolPrefix) {
+      if (p.type === "tool_use" && p.name.startsWith(toolPrefix)) keptToolIds.add(p.id);
+      const keep =
+        (p.type === "tool_use" && keptToolIds.has(p.id)) ||
+        (p.type === "tool_result" && keptToolIds.has(p.tool_use_id));
+      if (!keep) continue;
+    }
     if (p.type === "thinking") {
       // Visible progress notes are stored as thinking blocks tagged "narration".
       const sig = Buffer.from(p.signature || "", "base64").toString("latin1");

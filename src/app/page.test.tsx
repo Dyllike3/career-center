@@ -20,6 +20,14 @@ describe("Home page", () => {
     );
   });
 
+  it("links to the Gap Analysis page", () => {
+    render(<Home />);
+    expect(screen.getByRole("link", { name: "Gap Analysis" })).toHaveAttribute(
+      "href",
+      "/gap-analysis",
+    );
+  });
+
   it("states the core evidence principle", () => {
     render(<Home />);
     expect(
