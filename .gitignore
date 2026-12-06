@@ -39,3 +39,15 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# playwright
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+
+# playwright MCP scratch output (curated evidence goes in evidence/)
+/.playwright-mcp/
+
+# claude code personal settings
+.claude/settings.local.json

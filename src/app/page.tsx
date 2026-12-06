@@ -1,69 +1,44 @@
-import Image from "next/image";
 import styles from "./page.module.css";
+
+const modules = [
+  {
+    name: "Career Profile",
+    summary:
+      "Record skills and the evidence behind them, distinguishing demonstrated, self-reported, gap, and unknown.",
+  },
+  {
+    name: "Gap Analysis",
+    summary:
+      "Compare a target role's requirements against your profile and surface what still needs clarification.",
+  },
+];
 
 export default function Home() {
   return (
     <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className={styles.intro}>
-          <h1>
-            To get started, edit the{" "}
-            <code className={styles.code}>page.tsx</code> file.
-          </h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+      <header className={styles.header}>
+        <h1>Career Center</h1>
+        <p className={styles.tagline}>
+          Evidence-based career planning: understand where you stand and what to
+          work on next.
+        </p>
+      </header>
+
+      <main>
+        <ul className={styles.modules} aria-label="Modules">
+          {modules.map((m) => (
+            <li key={m.name} className={styles.module}>
+              <h2>{m.name}</h2>
+              <p>{m.summary}</p>
+              <span className={styles.status}>Planned</span>
+            </li>
+          ))}
+        </ul>
       </main>
+
+      <p className={styles.principle}>
+        Missing evidence does not imply missing ability.
+      </p>
     </div>
   );
 }
