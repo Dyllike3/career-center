@@ -1,0 +1,169 @@
+.page {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 48px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.page h1 {
+  font-size: 2rem;
+  letter-spacing: -0.02em;
+}
+
+.page h2 {
+  font-size: 1.2rem;
+  margin-bottom: 12px;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.error {
+  color: #c5221f;
+}
+
+.notice {
+  border-left: 3px solid var(--accent);
+  padding: 8px 12px;
+  margin-bottom: 12px;
+}
+
+.fieldset {
+  border: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.field input,
+.field select {
+  font: inherit;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--background);
+  color: var(--foreground);
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.actions button,
+.evidenceList button {
+  font: inherit;
+  padding: 4px 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--foreground);
+  cursor: pointer;
+}
+
+.legend {
+  list-style: none;
+  display: grid;
+  gap: 6px;
+}
+
+.skills {
+  list-style: none;
+  display: grid;
+  gap: 16px;
+}
+
+.skill {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.skill h4 {
+  font-size: 0.95rem;
+  margin-bottom: 4px;
+}
+
+.skillHeader {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.skillHeader h3 {
+  font-size: 1.1rem;
+}
+
+.evidenceList {
+  list-style: none;
+  display: grid;
+  gap: 6px;
+}
+
+.evidenceList li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.evidenceList a {
+  overflow-wrap: anywhere;
+}
+
+/* Status badges: distinct color and border style so they differ without color too. */
+.badge {
+  display: inline-block;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid;
+}
+
+.status-demonstrated {
+  color: #137333;
+  background: #e6f4ea;
+  border-color: #137333;
+}
+
+.status-self-reported {
+  color: #1f5fbf;
+  background: #e8f0fe;
+  border-color: #1f5fbf;
+  border-style: dashed;
+}
+
+.status-confirmed-gap {
+  color: #a50e0e;
+  background: #fce8e6;
+  border-color: #a50e0e;
+}
+
+.status-unknown {
+  color: #5f6368;
+  background: transparent;
+  border-color: #5f6368;
+  border-style: dotted;
+}

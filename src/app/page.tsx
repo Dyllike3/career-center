@@ -1,13 +1,16 @@
+import Link from "next/link";
 import styles from "./page.module.css";
 
 const modules = [
   {
     name: "Career Profile",
+    href: "/profile",
     summary:
       "Record skills and the evidence behind them, distinguishing demonstrated, self-reported, gap, and unknown.",
   },
   {
     name: "Gap Analysis",
+    href: null,
     summary:
       "Compare a target role's requirements against your profile and surface what still needs clarification.",
   },
@@ -28,9 +31,9 @@ export default function Home() {
         <ul className={styles.modules} aria-label="Modules">
           {modules.map((m) => (
             <li key={m.name} className={styles.module}>
-              <h2>{m.name}</h2>
+              <h2>{m.href ? <Link href={m.href}>{m.name}</Link> : m.name}</h2>
               <p>{m.summary}</p>
-              <span className={styles.status}>Planned</span>
+              {!m.href && <span className={styles.status}>Planned</span>}
             </li>
           ))}
         </ul>

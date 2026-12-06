@@ -1,0 +1,44 @@
+import { expect, test } from "@playwright/test";
+
+test("add a skill from the home page, refresh, and it is still there", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "Career Profile" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Career Profile" })).toBeVisible();
+
+  await page.getByLabel("Skill name").fill("TypeScript");
+  await page.getByLabel("Status", { exact: true }).selectOption("self-reported");
+  await page.getByRole("button", { name: "Add skill" }).click();
+
+  const item = page.getByRole("listitem", { name: "TypeScript" });
+  await expect(item.getByText("Self-reported")).toBeVisible();
+
+  await item.getByLabel("Evidence description").fill("Built Career Center in TypeScript");
+  await item.getByRole("button", { name: "Add evidence" }).click();
+  await expect(item.getByText("Built Career Center in TypeScript")).toBeVisible();
+
+  await page.reload();
+
+  const reloaded = page.getByRole("listitem", { name: "TypeScript" });
+  await expect(reloaded.getByText("Self-reported")).toBeVisible();
+  await expect(reloaded.getByText("Built Career Center in TypeScript")).toBeVisible();
+});
+
+test("removing the last evidence never turns a skill into a confirmed gap", async ({ page }) => {
+  await page.goto("/profile");
+  await page.getByLabel("Skill name").fill("Docker");
+  await page.getByRole("button", { name: "Add skill" }).click();
+
+  const item = page.getByRole("listitem", { name: "Docker" });
+  await item.getByLabel("Evidence description").fill("Containerized a side project");
+  await item.getByRole("button", { name: "Add evidence" }).click();
+
+  await item.getByRole("button", { name: /Edit/ }).click();
+  await item.getByLabel("Status").selectOption("demonstrated");
+  await item.getByRole("button", { name: "Save" }).click();
+  await expect(item.getByText("Demonstrated", { exact: true })).toBeVisible();
+
+  await item.getByRole("button", { name: "Remove evidence: Containerized a side project" }).click();
+  await expect(item.getByText("Self-reported", { exact: true })).toBeVisible();
+  await expect(item.getByText("Confirmed gap")).toHaveCount(0);
+  await expect(page.getByRole("status")).toContainText("no longer Demonstrated");
+});

@@ -1,0 +1,176 @@
+"use client";
+
+import { useId, useState, type FormEvent } from "react";
+import { STATUS_LABELS, type Skill, type SkillStatus } from "@/lib/profile";
+import { StatusSelect } from "./StatusSelect";
+import styles from "./page.module.css";
+
+interface Props {
+  skill: Skill;
+  onUpdate: (input: { name: string; status: SkillStatus }) => string | null;
+  onRemove: () => void;
+  onAddEvidence: (input: { text: string; url: string }) => string | null;
+  onRemoveEvidence: (evidenceId: string) => void;
+}
+
+export function SkillItem({
+  skill,
+  onUpdate,
+  onRemove,
+  onAddEvidence,
+  onRemoveEvidence,
+}: Props) {
+  const uid = useId();
+  const headingId = `${uid}-heading`;
+
+  const [editing, setEditing] = useState(false);
+  const [editName, setEditName] = useState(skill.name);
+  const [editStatus, setEditStatus] = useState<SkillStatus>(skill.status);
+  const [editError, setEditError] = useState<string | null>(null);
+
+  const [evText, setEvText] = useState("");
+  const [evUrl, setEvUrl] = useState("");
+  const [evError, setEvError] = useState<string | null>(null);
+
+  function startEdit() {
+    setEditName(skill.name);
+    setEditStatus(skill.status);
+    setEditError(null);
+    setEditing(true);
+  }
+
+  function submitEdit(e: FormEvent) {
+    e.preventDefault();
+    const error = onUpdate({ name: editName, status: editStatus });
+    setEditError(error);
+    if (!error) setEditing(false);
+  }
+
+  function submitEvidence(e: FormEvent) {
+    e.preventDefault();
+    const error = onAddEvidence({ text: evText, url: evUrl });
+    setEvError(error);
+    if (!error) {
+      setEvText("");
+      setEvUrl("");
+    }
+  }
+
+  return (
+    <li className={styles.skill} aria-labelledby={headingId}>
+      <div className={styles.skillHeader}>
+        <h3 id={headingId}>{skill.name}</h3>
+        <span
+          className={`${styles.badge} ${styles[`status-${skill.status}`]}`}
+          data-status={skill.status}
+        >
+          {STATUS_LABELS[skill.status]}
+        </span>
+      </div>
+
+      {editing ? (
+        <form className={styles.form} onSubmit={submitEdit} noValidate>
+          <div className={styles.field}>
+            <label htmlFor={`${uid}-name`}>Skill name</label>
+            <input
+              id={`${uid}-name`}
+              value={editName}
+              onChange={(e) => setEditName(e.target.value)}
+            />
+          </div>
+          <div className={styles.field}>
+            <label htmlFor={`${uid}-status`}>Status</label>
+            <StatusSelect
+              id={`${uid}-status`}
+              value={editStatus}
+              onChange={setEditStatus}
+              hasEvidence={skill.evidence.length > 0}
+            />
+          </div>
+          {editError && (
+            <p role="alert" className={styles.error}>
+              {editError}
+            </p>
+          )}
+          <div className={styles.actions}>
+            <button type="submit">Save</button>
+            <button type="button" onClick={() => setEditing(false)}>
+              Cancel
+            </button>
+          </div>
+        </form>
+      ) : (
+        <div className={styles.actions}>
+          <button type="button" onClick={startEdit} aria-label={`Edit ${skill.name}`}>
+            Edit
+          </button>
+          <button type="button" onClick={onRemove} aria-label={`Remove ${skill.name}`}>
+            Remove
+          </button>
+        </div>
+      )}
+
+      <section aria-label={`Evidence for ${skill.name}`}>
+        <h4>Evidence</h4>
+        {skill.evidence.length === 0 ? (
+          <p className={styles.muted}>No evidence yet.</p>
+        ) : (
+          <ul className={styles.evidenceList}>
+            {skill.evidence.map((ev) => (
+              <li key={ev.id}>
+                <span>
+                  {ev.text}
+                  {ev.url && (
+                    <>
+                      {" — "}
+                      <a href={ev.url} target="_blank" rel="noreferrer">
+                        {ev.url}
+                      </a>
+                    </>
+                  )}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => onRemoveEvidence(ev.id)}
+                  aria-label={`Remove evidence: ${ev.text}`}
+                >
+                  Remove
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        <form className={styles.form} onSubmit={submitEvidence} noValidate>
+          <div className={styles.field}>
+            <label htmlFor={`${uid}-ev-text`}>Evidence description</label>
+            <input
+              id={`${uid}-ev-text`}
+              value={evText}
+              onChange={(e) => setEvText(e.target.value)}
+              placeholder="e.g. Built Career Center in TypeScript"
+            />
+          </div>
+          <div className={styles.field}>
+            <label htmlFor={`${uid}-ev-url`}>Link (optional)</label>
+            <input
+              id={`${uid}-ev-url`}
+              type="url"
+              value={evUrl}
+              onChange={(e) => setEvUrl(e.target.value)}
+              placeholder="https://…"
+            />
+          </div>
+          {evError && (
+            <p role="alert" className={styles.error}>
+              {evError}
+            </p>
+          )}
+          <div className={styles.actions}>
+            <button type="submit">Add evidence</button>
+          </div>
+        </form>
+      </section>
+    </li>
+  );
+}

@@ -12,6 +12,14 @@ describe("Home page", () => {
     expect(screen.getByRole("heading", { name: "Gap Analysis" })).toBeInTheDocument();
   });
 
+  it("links to the Career Profile page", () => {
+    render(<Home />);
+    expect(screen.getByRole("link", { name: "Career Profile" })).toHaveAttribute(
+      "href",
+      "/profile",
+    );
+  });
+
   it("states the core evidence principle", () => {
     render(<Home />);
     expect(
