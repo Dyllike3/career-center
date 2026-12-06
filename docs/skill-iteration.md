@@ -6,7 +6,7 @@ observed while actually running it. Each observation links to evidence.
 | Version | Snapshot | Used on | Status |
 | --- | --- | --- | --- |
 | V1 | [v1/SKILL.md](skill-versions/v1/SKILL.md) | T1 — Career Profile | Executed 2026-12-05 (see below) |
-| V2 | [v2/SKILL.md](skill-versions/v2/SKILL.md) | T2 — Gap Analysis | Written 2026-12-05; awaiting execution |
+| V2 | [v2/SKILL.md](skill-versions/v2/SKILL.md) | T2 — Gap Analysis | Executed 2026-12-06 (see below) |
 
 The live skill is always `.claude/skills/implement-feature/SKILL.md`; the
 snapshots are frozen copies, and git history holds every intermediate edit.
@@ -80,9 +80,48 @@ would fix.
 
 ## V2 execution — T2 (Phase 4)
 
-*To be filled in from the real session, using the same template so V1 and V2
-can be compared.*
+Run on 2026-12-06 in the same Claude Code session (2.1.332, Claude Opus 5.5).
+The user typed `/implement-feature T2` at 22:35:07Z, and the injected text began
+`# /implement-feature — V2`. The final report came at 22:42:20Z, about 7 minutes
+later, including the Playwright MCP browser check. T2 was committed as
+`a56046e` under the user's standing approval for milestone commits. Evidence:
+[evidence/skill-v2/](../evidence/skill-v2/README.md) and
+[evidence/mcp/](../evidence/mcp/README.md).
+
+| # | Observation (what actually happened) | Impact | Future change? |
+| --- | --- | --- | --- |
+| N1 | Phase 1 asked nothing and listed six numbered assumptions (A1–A6), repeated in the report | Choices are visible and reviewable (C2 worked) | Keep |
+| N2 | One borderline case: V2 calls any change to saved data blocking, but T2 adds a **new** storage key and leaves T1's data alone. I read the rule as covering changes to existing data, and said so in Phase 1 | The rule needed interpreting | V3: reword to "changes the shape of data that is already persisted" |
+| N3 | Phase 2 read AGENTS.md's rule and skimmed the bundled Next.js guides before coding | C1 worked; nothing in the docs affected T2 | Keep |
+| N4 | The pre-test name check spotted that a "Target role" region would collide with a "Target role" label, and noted overlapping text ("Unknown" inside "Profile: Unknown, …"). The input was named "Role name" and tests scoped by region with `exact: true` | **0** test failures; all checks passed first time (V1 had 2 fix cycles) | Keep |
+| N5 | The final pass ran all five commands with no edits in between and was saved verbatim | The reported results match the delivered tree (C5 worked) | Keep |
+| N6 | The accuracy check found a wrong number in the draft report (24 tests in `gapAnalysis.test.ts`; the verbose run showed 23) and fixed it before saving | Caught a V1-style report error (C6 worked) | Keep |
+| N7 | The report has a Plan vs actual table with two real differences (dead "Planned" branch removed; profile CSS module reused) | C3 worked | Keep |
+| N8 | The Phase 9 browser check became a full Playwright MCP walkthrough: 45 tool calls, 5 screenshots, 0 console errors | The UI was actually observed (C8 worked) | Keep |
+| N9 | Phase 9 starts a dev server but V2 never says to stop it; I stopped it by hand | A leftover process would be possible | V3: "stop the dev server you started" |
+| N10 | Snapshots show Next.js's route announcer as an `alert` node on every page | A bare `getByRole("alert")` in a real browser could match it | V3: add to the locator rules |
+| N11 | The skill ends with "do not commit, ask". The user had already approved milestone commits in this session, so I committed after the run and said so | No conflict here, but the skill doesn't mention standing approval | V3: "unless the user has already approved commits for this work" |
+| N12 | Evidence was written during the run (C7), but the session transcript can only be rendered after the report exists, so it is a snapshot taken at render time | Small ordering wrinkle | V3: render the transcript as the last step |
 
 ## V1 vs V2 comparison
 
-*To be written after Phase 4.*
+| Measure | V1 on T1 | V2 on T2 |
+| --- | --- | --- |
+| Clarifying questions | 1 (blocking, good) | 0 (nothing blocking; 6 assumptions listed) |
+| Assumptions visible in the report | No (one progress note) | Yes (A1–A6) |
+| Test failures before green | 2 (accessible name; ambiguous locator) | 0 |
+| Final validation on the untouched final tree | No (unit tests not re-run after last edit) | Yes, saved verbatim |
+| Errors in the final report | 1 (evidence URL "must be filled in") | 0 in the delivered report (1 caught and fixed by the accuracy check) |
+| Plan vs actual reported | No | Yes |
+| Browser verification | None | Playwright MCP walkthrough, 5 screenshots |
+| Evidence produced by the run | None (rebuilt later) | Report, validation output, transcript, screenshots |
+| Time to final report | ~5.5 min | ~7 min (includes the browser walkthrough) |
+
+**What this comparison can and can't show.** Both runs used the same model in
+the same session, so the agent running V2 had also written V2 and remembered
+V1's mistakes. T2 is a different feature from T1, and it reused T1's patterns.
+Some of the improvement is therefore experience or task difference, not the
+skill text alone. What *can* be tied to the text is that each new step (name
+check, final pass, accuracy check, plan vs actual, browser check, evidence)
+was carried out as written and left an artifact. A fresh session running V2
+on a new task would be the cleaner test.

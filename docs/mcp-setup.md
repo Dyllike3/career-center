@@ -82,8 +82,33 @@ Resulting [`.mcp.json`](../.mcp.json):
 | 2026-12-05 | `claude mcp list` (before approval) | `playwright … ⏸ Pending approval (run 'claude' to approve)` — expected per docs |
 | 2026-12-05 | `node scripts/mcp-handshake.mjs` | Server `Playwright 1.66.0-alpha-2026-11-18`, 25 tools — [log](../evidence/mcp/00-setup-handshake.log) |
 | 2026-12-05 | `claude mcp list` from the CLI (after Skill V2) | `playwright … ⏸ Pending approval` — [log](../evidence/mcp/01-mcp-list.log). The CLI approval is still pending; the desktop app session lists the `mcp__playwright__*` tools |
-| — | Approval + `✔ Connected` in a Claude Code session | Pending (user step: run `claude` in the repo and approve) |
-| — | End-to-end MCP demo against the app | Pending (Phase 4) |
+| — | CLI approval, so `claude mcp list` shows `✔ Connected` | **Not done** (user step: run `claude` in the repo and approve `playwright`). The desktop app session used the server without it |
+| 2026-12-06 | `mcp__playwright__*` tools used from a Claude Code session (desktop app, Code tab) | Working: 45 tool calls, all returned results — [tool-call log](../evidence/mcp/02-mcp-demo-tool-calls.md) |
+| 2026-12-06 | End-to-end MCP demo against the app (profile → gap analysis → reload → removed skill) | Done — [walkthrough + screenshots](../evidence/mcp/README.md) |
+
+## Reproduce the demo
+
+The walkthrough recorded in [evidence/mcp/](../evidence/mcp/README.md) can be
+repeated in any Claude Code session where the `playwright` server is
+available:
+
+1. `npm run dev` (http://localhost:3000).
+2. Ask Claude, for example: *"Use the Playwright MCP tools to open
+   http://localhost:3000, add four skills on the Career Profile (TypeScript
+   with evidence marked Demonstrated, React Self-reported, Kubernetes
+   Confirmed gap, SQL Unknown), then open Gap Analysis, enter the role
+   Frontend Engineer with TypeScript, React, Kubernetes, SQL and Docker, and
+   check each lands in the right category. Take screenshots."*
+3. Expected: counts 1/1/1/2, and Docker in **Unknown** with the prompt
+   "Do you have experience with Docker? Add it to your profile with
+   evidence." Removing Kubernetes from the profile moves it from Confirmed gap
+   to Unknown.
+4. Screenshots land in `.playwright-mcp/` (gitignored). Copy the ones worth
+   keeping into `evidence/mcp/screenshots/`. Render the tool calls with
+   `node scripts/render-transcript.mjs <session.jsonl> <out.md> <fromISO> - "<title>" mcp__playwright__`.
+
+Because of `--isolated`, the MCP browser starts with empty `localStorage`, so
+the demo never sees your own profile data.
 
 ## Troubleshooting
 
