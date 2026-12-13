@@ -15,8 +15,18 @@ test("add a skill from the home page, refresh, and it is still there", async ({ 
   await expect(item.getByText("Self-reported")).toBeVisible();
 
   await item.getByLabel("Evidence description").fill("Built Career Center in TypeScript");
+  // The UI updates optimistically; wait for the save that carries the evidence
+  // before reloading, or the reload can abort it (same race as gap-analysis.spec).
+  const saved = page.waitForResponse(
+    (r) =>
+      r.url().endsWith("/api/profile") &&
+      r.request().method() === "PUT" &&
+      r.ok() &&
+      (r.request().postData() ?? "").includes("Built Career Center in TypeScript"),
+  );
   await item.getByRole("button", { name: "Add evidence" }).click();
   await expect(item.getByText("Built Career Center in TypeScript")).toBeVisible();
+  await saved;
 
   await page.reload();
 
