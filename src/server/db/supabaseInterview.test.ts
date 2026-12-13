@@ -8,6 +8,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { describe, expect, it } from "vitest";
 import { SupabaseInterviewRepository } from "./supabaseInterview";
+import { PendingAnswerExistsError } from "./types";
 
 const USER = "aaaaaaaa-0000-4000-8000-000000000001";
 const ANSWER = "eeeeeeee-0000-4000-8000-000000000005";
@@ -109,6 +110,31 @@ describe("SupabaseInterviewRepository", () => {
   it("decide() returns null when nothing matched (already decided or another user's id)", async () => {
     const { client } = fakeClient({ data: null, error: null });
     expect(await new SupabaseInterviewRepository(client, USER).decide(USER, ANSWER, "rejected")).toBeNull();
+  });
+
+  it("reopen() only resets an accepted answer of this user back to pending", async () => {
+    const { client, calls } = fakeClient({ data: row, error: null });
+    expect(await new SupabaseInterviewRepository(client, USER).reopen(USER, ANSWER)).toBe(true);
+    expect(calls).toContainEqual(["update", { decision: "pending", decided_at: null }]);
+    expect(calls).toContainEqual(["eq", "user_id", USER]);
+    expect(calls).toContainEqual(["eq", "decision", "accepted"]);
+  });
+
+  it("insert() maps the one-pending-answer-per-skill unique violation to PendingAnswerExistsError", async () => {
+    const { client } = fakeClient({ data: null, error: { code: "23505", message: "duplicate" } });
+    const error = await new SupabaseInterviewRepository(client, USER)
+      .insert(USER, {
+        questionId: row.question_id,
+        skillId: row.skill_id,
+        skillName: "Docker",
+        question: row.question,
+        choice: "none",
+        answer: "",
+        proposedStatus: "confirmed-gap",
+        decision: "pending",
+      })
+      .catch((e: Error) => e);
+    expect(error).toBeInstanceOf(PendingAnswerExistsError);
   });
 
   it("get()/decide() return null for a malformed id without querying", async () => {

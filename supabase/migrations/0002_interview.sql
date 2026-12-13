@@ -35,6 +35,10 @@ create table public.interview_answers (
 create index interview_answers_user_id_idx on public.interview_answers (user_id);
 create index interview_answers_user_pending_idx on public.interview_answers (user_id, created_at)
   where decision = 'pending';
+-- At most one pending answer per skill (two tabs / direct POSTs cannot create
+-- contradictory proposals for the same skill).
+create unique index interview_answers_one_pending_per_skill on public.interview_answers (user_id, skill_id)
+  where decision = 'pending';
 
 -- ---------------------------------------------------------------------------
 -- Row level security: owner-only access (same pattern as 0001_profile)

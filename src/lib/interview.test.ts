@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { InterviewQuestion } from "./contracts";
 import {
   applyInterviewAnswer,
+  cancelFollowUp,
   chooseAnswer,
   completeFollowUp,
   currentStep,
@@ -122,6 +123,15 @@ describe("adaptive session", () => {
 
     s = completeFollowUp(s);
     expect(currentStep(s)).toMatchObject({ kind: "question", question: { skillName: "Go" } });
+  });
+
+  it("the follow-up can be cancelled: back to the same question, nothing skipped", () => {
+    let s = startSession([q("Docker"), q("Go")]);
+    s = cancelFollowUp(chooseAnswer(s, "used"));
+    expect(currentStep(s)).toMatchObject({ kind: "question", question: { skillName: "Docker" } });
+    expect(s.skipped).toEqual([]);
+    // Cancelling when no follow-up is open changes nothing.
+    expect(cancelFollowUp(s)).toEqual(s);
   });
 
   it("other choices move straight to the next question without a follow-up", () => {

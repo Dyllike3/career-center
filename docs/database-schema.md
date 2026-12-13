@@ -119,7 +119,9 @@ cascades) and inserts the supplied ones in one transaction. It always uses
 | `decision` | text | `pending`/`accepted`/`rejected` |
 | `created_at`, `decided_at` | timestamptz | `decided_at` set exactly when decided (check) |
 
-Partial index on `(user_id, created_at) where decision = 'pending'`.
+Partial index on `(user_id, created_at) where decision = 'pending'`, and a
+partial **unique** index on `(user_id, skill_id) where decision = 'pending'`
+(at most one pending answer per skill; the app maps `23505` to `409`).
 
 ## Partner B, proposed [Partner B to confirm]
 

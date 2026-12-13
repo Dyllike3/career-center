@@ -129,7 +129,7 @@ Types: `InterviewQuestion`, `InterviewAnswer`, `InterviewChoice` in
 | --- | --- | --- |
 | `POST` | `/api/interview/questions` | `{}` (a future `targetJobId` is ignored today) → `{ questions: InterviewQuestion[] }` · `401` |
 | `GET` | `/api/interview/answers` | → `{ answers: InterviewAnswer[] }` (the user's pending answers, oldest first) · `401` |
-| `POST` | `/api/interview/answers` | `{ questionId, choice: "used" \| "little" \| "none", answer? }` → `InterviewAnswer` (`decision: "pending"`) · `400` · `401` · `404` |
+| `POST` | `/api/interview/answers` | `{ questionId, choice: "used" \| "little" \| "none", answer? }` → `InterviewAnswer` (`decision: "pending"`) · `400` · `401` · `404` · `409` |
 | `POST` | `/api/interview/answers/:id/decision` | `{ decision: "accepted" \| "rejected" }` → `{ profile: Profile; answer: InterviewAnswer }` · `400` · `401` · `404` · `409` |
 
 - Questions come only from the session user's profile: `unknown` skills, then
@@ -143,8 +143,13 @@ Types: `InterviewQuestion`, `InterviewAnswer`, `InterviewChoice` in
   choice). Nothing proposes `demonstrated`. The profile does not change.
 - `404`: the question's skill is not in the profile or no longer askable;
   the answer id is unknown **for this user** (another user's id looks the same).
-- `409`: the answer was already decided, or accepting it no longer applies
-  (the skill was removed). The answer then stays pending.
+- `409`: the skill already has a pending answer (one per skill); the answer
+  was already decided; or accepting it no longer applies (the skill was
+  removed). The answer then stays pending.
+- Accept claims the answer first (pending → accepted), then saves the
+  profile; if the save fails the answer is set back to pending. An
+  overlapping second accept therefore gets `409` and never applies twice.
+- `answer` text is stored only for `used`; it is dropped for other choices.
 - Accept applies the proposal through `ProfileService.update` (re-validated).
   "used"/"little" never lower a status; "none" sets `confirmed-gap`.
 

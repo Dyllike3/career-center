@@ -135,6 +135,11 @@ export function chooseAnswer(session: InterviewSession, choice: InterviewChoice)
   return advance(session);
 }
 
+/** Leave the follow-up without answering: back to the same question (nothing is sent or skipped). */
+export function cancelFollowUp(session: InterviewSession): InterviewSession {
+  return session.awaitingExample ? { ...session, awaitingExample: false } : session;
+}
+
 /** The example for "used" was given; move to the next question (never a second follow-up). */
 export function completeFollowUp(session: InterviewSession): InterviewSession {
   return session.awaitingExample ? advance(session) : session;

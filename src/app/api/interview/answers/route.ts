@@ -1,6 +1,11 @@
 import { validateAnswerInput } from "@/lib/interview";
 import { fail, ok, readJson, withUser } from "@/server/http";
-import { InterviewNotFoundError, listPendingAnswers, submitAnswer } from "@/server/services/interviewService";
+import {
+  InterviewConflictError,
+  InterviewNotFoundError,
+  listPendingAnswers,
+  submitAnswer,
+} from "@/server/services/interviewService";
 
 /** Pending answers of the signed-in user (they survive a page refresh). */
 export const GET = withUser(async (user) => ok({ answers: await listPendingAnswers(user) }));
@@ -16,6 +21,7 @@ export const POST = withUser(async (user, request) => {
     return ok(await submitAnswer(user, input.value));
   } catch (error) {
     if (error instanceof InterviewNotFoundError) return fail(404, "not_found", error.message);
+    if (error instanceof InterviewConflictError) return fail(409, "conflict", error.message);
     throw error;
   }
 });

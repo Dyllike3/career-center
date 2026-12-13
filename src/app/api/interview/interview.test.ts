@@ -7,7 +7,7 @@ vi.mock("next/headers", () => cookiesMock);
 import type { InterviewAnswer, InterviewQuestion } from "@/lib/contracts";
 import type { Profile } from "@/lib/profile";
 import { DEV_SESSION_COOKIE } from "@/server/auth";
-import { getMemoryProfileRepository, resetMemoryBackend } from "@/server/db/memory";
+import { getMemoryInterviewRepository, getMemoryProfileRepository, resetMemoryBackend } from "@/server/db/memory";
 import { GET as listAnswers, POST as answer } from "./answers/route";
 import { POST as decide } from "./answers/[id]/decision/route";
 import { POST as questions } from "./questions/route";
@@ -219,6 +219,65 @@ describe("/api/interview", () => {
     expect(await stored()).toEqual(aliceProfile);
     expect((await (await listAnswers(req("GET"))).json()).data.answers).toEqual([a]);
     expect(await stored(bobId)).toEqual(aliceProfile);
+  });
+
+  // --- Review fixes (evidence/p3/reviews/T6-ai-review.md, findings 4, 5, 9, 10, 11) ---
+
+  it("two overlapping accepts of the same answer apply it exactly once (one 200, one 409)", async () => {
+    const a = await answerFor("Docker", "used", "Containerized our test runner");
+    // Deterministic interleaving: the second accept runs completely while the
+    // first one is at its repo.decide() call (two tabs, or a client retry).
+    const repo = getMemoryInterviewRepository();
+    const original = repo.decide.bind(repo);
+    let nested = false;
+    let second: Response | undefined;
+    vi.spyOn(repo, "decide").mockImplementation(async (...args) => {
+      if (!nested) {
+        nested = true; // set before awaiting, so the nested request passes straight through
+        second = await decide(req("POST", { decision: "accepted" }), ctx(a.id));
+      }
+      return original(...args);
+    });
+    const first = await decide(req("POST", { decision: "accepted" }), ctx(a.id));
+    expect([first.status, second!.status].sort()).toEqual([200, 409]);
+    const docker = (await stored()).skills.find((s) => s.id === DOCKER)!;
+    expect(docker.evidence).toHaveLength(1);
+  });
+
+  it("if saving the profile fails after the answer was claimed, the answer is pending again", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const a = await answerFor("Docker", "little");
+    vi.spyOn(getMemoryProfileRepository(), "replace").mockRejectedValueOnce(new Error("db down"));
+    const res = await decide(req("POST", { decision: "accepted" }), ctx(a.id));
+    expect(res.status).toBe(500);
+    expect((await (await listAnswers(req("GET"))).json()).data.answers).toEqual([a]);
+    expect(await stored()).toEqual(aliceProfile);
+  });
+
+  it("a second answer for a skill that already has a pending answer → 409, nothing stored", async () => {
+    await answerFor("Docker", "none");
+    const res = await postAnswer({ questionId: `skill:${DOCKER}`, choice: "used", answer: "Ran CI in Docker" });
+    expect(res.status).toBe(409);
+    expect((await res.json()).error.code).toBe("conflict");
+    expect((await (await listAnswers(req("GET"))).json()).data.answers).toHaveLength(1);
+  });
+
+  it("after a decision, the skill can be asked about and answered again", async () => {
+    const a = await answerFor("Docker", "none");
+    await decide(req("POST", { decision: "rejected" }), ctx(a.id));
+    expect((await getQuestions()).map((q) => q.skillName)).toContain("Docker");
+    expect((await postAnswer({ questionId: `skill:${DOCKER}`, choice: "little" })).status).toBe(200);
+  });
+
+  it("text sent with 'little' or 'none' is not stored (only 'used' carries an example)", async () => {
+    const res = await postAnswer({ questionId: `skill:${DOCKER}`, choice: "none", answer: "some text" });
+    expect((await res.json()).data.answer).toBe("");
+  });
+
+  it("the questions endpoint ignores a userId in the body", async () => {
+    signInAs("bob@example.com");
+    const res = await questions(req("POST", { userId: aliceId }));
+    expect((await res.json()).data.questions).toEqual([]);
   });
 
   it("an unknown answer id → 404", async () => {

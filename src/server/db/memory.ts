@@ -1,7 +1,7 @@
 /** In-memory backend for development and tests. Never used in production. */
 import type { InterviewAnswer } from "@/lib/contracts";
 import type { Profile } from "@/lib/profile";
-import type { InterviewRepository, ProfileRepository } from "./types";
+import { PendingAnswerExistsError, type InterviewRepository, type ProfileRepository } from "./types";
 
 export class MemoryProfileRepository implements ProfileRepository {
   private readonly profiles = new Map<string, Profile>();
@@ -37,6 +37,9 @@ export class MemoryInterviewRepository implements InterviewRepository {
   }
 
   async insert(userId: string, answer: Omit<InterviewAnswer, "id" | "createdAt">): Promise<InterviewAnswer> {
+    if (this.forUser(userId).some((a) => a.skillId === answer.skillId && a.decision === "pending")) {
+      throw new PendingAnswerExistsError();
+    }
     const stored: InterviewAnswer = { ...structuredClone(answer), id: crypto.randomUUID(), createdAt: new Date().toISOString() };
     this.forUser(userId).push(stored);
     return structuredClone(stored);
@@ -48,6 +51,14 @@ export class MemoryInterviewRepository implements InterviewRepository {
     found.decision = decision;
     found.decidedAt = new Date().toISOString();
     return structuredClone(found);
+  }
+
+  async reopen(userId: string, id: string): Promise<boolean> {
+    const found = this.forUser(userId).find((a) => a.id === id);
+    if (!found || found.decision !== "accepted") return false;
+    found.decision = "pending";
+    delete found.decidedAt;
+    return true;
   }
 }
 

@@ -115,6 +115,16 @@ describe("Interview page", () => {
     expect(within(current).getByRole("heading", { name: GO_Q.prompt })).toBeInTheDocument();
   });
 
+  it("the follow-up has a way back to the question without sending anything", async () => {
+    const user = userEvent.setup();
+    render(<InterviewPage />);
+    const current = await screen.findByRole("region", { name: "Current question" });
+    await user.click(within(current).getByRole("button", { name: "I've used it" }));
+    await user.click(within(current).getByRole("button", { name: "Back to the question" }));
+    expect(within(current).getByRole("heading", { name: DOCKER_Q.prompt })).toBeInTheDocument();
+    expect(answerPosts()).toHaveLength(0);
+  });
+
   it("does not send an empty or over-long example", async () => {
     const user = userEvent.setup();
     render(<InterviewPage />);

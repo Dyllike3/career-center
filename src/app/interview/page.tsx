@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import type { InterviewAnswer, InterviewQuestion } from "@/lib/contracts";
 import {
+  cancelFollowUp,
   chooseAnswer,
   completeFollowUp,
   currentStep,
@@ -225,9 +226,21 @@ export default function InterviewPage() {
                 {example.length.toLocaleString("en-US")} / {MAX_CHARS.toLocaleString("en-US")} characters
               </p>
               {exampleError && <p className={styles.error}>{exampleError}</p>}
-              <button type="submit" disabled={busy}>
-                Save example
-              </button>
+              <div className={styles.choices}>
+                <button type="submit" disabled={busy}>
+                  Save example
+                </button>
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => {
+                    setExampleError(null);
+                    setSession((s) => (s ? cancelFollowUp(s) : s));
+                  }}
+                >
+                  Back to the question
+                </button>
+              </div>
             </form>
           )}
         </section>

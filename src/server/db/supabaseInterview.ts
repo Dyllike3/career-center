@@ -7,7 +7,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { InterviewAnswer } from "@/lib/contracts";
 import { isUuid } from "@/lib/profileInput";
-import type { InterviewRepository } from "./types";
+import { PendingAnswerExistsError, type InterviewRepository } from "./types";
 
 const COLUMNS =
   "id, question_id, skill_id, skill_name, question, choice, answer, proposed_status, proposed_evidence, decision, created_at, decided_at";
@@ -102,6 +102,8 @@ export class SupabaseInterviewRepository implements InterviewRepository {
       })
       .select(COLUMNS)
       .single();
+    // 23505: the partial unique index allows one pending answer per skill.
+    if (error?.code === "23505") throw new PendingAnswerExistsError();
     if (error) throw failed("save", error);
     return fromRow(data as AnswerRow);
   }
@@ -120,5 +122,20 @@ export class SupabaseInterviewRepository implements InterviewRepository {
       .maybeSingle();
     if (error) throw failed("update", error);
     return data ? fromRow(data as AnswerRow) : null;
+  }
+
+  async reopen(userId: string, id: string): Promise<boolean> {
+    this.assertSessionUser(userId);
+    if (!isUuid(id)) return false;
+    const { data, error } = await this.client
+      .from("interview_answers")
+      .update({ decision: "pending", decided_at: null })
+      .eq("user_id", userId)
+      .eq("id", id)
+      .eq("decision", "accepted")
+      .select("id")
+      .maybeSingle();
+    if (error) throw failed("update", error);
+    return data !== null;
   }
 }
