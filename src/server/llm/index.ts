@@ -1,6 +1,15 @@
 /**
- * LLM client interface (issue #3). STUB for the RED commit.
+ * LLM client interface (issue #3). Server-only: API keys never reach the
+ * browser. Providers:
+ * - "fake": deterministic, offline; for development, tests, and E2E. Refused
+ *   in production and on Vercel.
+ * - "anthropic": NOT ENABLED YET. Using the official @anthropic-ai/sdk needs
+ *   the user's approval for a new dependency (requested 2026-12-12). Until
+ *   then it fails with LlmUnavailableError and nothing is called or billed.
  */
+import { assertTestBackendAllowed } from "../config";
+import { FakeLlmClient } from "./fake";
+
 export type LlmProvider = "anthropic" | "fake";
 
 export interface JsonCompletionRequest {
@@ -26,15 +35,32 @@ export class LlmUnavailableError extends Error {}
 type Env = Record<string, string | undefined>;
 
 export function resolveLlmProvider(env: Env = process.env): LlmProvider {
-  void env;
-  throw new Error("not implemented");
+  const explicit = env.LLM_PROVIDER;
+  if (explicit !== undefined && explicit !== "" && explicit !== "anthropic" && explicit !== "fake") {
+    throw new Error(`Unknown LLM_PROVIDER "${explicit}" (use "anthropic" or "fake").`);
+  }
+  const provider: LlmProvider =
+    explicit === "anthropic" || explicit === "fake" ? explicit : env.ANTHROPIC_API_KEY ? "anthropic" : "fake";
+  if (provider === "fake") assertTestBackendAllowed("The fake LLM provider", env);
+  return provider;
 }
+
+class AnthropicNotEnabledClient implements LlmClient {
+  async completeJson(): Promise<unknown> {
+    throw new LlmUnavailableError(
+      "The Anthropic provider is not enabled yet (the @anthropic-ai/sdk dependency is awaiting approval).",
+    );
+  }
+}
+
+let override: LlmClient | null = null;
 
 export function getLlmClient(): LlmClient {
-  throw new Error("not implemented");
+  if (override) return override;
+  return resolveLlmProvider() === "fake" ? new FakeLlmClient() : new AnthropicNotEnabledClient();
 }
 
+/** Tests only: replace the client (pass null to restore). */
 export function setLlmClientForTests(client: LlmClient | null): void {
-  void client;
-  throw new Error("not implemented");
+  override = client;
 }

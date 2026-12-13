@@ -9,6 +9,12 @@ const modules = [
       "Record skills and the evidence behind them, distinguishing demonstrated, self-reported, gap, and unknown.",
   },
   {
+    name: "Resume Import",
+    href: "/resume-import",
+    summary:
+      "Paste your resume; review AI-suggested skills and choose which to add. Nothing is saved without your confirmation.",
+  },
+  {
     name: "Gap Analysis",
     href: "/gap-analysis",
     summary:
