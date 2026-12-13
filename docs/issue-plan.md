@@ -9,10 +9,11 @@ mapping in the table.
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | — | Planning docs, shared contracts, Claude Code foundation | A | 1 | `p3/1-planning-contracts` | done (local) |
 | 2 | — | Auth, user isolation, server-persisted Career Profile | A | 1 | `p3/2-auth-profile-db` | done (local) |
-| 3 | — | AI Resume Import with human review | A | 1 | `p3/3-resume-import` (worktree) | done (local) |
+| 3 | — | AI Resume Import with human review | A | 1 | `p3/3-resume-import` (worktree) | done (local; fake LLM, anthropic provider awaiting SDK approval) |
 | 4 | — | Adaptive Career Interview (T6) | A | 2 | `p3/4-adaptive-interview` (worktree) | ready — via `/implement-feature T6` |
 | 5 | — | Vercel + Supabase production setup | A | 1 | — | blocked on credentials |
 | 6 | — | Experiences & Projects UI | A | 2 | `p3/6-experiences-projects` | backlog (P1) |
+| 7 | — | Partner B handoff, P3 checklist, README | A | 1 | `p3/7-partner-b-handoff` | done (local) |
 | 10 | — | Job Center (target jobs CRUD) | B | 1 | B decides | open |
 | 11 | — | JD requirement extraction (AI, confirmed by user) | B | 1 | | open |
 | 12 | — | Production Gap Analysis per target job | B | 1–2 | | open |
@@ -81,6 +82,14 @@ Spec: [`docs/tasks/T6-adaptive-interview.md`](tasks/T6-adaptive-interview.md).
 - [ ] Production deployment on `main` reachable publicly.
 
 **Blocked:** needs the user to create the Supabase and Vercel projects and enter credentials (no CLIs or keys on the dev machine).
+
+## #7 Partner B handoff, P3 checklist, README (A)
+
+**Acceptance criteria**
+- [ ] `docs/partner-b-handoff.md` covers the 15 kickoff items and separates verified work from planned work.
+- [ ] `docs/p3-checklist.md` maps every rubric item to a status and evidence.
+- [ ] README describes the P3 app, setup, and where the evidence lives.
+- [ ] Manual Supabase/Vercel setup steps are written down (no credentials in the repo).
 
 ## #10–#17 Partner B issues
 

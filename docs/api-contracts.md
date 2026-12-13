@@ -88,7 +88,14 @@ interface ProposedSkill {
 }
 ```
 
-Nothing is saved by this endpoint.
+Nothing is saved by this endpoint. A proposal stays `demonstrated` only if its
+`evidenceQuote` is at least 15 characters, mentions the skill name, and appears
+word for word in the resume (case-sensitive; only whitespace may differ). The
+returned quote is the resume's own wording. Otherwise the proposal is downgraded
+to `self-reported` without a quote. `confirmed-gap` items go to `rejected`
+(at most 100 entries, labels at most 100 characters). Errors: `502
+ai_invalid_output` (model output failed validation; raw output is never
+returned), `503 ai_unavailable` (provider down or not enabled).
 
 ### `POST /api/resume-import/accept`
 
@@ -105,7 +112,8 @@ interface AcceptedSkill {
 
 `confirmed-gap` is rejected here: a gap can only be confirmed on the Profile
 page by the user. Skills already in the profile are **not** overwritten; they
-are reported in `skipped`.
+are reported in `skipped`. If adding the skills would take the profile past
+200 skills, nothing is saved and the response is `400 validation_failed`.
 
 → `200 { data: { profile: Profile; added: string[]; skipped: string[] } }` · `400` · `401`
 
