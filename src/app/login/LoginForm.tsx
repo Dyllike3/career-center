@@ -9,9 +9,11 @@ interface Props {
   mode: "signin" | "signup";
   next: string;
   devMode: boolean;
+  /** Fixed notice chosen by the page (e.g. a failed email confirmation). */
+  notice?: string;
 }
 
-export function LoginForm({ mode, next, devMode }: Props) {
+export function LoginForm({ mode, next, devMode, notice }: Props) {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -86,9 +88,9 @@ export function LoginForm({ mode, next, devMode }: Props) {
         {fields.password && (
           <span id="password-error" className={styles.fieldError}>{fields.password}</span>
         )}
-        {error && (
+        {(error ?? notice) && (
           <p role="alert" className={styles.error}>
-            {error}
+            {error ?? notice}
           </p>
         )}
         {message && <p role="status">{message}</p>}

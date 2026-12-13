@@ -1,0 +1,22 @@
+# T8 GREEN — implementation added; same RED tests unchanged
+# Command: npx vitest run src/lib/emailConfirm.test.ts src/app/auth src/app/login src/proxy.test.ts && npx vitest run
+
+ RUN  v5.1.2 E:/career-center-wt/release-readiness
+
+
+ Test Files  4 passed (4)
+      Tests  23 passed (23)
+   Start at  15:38:12
+   Duration  1.00s (environment 54%, setup 30%, import 7%, tests 4%, transform 4%, worker 1%)
+
+
+## full suite
+
+ RUN  v5.1.2 E:/career-center-wt/release-readiness
+
+
+ Test Files  29 passed (29)
+      Tests  351 passed (351)
+   Start at  15:38:14
+   Duration  8.01s (environment 42%, tests 30%, setup 20%, transform 5%, import 3%)
+
