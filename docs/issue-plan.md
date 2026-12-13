@@ -16,7 +16,7 @@ mapping in the table.
 | 7 | — | Partner B handoff, P3 checklist, README | A | 1 | `p3/7-partner-b-handoff` | done (local) |
 | 10 | — | Job Center (target jobs CRUD) | B | 1 | `p3/10-job-center` | done locally; mock/memory verified; Supabase + RLS unverified; not pushed |
 | 11 | — | JD requirement extraction (AI, confirmed by user) | B | 1 | | open |
-| 12 | — | Production Gap Analysis per target job | B | 1–2 | | open |
+| 12 | — | Production Gap Analysis per target job | B | 1–2 | `p3/12-gap-analysis` | local implementation verified; human review pending |
 | 13 | — | Portfolio recommendations | B | 2 | | open |
 | 14 | — | Time-budgeted Career Planner | B | 2 | | open |
 | 15 | — | Application Tracker | B | 2 | | open |
@@ -151,18 +151,18 @@ Branch `p3/12-gap-analysis` (worktree `../career-center-wt/gap-analysis`, base `
 profile and tell them what to clarify. Computed on demand and **never stored** (decision D7), so there is no new table and no
 migration. `GapAnalysisItem` / `GapAnalysisResult` in `src/lib/contracts.ts` are **unchanged**. No AI is involved.
 
-- [ ] AC1 `GET /api/jobs/:id/gap-analysis` returns `401` JSON when signed out.
-- [ ] AC2 `200 { data: GapAnalysisResult }`: `targetJobId`, one item per saved requirement (`requirementId`, `requirementName`, `importance`, `category`, `matchedSkillId?`, `clarification?`), `counts` per category that sum to the number of items, and `generatedAt` (ISO time).
-- [ ] AC3 Classification (reusing `classifyRequirement` from `src/lib/gapAnalysis.ts`): a requirement with no profile skill of the same normalized name is **`unknown`, never `confirmed-gap`**; a matched skill carries its own status; `demonstrated` without any evidence is reported as `self-reported`; `confirmed-gap` appears only when the user's profile skill has that status; matching ignores case and leading/trailing spaces (the profile's `normalizeSkillName`).
-- [ ] AC4 `clarification` is present for `unknown` and for `self-reported` without evidence, and absent for `demonstrated` and `confirmed-gap`.
-- [ ] AC5 Items are ordered required before preferred; within the same importance: `unknown`, `self-reported`, `confirmed-gap`, `demonstrated`; otherwise the saved order.
-- [ ] AC6 `404 not_found` for a missing, non-UUID, or other user's job; only the signed-in user's profile is read (a test proves user B's profile never affects user A's analysis and that B cannot analyze A's job).
-- [ ] AC7 Computed on every request: changing the profile changes the next result; nothing is written (no repository write is called).
-- [ ] AC8 A job with no saved requirements returns `200` with no items and zero counts.
-- [ ] AC9 Storage failures return the generic `500` envelope with no internals.
-- [ ] AC10 `/gap-analysis` gains an "Analyze a saved job" section above the existing manual quick check, which keeps working unchanged: job selector, counts, results grouped by category (Demonstrated, Self-reported, Confirmed gap, Unknown), importance shown, clarification prompts with a link to the Profile page, a plain-language note that Unknown means "not enough information, not a gap", and empty (no jobs / no requirements), loading, and error (401/404/500) states with accessible labels. The section's load errors are shown as plain text, not `role=alert`, so the existing page's single-alert tests keep their meaning.
-- [ ] AC11 E2E: seed a profile (demonstrated, self-reported, confirmed-gap skills), save a job with requirements, open the job's analysis and see each category and the Unknown case; change the profile and see the result change; the existing manual quick-check E2E still passes.
-- [ ] AC12 Coverage for new code ≥ 80 %; overall stays ≥ 70 %; typecheck, lint, tests, E2E pass.
+- [x] AC1 `GET /api/jobs/:id/gap-analysis` returns `401` JSON when signed out.
+- [x] AC2 `200 { data: GapAnalysisResult }`: `targetJobId`, one item per saved requirement (`requirementId`, `requirementName`, `importance`, `category`, `matchedSkillId?`, `clarification?`), `counts` per category that sum to the number of items, and `generatedAt` (ISO time).
+- [x] AC3 Classification (reusing `classifyRequirement` from `src/lib/gapAnalysis.ts`): a requirement with no profile skill of the same normalized name is **`unknown`, never `confirmed-gap`**; a matched skill carries its own status; `demonstrated` without any evidence is reported as `self-reported`; `confirmed-gap` appears only when the user's profile skill has that status; matching ignores case and leading/trailing spaces (the profile's `normalizeSkillName`).
+- [x] AC4 `clarification` is present for `unknown` and for `self-reported` without evidence, and absent for `demonstrated` and `confirmed-gap`.
+- [x] AC5 Items are ordered required before preferred; within the same importance: `unknown`, `self-reported`, `confirmed-gap`, `demonstrated`; otherwise the saved order.
+- [x] AC6 `404 not_found` for a missing, non-UUID, or other user's job; only the signed-in user's profile is read (a test proves user B's profile never affects user A's analysis and that B cannot analyze A's job).
+- [x] AC7 Computed on every request: changing the profile changes the next result; nothing is written (no repository write is called).
+- [x] AC8 A job with no saved requirements returns `200` with no items and zero counts.
+- [x] AC9 Storage failures return the generic `500` envelope with no internals.
+- [x] AC10 `/gap-analysis` gains an "Analyze a saved job" section above the existing manual quick check, which keeps working unchanged: job selector, counts, results grouped by category (Demonstrated, Self-reported, Confirmed gap, Unknown), importance shown, clarification prompts with a link to the Profile page, a plain-language note that Unknown means "not enough information, not a gap", and empty (no jobs / no requirements), loading, and error (401/404/500) states with accessible labels. The section's load errors are shown as plain text, not `role=alert`, so the existing page's single-alert tests keep their meaning.
+- [x] AC11 E2E: seed a profile (demonstrated, self-reported, confirmed-gap skills), save a job with requirements, open the job's analysis and see each category and the Unknown case; change the profile and see the result change; the existing manual quick-check E2E still passes.
+- [x] AC12 Coverage for new code ≥ 80 %; overall stays ≥ 70 %; typecheck, lint, tests, E2E pass.
 
 **Security:** SA1 (session only), SA2 (isolation tests; no new tables, so no new RLS), SA3 (id validated), SA6, SA7. SA4/SA5/SA8 do not apply (no AI, no new dependency).
 

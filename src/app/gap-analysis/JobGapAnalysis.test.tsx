@@ -1,4 +1,4 @@
-import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { GapAnalysisResult, TargetJob } from "@/lib/contracts";
@@ -232,5 +232,49 @@ describe("JobGapAnalysis (AC10)", () => {
     await new Promise((r) => setTimeout(r, 20));
     expect(screen.getByText("Rust")).toBeInTheDocument();
     expect(screen.queryByText("Docker")).not.toBeInTheDocument();
+  });
+});
+
+
+describe("review regression cases", () => {
+  it("clears loading when the selection is cleared during a request", async () => {
+    let release!: (r: Response) => void;
+    stubApi((p) => p.includes("gap-analysis") ? new Promise<Response>((r) => { release = r; }) : undefined);
+    render(<JobGapAnalysis />);
+    const user = await choose("Frontend Engineer — Example Corp");
+    expect(screen.getByText("Analyzing…")).toBeInTheDocument();
+    await user.selectOptions(screen.getByLabelText("Saved job"), "");
+    expect(screen.queryByText("Analyzing…")).not.toBeInTheDocument();
+    await act(async () => release(json(200, { data: analysis() })));
+    expect(screen.queryByText("Docker")).not.toBeInTheDocument();
+  });
+
+  it("ignores the first A response after A → B → A", async () => {
+    const pending: ((r: Response) => void)[] = [];
+    stubApi((p) => p.includes("gap-analysis") ? new Promise<Response>((r) => { pending.push(r); }) : undefined);
+    render(<JobGapAnalysis />);
+    const user = await choose("Frontend Engineer — Example Corp");
+    await user.selectOptions(screen.getByLabelText("Saved job"), JOB_B);
+    await user.selectOptions(screen.getByLabelText("Saved job"), JOB_A);
+    await act(async () => pending[0](json(500, {})));
+    expect(screen.getByText("Analyzing…")).toBeInTheDocument();
+    expect(screen.queryByText(/Could not analyze/)).not.toBeInTheDocument();
+    await act(async () => pending[2](json(200, { data: analysis() })));
+    expect(screen.getByText("Docker")).toBeInTheDocument();
+    await act(async () => pending[1](json(500, {})));
+    expect(screen.getByText("Docker")).toBeInTheDocument();
+  });
+
+  it.each([{}, null, { items: [], counts: {} }])("rejects malformed successful analysis %j", async (data) => {
+    stubApi((p) => p.includes("gap-analysis") ? json(200, { data }) : undefined);
+    render(<JobGapAnalysis />);
+    await choose("Frontend Engineer — Example Corp");
+    expect(await screen.findByText(/Could not analyze this job/)).toBeInTheDocument();
+  });
+
+  it("rejects a malformed successful job list", async () => {
+    stubApi((p) => p === "/api/jobs" ? json(200, { data: [{ id: JOB_A }] }) : undefined);
+    render(<JobGapAnalysis />);
+    expect(await screen.findByText(/Could not load your saved jobs/)).toBeInTheDocument();
   });
 });

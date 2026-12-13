@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import type { GapAnalysisItem, GapAnalysisResult, TargetJob } from "@/lib/contracts";
+import type { GapAnalysisItem, GapAnalysisResult } from "@/lib/contracts";
+import { isAnalysis, readJobChoices, type JobChoice } from "@/lib/jobAnalysisResponse";
 import { STATUS_LABELS, type SkillStatus } from "@/lib/profile";
 import shared from "../profile/page.module.css";
 import styles from "./JobGapAnalysis.module.css";
@@ -14,7 +15,7 @@ const SESSION_EXPIRED = "Your session has expired. Sign in again, then choose th
 const GONE = "This job no longer exists. Choose another job.";
 const ANALYZE_FAILED = "Could not analyze this job. Try again.";
 
-function jobLabel(job: TargetJob): string {
+function jobLabel(job: JobChoice): string {
   return job.company ? `${job.title} — ${job.company}` : job.title;
 }
 
@@ -30,13 +31,13 @@ function failureMessage(status: number): string {
  * own form already uses alerts, and Next adds a route announcer with that role.
  */
 export function JobGapAnalysis() {
-  const [jobs, setJobs] = useState<TargetJob[] | null>(null);
+  const [jobs, setJobs] = useState<JobChoice[] | null>(null);
   const [jobsError, setJobsError] = useState(false);
   const [jobId, setJobId] = useState("");
   const [result, setResult] = useState<GapAnalysisResult | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const latest = useRef("");
+  const latest = useRef(0);
 
   const [attempt, setAttempt] = useState(0);
 
@@ -48,7 +49,9 @@ export function JobGapAnalysis() {
         if (!res.ok) throw new Error(String(res.status));
         const body = await res.json();
         if (cancelled) return;
-        setJobs(Array.isArray(body?.data) ? (body.data as TargetJob[]) : []);
+        const choices = readJobChoices(body?.data);
+        if (!choices) throw new Error("Invalid jobs response");
+        setJobs(choices);
         setJobsError(false);
       } catch {
         if (cancelled) return;
@@ -63,25 +66,27 @@ export function JobGapAnalysis() {
 
   async function choose(id: string) {
     setJobId(id);
-    latest.current = id;
+    const request = ++latest.current;
     setResult(null);
     setMessage(null);
+    setBusy(false);
     if (id === "") return;
     setBusy(true);
     try {
       const res = await fetch(`/api/jobs/${encodeURIComponent(id)}/gap-analysis`);
-      if (latest.current !== id) return; // a newer choice replaced this one
+      if (latest.current !== request) return; // a newer choice replaced this one
       if (!res.ok) {
         setMessage(failureMessage(res.status));
         return;
       }
       const body = await res.json();
-      if (latest.current !== id) return;
-      setResult(body.data as GapAnalysisResult);
+      if (latest.current !== request) return;
+      if (!isAnalysis(body?.data, id)) throw new Error("Invalid analysis response");
+      setResult(body.data);
     } catch {
-      if (latest.current === id) setMessage(ANALYZE_FAILED);
+      if (latest.current === request) setMessage(ANALYZE_FAILED);
     } finally {
-      if (latest.current === id) setBusy(false);
+      if (latest.current === request) setBusy(false);
     }
   }
 
@@ -160,12 +165,9 @@ function Group({ status, items }: { status: SkillStatus; items: GapAnalysisItem[
   const headingId = `job-analysis-${status}`;
   return (
     <section className={styles.group} aria-labelledby={headingId}>
-      <h3 id={headingId} hidden>
+      <h3 id={headingId}>
         Job requirements: {STATUS_LABELS[status]}
       </h3>
-      <p aria-hidden="true">
-        <strong>{STATUS_LABELS[status]}</strong>
-      </p>
       <ul className={styles.items}>
         {items.map((item) => (
           <li key={item.requirementId}>

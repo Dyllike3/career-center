@@ -7,7 +7,7 @@ vi.mock("next/headers", () => cookiesMock);
 import { PUT as PUT_PROFILE } from "@/app/api/profile/route";
 import { DEV_SESSION_COOKIE } from "@/server/auth";
 import { getMemoryJobRepository, resetMemoryJobs } from "@/server/db/jobs/memory";
-import { resetMemoryBackend } from "@/server/db/memory";
+import { getMemoryProfileRepository, resetMemoryBackend } from "@/server/db/memory";
 import { POST as CREATE_JOB } from "./route";
 import { POST as ACCEPT } from "./[id]/requirements/route";
 import { GET } from "./[id]/gap-analysis/route";
@@ -180,4 +180,15 @@ describe("GET /api/jobs/:id/gap-analysis", () => {
     expect(JSON.stringify(await res.json())).not.toContain("hunter2");
     spy.mockRestore();
   });
+
+it("returns a generic 500 when profile storage fails", async () => {
+  signInAs("profile-failure@example.com");
+  const id = await createJobWithRequirements([["React", "required"]]);
+  vi.spyOn(getMemoryProfileRepository(), "load").mockRejectedValue(new Error("private storage detail"));
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  const res = await analyze(id);
+  expect(res.status).toBe(500);
+  expect(JSON.stringify(await res.json())).not.toContain("private storage detail");
+});
+
 });
