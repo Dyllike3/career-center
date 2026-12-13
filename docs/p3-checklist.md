@@ -108,3 +108,5 @@ Issue #12 recovered from Claude Code's existing RED commit and uncommitted GREEN
 Issue #13 locally verified: 445 tests, 92.14% lines, 17 serial E2E; draft and review evidence in `docs/prs/pr-13-portfolio.md`. Human review and live Supabase remain open.
 
 Issue #14 locally verified:459 tests,92.19% lines,18 serial E2E; see `docs/prs/pr-14-planner.md`. Human/live SQL review remains open.
+
+Issue #15 locally verified:475 tests,92.21% lines,19 serial E2E. See `docs/prs/pr-15-applications.md`; human/live SQL remain open.

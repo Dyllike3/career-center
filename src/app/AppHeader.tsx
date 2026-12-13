@@ -23,7 +23,10 @@ export async function AppHeader() {
     email = user?.email ?? null;
   } catch (error) {
     // A misconfigured backend must not take down every page; log and render signed out.
-    console.error("[header] could not resolve user:", error instanceof Error ? error.message : error);
+    console.error(
+      "[header] could not resolve user:",
+      error instanceof Error ? error.message : error,
+    );
   }
 
   return (
