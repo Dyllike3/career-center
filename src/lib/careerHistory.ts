@@ -153,15 +153,23 @@ export function validateProjectInput(raw: unknown): ValidationResult<ProjectInpu
   };
 }
 
-/** Map linked skill names to the profile's spelling; every link must exist in the profile. */
-export function resolveSkillLinks(skillNames: string[], profile: Profile): Result<string[]> {
+/**
+ * Map linked skill names to the profile's spelling; every link must exist in
+ * the profile. Links in `alreadyLinked` (the project's stored links) are kept
+ * as stored even if the skill has since left the profile, so an unrelated
+ * edit is not blocked (T7 review L1). Readers of `Project.skillNames` must
+ * therefore tolerate names that are no longer in the profile.
+ */
+export function resolveSkillLinks(skillNames: string[], profile: Profile, alreadyLinked: string[] = []): Result<string[]> {
   const byKey = new Map(profile.skills.map((s) => [normalizeSkillName(s.name), s.name]));
-  const missing = skillNames.filter((n) => !byKey.has(normalizeSkillName(n)));
+  const kept = new Map(alreadyLinked.map((n) => [normalizeSkillName(n), n]));
+  const resolve = (n: string) => byKey.get(normalizeSkillName(n)) ?? kept.get(normalizeSkillName(n));
+  const missing = skillNames.filter((n) => resolve(n) === undefined);
   if (missing.length > 0) {
     return {
       ok: false,
       error: `Not in your profile: ${missing.join(", ")}. Add the skill on your Career Profile first.`,
     };
   }
-  return { ok: true, value: skillNames.map((n) => byKey.get(normalizeSkillName(n))!) };
+  return { ok: true, value: skillNames.map((n) => resolve(n)!) };
 }

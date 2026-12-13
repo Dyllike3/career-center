@@ -19,6 +19,7 @@ let calls: Call[];
 let serverExperiences: Experience[];
 let serverProjects: Project[];
 let nextError: { status: number; body: unknown } | null;
+let profileFails: boolean;
 
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
@@ -28,6 +29,7 @@ beforeEach(() => {
   serverExperiences = [EXP];
   serverProjects = [PROJ];
   nextError = null;
+  profileFails = false;
   vi.stubGlobal(
     "fetch",
     vi.fn(async (url: string, init?: RequestInit) => {
@@ -38,6 +40,9 @@ beforeEach(() => {
         const e = nextError;
         nextError = null;
         return json(e.status, e.body);
+      }
+      if (url === "/api/profile" && profileFails) {
+        return json(500, { error: { code: "internal_error", message: "Something went wrong." } });
       }
       if (url === "/api/profile") {
         return json(200, {
@@ -173,5 +178,59 @@ describe("Experience & Projects page", () => {
     await user.click(within(item).getByRole("button", { name: "Delete project: Career Center" }));
     await waitFor(() => expect(writes()[0]).toEqual({ url: `/api/projects/${PROJ.id}`, method: "DELETE", body: undefined }));
     await waitFor(() => expect(screen.queryByRole("listitem", { name: "Project: Career Center" })).not.toBeInTheDocument());
+  });
+
+  it("deletes an experience (review E2)", async () => {
+    const user = userEvent.setup();
+    render(<ExperiencePage />);
+    const name = "Experience: Software Engineering Intern, Example Corp";
+    const item = await screen.findByRole("listitem", { name });
+    await user.click(within(item).getByRole("button", { name: "Delete experience: Software Engineering Intern" }));
+    await waitFor(() => expect(writes()[0]).toEqual({ url: `/api/experiences/${EXP.id}`, method: "DELETE", body: undefined }));
+    await waitFor(() => expect(screen.queryByRole("listitem", { name })).not.toBeInTheDocument());
+  });
+
+  it("edits a project, including its skill links (review E2)", async () => {
+    const user = userEvent.setup();
+    render(<ExperiencePage />);
+    const item = await screen.findByRole("listitem", { name: "Project: Career Center" });
+    await user.click(within(item).getByRole("button", { name: "Edit project: Career Center" }));
+    const form = screen.getByRole("form", { name: "Edit project" });
+    expect(within(form).getByLabelText("Project name")).toHaveValue("Career Center");
+    expect(within(form).getByRole("checkbox", { name: "TypeScript" })).toBeChecked();
+    await user.click(within(form).getByRole("checkbox", { name: "TypeScript" }));
+    await user.click(within(form).getByRole("checkbox", { name: "React" }));
+    await user.click(within(form).getByRole("button", { name: "Save project" }));
+    await waitFor(() => expect(writes()).toHaveLength(1));
+    expect(writes()[0]).toEqual({
+      url: `/api/projects/${PROJ.id}`,
+      method: "PUT",
+      body: { name: "Career Center", description: "", url: "", skillNames: ["React"] },
+    });
+    expect(await screen.findByText("Skills: React")).toBeInTheDocument();
+    expect(screen.getByRole("form", { name: "Add project" })).toBeInTheDocument();
+  });
+
+  it("shows a message without field details (e.g. the 100-item limit) as an alert (review E2)", async () => {
+    const user = userEvent.setup();
+    render(<ExperiencePage />);
+    const form = await screen.findByRole("form", { name: "Add project" });
+    await user.type(within(form).getByLabelText("Project name"), "One too many");
+    nextError = {
+      status: 400,
+      body: { error: { code: "validation_failed", message: "You can store at most 100 projects. Delete one first." } },
+    };
+    await user.click(within(form).getByRole("button", { name: "Add project" }));
+    const projectsRegion = screen.getByRole("region", { name: "Projects" });
+    expect(await within(projectsRegion).findByRole("alert")).toHaveTextContent(/at most 100 projects/);
+    expect(within(form).getByLabelText("Project name")).toHaveValue("One too many");
+  });
+
+  it("says so when the profile's skills could not be loaded (review L3)", async () => {
+    profileFails = true;
+    render(<ExperiencePage />);
+    const form = await screen.findByRole("form", { name: "Add project" });
+    expect(await within(form).findByText(/could not load your skills/i)).toBeInTheDocument();
+    expect(within(form).queryByText(/add skills to your profile/i)).not.toBeInTheDocument();
   });
 });

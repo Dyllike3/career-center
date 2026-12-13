@@ -204,6 +204,7 @@ function ExperienceSection() {
 function ProjectSection() {
   const [items, setItems] = useState<Project[] | null>(null);
   const [skills, setSkills] = useState<string[]>([]);
+  const [skillsFailed, setSkillsFailed] = useState(false);
   const [form, setForm] = useState(EMPTY_PROJECT);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [fields, setFields] = useState<Record<string, string>>({});
@@ -220,6 +221,7 @@ function ProjectSection() {
       if (projects.ok) setItems(projects.data.projects);
       else setError(projects.message);
       if (profile.ok) setSkills(profile.data.skills.map((s) => s.name));
+      else setSkillsFailed(true);
     });
     return () => {
       cancelled = true;
@@ -342,7 +344,12 @@ function ProjectSection() {
             Linking a skill records where you used it; it does not change its status. Add evidence on your{" "}
             <Link href="/profile">Career Profile</Link> to mark a skill Demonstrated.
           </p>
-          {skillOptions.length === 0 && <p className={styles.muted}>Add skills to your profile to link them here.</p>}
+          {skillsFailed && (
+            <p className={styles.error}>Could not load your skills. Reload the page to link skills.</p>
+          )}
+          {!skillsFailed && skillOptions.length === 0 && (
+            <p className={styles.muted}>Add skills to your profile to link them here.</p>
+          )}
           {skillOptions.map((name) => (
             <label key={name} className={styles.check}>
               <input

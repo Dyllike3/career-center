@@ -421,6 +421,8 @@ Use fictional data only.
 - **Experiences & Projects** (#6) is built on `p3/6-experiences-projects` (not merged yet):
   `/experience`, `/api/experiences`, `/api/projects`. For Portfolio recommendations (F10),
   read projects server-side with `projectService.list(user)`; the `Project` type is unchanged.
+  `Project.skillNames` can contain names that are no longer in the profile (a skill
+  renamed or removed after linking). Match them with `normalizeSkillName` and ignore misses.
 - **Open items:**
   - Q1 (roles vs feature areas).
   - H1 (Slack `#projects` approval evidence, not claimed).

@@ -175,9 +175,16 @@ the body is ignored).
   `YYYY-MM-DD` dates, end ≥ start, empty end = current; `url` is http(s),
   ≤ 2000; `skillNames` ≤ 50, each 1–100 chars, de-duplicated
   case-insensitively. At most 100 experiences and 100 projects per user.
+  This is a soft limit: it is checked before the insert and not in the
+  database, so two simultaneous creates at 99 can reach 101 (T7 review L2,
+  accepted; enforce it in the database if that ever matters).
 - `skillNames` must name skills in the user's own profile (`400` with
   `fields.skillNames` otherwise) and are stored with the profile's spelling.
   Linking never changes a skill's status or evidence.
+- On `PUT`, links the project already has are kept even if that skill was
+  since renamed or removed from the profile; only newly added links are
+  checked. **Readers of `Project.skillNames` must tolerate names that are no
+  longer in the profile** (match with `normalizeSkillName`, ignore misses).
 - Another user's id, or a malformed id → `404`.
 
 ## Partner B endpoints [proposed — Partner B to confirm]

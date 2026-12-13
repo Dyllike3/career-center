@@ -143,4 +143,16 @@ describe("resolveSkillLinks", () => {
       error: expect.stringMatching(/Kubernetes/),
     });
   });
+
+  it("keeps links the project already had even when the skill left the profile (review L1)", () => {
+    expect(resolveSkillLinks(["typescript", "Docker"], profile, ["Docker"])).toEqual({
+      ok: true,
+      value: ["TypeScript", "Docker"],
+    });
+    // Only links that were already stored are kept; a new unknown link still fails.
+    expect(resolveSkillLinks(["Docker", "Go"], profile, ["Docker"])).toMatchObject({
+      ok: false,
+      error: expect.stringMatching(/Go/),
+    });
+  });
 });

@@ -154,4 +154,42 @@ describe("/api/experiences and /api/projects", () => {
     expect(res.status).toBe(400);
     expect((await res.json()).error.message).toMatch(/100/);
   });
+
+  it("enforces at most 100 projects per user (400) (review E1)", async () => {
+    for (let i = 0; i < 100; i++) {
+      expect((await projects.POST(req("POST", { name: `Project ${i}` }))).status).toBe(200);
+    }
+    const res = await projects.POST(req("POST", { name: "One too many" }));
+    expect(res.status).toBe(400);
+    expect((await res.json()).error.message).toMatch(/100/);
+    expect(await listProjects()).toHaveLength(100);
+  });
+
+  it("changing a project's links on update does not change the profile (review E3)", async () => {
+    await getMemoryProfileRepository().replace(aliceId, {
+      skills: [...aliceProfile.skills, { id: "22222222-2222-4222-8222-222222222222", name: "React", status: "unknown", evidence: [] }],
+    });
+    const before = await getMemoryProfileRepository().load(aliceId);
+    const created = (await (await projects.POST(req("POST", project))).json()).data;
+    const upd = await projectItem.PUT(req("PUT", { name: "Career Center", skillNames: ["react"] }), ctx(created.id));
+    expect(upd.status).toBe(200);
+    expect((await upd.json()).data.skillNames).toEqual(["React"]);
+    expect(await getMemoryProfileRepository().load(aliceId)).toEqual(before);
+  });
+
+  it("an unrelated edit keeps a link whose skill was removed from the profile; new unknown links still fail (review L1)", async () => {
+    const created = (await (await projects.POST(req("POST", project))).json()).data;
+    await getMemoryProfileRepository().replace(aliceId, { skills: [] });
+
+    const upd = await projectItem.PUT(
+      req("PUT", { name: "Career Center", description: "Now with notes.", skillNames: ["TypeScript"] }),
+      ctx(created.id),
+    );
+    expect(upd.status).toBe(200);
+    expect((await upd.json()).data).toMatchObject({ description: "Now with notes.", skillNames: ["TypeScript"] });
+
+    const bad = await projectItem.PUT(req("PUT", { name: "Career Center", skillNames: ["TypeScript", "Go"] }), ctx(created.id));
+    expect(bad.status).toBe(400);
+    expect((await bad.json()).error.fields.skillNames).toMatch(/Go/);
+  });
 });

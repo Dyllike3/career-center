@@ -35,10 +35,14 @@ async function remove<T extends { id: string }>(repo: RecordRepository<T>, user:
   return { id };
 }
 
-/** Links must name skills in the user's own profile; stored with the profile's spelling. */
-async function withResolvedLinks(user: AuthUser, input: ProjectInput): Promise<ProjectInput> {
+/**
+ * Links must name skills in the user's own profile; stored with the profile's
+ * spelling. On update, links the project already has are kept even if the
+ * skill was removed from the profile since (review L1).
+ */
+async function withResolvedLinks(user: AuthUser, input: ProjectInput, alreadyLinked: string[] = []): Promise<ProjectInput> {
   const profile = await (await getProfileService(user)).load();
-  const links = resolveSkillLinks(input.skillNames, profile);
+  const links = resolveSkillLinks(input.skillNames, profile, alreadyLinked);
   if (!links.ok) throw new HistoryRejectedError("Some fields are invalid.", { skillNames: links.error });
   return { ...input, skillNames: links.value };
 }
@@ -56,7 +60,11 @@ export const projectService = {
   list: async (user: AuthUser): Promise<Project[]> => (await getProjectRepository(user)).list(user.id),
   create: async (user: AuthUser, input: ProjectInput): Promise<Project> =>
     create(await getProjectRepository(user), user, { id: crypto.randomUUID(), ...(await withResolvedLinks(user, input)) }, "projects"),
-  update: async (user: AuthUser, id: string, input: ProjectInput): Promise<Project> =>
-    update(await getProjectRepository(user), user, { id, ...(await withResolvedLinks(user, input)) }),
+  update: async (user: AuthUser, id: string, input: ProjectInput): Promise<Project> => {
+    const repo = await getProjectRepository(user);
+    const current = (await repo.list(user.id)).find((p) => p.id === id);
+    if (!current) throw new HistoryNotFoundError("Not found.");
+    return update(repo, user, { id, ...(await withResolvedLinks(user, input, current.skillNames)) });
+  },
   remove: async (user: AuthUser, id: string) => remove(await getProjectRepository(user), user, id),
 };

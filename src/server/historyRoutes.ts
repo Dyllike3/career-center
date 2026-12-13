@@ -43,13 +43,10 @@ export function recordRoutes<In, Out>(
   return {
     GET: withUser(async (user) => ok({ [key]: await service.list(user) })),
     POST: withInput(async (user, input) => ok(await service.create(user, input))),
-    PUT: async (request: Request, ctx: Ctx) => {
-      const { id } = await ctx.params;
-      return withInput(async (user, input) => ok(await service.update(user, id, input)))(request);
-    },
-    DELETE: async (request: Request, ctx: Ctx) => {
-      const { id } = await ctx.params;
-      return withUser(async (user) => service.remove(user, id).then(ok, mapErrors))(request);
-    },
+    // ctx.params is awaited inside the wrapped handler so a failure still gets the JSON envelope (review L5).
+    PUT: (request: Request, ctx: Ctx) =>
+      withInput(async (user, input) => ok(await service.update(user, (await ctx.params).id, input)))(request),
+    DELETE: (request: Request, ctx: Ctx) =>
+      withUser(async (user) => service.remove(user, (await ctx.params).id).then(ok, mapErrors))(request),
   };
 }
