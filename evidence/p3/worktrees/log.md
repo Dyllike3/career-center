@@ -41,3 +41,14 @@ Notes:
 - Both worktrees ran `npm ci` before use. #3 was developed in its worktree in this session; #4 is reserved for a separate Claude Code session started by the user (`/implement-feature T6`).
 - p3/3 merged p3/2's review fixes (commit 026f5df); p3/4 was fast-forwarded to 9366b00 before the spec commit.
 - The PostToolUse lint hook only lints files under the main checkout (E:/career-center), so worktree edits were linted by running `npm run lint` in the worktree instead.
+
+## Partner B worktrees (added 2026-12-13)
+
+```
+git worktree add ../career-center-wt/job-center -b p3/10-job-center p3/7-partner-b-handoff   # then npm ci
+git worktree add ../career-center-wt/review-pr -b p3/17-review-pr p3/7-partner-b-handoff
+```
+
+- `p3/16-ci-cd` was developed in the main checkout (no parallel work at that time).
+- `p3/10-job-center` and `p3/17-review-pr` ran in parallel: #17's review sub-agents read #16 and #10 diffs while #10 was being fixed.
+- Branches are local only; nothing pushed.
