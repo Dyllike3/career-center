@@ -68,10 +68,8 @@ export default function InterviewPage() {
         api<{ answers: InterviewAnswer[] }>("/api/interview/answers", "GET"),
       ]);
       if (cancelled) return;
-      if (!questions.ok || !answers.ok) {
-        setError(!questions.ok ? questions.message : !answers.ok ? answers.message : null);
-        return;
-      }
+      if (!questions.ok) return setError(questions.message);
+      if (!answers.ok) return setError(answers.message);
       setPending(answers.data.answers);
       setSession(startSession(questions.data.questions));
     })();

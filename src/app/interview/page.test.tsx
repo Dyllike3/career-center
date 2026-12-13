@@ -168,6 +168,46 @@ describe("Interview page", () => {
     expect(screen.queryByRole("listitem", { name: "Proposal: Docker" })).not.toBeInTheDocument();
   });
 
+  it("shows an error, not an empty state, when the questions cannot be loaded", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => json(500, { error: { code: "internal", message: "Something went wrong. Please try again." } })),
+    );
+    render(<InterviewPage />);
+    expect(await screen.findByRole("alert")).toHaveTextContent("Something went wrong");
+    expect(screen.queryByText(/nothing to ask/i)).not.toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Current question" })).not.toBeInTheDocument();
+  });
+
+  it("keeps the question on screen when saving an answer fails", async () => {
+    const user = userEvent.setup();
+    render(<InterviewPage />);
+    const current = await screen.findByRole("region", { name: "Current question" });
+    const okFetch = globalThis.fetch;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string, init?: RequestInit) =>
+        url === "/api/interview/answers" && init?.method === "POST"
+          ? json(404, { error: { code: "not_found", message: "This question is no longer available." } })
+          : okFetch(url, init),
+      ),
+    );
+    await user.click(within(current).getByRole("button", { name: "I know a little / no example yet" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("no longer available");
+    expect(within(current).getByRole("heading", { name: DOCKER_Q.prompt })).toBeInTheDocument();
+    expect(screen.queryByRole("listitem", { name: "Proposal: Docker" })).not.toBeInTheDocument();
+  });
+
+  it("after the last question, says there are no more questions", async () => {
+    serverQuestions = [DOCKER_Q];
+    const user = userEvent.setup();
+    render(<InterviewPage />);
+    const current = await screen.findByRole("region", { name: "Current question" });
+    await user.click(within(current).getByRole("button", { name: "Skip" }));
+    expect(screen.getByText(/no more questions right now/i)).toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Current question" })).not.toBeInTheDocument();
+  });
+
   it("rejects a proposal without changing anything else", async () => {
     serverPending = [answerFrom(DOCKER_Q, "none", "")];
     const user = userEvent.setup();
