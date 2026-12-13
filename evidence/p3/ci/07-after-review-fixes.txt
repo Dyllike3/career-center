@@ -38,3 +38,10 @@ exit=0
 found 0 vulnerabilities
 
 # Note: the 3 Prettier warnings above are Partner A's pre-existing files (.github/ISSUE_TEMPLATE/feature.md, .github/pull_request_template.md, scripts/render-transcript.mjs, and scripts/mcp-handshake.mjs is clean/unlisted); this branch does not modify them, so the changed-files gate does not flag them.
+
+## after commit: format check over committed changes
+
+format-check: 15 changed file(s) against p3/7-partner-b-handoff
+Checking formatting...
+All matched files use Prettier code style!
+exit=0
