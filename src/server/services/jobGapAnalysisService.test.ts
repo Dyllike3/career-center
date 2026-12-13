@@ -47,8 +47,14 @@ describe("jobGapAnalysisService", () => {
 
   it("answers not_found for a missing job, a non-UUID id, and another user's job (AC6)", async () => {
     await getMemoryJobRepository().create(alice.id, job);
-    expect(await serviceFor(bob, profileWith("TypeScript")).analyze(JOB_ID)).toEqual({ ok: false, kind: "not_found" });
-    expect(await serviceFor(alice, profileWith()).analyze("nope")).toEqual({ ok: false, kind: "not_found" });
+    expect(await serviceFor(bob, profileWith("TypeScript")).analyze(JOB_ID)).toEqual({
+      ok: false,
+      kind: "not_found",
+    });
+    expect(await serviceFor(alice, profileWith()).analyze("nope")).toEqual({
+      ok: false,
+      kind: "not_found",
+    });
     expect(
       await serviceFor(alice, profileWith()).analyze("33333333-3333-4333-8333-333333333333"),
     ).toEqual({ ok: false, kind: "not_found" });

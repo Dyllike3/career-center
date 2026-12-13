@@ -26,17 +26,33 @@ const proof = [{ id: "e1", text: "Built Career Center in TypeScript" }];
 
 describe("analyzeJobGaps", () => {
   it("returns the job id, the generation time, and one item per requirement (AC2)", () => {
-    const result = analyzeJobGaps(job([req("r1", "TypeScript"), req("r2", "React")]), { skills: [] }, NOW);
+    const result = analyzeJobGaps(
+      job([req("r1", "TypeScript"), req("r2", "React")]),
+      { skills: [] },
+      NOW,
+    );
     expect(result.targetJobId).toBe("11111111-1111-4111-8111-111111111111");
     expect(result.generatedAt).toBe(NOW);
     expect(result.items.map((i) => i.requirementId).sort()).toEqual(["r1", "r2"]);
-    expect(result.items[0]).toMatchObject({ requirementName: expect.any(String), importance: "required" });
+    expect(result.items[0]).toMatchObject({
+      requirementName: expect.any(String),
+      importance: "required",
+    });
   });
 
   it("classifies a requirement with no profile skill as unknown, never a confirmed gap (AC3)", () => {
-    const result = analyzeJobGaps(job([req("r1", "Kubernetes"), req("r2", "Docker")]), { skills: [] }, NOW);
+    const result = analyzeJobGaps(
+      job([req("r1", "Kubernetes"), req("r2", "Docker")]),
+      { skills: [] },
+      NOW,
+    );
     expect(result.items.map((i) => i.category)).toEqual(["unknown", "unknown"]);
-    expect(result.counts).toEqual({ demonstrated: 0, "self-reported": 0, "confirmed-gap": 0, unknown: 2 });
+    expect(result.counts).toEqual({
+      demonstrated: 0,
+      "self-reported": 0,
+      "confirmed-gap": 0,
+      unknown: 2,
+    });
   });
 
   it("carries the matched skill's status and id (AC3)", () => {
@@ -71,7 +87,11 @@ describe("analyzeJobGaps", () => {
 
   it("matches names ignoring case and surrounding spaces, but not different words (AC3)", () => {
     const profile: Profile = { skills: [skill("s1", "  typescript ", "demonstrated", proof)] };
-    const result = analyzeJobGaps(job([req("r1", "TypeScript"), req("r2", "Type Script")]), profile, NOW);
+    const result = analyzeJobGaps(
+      job([req("r1", "TypeScript"), req("r2", "Type Script")]),
+      profile,
+      NOW,
+    );
     expect(result.items.map((i) => i.category)).toEqual(["unknown", "demonstrated"]);
   });
 
@@ -84,7 +104,12 @@ describe("analyzeJobGaps", () => {
       ],
     };
     const result = analyzeJobGaps(
-      job([req("r1", "TypeScript"), req("r2", "React"), req("r3", "Kubernetes"), req("r4", "Docker")]),
+      job([
+        req("r1", "TypeScript"),
+        req("r2", "React"),
+        req("r3", "Kubernetes"),
+        req("r4", "Docker"),
+      ]),
       profile,
       NOW,
     );
@@ -97,10 +122,23 @@ describe("analyzeJobGaps", () => {
 
   it("counts every category and the counts add up to the number of items (AC2)", () => {
     const profile: Profile = {
-      skills: [skill("s1", "A", "demonstrated", proof), skill("s2", "B", "self-reported", proof), skill("s3", "C", "confirmed-gap")],
+      skills: [
+        skill("s1", "A", "demonstrated", proof),
+        skill("s2", "B", "self-reported", proof),
+        skill("s3", "C", "confirmed-gap"),
+      ],
     };
-    const result = analyzeJobGaps(job([req("1", "A"), req("2", "B"), req("3", "C"), req("4", "D"), req("5", "E")]), profile, NOW);
-    expect(result.counts).toEqual({ demonstrated: 1, "self-reported": 1, "confirmed-gap": 1, unknown: 2 });
+    const result = analyzeJobGaps(
+      job([req("1", "A"), req("2", "B"), req("3", "C"), req("4", "D"), req("5", "E")]),
+      profile,
+      NOW,
+    );
+    expect(result.counts).toEqual({
+      demonstrated: 1,
+      "self-reported": 1,
+      "confirmed-gap": 1,
+      unknown: 2,
+    });
     expect(Object.values(result.counts).reduce((a, b) => a + b, 0)).toBe(result.items.length);
   });
 
@@ -137,9 +175,18 @@ describe("analyzeJobGaps", () => {
   });
 
   it("returns no items and zero counts when the job has no requirements (AC8)", () => {
-    const result = analyzeJobGaps(job([]), { skills: [skill("s1", "React", "demonstrated", proof)] }, NOW);
+    const result = analyzeJobGaps(
+      job([]),
+      { skills: [skill("s1", "React", "demonstrated", proof)] },
+      NOW,
+    );
     expect(result.items).toEqual([]);
-    expect(result.counts).toEqual({ demonstrated: 0, "self-reported": 0, "confirmed-gap": 0, unknown: 0 });
+    expect(result.counts).toEqual({
+      demonstrated: 0,
+      "self-reported": 0,
+      "confirmed-gap": 0,
+      unknown: 0,
+    });
   });
 
   it("does not change its inputs", () => {

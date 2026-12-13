@@ -16,6 +16,7 @@ import {
 } from "@/lib/gapAnalysis";
 import { STATUS_LABELS } from "@/lib/profile";
 import { newId, useProfile } from "../profile/useProfile";
+import { JobGapAnalysis } from "./JobGapAnalysis";
 import { useStoredString } from "../useStoredString";
 import shared from "../profile/page.module.css";
 import styles from "./page.module.css";
@@ -72,6 +73,8 @@ export default function GapAnalysisPage() {
           </p>
         )}
       </header>
+
+      <JobGapAnalysis />
 
       <section aria-labelledby="role-heading">
         <h2 id="role-heading">Target role</h2>

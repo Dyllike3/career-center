@@ -57,13 +57,20 @@ describe("GET /api/jobs/:id/gap-analysis", () => {
   it("returns 401 with the error envelope when signed out (AC1)", async () => {
     const res = await analyze("11111111-1111-4111-8111-111111111111");
     expect(res.status).toBe(401);
-    expect(await res.json()).toEqual({ error: { code: "unauthorized", message: expect.any(String) } });
+    expect(await res.json()).toEqual({
+      error: { code: "unauthorized", message: expect.any(String) },
+    });
   });
 
   it("classifies every saved requirement against the signed-in user's profile (AC2, AC3, AC4)", async () => {
     signInAs("alice@example.com");
     await putProfile([
-      { id: S1, name: "TypeScript", status: "demonstrated", evidence: [{ id: E1, text: "Built Career Center" }] },
+      {
+        id: S1,
+        name: "TypeScript",
+        status: "demonstrated",
+        evidence: [{ id: E1, text: "Built Career Center" }],
+      },
       { id: S2, name: "React", status: "self-reported", evidence: [] },
       { id: S3, name: "Kubernetes", status: "confirmed-gap", evidence: [] },
     ]);
@@ -78,8 +85,15 @@ describe("GET /api/jobs/:id/gap-analysis", () => {
     const { data } = await res.json();
     expect(data.targetJobId).toBe(id);
     expect(new Date(data.generatedAt).toString()).not.toBe("Invalid Date");
-    expect(data.counts).toEqual({ demonstrated: 1, "self-reported": 1, "confirmed-gap": 1, unknown: 1 });
-    const byName = Object.fromEntries(data.items.map((i: { requirementName: string }) => [i.requirementName, i]));
+    expect(data.counts).toEqual({
+      demonstrated: 1,
+      "self-reported": 1,
+      "confirmed-gap": 1,
+      unknown: 1,
+    });
+    const byName = Object.fromEntries(
+      data.items.map((i: { requirementName: string }) => [i.requirementName, i]),
+    );
     expect(byName.Docker).toMatchObject({ category: "unknown", importance: "required" });
     expect(byName.Docker.clarification).toMatch(/Docker/);
     expect(byName.React.category).toBe("self-reported");
@@ -97,7 +111,10 @@ describe("GET /api/jobs/:id/gap-analysis", () => {
 
   it("never reports a confirmed gap for an empty profile (AC3)", async () => {
     signInAs("alice@example.com");
-    const id = await createJobWithRequirements([["TypeScript", "required"], ["Go", "preferred"]]);
+    const id = await createJobWithRequirements([
+      ["TypeScript", "required"],
+      ["Go", "preferred"],
+    ]);
     const { data } = await (await analyze(id)).json();
     expect(data.items.every((i: { category: string }) => i.category === "unknown")).toBe(true);
     expect(data.counts["confirmed-gap"]).toBe(0);
@@ -108,7 +125,12 @@ describe("GET /api/jobs/:id/gap-analysis", () => {
     const id = await createJobWithRequirements([["TypeScript", "required"]]);
     signInAs("bob@example.com");
     await putProfile([
-      { id: S1, name: "TypeScript", status: "demonstrated", evidence: [{ id: E1, text: "Bob's project" }] },
+      {
+        id: S1,
+        name: "TypeScript",
+        status: "demonstrated",
+        evidence: [{ id: E1, text: "Bob's project" }],
+      },
     ]);
     expect((await analyze(id)).status).toBe(404);
     signInAs("alice@example.com");
@@ -121,9 +143,17 @@ describe("GET /api/jobs/:id/gap-analysis", () => {
     const id = await createJobWithRequirements([["TypeScript", "required"]]);
     expect((await (await analyze(id)).json()).data.counts.unknown).toBe(1);
     await putProfile([
-      { id: S1, name: "TypeScript", status: "demonstrated", evidence: [{ id: E1, text: "Built it" }] },
+      {
+        id: S1,
+        name: "TypeScript",
+        status: "demonstrated",
+        evidence: [{ id: E1, text: "Built it" }],
+      },
     ]);
-    expect((await (await analyze(id)).json()).data.counts).toMatchObject({ unknown: 0, demonstrated: 1 });
+    expect((await (await analyze(id)).json()).data.counts).toMatchObject({
+      unknown: 0,
+      demonstrated: 1,
+    });
   });
 
   it("returns 200 with no items for a job without requirements (AC8)", async () => {
