@@ -5,7 +5,7 @@ argument-hint: <branch | base...head range | PR number>
 disable-model-invocation: true
 ---
 
-# /review-pr — V2
+# /review-pr — V3
 
 Input: `$ARGUMENTS`: a branch name, a `base...head` range, or a PR number.
 
@@ -60,6 +60,11 @@ example, `npx prettier --check` on the changed files, `node scripts/scan-secrets
 reading alone missed defects that only a run shows (see `docs/review-pr-iteration.md`).
 They must not install packages, use the network, or write inside the repository.
 
+If the diff adds a page or component, tell pr-reviewer to apply its UI-state checklist
+(double activation, 401/404/500 responses, stale data, retry, keyboard focus, announcements)
+and to say which test would fail for each. Ask every reviewer to quote the exact line behind
+each finding.
+
 ## Phase 4: Consolidate
 
 0. Check the reviewers' work: confirm each returned the required first line, all
@@ -79,7 +84,8 @@ They must not install packages, use the network, or write inside the repository.
      contradicts, instead of dropping it.
 3. **Verify** every finding rated medium or high, and every finding that claims a
    file, check name, or evidence reference is missing or wrong, by opening the
-   cited file or running a quick `grep`/`git show`. Mark each as `confirmed`,
+   cited file or running a quick `grep`/`git show`. Always reopen findings that say
+   text is cut, missing, or mismatched (a V2 run produced one false positive this way). Mark each as `confirmed`,
    `not reproduced`, or `could-not-check`, with the command used. Do not drop
    findings silently; mark them.
 4. List separately the claims that **cannot be verified offline** (for example

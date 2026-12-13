@@ -83,9 +83,81 @@ Not changed: read-only constraints, no posting to GitHub, saving verbatim, two s
 Files: `.claude/skills/review-pr/SKILL.md` (now V2), `docs/review-pr-versions/v2/SKILL.md` (snapshot),
 agent definitions updated (run-what-you-can and not-verified rules). V1 snapshot is untouched.
 
+## V2 test run 2 (target: issue #10 at `bfa93b7`, pre-fix)
+
+Same method as run 1 (two sub-agents given the agent definitions plus V2 rules, blind to later commits and to
+the earlier #10 review). Outputs saved verbatim: `evidence/p3/reviews/review-pr-v2-test2-pr-reviewer.md`
+(12 findings) and `review-pr-v2-test2-security-reviewer.md` (7 findings); both approve with changes.
+
+**V2 rule "run what you can" worked.** pr-reviewer ran typecheck, lint, the full Vitest suite (23 files, 272 tests)
+and coverage on the new files; security-reviewer ran the five targeted test files (50 tests). Both listed what they
+did not run (E2E, build, scanner, real Supabase). In run 1 neither had run anything.
+
+Ground truth: the 20 findings in `evidence/p3/reviews/issue-10-clear-review.md` on `p3/10-job-center`
+(resolution table `issue-10-resolutions.md`).
+
+| Known finding | Found? |
+| --- | --- |
+| 1 Cap is read-then-insert; list loads every row | yes, both (pr 3, sec 1) |
+| 5 `rls_jobs.sql` gaps (ownership transfer) | yes (sec 4) |
+| 8 UTF-16 vs SQL length, `trim` vs `btrim` | yes (pr 12, sec SA3 note) |
+| 14 Stale shared docs | yes (pr 1) |
+| 19 `params` awaited before `withUser` | yes (pr 2) |
+| 11 Missing tests (boundaries/odd input) | partly (pr 10: boundaries only) |
+| 18 Edits to A's `proxy.ts`/`AppHeader.tsx` | partly (pr C: noted, judged minimal) |
+| 20 DELETE has no content-type check | partly (sec SA3 note, reasoned CORS) |
+| 2 Double click on Confirm delete | no |
+| 3 Editing a job deleted elsewhere | no |
+| 4 Supabase test could not tell which query an `eq` belonged to | no (pr called the mock tests adequate) |
+| 6 "RLS restricts" stated as fact | no |
+| 7 "verbatim" overstated | no |
+| 9 Upper-case UUID differs between backends | no |
+| 10 Escaped description can exceed 64 KiB | no (sec called the 64 KiB cap fine) |
+| 12 413/415 tested only on POST | no |
+| 13 No page tests for failed delete/401/edit-while-gone | no |
+| 15 Focus lost after save; no announcement | no |
+| 16 `aria-label` on `li`; merged field errors | no |
+| 17 Failed load disables the form for good | no |
+
+Recall: 5 clear + 3 partial of 20 (25 % to 40 %), much lower than run 1 (14 of 16). The misses are almost all
+**interaction states in the UI** (double submit, stale edit, failed load, focus, announcements) and **test-quality
+details** (which assertion distinguishes which query; routes tested on only one verb). Both reviewers read the page
+and tests for correctness of the happy path and the stated criteria, but did not walk error, empty, and race states.
+
+Checks on the reviewers' new findings (done by me with `git show bfa93b7:<file>`):
+
+| New finding | Result |
+| --- | --- |
+| pr 4: `maxLength` on title/company truncates silently | confirmed (`page.tsx:80,90`) |
+| pr 7: `list` ordered by `created_at` only | confirmed (`supabase.ts:69`) |
+| pr 1: `architecture.md` still says "planned"; `api-contracts.md` lacks 409 | confirmed |
+| pr 11: header comment of `supabase.ts` is cut mid-sentence | **not reproduced**: the comment is complete at `bfa93b7`. A false positive from reading a diff hunk. |
+| sec 2 / pr 5: last-write-wins PATCH | plausible, matches D4 (accepted design) |
+
+So the one clear false positive came from a cosmetic claim made without quoting the line. Run 1's new findings
+that I checked were all real.
+
+### Observations that drove V3
+
+1. **No UI-state walk.** Both missed interaction states. V3 adds a checklist to pr-reviewer for any diff that adds a
+   page or component: for each action, what happens on double activation, server 404/401/500, stale data, retry,
+   keyboard focus and screen-reader announcement; and "is each of these covered by a test that would fail?".
+2. **Weak test-quality probing.** V3 asks pr-reviewer to name, for the two or three most important tests, a one-line
+   mutation that the test would or would not catch (this is how the #10 author found a test that could not fail).
+3. **One false positive from an unquoted claim.** V3 requires each finding to quote the exact line it relies on,
+   and the consolidator to reopen any finding that says text is "cut", "missing" or "mismatched".
+4. **Severity again inconsistent** (the cap race was medium in pr, low-to-medium in sec). Run-1 rule (keep the
+   higher, show both) is unchanged.
+
+## V3
+
+Files: `.claude/skills/review-pr/SKILL.md` (now V3), `docs/review-pr-versions/v3/SKILL.md` (snapshot), `pr-reviewer.md`
+(UI-state and mutation prompts, quote-the-line rule), `security-reviewer.md` (quote-the-line rule). V1 and V2
+snapshots are untouched. V3 has **not** been run yet; it is a proposal derived from the two runs above.
+
 ## Still to do (not claimed)
 
-- Run V2 on a second diff (the #10 Job Center branch) and compare against its known 20 findings.
+- Run V3 on a third diff (for example #11, once built) and compare recall again; only then say whether V3 helped.
 - A human types `/review-pr p3/7-partner-b-handoff...p3/10-job-center` in a fresh Claude Code session
   so the skill itself is exercised; save that transcript's review and note what differs from the
   sub-agent simulation.
