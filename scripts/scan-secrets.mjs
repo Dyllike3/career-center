@@ -20,7 +20,14 @@ if (args[0] === "--staged") {
   items = names.map((path) => ({ path, text: git(["show", `:${path}`]) }));
 } else if (args[0] === "--tracked") {
   const names = git(["ls-files", "-z"]).split("\0").filter(Boolean);
-  items = names.map((path) => ({ path, text: readFileSync(path, "utf8") }));
+  // A tracked file may be deleted in the working tree, a broken symlink, or a submodule: skip it.
+  items = names.flatMap((path) => {
+    try {
+      return [{ path, text: readFileSync(path, "utf8") }];
+    } catch {
+      return [];
+    }
+  });
 } else if (args.length > 0) {
   items = args.map((path) => ({ path, text: readFileSync(path, "utf8") }));
 } else {

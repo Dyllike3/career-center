@@ -7,8 +7,9 @@ name: AI PR review
 # Safety design:
 # - Trigger is `pull_request`, never `pull_request_target`; fork PRs and bot PRs are skipped,
 #   so repository secrets are never exposed to untrusted code.
-# - The PR diff is untrusted input. The reviewer gets read-only tools and may only post
-#   one comment; it cannot edit files or run arbitrary shell commands.
+# - The PR diff is untrusted input. The reviewer gets read-only file tools (no shell) and the
+#   action's own comment mechanism; it cannot edit files or run commands.
+# - This workflow has never run. Test it on a throwaway PR before relying on it.
 on:
   pull_request:
     types: [opened, synchronize, reopened]
@@ -32,7 +33,6 @@ jobs:
     permissions:
       contents: read
       pull-requests: write
-      id-token: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -53,6 +53,11 @@ jobs:
             **A - Architecture**: established patterns reused, any new dependency approved?
             **R - Risk**: security criteria SA1-SA8 in docs/security.md, secrets, data exposure.
             State clearly that this is an AI review and does not replace the other partner's human review.
+          use_sticky_comment: true
+          # Read-only repository tools, no Bash: with an untrusted diff, shell access could be
+          # steered to read files outside the repository and post their contents. The action
+          # posts the review itself (use_sticky_comment). Untested: how much of the diff the
+          # reviewer sees without a shell must be checked on a throwaway PR (issue #17).
           claude_args: >-
             --max-turns 12
-            --allowedTools "Read,Grep,Glob,Bash(gh pr diff:*),Bash(gh pr view:*),Bash(git diff:*),Bash(git log:*),Bash(gh pr comment:*)"
+            --allowedTools "Read,Grep,Glob"

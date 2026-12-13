@@ -21,8 +21,15 @@ export const SECRET_PATTERNS = [
   },
   {
     name: "Secret-looking assignment",
-    re: /\b(?:ANTHROPIC_API_KEY|SUPABASE_SERVICE_ROLE_KEY|SERVICE_ROLE_KEY|[A-Z_]*(?:SECRET|PASSWORD|TOKEN))\s*[:=]\s*["']?[A-Za-z0-9/_+=.-]{20,}/,
+    re: /\b(?:ANTHROPIC_API_KEY|SUPABASE_SERVICE_ROLE_KEY|SERVICE_ROLE_KEY|[A-Z_]*(?:SECRET|PASSWORD|TOKEN))\s*[:=]\s*["']?(?!process\.env|\$\{)[A-Za-z0-9/_+=.-]{20,}/,
   },
+  {
+    // Case-insensitive, also matches JSON ("apiKey": "...") and lowercase variables.
+    // Requires a quoted literal of 16+ characters, so `password = process.env.X` is fine.
+    name: "Credential-like literal",
+    re: /\b[\w.-]*(?:password|passwd|secret|api[_-]?key|token)[\w.-]*["']?\s*[:=]\s*["'](?!process\.env|\$\{)[A-Za-z0-9/_+=.-]{16,}["']/i,
+  },
+  { name: "URL with embedded credentials", re: /\b[a-z][a-z0-9+.-]*:\/\/[^\s:@/]+:[^\s@/]{6,}@/i },
 ];
 
 export const ALLOW_MARKER = "secret-scan:allow";

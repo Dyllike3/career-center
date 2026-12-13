@@ -9,11 +9,20 @@ import { execFileSync } from "node:child_process";
 let base = process.env.BASE_REF || "origin/main";
 // A push that creates a branch reports an all-zero "before" sha; compare with the parent instead.
 if (/^0+$/.test(base)) base = "HEAD~1";
-const out = execFileSync(
-  "git",
-  ["diff", "--name-only", "--diff-filter=ACMR", "-z", `${base}...HEAD`],
-  { encoding: "utf8" },
-);
+const diff = (range) =>
+  execFileSync("git", ["diff", "--name-only", "--diff-filter=ACMR", "-z", range], {
+    encoding: "utf8",
+    stdio: ["ignore", "pipe", "pipe"],
+  });
+let out;
+try {
+  out = diff(`${base}...HEAD`);
+} catch {
+  // The base commit is missing (for example after a force-push to main): use the parent commit.
+  console.warn(`format-check: base ${base} is not available, comparing with HEAD~1`);
+  base = "HEAD~1";
+  out = diff(`${base}...HEAD`);
+}
 const exts = /\.(?:ts|tsx|js|jsx|mjs|cjs|json|yml|yaml|css)$/;
 const files = out
   .split("\0")

@@ -70,3 +70,27 @@ describe("scanFile / isForbiddenFile", () => {
     expect(scanFile("package-lock.json", fakes["GitHub token"]())).toEqual([]);
   });
 });
+
+describe("additional rules (independent review findings 4 and 11)", () => {
+  const rules = (text) => scanText(text).map((f) => f.rule);
+  const long = "hunter2hunter2hunter2hunter2";
+
+  it("catches lowercase and JSON credential literals", () => {
+    expect(rules(`password = "${long}"`)).toContain("Credential-like literal");
+    expect(rules(`{ "apiKey": "${long}" }`)).toContain("Credential-like literal");
+    expect(rules(`const client_secret = '${long}';`)).toContain("Credential-like literal");
+  });
+
+  it("catches credentials embedded in a URL", () => {
+    const url = "postgres://" + "user:" + "abcdefghijk@" + "db.example.com/app";
+    expect(rules(`DATABASE_URL=${url}`)).toContain("URL with embedded credentials");
+  });
+
+  it("does not flag environment lookups, placeholders, or credential-free URLs", () => {
+    expect(scanText("const SECRET = process.env.SOME_LONG_VARIABLE_NAME;")).toEqual([]);
+    expect(scanText("const password = process.env.DB_PASSWORD_FOR_THE_APP_SERVER;")).toEqual([]);
+    expect(scanText('token: "${{ secrets.GITHUB_TOKEN_FOR_THE_WORKFLOW }}"')).toEqual([]);
+    expect(scanText("password: 'short'")).toEqual([]);
+    expect(scanText("see https://example.com:3000/path and http://localhost:3000/api")).toEqual([]);
+  });
+});

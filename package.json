@@ -12,7 +12,6 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "test:coverage": "vitest run --coverage",
-    "format": "prettier --write .",
     "format:check": "prettier --check .",
     "format:check:changed": "node scripts/format-check-changed.mjs",
     "scan:secrets": "node scripts/scan-secrets.mjs --tracked"
