@@ -17,6 +17,14 @@ const CATEGORY_RANK: Record<SkillStatus, number> = {
 };
 const IMPORTANCE_RANK = { required: 0, preferred: 1 } as const;
 
+/** Named comparator keeps required-first and clarification-first ordering explicit. */
+function compareItems(a: GapAnalysisItem, b: GapAnalysisItem): number {
+  return (
+    IMPORTANCE_RANK[a.importance] - IMPORTANCE_RANK[b.importance] ||
+    CATEGORY_RANK[a.category] - CATEGORY_RANK[b.category]
+  );
+}
+
 export function analyzeJobGaps(
   job: TargetJob,
   profile: Profile,
@@ -41,10 +49,6 @@ export function analyzeJobGaps(
     };
   });
   // Array.prototype.sort is stable, so equal items keep their saved order.
-  items.sort(
-    (a, b) =>
-      IMPORTANCE_RANK[a.importance] - IMPORTANCE_RANK[b.importance] ||
-      CATEGORY_RANK[a.category] - CATEGORY_RANK[b.category],
-  );
+  items.sort(compareItems);
   return { targetJobId: job.id, items, counts, generatedAt };
 }

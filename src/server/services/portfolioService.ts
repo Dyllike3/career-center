@@ -1,10 +1,20 @@
 import { createHash } from "node:crypto";
 import { isRecord } from "@/lib/jobAnalysisResponse";
 import { isUuid } from "@/lib/profileInput";
-import type { AuthUser } from "@/lib/contracts";
+import type { AuthUser, CareerRecommendation } from "@/lib/contracts";
 import { proposePortfolio, validatePortfolioSelection } from "@/lib/portfolio";
 import { getPortfolioRepository, type PortfolioRepository } from "../db/portfolio";
 import { getJobGapAnalysisService, type JobGapAnalysisService } from "./jobGapAnalysisService";
+
+/** Content identity is isolated from orchestration; the serialized input is unchanged. */
+function proposalIdentity(jobId: string, proposal: CareerRecommendation): string {
+  const hash = createHash("sha256")
+    .update(JSON.stringify({ jobId: jobId, proposal }))
+    .digest("hex");
+  const id = `${hash.slice(0, 8)}-${hash.slice(8, 12)}-8${hash.slice(13, 16)}-a${hash.slice(17, 20)}-${hash.slice(20, 32)}`;
+  return id;
+}
+
 export function createPortfolioService(
   repo: PortfolioRepository,
   gaps: JobGapAnalysisService,
@@ -16,10 +26,7 @@ export function createPortfolioService(
     return {
       ok: true,
       value: proposePortfolio(gap.value, await repo.projects(user.id)).map((proposal) => {
-        const hash = createHash("sha256")
-          .update(JSON.stringify({ jobId: gap.value.targetJobId, proposal }))
-          .digest("hex");
-        const id = `${hash.slice(0, 8)}-${hash.slice(8, 12)}-8${hash.slice(13, 16)}-a${hash.slice(17, 20)}-${hash.slice(20, 32)}`;
+        const id = proposalIdentity(gap.value.targetJobId, proposal);
         return { ...proposal, id };
       }),
     } as const;

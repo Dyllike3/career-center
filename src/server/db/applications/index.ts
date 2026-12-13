@@ -52,6 +52,19 @@ function columns(r: ApplicationRecord) {
     updated_at: r.updatedAt,
   };
 }
+/** One row projection shared by list and atomic update responses. */
+function fromColumns(r: Record<string, unknown>) {
+  return {
+    id: r.id,
+    company: r.company,
+    role: r.role,
+    stage: r.stage,
+    updatedAt: r.updated_at,
+    ...(r.applied_on ? { appliedOn: r.applied_on } : {}),
+    ...(r.notes ? { notes: r.notes } : {}),
+    ...(r.target_job_id ? { targetJobId: r.target_job_id } : {}),
+  };
+}
 export class SupabaseApplicationRepository implements ApplicationRepository {
   constructor(
     private client: SupabaseClient,
@@ -72,16 +85,7 @@ export class SupabaseApplicationRepository implements ApplicationRepository {
     return readApplications(
       data.map((r: unknown) => {
         if (!isRecord(r)) return null;
-        return {
-          id: r.id,
-          company: r.company,
-          role: r.role,
-          stage: r.stage,
-          updatedAt: r.updated_at,
-          ...(r.applied_on ? { appliedOn: r.applied_on } : {}),
-          ...(r.notes ? { notes: r.notes } : {}),
-          ...(r.target_job_id ? { targetJobId: r.target_job_id } : {}),
-        };
+        return fromColumns(r);
       }),
     );
   }
@@ -115,18 +119,7 @@ export class SupabaseApplicationRepository implements ApplicationRepository {
     if (!data.length) return null;
     const r: unknown = data[0];
     if (!isRecord(r)) throw Error("Invalid stored application.");
-    return readApplications([
-      {
-        id: r.id,
-        company: r.company,
-        role: r.role,
-        stage: r.stage,
-        updatedAt: r.updated_at,
-        ...(r.applied_on ? { appliedOn: r.applied_on } : {}),
-        ...(r.notes ? { notes: r.notes } : {}),
-        ...(r.target_job_id ? { targetJobId: r.target_job_id } : {}),
-      },
-    ])[0];
+    return readApplications([fromColumns(r)])[0];
   }
 }
 export async function getApplicationRepository(user: AuthUser): Promise<ApplicationRepository> {

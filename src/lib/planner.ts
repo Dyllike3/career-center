@@ -74,6 +74,12 @@ export function validateItemUpdate(
     value: { itemId: raw.itemId.toLowerCase(), status: raw.status as ActionItemStatus },
   };
 }
+/** Schedule a week's deadline without coupling calendar arithmetic to allocation. */
+function weekDeadline(startDate: string, week: number): string {
+  const date = new Date(startDate);
+  date.setUTCDate(date.getUTCDate() + week * 7 + 6);
+  return date.toISOString().slice(0, 10);
+}
 export function buildPlan(
   input: PlanInput,
   recs: CareerRecommendation[],
@@ -106,14 +112,12 @@ export function buildPlan(
     while (remaining > 0) {
       const chunk = Math.min(remaining, weekly - weekUsed);
       part++;
-      const date = new Date(input.startDate);
-      date.setUTCDate(date.getUTCDate() + week * 7 + 6);
       items.push({
         id: meta.newId(),
         title: `${rec.title}${rec.estimatedHours! > chunk ? ` — part ${part}` : ""}`,
         recommendationId: rec.id,
         estimatedHours: chunk,
-        dueDate: date.toISOString().slice(0, 10),
+        dueDate: weekDeadline(input.startDate, week),
         status: "todo",
       });
       remaining -= chunk;
