@@ -1,11 +1,8 @@
-import { fail, withUser } from "@/server/http";
+import { validateProjectInput } from "@/lib/careerHistory";
+import { recordRoutes } from "@/server/historyRoutes";
+import { projectService } from "@/server/services/careerHistoryService";
 
-type Ctx = { params: Promise<{ id: string }> };
+const routes = recordRoutes("projects", projectService, validateProjectInput);
 
-// RED stub (T7): implemented in GREEN.
-export async function PUT(request: Request, _ctx: Ctx): Promise<Response> {
-  return withUser(async () => fail(500, "internal", "Not implemented."))(request);
-}
-export async function DELETE(request: Request, _ctx: Ctx): Promise<Response> {
-  return withUser(async () => fail(500, "internal", "Not implemented."))(request);
-}
+export const PUT = routes.PUT;
+export const DELETE = routes.DELETE;

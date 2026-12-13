@@ -14,7 +14,7 @@ describe("proxy route guard (memory backend)", () => {
     vi.stubEnv("CAREER_CENTER_BACKEND", "memory");
   });
 
-  it.each(["/profile", "/gap-analysis", "/resume-import", "/interview"])(
+  it.each(["/profile", "/experience", "/gap-analysis", "/resume-import", "/interview"])(
     "redirects signed-out visitors from %s to /login with a return path",
     async (path) => {
       const res = await proxy(request(path));

@@ -1,5 +1,8 @@
-import { fail, withUser } from "@/server/http";
+import { validateExperienceInput } from "@/lib/careerHistory";
+import { recordRoutes } from "@/server/historyRoutes";
+import { experienceService } from "@/server/services/careerHistoryService";
 
-// RED stub (T7): implemented in GREEN.
-export const GET = withUser(async () => fail(500, "internal", "Not implemented."));
-export const POST = withUser(async () => fail(500, "internal", "Not implemented."));
+const routes = recordRoutes("experiences", experienceService, validateExperienceInput);
+
+export const GET = routes.GET;
+export const POST = routes.POST;
