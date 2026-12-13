@@ -15,6 +15,7 @@ the TDD commits must survive).
 | 2 | [pr-2-auth-profile-db.md](pr-2-auth-profile-db.md) | `p3/2-auth-profile-db` → `p3/1-planning-contracts` |
 | 3 | [pr-3-resume-import.md](pr-3-resume-import.md) | `p3/3-resume-import` → `p3/2-auth-profile-db` |
 | 4 | [pr-4-partner-b-handoff.md](pr-4-partner-b-handoff.md) | `p3/7-partner-b-handoff` → `p3/3-resume-import` |
+| B-1 | [pr-16-ci-cd.md](pr-16-ci-cd.md) | `p3/16-ci-cd` → `p3/7-partner-b-handoff` |
 | 5 | (after `/implement-feature T6`) | `p3/4-adaptive-interview` → `p3/7-partner-b-handoff` |
 
 `Closes #n` lines use **local** issue numbers (`docs/issue-plan.md`). No GitHub
