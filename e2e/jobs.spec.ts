@@ -86,3 +86,35 @@ test("job description markup is shown as text, never executed", async ({ page },
     await page.evaluate(() => (window as unknown as { __pwned?: boolean }).__pwned),
   ).toBeUndefined();
 });
+
+test("find, select, save, reload, and remove requirements (AI proposes, user confirms)", async ({ page }, info) => {
+  await signIn(page, testEmail(info), "/jobs");
+  await page.getByLabel("Job title").fill("Platform Engineer");
+  await page
+    .getByLabel("Job description")
+    .fill("Required: TypeScript, React.\nNice to have: GraphQL.");
+  await page.getByRole("button", { name: "Add job" }).click();
+
+  const item = page.getByRole("listitem", { name: "Platform Engineer" });
+  await item.getByRole("button", { name: "Find requirements" }).click();
+  await expect(item.getByText(/not saved until you select/i)).toBeVisible();
+  await expect(item.getByRole("checkbox", { name: "TypeScript" })).not.toBeChecked();
+
+  // Nothing is saved before the user confirms.
+  await page.reload();
+  const fresh = page.getByRole("listitem", { name: "Platform Engineer" });
+  await expect(fresh.getByRole("list", { name: "Saved requirements" })).toHaveCount(0);
+
+  await fresh.getByRole("button", { name: "Find requirements" }).click();
+  await fresh.getByRole("checkbox", { name: "React" }).check();
+  await fresh.getByRole("button", { name: "Save selected requirements" }).click();
+  const saved = fresh.getByRole("list", { name: "Saved requirements" });
+  await expect(saved.getByText("React")).toBeVisible();
+
+  await page.reload();
+  const again = page.getByRole("listitem", { name: "Platform Engineer" });
+  await expect(again.getByRole("list", { name: "Saved requirements" }).getByText("React")).toBeVisible();
+
+  await again.getByRole("button", { name: "Remove React" }).click();
+  await expect(again.getByRole("list", { name: "Saved requirements" })).toHaveCount(0);
+});
