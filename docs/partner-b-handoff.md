@@ -140,7 +140,7 @@ Verified at commit `c465d7a` (`p3/3-resume-import`):
 | AI Resume Import (`/resume-import`) | [verified] with the deterministic fake LLM; real Anthropic provider **not enabled** (dependency awaiting approval) |
 | App shell + nav | [verified] |
 | Gap Analysis (`/gap-analysis`) | **Homework version**: reads the server profile, but the target role is stored in `localStorage`. The production version is B's (#12). |
-| Adaptive Interview | [planned] (A, #4) |
+| Adaptive Interview | [built] on `p3/4-adaptive-interview` (A, #4): memory backend tested; Supabase path [unverified] |
 | Everything in §6 | [planned] / [proposed] for B |
 
 ## 4. Architecture and database schema
@@ -161,7 +161,7 @@ Summary:
   - `supabase` uses Supabase Postgres and Auth via `@supabase/ssr`.
 - **Profile storage:** each user's profile is saved as a whole document with
   the `replace_profile(jsonb)` RPC, in one transaction.
-- **Migrations:** A owns `0001_profile` (built) and `0002_interview` (planned).
+- **Migrations:** A owns `0001_profile` (built) and `0002_interview` (written on `p3/4-adaptive-interview`, unapplied).
   **B owns the `0010+`, `0020+`, and `0030+` ranges.**
 - **RLS on every table:** policies use `(select auth.uid()) = user_id`, with
   one policy per operation, `to authenticated`.
@@ -416,8 +416,8 @@ Use fictional data only.
   `anthropic` provider returns `503 ai_unavailable`, and dev/test use the fake.
 - **Gap Analysis** is still the homework version (target role in
   `localStorage`). B replaces it (#12).
-- **Adaptive Interview** (#4) is not built. Spec is ready on
-  `p3/4-adaptive-interview`.
+- **Adaptive Interview** (#4) is built on `p3/4-adaptive-interview` (not merged yet).
+  It extends the shared `InterviewAnswer` type: please review that change in its PR.
 - **Experiences & Projects UI** (#6, P1) is not built. The schema exists.
 - **Open items:**
   - Q1 (roles vs feature areas).

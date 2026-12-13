@@ -20,7 +20,7 @@ from [docs/partner-b-handoff.md](docs/partner-b-handoff.md).
 | AI Resume Import (`/resume-import`) | Built and tested with a deterministic fake LLM; the real Anthropic provider awaits dependency approval |
 | Career Profile (`/profile`) | Built (homework T1, now saved on the server per user) |
 | Gap Analysis (`/gap-analysis`) | Homework T2 version; production version is Partner B's |
-| Adaptive Interview | Planned (spec: `docs/tasks/T6-adaptive-interview.md` on `p3/4-adaptive-interview`) |
+| Adaptive Interview | Built on `p3/4-adaptive-interview` (spec: `docs/tasks/T6-adaptive-interview.md`; Supabase path unverified) |
 | Job Center, Portfolio, Planner, Applications, CI/CD | Partner B (planned) |
 | Deployment | Not deployed yet (needs Supabase + Vercel accounts) |
 | Tests | 222 unit/integration/component (87 % lines) + 9 Playwright E2E, at `c465d7a` |

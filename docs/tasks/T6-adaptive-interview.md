@@ -1,6 +1,7 @@
 # T6 — Adaptive Career Interview
 
-**Status:** Not started. Issue #4, Partner A, TDD. Branch
+**Status:** Implemented on this branch by `/implement-feature T6` (2026-12-13);
+evidence in `evidence/p3/skills/T6/`. Issue #4, Partner A, TDD. Branch
 `p3/4-adaptive-interview` (worktree `../career-center-wt/adaptive-interview`).
 Intended to be implemented by the user invoking `/implement-feature T6`
 (skill V3), so the run is genuine skill-usage evidence.
@@ -47,7 +48,8 @@ scope until the Anthropic provider is enabled.
 ## Answers → proposals
 
 Each question offers four explicit choices:
-1. **I've used it**, plus free text (≤ 4000 chars). Proposes adding the text as
+1. **I've used it**, plus free text (≤ 1000 chars; decided 2026-12-13 during
+   the skill run, see below). Proposes adding the text as
    evidence and keeping or setting `self-reported`. The proposal never sets
    `demonstrated` (`InterviewAnswer.proposedStatus` excludes it). Once the
    evidence is saved, the user can mark the skill Demonstrated on the Profile
@@ -74,7 +76,10 @@ No AI ever proposes `confirmed-gap`. Only choice 3, made by the user, can.
    `ProfileService.update` (re-validated). Reject leaves the profile unchanged.
 8. Pending proposals persist across refresh (server-side, per user).
 9. User isolation: user B cannot read or decide user A's answers (route-level test).
-10. Answer text is validated (required for choice 1, ≤ 4000 chars). Invalid input → `400`.
+10. Answer text is validated (required for choice 1, ≤ 1000 chars). Invalid input → `400`.
+    *Changed from 4000 on 2026-12-13 (user decision in the skill run): accepted
+    text becomes profile evidence, whose limit is 1000 characters, so a longer
+    answer could never be accepted.*
 11. Unit tests cover selection, adaptivity, and answer→proposal mapping.
     Integration tests cover routes. One Playwright E2E covers
     profile → interview → accept → profile shows evidence.
