@@ -29,7 +29,7 @@ function matchDetail(item: ClassifiedRequirement): string {
 }
 
 export default function GapAnalysisPage() {
-  const { profile, loaded: profileLoaded } = useProfile();
+  const { profile, loaded: profileLoaded, error: profileError } = useProfile();
   const stored = useStoredString(TARGET_ROLE_STORAGE_KEY);
   const role = useMemo(() => parseTargetRole(stored.raw), [stored.raw]);
   const loaded = profileLoaded && stored.loaded;
@@ -66,6 +66,11 @@ export default function GapAnalysisPage() {
           <Link href="/profile">Career Profile</Link>. A skill missing from
           your profile is unknown, not a gap.
         </p>
+        {profileError && (
+          <p role="alert" className={shared.error}>
+            {profileError}
+          </p>
+        )}
       </header>
 
       <section aria-labelledby="role-heading">

@@ -3,21 +3,28 @@ import type { Profile } from "@/lib/profile";
 import type { ProfileRepository } from "./types";
 
 export class MemoryProfileRepository implements ProfileRepository {
+  private readonly profiles = new Map<string, Profile>();
+
   async load(userId: string): Promise<Profile> {
-    void userId;
-    throw new Error("not implemented");
+    return structuredClone(this.profiles.get(userId) ?? { skills: [] });
   }
+
   async replace(userId: string, profile: Profile): Promise<void> {
-    void userId;
-    void profile;
-    throw new Error("not implemented");
+    this.profiles.set(userId, structuredClone(profile));
   }
 }
 
+// Process-global so data survives across route handler module instances in
+// `next dev` (hot reload re-evaluates modules).
+const globalStore = globalThis as typeof globalThis & {
+  __careerCenterMemoryProfiles?: MemoryProfileRepository;
+};
+
 export function getMemoryProfileRepository(): MemoryProfileRepository {
-  throw new Error("not implemented");
+  globalStore.__careerCenterMemoryProfiles ??= new MemoryProfileRepository();
+  return globalStore.__careerCenterMemoryProfiles;
 }
 
 export function resetMemoryBackend(): void {
-  throw new Error("not implemented");
+  globalStore.__careerCenterMemoryProfiles = new MemoryProfileRepository();
 }

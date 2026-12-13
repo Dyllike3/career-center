@@ -1,8 +1,10 @@
 import { expect, test } from "@playwright/test";
+import { signIn, testEmail } from "./helpers";
 
-test("add a skill from the home page, refresh, and it is still there", async ({ page }) => {
+test("add a skill from the home page, refresh, and it is still there", async ({ page }, info) => {
+  await signIn(page, testEmail(info));
   await page.goto("/");
-  await page.getByRole("link", { name: "Career Profile" }).click();
+  await page.getByRole("link", { name: "Career Profile", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Career Profile" })).toBeVisible();
 
   await page.getByLabel("Skill name").fill("TypeScript");
@@ -23,8 +25,8 @@ test("add a skill from the home page, refresh, and it is still there", async ({ 
   await expect(reloaded.getByText("Built Career Center in TypeScript")).toBeVisible();
 });
 
-test("removing the last evidence never turns a skill into a confirmed gap", async ({ page }) => {
-  await page.goto("/profile");
+test("removing the last evidence never turns a skill into a confirmed gap", async ({ page }, info) => {
+  await signIn(page, testEmail(info));
   await page.getByLabel("Skill name").fill("Docker");
   await page.getByRole("button", { name: "Add skill" }).click();
 
