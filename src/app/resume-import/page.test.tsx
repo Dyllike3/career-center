@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import ResumeImportPage from "./page";
@@ -7,6 +7,7 @@ type Call = { url: string; body: unknown };
 
 let calls: Call[];
 let extractResponse: { status: number; body: unknown };
+let acceptSkipped: string[];
 
 const proposals = {
   skills: [
@@ -20,6 +21,7 @@ const proposals = {
 beforeEach(() => {
   calls = [];
   extractResponse = { status: 200, body: { data: proposals } };
+  acceptSkipped = [];
   vi.stubGlobal(
     "fetch",
     vi.fn(async (url: string, init?: RequestInit) => {
@@ -29,8 +31,10 @@ beforeEach(() => {
         new Response(JSON.stringify(b), { status, headers: { "content-type": "application/json" } });
       if (url.endsWith("/extract")) return json(extractResponse.status, extractResponse.body);
       if (url.endsWith("/accept")) {
-        const names = body.skills.map((s: { name: string }) => s.name);
-        return json(200, { data: { profile: { skills: [] }, added: names, skipped: [] } });
+        const names: string[] = body.skills.map((s: { name: string }) => s.name);
+        return json(200, {
+          data: { profile: { skills: [] }, added: names.filter((n) => !acceptSkipped.includes(n)), skipped: acceptSkipped },
+        });
       }
       return json(404, {});
     }),
@@ -96,5 +100,58 @@ describe("Resume Import page", () => {
     await extract("My resume");
     expect(await screen.findByRole("alert")).toHaveTextContent(/unavailable/i);
     expect(screen.getByLabelText("Resume text")).toHaveValue("My resume");
+  });
+
+  it("lets the user change a proposal's status before accepting", async () => {
+    const user = await extract();
+    await screen.findByRole("group", { name: "Proposed skill: Python" });
+    await user.click(within(row("TypeScript")).getByRole("checkbox"));
+    await user.selectOptions(within(row("Python")).getByLabelText("Status"), "unknown");
+    await user.click(screen.getByRole("button", { name: "Add selected skills to profile" }));
+    await waitFor(() => expect(calls.some((c) => c.url.endsWith("/accept"))).toBe(true));
+    expect(calls.find((c) => c.url.endsWith("/accept"))!.body).toEqual({
+      skills: [{ name: "Python", status: "unknown" }],
+    });
+  });
+
+  it("reports skills the server skipped because they already exist", async () => {
+    acceptSkipped = ["Python"];
+    const user = await extract();
+    await screen.findByRole("group", { name: "Proposed skill: Python" });
+    await user.click(screen.getByRole("button", { name: "Add selected skills to profile" }));
+    const status = await screen.findByRole("status");
+    expect(status).toHaveTextContent(/Added 1 skill/);
+    expect(status).toHaveTextContent(/Skipped \(already in your profile\): Python/);
+  });
+
+  it("explains invalid AI output (502) and keeps the text", async () => {
+    extractResponse = {
+      status: 502,
+      body: { error: { code: "ai_invalid_output", message: "The AI returned something we could not use." } },
+    };
+    await extract("My resume");
+    expect(await screen.findByRole("alert")).toHaveTextContent(/could not use/);
+    expect(screen.getByLabelText("Resume text")).toHaveValue("My resume");
+  });
+
+  it("loads a .txt file into the text box", async () => {
+    const user = userEvent.setup();
+    render(<ResumeImportPage />);
+    const content = "Alex Rivera\nBuilt a TypeScript dashboard.";
+    const file = new File([content], "resume.txt", { type: "text/plain" });
+    await user.upload(screen.getByLabelText(/Load a \.txt or \.md file/), file);
+    await waitFor(() => expect(screen.getByLabelText("Resume text")).toHaveValue(content));
+  });
+
+  it("does not truncate long text: it shows the count and refuses to send over the limit", async () => {
+    const user = userEvent.setup();
+    render(<ResumeImportPage />);
+    const long = "x".repeat(50_001);
+    fireEvent.change(screen.getByLabelText("Resume text"), { target: { value: long } });
+    expect(screen.getByLabelText("Resume text")).toHaveValue(long);
+    expect(screen.getByText(/50,001 \/ 50,000 characters/)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Extract skills" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent(/limit is 50,000/);
+    expect(calls).toHaveLength(0);
   });
 });

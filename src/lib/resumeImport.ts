@@ -5,7 +5,9 @@
  * model returns:
  * - it may never propose `confirmed-gap` (absence of evidence is not a gap);
  * - `demonstrated` needs an evidence quote that appears verbatim in the
- *   resume, otherwise the proposal is downgraded to `self-reported`;
+ *   resume (case-sensitive, at least 15 characters, mentioning the skill),
+ *   otherwise the proposal is downgraded to `self-reported`. The resume's own
+ *   wording is returned, never the model's;
  * - nothing is saved until the user selects items (validateResumeAcceptance),
  *   and existing profile skills are never overwritten (applyAcceptedSkills).
  */
@@ -19,7 +21,14 @@ import {
   type Result,
 } from "./profile";
 
-export const RESUME_LIMITS = { maxChars: 50_000, maxProposals: 100, maxQuoteChars: 300 } as const;
+export const RESUME_LIMITS = {
+  maxChars: 50_000,
+  maxProposals: 100,
+  maxRejected: 100,
+  maxQuoteChars: 300,
+  /** A quote shorter than this cannot describe concrete work. */
+  minQuoteChars: 15,
+} as const;
 
 export type ProposedStatus = "self-reported" | "demonstrated" | "unknown";
 
@@ -117,8 +126,47 @@ export function buildExtractionPrompt(resumeText: string): ExtractionPrompt {
   };
 }
 
-function normalizeSpace(text: string): string {
-  return text.replace(/\s+/g, " ").trim().toLowerCase();
+/** Collapse whitespace; map each output character to its index in `text`. */
+function collapseSpace(text: string): { value: string; map: number[] } {
+  let value = "";
+  const map: number[] = [];
+  for (let i = 0; i < text.length; i++) {
+    if (/\s/.test(text[i])) {
+      if (value === "" || value.endsWith(" ")) continue;
+      value += " ";
+    } else {
+      value += text[i];
+    }
+    map.push(i);
+  }
+  if (value.endsWith(" ")) {
+    value = value.slice(0, -1);
+    map.pop();
+  }
+  return { value, map };
+}
+
+function escapeRegExp(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+/**
+ * Find the quote in the resume word for word (case-sensitive; only whitespace
+ * may differ) and return the resume's own wording, or null. The quote must be
+ * long enough to describe something and must mention the skill.
+ */
+function findVerbatimQuote(
+  quote: string,
+  skillName: string,
+  resume: { text: string; value: string; map: number[] },
+): string | null {
+  const q = collapseSpace(quote).value;
+  if (q.length < RESUME_LIMITS.minQuoteChars || q.length > RESUME_LIMITS.maxQuoteChars) return null;
+  const mentionsSkill = new RegExp(`(^|[^A-Za-z0-9])${escapeRegExp(skillName)}(?![A-Za-z0-9])`, "i");
+  if (!mentionsSkill.test(q)) return null;
+  const at = resume.value.indexOf(q);
+  if (at < 0) return null;
+  return resume.text.slice(resume.map[at], resume.map[at + q.length - 1] + 1);
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -133,46 +181,50 @@ export function validateExtraction(
   if (!isRecord(raw) || !Array.isArray(raw.skills)) {
     return { ok: false, error: "The AI response was not in the expected format." };
   }
-  const resume = normalizeSpace(resumeText);
+  const resume = { text: resumeText, ...collapseSpace(resumeText) };
   const existing = new Set(profile.skills.map((s) => normalizeSkillName(s.name)));
   const seen = new Set<string>();
   const skills: ProposedSkill[] = [];
   const rejected: { name: string; reason: string }[] = [];
 
+  const reject = (name: string, reason: string) => {
+    if (rejected.length < RESUME_LIMITS.maxRejected) rejected.push({ name: name.slice(0, 100), reason });
+  };
+
   for (const item of raw.skills) {
     if (!isRecord(item)) {
-      rejected.push({ name: String(item), reason: "Not a valid proposal." });
+      reject(String(item), "Not a valid proposal.");
       continue;
     }
     const name = typeof item.name === "string" ? item.name.trim() : "";
     const label = name || "(unnamed)";
     if (name === "" || name.length > PROFILE_LIMITS.maxNameLength) {
-      rejected.push({ name: label.slice(0, 100), reason: "Skill name is missing or too long." });
+      reject(label, "Skill name is missing or too long.");
       continue;
     }
     if (item.suggestedStatus === "confirmed-gap") {
-      rejected.push({ name, reason: "Only you can confirm a gap; a resume can't show what you lack." });
+      reject(name, "Only you can confirm a gap; a resume can't show what you lack.");
       continue;
     }
     if (!PROPOSED_STATUSES.includes(item.suggestedStatus as ProposedStatus)) {
-      rejected.push({ name, reason: "Unrecognized status." });
+      reject(name, "Unrecognized status.");
       continue;
     }
     const key = normalizeSkillName(name);
     if (seen.has(key)) continue;
-    if (skills.length >= RESUME_LIMITS.maxProposals) break;
+    // Keep looping past the cap so later confirmed-gap items are still listed as rejected.
+    if (skills.length >= RESUME_LIMITS.maxProposals) continue;
     seen.add(key);
 
     let status = item.suggestedStatus as ProposedStatus;
-    const rawQuote = typeof item.evidenceQuote === "string" ? item.evidenceQuote.trim() : "";
-    const quoteOk =
-      rawQuote !== "" && rawQuote.length <= RESUME_LIMITS.maxQuoteChars && resume.includes(normalizeSpace(rawQuote));
-    if (status === "demonstrated" && !quoteOk) status = "self-reported";
+    const quote =
+      typeof item.evidenceQuote === "string" ? findVerbatimQuote(item.evidenceQuote, name, resume) : null;
+    if (status === "demonstrated" && !quote) status = "self-reported";
 
     skills.push({
       name,
       suggestedStatus: status,
-      ...(quoteOk ? { evidenceQuote: rawQuote } : {}),
+      ...(quote ? { evidenceQuote: quote } : {}),
       alreadyInProfile: existing.has(key),
     });
   }

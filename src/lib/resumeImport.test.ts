@@ -257,3 +257,58 @@ describe("validateResumeText", () => {
     });
   });
 });
+
+describe("validateExtraction — review hardening (#3 review findings 2, 5)", () => {
+  const demo = (name: string, evidenceQuote: string) => ({
+    skills: [{ name, suggestedStatus: "demonstrated", evidenceQuote }],
+  });
+
+  it("downgrades a quote that is too short to show concrete work", () => {
+    const r = ok(validateExtraction(demo("Example", "Example Corp"), ALEX_RIVERA_RESUME, empty));
+    expect(r.skills[0]).toMatchObject({ suggestedStatus: "self-reported" });
+    expect(r.skills[0].evidenceQuote).toBeUndefined();
+  });
+
+  it("downgrades a verbatim quote that does not mention the skill", () => {
+    const r = ok(
+      validateExtraction(demo("Kubernetes", "Wrote SQL reports for the billing team."), ALEX_RIVERA_RESUME, empty),
+    );
+    expect(r.skills[0]).toMatchObject({ name: "Kubernetes", suggestedStatus: "self-reported" });
+    expect(r.skills[0].evidenceQuote).toBeUndefined();
+  });
+
+  it("requires the exact wording (case-sensitive)", () => {
+    const r = ok(validateExtraction(demo("TypeScript", "BUILT A TYPESCRIPT DASHBOARD"), ALEX_RIVERA_RESUME, empty));
+    expect(r.skills[0].suggestedStatus).toBe("self-reported");
+  });
+
+  it("returns the resume's own wording when only whitespace differs", () => {
+    const resume = "Projects\n- Built a TypeScript\n   dashboard for support.\n";
+    const r = ok(validateExtraction(demo("TypeScript", "Built a TypeScript dashboard"), resume, empty));
+    expect(r.skills[0]).toMatchObject({ suggestedStatus: "demonstrated" });
+    expect(r.skills[0].evidenceQuote).toBe("Built a TypeScript\n   dashboard");
+  });
+
+  it("still lists confirmed-gap items that come after the proposal cap", () => {
+    const many = Array.from({ length: RESUME_LIMITS.maxProposals }, (_, i) => ({
+      name: `Skill ${i}`,
+      suggestedStatus: "self-reported",
+    }));
+    const r = ok(
+      validateExtraction(
+        { skills: [...many, { name: "Late", suggestedStatus: "self-reported" }, { name: "Gap", suggestedStatus: "confirmed-gap" }] },
+        "resume",
+        empty,
+      ),
+    );
+    expect(r.skills).toHaveLength(RESUME_LIMITS.maxProposals);
+    expect(r.rejected.map((x) => x.name)).toContain("Gap");
+  });
+
+  it("truncates rejected labels and caps the rejected list", () => {
+    const junk = Array.from({ length: RESUME_LIMITS.maxRejected + 20 }, () => "x".repeat(10_000));
+    const r = ok(validateExtraction({ skills: junk }, "resume", empty));
+    expect(r.rejected).toHaveLength(RESUME_LIMITS.maxRejected);
+    expect(r.rejected.every((x) => x.name.length <= 100)).toBe(true);
+  });
+});

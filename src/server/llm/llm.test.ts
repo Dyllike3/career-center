@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { ALEX_RIVERA_RESUME } from "@/lib/fixtures/resumes";
 import { buildExtractionPrompt, EXTRACTION_SCHEMA, validateExtraction } from "@/lib/resumeImport";
 import { getLlmClient, LlmUnavailableError, resolveLlmProvider, setLlmClientForTests } from ".";
@@ -21,10 +21,13 @@ describe("resolveLlmProvider", () => {
 });
 
 describe("fake LLM provider", () => {
-  afterEach(() => setLlmClientForTests(null));
+  afterEach(() => {
+    setLlmClientForTests(null);
+    vi.unstubAllEnvs();
+  });
 
   it("returns deterministic resume proposals that pass validation, with verbatim quotes", async () => {
-    process.env.LLM_PROVIDER = "fake";
+    vi.stubEnv("LLM_PROVIDER", "fake");
     const prompt = buildExtractionPrompt(ALEX_RIVERA_RESUME);
     const request = { task: "resume-extraction" as const, ...prompt, schema: EXTRACTION_SCHEMA, document: ALEX_RIVERA_RESUME, maxTokens: 4000 };
     const a = await getLlmClient().completeJson(request);
@@ -42,13 +45,13 @@ describe("fake LLM provider", () => {
 
 describe("anthropic provider (not enabled)", () => {
   it("fails with LlmUnavailableError instead of calling anything", async () => {
-    process.env.LLM_PROVIDER = "anthropic";
+    vi.stubEnv("LLM_PROVIDER", "anthropic");
     try {
       await expect(
         getLlmClient().completeJson({ task: "resume-extraction", system: "", user: "", schema: {}, document: "", maxTokens: 10 }),
       ).rejects.toBeInstanceOf(LlmUnavailableError);
     } finally {
-      delete process.env.LLM_PROVIDER;
+      vi.unstubAllEnvs();
     }
   });
 });

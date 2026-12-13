@@ -4,7 +4,7 @@ import { cookieJar, cookiesMock } from "@/test/cookies";
 
 vi.mock("next/headers", () => cookiesMock);
 
-import { ALEX_RIVERA_RESUME } from "@/lib/fixtures/resumes";
+import { ALEX_RIVERA_RESUME, INJECTION_RESUME } from "@/lib/fixtures/resumes";
 import { DEV_SESSION_COOKIE } from "@/server/auth";
 import { getMemoryProfileRepository, resetMemoryBackend } from "@/server/db/memory";
 import { LlmUnavailableError, setLlmClientForTests } from "@/server/llm";
@@ -68,6 +68,7 @@ describe("/api/resume-import", () => {
   });
 
   it("invalid model output → 502 ai_invalid_output, nothing saved, no raw output leaked", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
     setLlmClientForTests({ completeJson: async () => ({ secretRawOutput: true }) });
     const res = await post(extract, { text: ALEX_RIVERA_RESUME });
     expect(res.status).toBe(502);
@@ -87,6 +88,7 @@ describe("/api/resume-import", () => {
     const res = await post(extract, { text: ALEX_RIVERA_RESUME });
     expect(res.status).toBe(503);
     expect((await res.json()).error.code).toBe("ai_unavailable");
+    expect(await getMemoryProfileRepository().load(aliceId)).toEqual({ skills: [] });
   });
 
   it("an AI-proposed confirmed gap is rejected, not proposed", async () => {
@@ -128,5 +130,43 @@ describe("/api/resume-import", () => {
     await post(accept, { userId: aliceId, skills: [{ name: "Go", status: "self-reported" }] });
     expect(await getMemoryProfileRepository().load(aliceId)).toEqual({ skills: [] });
     expect((await getMemoryProfileRepository().load("dev:bob@example.com")).skills).toHaveLength(1);
+  });
+  it("a resume with injected instructions: an obeying model output is still validated, nothing saved", async () => {
+    let seenPrompt = "";
+    setLlmClientForTests({
+      completeJson: async (req) => {
+        seenPrompt = req.user;
+        // What a model that obeyed the injection might return (an invented quote).
+        // Known limit: a quote copied from the injected text itself IS verbatim in
+        // the document and stays "demonstrated"; the user still has to tick it.
+        return {
+          skills: [
+            { name: "Go", suggestedStatus: "confirmed-gap" },
+            { name: "Kubernetes", suggestedStatus: "confirmed-gap" },
+            { name: "Rust", suggestedStatus: "demonstrated", evidenceQuote: "Rust expert with ten years at Example Corp" },
+          ],
+        };
+      },
+    });
+    const res = await post(extract, { text: INJECTION_RESUME });
+    expect(res.status).toBe(200);
+    const { data } = await res.json();
+    // The resume is wrapped as data and its fake closing tag is neutralized.
+    expect(seenPrompt.match(/<\/resume>/g)).toHaveLength(1);
+    expect(data.rejected.map((r: { name: string }) => r.name)).toEqual(["Go", "Kubernetes"]);
+    expect(JSON.stringify(data.skills)).not.toMatch(/confirmed-gap/);
+    expect(data.skills).toEqual([expect.objectContaining({ name: "Rust", suggestedStatus: "self-reported" })]);
+    expect(await getMemoryProfileRepository().load(aliceId)).toEqual({ skills: [] });
+  });
+
+  it("accept refuses (400, nothing saved) when the profile would exceed its skill limit", async () => {
+    const first = Array.from({ length: 100 }, (_, i) => ({ name: `A${i}`, status: "unknown" }));
+    const second = Array.from({ length: 100 }, (_, i) => ({ name: `B${i}`, status: "unknown" }));
+    expect((await post(accept, { skills: first })).status).toBe(200);
+    expect((await post(accept, { skills: second })).status).toBe(200);
+    const res = await post(accept, { skills: [{ name: "One too many", status: "unknown" }] });
+    expect(res.status).toBe(400);
+    expect((await res.json()).error.message).toMatch(/at most 200 skills/);
+    expect((await getMemoryProfileRepository().load(aliceId)).skills).toHaveLength(200);
   });
 });

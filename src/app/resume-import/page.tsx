@@ -1,10 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type FormEvent } from "react";
+import { useState, type ChangeEvent, type FormEvent } from "react";
 import { STATUS_LABELS } from "@/lib/profile";
-import type { AcceptedSkill, ProposedStatus, ResumeExtraction } from "@/lib/resumeImport";
+import { RESUME_LIMITS, type AcceptedSkill, type ProposedStatus, type ResumeExtraction } from "@/lib/resumeImport";
 import styles from "./page.module.css";
+
+const MAX_CHARS = RESUME_LIMITS.maxChars;
 
 /** Statuses a resume may support. "Confirmed gap" is deliberately absent. */
 const STATUS_OPTIONS: ProposedStatus[] = ["demonstrated", "self-reported", "unknown"];
@@ -43,12 +45,33 @@ export default function ResumeImportPage() {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
+  const tooLong = text.length > MAX_CHARS;
+
+  async function onFile(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    setError(null);
+    if (!/\.(txt|md)$/i.test(file.name)) {
+      setError("Only .txt and .md files can be loaded. For PDF or Word, copy and paste the text.");
+      return;
+    }
+    try {
+      setText(await file.text());
+    } catch {
+      setError("Could not read that file. Please paste the text instead.");
+    }
+  }
+
   async function onExtract(event: FormEvent) {
     event.preventDefault();
     setError(null);
     setNotice(null);
     if (text.trim() === "") {
       setError("Paste your resume text first.");
+      return;
+    }
+    if (tooLong) {
+      setError(`Resume text is ${text.length.toLocaleString("en-US")} characters; the limit is ${MAX_CHARS.toLocaleString("en-US")}. Shorten it and try again.`);
       return;
     }
     setBusy(true);
@@ -125,8 +148,19 @@ export default function ResumeImportPage() {
       </header>
 
       <form onSubmit={onExtract} className={styles.form}>
+        <label htmlFor="resume-file">Load a .txt or .md file (optional)</label>
+        <input id="resume-file" type="file" accept=".txt,.md,text/plain,text/markdown" onChange={onFile} />
         <label htmlFor="resume-text">Resume text</label>
-        <textarea id="resume-text" rows={12} value={text} onChange={(e) => setText(e.target.value)} maxLength={50_000} />
+        <textarea
+          id="resume-text"
+          rows={12}
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          aria-describedby="resume-count"
+        />
+        <p id="resume-count" className={tooLong ? styles.error : styles.muted}>
+          {text.length.toLocaleString("en-US")} / {MAX_CHARS.toLocaleString("en-US")} characters
+        </p>
         <button type="submit" disabled={busy}>
           Extract skills
         </button>
