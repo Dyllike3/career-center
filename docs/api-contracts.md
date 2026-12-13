@@ -1,0 +1,143 @@
+# API Contracts
+
+TypeScript source of truth: [`src/lib/contracts.ts`](../src/lib/contracts.ts).
+All endpoints are Next.js route handlers under `src/app/api/`. All bodies are
+JSON (`Content-Type: application/json`).
+
+## Envelope
+
+Success:
+
+```json
+{ "data": { "...": "..." } }
+```
+
+Error:
+
+```json
+{
+  "error": {
+    "code": "validation_failed",
+    "message": "Some fields are invalid.",
+    "fields": { "skills.0.name": "Skill name is required." }
+  }
+}
+```
+
+| HTTP | `code` | When |
+| --- | --- | --- |
+| 400 | `validation_failed` | Body is not valid JSON or fails a validator. `fields` lists problems. |
+| 401 | `unauthorized` | No signed-in user (missing/expired/forged session). |
+| 403 | `forbidden` | Reserved; isolation normally shows up as `404` (we do not reveal other users' ids). |
+| 404 | `not_found` | Resource does not exist **for this user**. |
+| 409 | `conflict` | Duplicate (e.g. skill name already in the profile). |
+| 413 | `payload_too_large` | Body over the endpoint's limit (resume text > 50 000 chars). |
+| 502 | `ai_invalid_output` | The LLM answered but its output failed validation. Nothing was saved. |
+| 503 | `ai_unavailable` | The LLM call failed or is not configured. Nothing was saved. |
+| 500 | `internal` | Unexpected error. Message is generic; details go to server logs only. |
+
+Rules for every handler:
+
+1. Resolve the user with `getCurrentUser()` first; never read a user id from
+   the body, query, or headers.
+2. Validate input with a pure validator from `src/lib/`.
+3. Never echo stack traces, SQL errors, or raw LLM output in `message`.
+
+## Partner A endpoints [built]
+
+### `GET /api/me`
+
+→ `200 { data: AuthUser }` · `401`
+
+### `GET /api/profile`
+
+→ `200 { data: Profile }` (empty profile `{ skills: [] }` for a new user) · `401`
+
+### `PUT /api/profile`
+
+Replace the signed-in user's whole profile (skills + evidence).
+
+Body: `{ "profile": Profile }`
+
+Validation (`validateProfileInput`): skill ids/evidence ids are UUIDs; names
+1–100 chars, unique case-insensitively; status one of the four; `demonstrated`
+needs ≥ 1 evidence; evidence text 1–1000 chars; optional `url` must be
+`http(s)://`, ≤ 2000 chars; ≤ 200 skills, ≤ 50 evidence per skill.
+
+→ `200 { data: Profile }` · `400` · `401`
+
+### `POST /api/resume-import/extract`
+
+Body: `{ "text": string }` (1–50 000 chars of resume text pasted or read from a
+`.txt`/`.md` file in the browser).
+
+→ `200 { data: ResumeExtraction }` · `400` · `401` · `413` · `502` · `503`
+
+```ts
+interface ResumeExtraction {
+  skills: ProposedSkill[];
+  /** Items the model returned that failed validation, with the reason. */
+  rejected: { name: string; reason: string }[];
+}
+interface ProposedSkill {
+  name: string;
+  suggestedStatus: "self-reported" | "demonstrated" | "unknown";
+  /** Verbatim quote from the resume; required for "demonstrated". */
+  evidenceQuote?: string;
+  alreadyInProfile: boolean;
+}
+```
+
+Nothing is saved by this endpoint.
+
+### `POST /api/resume-import/accept`
+
+Body: `{ "skills": AcceptedSkill[] }` — only the items the user ticked and
+possibly edited:
+
+```ts
+interface AcceptedSkill {
+  name: string;
+  status: "self-reported" | "demonstrated" | "unknown";
+  evidenceText?: string; // required when status is "demonstrated"
+}
+```
+
+`confirmed-gap` is rejected here: a gap can only be confirmed on the Profile
+page by the user. Skills already in the profile are **not** overwritten; they
+are reported in `skipped`.
+
+→ `200 { data: { profile: Profile; added: string[]; skipped: string[] } }` · `400` · `401`
+
+## Partner A endpoints [planned — T6 Adaptive Interview]
+
+| Method | Path | Body → Data |
+| --- | --- | --- |
+| `POST` | `/api/interview/questions` | `{ targetJobId?: string }` → `{ questions: InterviewQuestion[] }` |
+| `POST` | `/api/interview/answers` | `{ questionId, answer }` → `InterviewAnswer` (proposal, `decision: "pending"`) |
+| `POST` | `/api/interview/answers/:id/decision` | `{ decision: "accepted" \| "rejected" }` → `{ profile: Profile }` |
+
+## Partner B endpoints [proposed — Partner B to confirm]
+
+| Method | Path | Data |
+| --- | --- | --- |
+| `GET/POST` | `/api/jobs` | `TargetJob[]` / create `TargetJob` |
+| `GET/PATCH/DELETE` | `/api/jobs/:id` | `TargetJob` |
+| `POST` | `/api/jobs/:id/extract-requirements` | `{ requirements: JobRequirement[] }` proposal (not saved until confirmed) |
+| `GET` | `/api/jobs/:id/gap-analysis` | `GapAnalysisResult` (computed on demand) |
+| `GET/POST` | `/api/recommendations` | `CareerRecommendation[]` |
+| `GET/POST` | `/api/plans`, `/api/plans/:id/items` | `ActionPlan`, `ActionItem` |
+| `GET/POST/PATCH` | `/api/applications` | `ApplicationRecord` |
+
+Partner B features read the profile server-side through
+`getProfileService(user).load()` rather than calling `/api/profile`.
+
+## Server helpers available to both partners [built]
+
+| Helper | Module | Purpose |
+| --- | --- | --- |
+| `getCurrentUser()` | `src/server/auth` | Signed-in user or `null`. |
+| `ok(data)`, `fail(status, code, message, fields?)` | `src/server/http` | Build envelope responses. |
+| `readJson(request, maxBytes)` | `src/server/http` | Parse a JSON body with a size limit → `Result`. |
+| `withUser(handler)` | `src/server/http` | Wraps a handler: 401 if no user, 500 envelope on unexpected errors. |
+| `getLlmClient()` | `src/server/llm` | `LlmClient` for the configured provider. |
