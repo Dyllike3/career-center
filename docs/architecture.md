@@ -113,10 +113,10 @@ A production deployment without Supabase configuration fails closed.
 | AI Resume Import | A | `/resume-import` | built with fake LLM (anthropic provider not enabled) |
 | Adaptive Career Interview | A | `/interview` | planned (T6; spec on `p3/4-adaptive-interview`) |
 | Job Center + JD requirement extraction | B | `/jobs` | built with fake LLM (#10, #11; Supabase path unverified; anthropic provider not enabled) |
-| Production Gap Analysis | B | `/gap-analysis` | homework version (localStorage target role) |
-| Portfolio recommendations | B | `/portfolio` | planned |
-| Career Planner | B | `/planner` | planned |
-| Application Tracker | B | `/applications` | planned |
+| Production Gap Analysis | B | `/gap-analysis` | built: saved-job server analysis plus preserved manual quick check |
+| Portfolio recommendations | B | `/portfolio` | built locally; Supabase live verification pending |
+| Career Planner | B | `/planner` | built locally; Supabase live verification pending |
+| Application Tracker | B | `/applications` | built locally; Supabase live verification pending |
 
 ## Key decisions
 

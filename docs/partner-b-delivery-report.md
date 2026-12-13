@@ -8,10 +8,10 @@ Claude Code implemented the earlier Partner B work and the unfinished #12 implem
 
 | Local issue | Final feature head | Genuine RED → GREEN → REFACTOR | Delivered behavior |
 | --- | --- | --- | --- |
-| #12 Gap Analysis | `0f70272` | `3e0977d` → `2970e49` → `ea2d62f`; final boundary fix `0f70272` | Read-only per-job classification against current session profile; Unknown is never inferred gap; counts, clarification and accessible groups; original manual check preserved; sequenced requests and defensive payload readers. |
-| #13 Portfolio | `831fdee` | `0e817de` → `e0942e1` → `831fdee` | Grounded deterministic proposals; prefer improving relevant existing projects for confirmed gaps; clarify uncertain skills; explicit unchecked subset confirmation; content fingerprints reject stale selections; persistence. |
-| #14 Planner | `abf1e93` | `cfcc354` → `f20afa5` → `abf1e93` | Budgeted plans preserve full effort, split work across weeks and reject excess capacity; due dates, fractional estimates and persistent progress; atomic creation RPC and status-only updates. |
-| #15 Tracker | `dc4dd50` | `c3a0936` → `cea7d44` → `dc4dd50` | Add/edit applications, stages, explicit dates, notes and owned job links; filter by stage; partial atomic updates preserve concurrent disjoint edits; load/error/cancel states. |
+| #12 Gap Analysis | `44ac106` | `3e0977d` → `2970e49` → `ea2d62f`; final boundary fix `44ac106` | Read-only per-job classification against current session profile; Unknown is never inferred gap; counts, clarification and accessible groups; original manual check preserved; sequenced requests and defensive payload readers. |
+| #13 Portfolio | `5b33641` | `0e817de` → `e0942e1` → `5b33641` | Grounded deterministic proposals; prefer improving relevant existing projects for confirmed gaps; clarify uncertain skills; explicit unchecked subset confirmation; content fingerprints reject stale selections; persistence. |
+| #14 Planner | `7e53dff` | `cfcc354` → `f20afa5` → `7e53dff` | Budgeted plans preserve full effort, split work across weeks and reject excess capacity; due dates, fractional estimates and persistent progress; atomic creation RPC and status-only updates. |
+| #15 Tracker | `d5f0086` | `c3a0936` → `cea7d44` → `d5f0086` | Add/edit applications, stages, explicit dates, notes and owned job links; filter by stage; partial atomic updates preserve concurrent disjoint edits; load/error/cancel states. |
 
 New criteria are in `docs/issues/issue-13-portfolio.md`, `issue-14-planner.md`, `issue-15-applications.md`; #12 criteria are in `docs/issue-plan.md`. Drafts are `docs/prs/pr-12-gap-analysis.md` through `pr-15-applications.md`. They are local documents, not remote PRs. Shared TypeScript/API/database contracts were not changed by the takeover. No new dependency was added for the features; integration preserves the already-existing #16 branch's locked Prettier dependency.
 
@@ -25,10 +25,10 @@ Verified from Git ancestry, not branch names. `p3/16-ci-cd`, `p3/10-job-center` 
 | `p3/17-review-pr` | `p3/7-partner-b-handoff` | `4b2aa29` |
 | `p3/10-job-center` | `p3/7-partner-b-handoff` | `58195b7` |
 | `p3/11-jd-extraction` | `p3/10-job-center` | `9ba0202` |
-| `p3/12-gap-analysis` | `p3/11-jd-extraction` | `0f70272` |
-| `p3/13-portfolio` | `p3/12-gap-analysis` | `831fdee` |
-| `p3/14-planner` | `p3/13-portfolio` | `abf1e93` |
-| `p3/15-applications` | `p3/14-planner` | `dc4dd50` |
+| `p3/12-gap-analysis` | `p3/11-jd-extraction` | `44ac106` |
+| `p3/13-portfolio` | `p3/12-gap-analysis` | `5b33641` |
+| `p3/14-planner` | `p3/13-portfolio` | `7e53dff` |
+| `p3/15-applications` | `p3/14-planner` | `d5f0086` |
 | `p3/b-delivery-audit` | `p3/15-applications` | Includes explicit merges of #16 (`1eebee6`) and #17 (`a938eeb`), formatting and this audit |
 
 Partner A's prerequisite stack remains handoff→resume-import→auth/profile→planning→main; review those prerequisite PRs before merging B features. Preserve merge commits and RED/GREEN/REFACTOR history; do not squash or rewrite. Retarget dependent PRs as prerequisites merge. Do not open the feature branches directly against old main and describe their diffs as isolated.
@@ -39,22 +39,22 @@ The integration branch is a locally tested combination. Original feature heads s
 
 The #16 merge conflicted only in `docs/prs/README.md`: one side added #11 and the other #16. Both entries were retained. #17 merged without conflicts. Existing CI's changed-file formatting check initially failed 43 files; formatting was applied on the integration branch only, including earlier B-touched files. No behavioral refactor or shared-contract modification was made in this formatting step. Functional source changes remain on the issue branches. Original worktrees are clean.
 
-`evidence/p3/delivery-audit/branch-graph.txt`, `branch-heads.txt`, `ancestry-verification.txt`, and `worktrees.txt` preserve the graph. The graph snapshot precedes the final documentation commit by design.
+`evidence/p3/delivery-audit/branch-graph.txt`, `branch-heads-final.txt`, `ancestry-verification-final.txt`, and `worktrees-final.txt` preserve the graph. The graph snapshot precedes the final documentation commit by design.
 
 | Combined check | Locally observed result | Genuine evidence |
 | --- | --- | --- |
-| Typecheck | Pass | `03-typecheck.txt` |
-| ESLint with `--max-warnings 0` | Pass | `04-lint.txt` |
-| Unit/integration/component/CI-script tests | **508 passed,46 files** | `05-coverage.txt` |
-| Coverage gate | **92.31% lines**,90.81% statements,85.94% branches; all≥70% | `05-coverage.txt`, `coverage-summary.json` |
-| Production build | Pass; compile/build only, no deployed runtime | `06-build.txt` |
+| Typecheck | Pass | `13-final-typecheck.txt` |
+| ESLint with `--max-warnings 0` | Pass | `14-final-lint.txt` |
+| Unit/integration/component/CI-script tests | **508 passed,46 files** | `15-final-coverage.txt` |
+| Coverage gate | **92.32% lines**,90.83% statements,86.06% branches; all≥70% | `15-final-coverage.txt`, `coverage-summary-final.json` |
+| Production build | Pass; compile/build only, no deployed runtime | `16-final-build.txt` |
 | Registry dependency audit |0 vulnerabilities at execution | `07-audit.txt` |
 | Repository secret scan |422 tracked files clean before final audit docs | `08-secrets.txt` |
 | Hook self-tests |20/20 expected cases | `09-hooks.txt` (intentional negative cases print expected errors) |
-| Changed-file formatting | Pass,99 code/config files against handoff | `10-format-final.txt` |
-| Playwright, default parallel workers | **19/19 passed** | `11-e2e-parallel.txt` |
+| Changed-file formatting | Pass,101 code/config files against handoff | `17-final-format.txt` |
+| Playwright, default parallel workers | **19/19 passed** | `18-final-e2e-parallel.txt` |
 
-Evidence filenames in this table are under `evidence/p3/delivery-audit/`. Per-feature aggregate line coverage in the combined run: #12 **100%**, #13 **95.42%**, #14 **93.65%**, #15 **92.20%**; exact file sets/denominators are in `new-code-coverage.json` (includes guarded pages for #13–#15, excludes unchanged manual page from #12).
+Evidence filenames in this table are under `evidence/p3/delivery-audit/`. Per-feature aggregate line coverage in the combined run: #12 **100.0%**, #13 **95.48%**, #14 **93.68%**, #15 **92.23%**; exact file sets/denominators are in `new-code-coverage-final.json` (includes guarded pages for #13–#15, excludes unchanged manual page from #12).
 
 Before CI integration: #12 final429 tests /16 serial E2E; #13 445/17; #14 459/18; #15 475/19. Counts differ because the combined branch also runs 33 CI script tests. The first #12 parallel run failed four existing sign-in flows. Other intermediate failures are retained, including planner conversion/locator failures and the portfolio prerender fix. Final passing outputs do not erase those observations. One combined parallel pass does not prove the historical flakiness is permanently resolved.
 
@@ -85,7 +85,7 @@ No numeric score is claimed: grading, missing original handout details and human
 | --- | ---: | --- |
 | Application Quality A1.1–A1.5 |40 | B's jobs/extraction/gap/portfolio/planner/tracker are implemented and combined-tested; auth/Next/Supabase architecture exists. Public deployment, live DB/auth/isolation and portfolio visual sign-off remain open. A's interview/project UI are separate pending work. Roles-vs-feature-areas professor clarification remains open. |
 | Claude Code Mastery C2.1–C2.16 |55 | Existing modular CLAUDE.md/history/hooks/MCP/skill versions and genuine Claude evidence preserved. #17 definitions, V1–V3 iterations and sub-agent simulations exist. Codex used separate reviewers and worktrees, but this does not demonstrate Claude skill usage, fresh-session auto-memory recall, actual `/review-pr` invocation/agent registration or both partners' skill use. Local writer/reviewer drafts exist; remote C.L.E.A.R. comments, human sign-off and author disclosures still required. Worktree existence alone does not prove parallel human development. |
-| Testing/TDD T3.1–T3.6 |30 | Multiple genuine RED/GREEN/REFACTOR histories preserved;508 meaningful tests;19 E2E;92.31% lines and≥70% enforced gate. Live Supabase/RLS and historical flake resolution remain unverified. |
+| Testing/TDD T3.1–T3.6 |30 | Multiple genuine RED/GREEN/REFACTOR histories preserved;508 meaningful tests;19 E2E;92.32% lines and≥70% enforced gate. Live Supabase/RLS and historical flake resolution remain unverified. |
 | CI/CD/Production S4 and pipeline |35 | Existing #16 workflows integrated locally: lint/format/typecheck/test/coverage/E2E/build/audit/secrets; CodeQL/dependency review/gitleaks and AI-review/deployment workflows written. Local scanner/hooks/reviewer security checks executed. Actions, gitleaks, CodeQL, required-check settings and dependency-review have not run remotely; AI review disabled; Vercel preview/prod and deployment smoke unverified. |
 | Pair Process P5.1–P5.7 |25 | Branch-per-issue, local ACs/drafts and separate AI reviews exist. GitHub Issues/PRs not created. Authentic human cross-reviews, C.L.E.A.R. comments, two completed sprint plans/retrospectives,≥3 standups/sprint/partner and balanced human contribution evidence remain human work. No entries fabricated. |
 | Documentation/Demo D6.1–D6.6 |15 | Architecture diagram, setup, local specs, PR drafts and this delivery report exist. Final deployed README, paired published blog,5–10 minute demo, separate 500-word reflections and showcase submission remain open. |
@@ -100,3 +100,11 @@ No numeric score is claimed: grading, missing original handout details and human
 5. Complete Vercel preview/production setup and deployed two-user isolation/smoke tests. Supply course approval/deadline/roles clarification and authentic pair-process/demo/reflection evidence.
 
 No push, remote PR/Issue, merge to main, GitHub settings change, paid enablement or credential disclosure occurred in this takeover.
+
+## Final structural refactor addendum
+
+To distinguish bug fixes from pure TDD refactoring, each issue received a separate behavior-preserving extraction: #12 comparator `44ac106`; #13 content identity `5b33641`; #14 UTC deadline `7e53dff`; #15 row projection `d5f0086`. Existing targeted tests pass for each. Changes were merged forward without rewriting history, then integrated in `ad11245`. Formatting overlaps in planner and portfolio-service files were resolved using the final feature implementations plus the existing formatter. Independent review in `refactor-clear-addendum.md` verified the expressions/conditions were preserved. Full final checks13–18 pass:508tests,92.32% lines,19parallelE2E,typecheck,strictlint,format,build.
+
+Final E2E output also contains Next dev-server aborted-connection `ECONNRESET`/uncaughtException logging while all assertions passed. Its root cause is not established; retain this as an unresolved dev-server reliability risk, alongside the earlier flaky sign-in observations. Neither has been hidden or called fixed.
+
+Before CI integration, feature checkouts lacked the sibling branch's `.githooks` scanner files. Commits used an equivalent pre-commit wrapper invoking the existing #16 scanner from its checkout; scanning was executed, not disabled. The integrated branch uses the real `.githooks/pre-commit`. Claude Code tool hooks are not automatically emitted by Codex; the recorded20-case hook self-test is a manual test, not claimed live Claude skill/tool usage.

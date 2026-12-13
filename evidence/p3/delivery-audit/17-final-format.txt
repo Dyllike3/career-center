@@ -1,0 +1,7 @@
+
+> career-center@0.1.0 format:check:changed
+> node scripts/format-check-changed.mjs
+
+format-check: 101 changed file(s) against p3/7-partner-b-handoff
+Checking formatting...
+All matched files use Prettier code style!

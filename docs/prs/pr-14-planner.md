@@ -8,3 +8,5 @@ Criteria: `docs/issues/issue-14-planner.md`. RED `cfcc354`; GREEN `f20afa5`; REF
 Separate Codex review: `evidence/p3/reviews/issue-14-initial.md`, `issue-14-final.md`. Resolutions: extend due-date horizon, preserve fractional estimates, reject missing/null RPC items, replace row locking with advisory locking compatible with narrowed privileges, explicitly revoke default table UPDATE then grant UPDATE(status), add component/repository/SQL tests. SQL scripts written but not executed; concurrency and live database behavior unverified.
 
 Security SA1/2/3/6/7 locally covered; SA4/5 noAI; SA8 no added packages. Estimated100% AI-assisted new code by OpenAI Codex; Claude Code implemented earlier stack before reported usage limit. Separate Codex reviewer used; not Claude Code skill usage. No human review claimed; Partner A C.L.E.A.R. review required. Live Supabase/auth/RLS, AI, GitHubActions and Vercel remain unverified.
+
+Pure behavior-preserving refactor commit: `7e53dff`. Review-fix commits above are distinguished from this structural extraction; targeted tests remain green. Final combined evidence is in the delivery report.

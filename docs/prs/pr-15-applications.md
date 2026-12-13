@@ -8,3 +8,5 @@ Criteria `docs/issues/issue-15-applications.md`. RED `c3a0936`; GREEN `cea7d44`;
 Independent Codex review and resolutions: `evidence/p3/reviews/issue-15-final.md`, `issue-15-resolutions.md`. Fixed lost updates, retry/save overlap,false-empty state; added concurrency/retry tests. SA1/2/3/6/7 locally covered; SA4/5 no AI; SA8 no packages added. Partner A human C.L.E.A.R. review remains required.
 
 Estimated100% AI-assisted new code by OpenAI Codex; earlier stack implemented with Claude Code before reported usage limit. Separate Codex reviewer; no Claude Code skill usage or human review claimed. Live Supabase/auth/RLS,realAI,Actions,Vercel unverified.
+
+Pure behavior-preserving refactor commit: `d5f0086`. Review-fix commits above are distinguished from this structural extraction; targeted tests remain green. Final combined evidence is in the delivery report.

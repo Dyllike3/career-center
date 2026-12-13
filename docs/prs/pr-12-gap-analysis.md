@@ -13,3 +13,5 @@ Security: SA1 session only; SA2 two-user isolation; SA3 UUID validation and defe
 Independent review: `evidence/p3/reviews/issue-12-codex-review.md`; all concrete findings addressed. Human C.L.E.A.R. review by Partner A remains required before merge.
 
 AI disclosure: estimated 100% AI-assisted code in this slice. Earlier implementation by Claude Code (user reports Sonnet 5.5); OpenAI Codex took over after the reported usage limit. Codex recovered, validated and revised the code; separate Codex reviewer context used. Codex execution does not constitute Claude Code skill usage. No human review claimed. Live Supabase/auth/RLS, live AI, GitHub Actions and Vercel deployment unverified.
+
+Pure behavior-preserving refactor commit: `44ac106`. Review-fix commits above are distinguished from this structural extraction; targeted tests remain green. Final combined evidence is in the delivery report.

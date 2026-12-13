@@ -24,7 +24,7 @@ from [docs/partner-b-handoff.md](docs/partner-b-handoff.md).
 | Job Center, Portfolio, Planner, Applications | Built with memory and mocked Supabase backends; live database verification pending |
 | CI/CD | Local combined gates pass; GitHub Actions and deployments unverified |
 | Deployment | Not deployed yet (needs Supabase + Vercel accounts) |
-| Tests | 508 combined tests,92.31% line coverage,19 parallel Playwright E2E on local integration branch |
+| Tests | 508 combined tests,92.32% line coverage,19 parallel Playwright E2E on local integration branch |
 
 Architecture (with Mermaid diagram): [docs/architecture.md](docs/architecture.md).
 Security model: [docs/security.md](docs/security.md). Evidence index:

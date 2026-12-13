@@ -48,7 +48,7 @@ human, or merged.
 | T3.2 Failing tests committed first | ✅ | `69bb0ef`, `1fb251f`, with failing output in `01-red.txt`. |
 | T3.3 Unit + integration | ✅ | Pure validators, services, route handlers with real `Request`s, proxy tests. |
 | T3.4 Playwright E2E | ✅ local | 19 combined E2E pass with default parallel workers; historical flakiness remains a risk. |
-| T3.5 ≥ 70 % coverage | ✅ | 92.31% combined lines;#16 gate enforced locally,≥70% all metrics. Remote Actions unverified. |
+| T3.5 ≥ 70 % coverage | ✅ | 92.32% combined lines;#16 gate enforced locally,≥70% all metrics. Remote Actions unverified. |
 | T3.6 Meaningful edge cases | ✅ | Isolation, prompt injection, confirmed-gap refusal, size limits, failed-save recovery. |
 
 ## 4. CI/CD and Production (35): mostly B (#16)
@@ -113,4 +113,4 @@ Issue #15 locally verified:475 tests,92.21% lines,19 serial E2E. See `docs/prs/p
 
 ## Latest combined local validation
 
-`p3/b-delivery-audit` combines all B branches without modifying main.508 tests,92.31%lines,19 parallel E2E,strictlint,typecheck,format,build,audit0,secret scan/hooks pass. Original feature heads do not contain sibling CI or integration formatting. See delivery report for conflicts,scope,all200rubric points and remaining human/remote work. Earlier per-feature snapshots below/above remain historical evidence.
+`p3/b-delivery-audit` combines all B branches without modifying main.508 tests,92.32%lines,19 parallel E2E,strictlint,typecheck,format,build,audit0,secret scan/hooks pass. Original feature heads do not contain sibling CI or integration formatting. See delivery report for conflicts,scope,all200rubric points and remaining human/remote work. Earlier per-feature snapshots below/above remain historical evidence.
