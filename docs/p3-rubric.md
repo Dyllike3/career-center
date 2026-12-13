@@ -51,9 +51,10 @@ This file is the stable rubric; the checklist changes as work lands.
 - C2.15 C.L.E.A.R. reviews visible in PR comments.
 - C2.16 AI disclosure metadata in PRs: estimated AI contribution %, tools used, actual human review.
 
-> **C.L.E.A.R.:** the course's definition of the acronym is not in this repo.
-> We do **not** expand it here. Before the first PR review, paste the course's
-> definition into [`conventions.md`](conventions.md#clear-reviews) (open item Q2).
+> **C.L.E.A.R.** (Q2 resolved 2026-12-12): **C**ontext, **L**ogic,
+> **E**vidence, **A**rchitecture, **R**isk, with the Writer/Reviewer workflow
+> WRITE → REVIEW → REVISE → HUMAN REVIEW. Source: the course's Fall 2026 lecture
+> 11 slides. Full definition and checks: [`conventions.md`](conventions.md#clear-reviews).
 
 ## 3. Testing and TDD (30)
 
@@ -110,4 +111,4 @@ Security gates (at least four; we target all five):
   before the deadline. **Not claimed.** Mark done only with evidence from the
   user (screenshot or message link).
 - H2 Exact Canvas deadline (working deadline: Tue 2026-12-15 evening PT).
-- H3 Q1 (roles vs feature areas) and Q2 (C.L.E.A.R. definition) answered.
+- H3 Q1 (roles vs feature areas) answered. (Q2, the C.L.E.A.R. definition, was resolved on 2026-12-12 from the course slides.)

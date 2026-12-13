@@ -1,0 +1,43 @@
+# Worktree log (Partner A)
+
+## 2026-12-12T16:48:13-08:00 — create worktrees for issues #3 and #4 from p3/2-auth-profile-db
+
+```
+$ git worktree add ../career-center-wt/resume-import -b p3/3-resume-import p3/2-auth-profile-db
+Preparing worktree (new branch 'p3/3-resume-import')
+HEAD is now at ce43ad7 refactor(auth-profile): share error handling across route handlers (#2)
+$ git worktree add ../career-center-wt/adaptive-interview -b p3/4-adaptive-interview p3/2-auth-profile-db
+Preparing worktree (new branch 'p3/4-adaptive-interview')
+HEAD is now at ce43ad7 refactor(auth-profile): share error handling across route handlers (#2)
+
+$ git worktree list
+E:/career-center                        ce43ad7 [p3/2-auth-profile-db]
+E:/career-center-wt/adaptive-interview  ce43ad7 [p3/4-adaptive-interview]
+E:/career-center-wt/resume-import       ce43ad7 [p3/3-resume-import]
+```
+
+## 2026-12-12T17:10:01-08:00 — state after issue #3 and the T6 spec
+
+```
+$ git worktree list
+E:/career-center                        02da0c0 [p3/7-partner-b-handoff]
+E:/career-center-wt/adaptive-interview  9d25436 [p3/4-adaptive-interview]
+E:/career-center-wt/resume-import       02da0c0 [p3/3-resume-import]
+
+$ git log --oneline -6 p3/3-resume-import
+02da0c0 docs(evidence): Playwright MCP check of resume import (#3)
+c465d7a fix(resume-import): address independent AI review findings (#3)
+687335c refactor(resume-import): move resume text validation into a pure validator (#3)
+b8416ae feat(resume-import): GREEN — AI resume import with validation and user approval (#3)
+026f5df Merge branch 'p3/2-auth-profile-db' into p3/3-resume-import
+9366b00 fix(auth-profile): address independent AI review findings (#2)
+
+$ git log --oneline -2 p3/4-adaptive-interview
+9d25436 docs(interview): T6 adaptive interview spec (#4)
+9366b00 fix(auth-profile): address independent AI review findings (#2)
+```
+
+Notes:
+- Both worktrees ran `npm ci` before use. #3 was developed in its worktree in this session; #4 is reserved for a separate Claude Code session started by the user (`/implement-feature T6`).
+- p3/3 merged p3/2's review fixes (commit 026f5df); p3/4 was fast-forwarded to 9366b00 before the spec commit.
+- The PostToolUse lint hook only lints files under the main checkout (E:/career-center), so worktree edits were linted by running `npm run lint` in the worktree instead.

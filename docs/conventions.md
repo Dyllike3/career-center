@@ -35,13 +35,44 @@ Use `.github/pull_request_template.md`. Every PR includes:
 
 ## C.L.E.A.R. reviews
 
-The course defines C.L.E.A.R.; that definition is not in this repository and
-we do not guess its expansion. **Open item Q2:** paste the course definition
-here, then use it as the heading structure of every PR review comment.
+Source: Fall 2026 lecture *Claude Code Extensibility*, slides "The C.L.E.A.R. Framework" and "The Writer/Reviewer Pattern" (https://johnguerra.co/lectures/aiCoding_fall2026/11_Claude_Code_Extensibility/), confirmed by the user and re-read on 2026-12-12. (Q2, resolved.)
 
-```
-<!-- paste the course's C.L.E.A.R. definition here -->
-```
+C.L.E.A.R. is the course's structured approach to reviewing AI-generated code.
+Every review, whether by the AI reviewer or by the human partner, uses these five
+headings:
+
+| Letter | Heading | The reviewer asks |
+| --- | --- | --- |
+| **C** | Context | Does this code fit the project's architecture and conventions? |
+| **L** | Logic | Is the business logic correct? Are edge cases handled? |
+| **E** | Evidence | Are there tests? Do they actually verify the behavior? |
+| **A** | Architecture | Does it follow established patterns? Any new dependencies? |
+| **R** | Risk | Security issues? Performance concerns? Data exposure? |
+
+Project-specific checks under each heading:
+- **C:** layers respected (`src/lib` pure, `src/server` server-only, thin route handlers); shared contracts changed only with both partners' review.
+- **L:** domain rules: missing evidence is never `confirmed-gap`; AI output is a proposal until the user confirms it.
+- **E:** RED/GREEN/REFACTOR commits and evidence files; tests would fail if the behavior broke (beware tests that pass without verifying anything).
+- **A:** new dependencies approved and recorded; reuse `withUser`, `readJson`, `getProfileService`, `getLlmClient`.
+- **R:** security criteria SA1–SA8 (`security.md`); no secrets, personal data, or raw model output exposed.
+
+## Writer/Reviewer workflow
+
+From the same lecture: **WRITE → REVIEW → REVISE → HUMAN REVIEW.**
+
+1. **WRITE:** the writing session (Agent 1) implements the feature.
+2. **REVIEW:** a separate context (Agent 2: a reviewer sub-agent or a fresh
+   session) reviews the diff using C.L.E.A.R. Save the review verbatim in
+   `evidence/p3/reviews/`.
+3. **REVISE:** the writer addresses each finding and records the resolution
+   (fixed / accepted / deferred, with a reason).
+4. **HUMAN REVIEW:** the other partner reviews the final result in the PR,
+   using a C.L.E.A.R.-structured comment. **Never skip this step.** AI reviewing
+   AI is useful but not sufficient; a human must sign off.
+
+Note: the AI reviews of issues #2 and #3 (`evidence/p3/reviews/`) were run
+before Q2 was resolved. Their structure (findings by severity) is preserved as
+historical evidence and is not rewritten. Later reviews use the headings above.
 
 ## Definition of Done
 

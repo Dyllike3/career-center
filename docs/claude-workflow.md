@@ -20,7 +20,27 @@ Skill changes follow the homework process: record real observations in
 | --- | --- | --- | --- |
 | PreToolUse | `Edit\|Write\|MultiEdit\|NotebookEdit` | `protect-files.mjs` | Blocks edits to secrets (`.env*`, keys), `.claude/settings.local.json`, archived homework evidence and skill versions, and `package-lock.json` (change it via npm). |
 | PreToolUse | `Bash` | `guard-bash.mjs` | Blocks `git push`, commits/merges on `main`, `--no-verify`, force/hard-reset style history rewrites, and commands that print `.env` files. Push/merge need the user's approval, so the user runs them. |
-| PostToolUse | `Edit\|Write\|MultiEdit` | `lint-changed.mjs` | Quality gate: runs ESLint on the changed `.ts/.tsx/.js/.mjs` file and feeds errors back to Claude (exit 2). |
+| PostToolUse | `Edit\|Write\|MultiEdit` | `lint-changed.mjs` | Quality gate: runs ESLint on the changed `.ts/.tsx/.js/.jsx/.mjs/.cjs` file and feeds errors back to Claude (exit 2). |
+
+**Known limits (PR 1 review, R2–R4 and L3–L6):** these hooks guard against
+accidents. They are not a security boundary.
+- `protect-files` runs only on Claude's edit tools (Edit, Write, MultiEdit,
+  NotebookEdit). A shell command (`sed -i`, `>`, `cp`,
+  `git checkout <rev> -- path`) can still write a protected path.
+- It matches paths case-sensitively.
+- It does not cover sibling worktree paths.
+- `guard-bash` matches text patterns, so it has false positives and misses
+  variants:
+  - quoted text such as "git push" inside a commit message or script is blocked;
+  - `git -C <dir>` and `git -c k=v` variants are missed;
+  - switching to `main` and committing in the same command is missed;
+  - `git restore` and `git clean` are not blocked.
+- Its `.env` read check covers only simple `cat`-style reads.
+- The hooks do not protect `.claude/settings.json` or `.claude/hooks/` from
+  edits (pending the user's decision).
+
+Pushes, merges, and secrets stay controlled by human approval and by the
+permission prompts.
 
 Hooks are plain Node scripts with no dependencies, read the hook JSON from
 stdin, and finish in a few seconds. Blocking hooks exit with code 2 and a
@@ -55,10 +75,13 @@ of UI features; keep only curated screenshots in `evidence/p3/`.
 
 ## Agents and reviews
 
-- **Writer/reviewer:** the writing session never reviews its own PR. Reviews
-  run in a separate context (a fresh session, or a sub-agent given only the
-  diff and the spec) and their findings are kept in `evidence/p3/reviews/` and
-  pasted into the PR.
+- **Writer/reviewer:** WRITE → REVIEW → REVISE → HUMAN REVIEW (course
+  workflow; details in `conventions.md`). The writing session never reviews
+  its own PR. Reviews run in a separate context (a fresh session, or a
+  sub-agent given only the diff and the spec), use the C.L.E.A.R. headings
+  (Context, Logic, Evidence, Architecture, Risk), are kept verbatim in
+  `evidence/p3/reviews/`, and are pasted into the PR. The other partner's
+  human review is always the last step.
 - Custom reviewer/security sub-agent definitions (`.claude/agents/`) are
   Partner B's deliverable.
 

@@ -113,7 +113,11 @@ export interface InterviewQuestion {
 export interface InterviewAnswer {
   questionId: string;
   answer: string;
-  /** Status change proposed from the answer. Never applied without confirmation. */
+  /**
+   * Status change proposed from the answer. Never applied without confirmation.
+   * "confirmed-gap" may appear here only when the user explicitly chose "I don't
+   * have this skill" (T6). An AI/LLM step must never produce it (CLAUDE.md, SA4).
+   */
   proposedStatus?: Exclude<SkillStatus, "demonstrated">;
   /** Evidence text proposed from the answer, if the user described any. */
   proposedEvidence?: string;
