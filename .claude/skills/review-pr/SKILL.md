@@ -5,7 +5,7 @@ argument-hint: <branch | base...head range | PR number>
 disable-model-invocation: true
 ---
 
-# /review-pr — V1
+# /review-pr — V2
 
 Input: `$ARGUMENTS`: a branch name, a `base...head` range, or a PR number.
 
@@ -53,8 +53,18 @@ the spec location, and the target name. Do **not** give them your own opinion of
 the code or the author's conclusions. Tell them their final message is saved
 verbatim.
 
+Also tell each reviewer to **run the project's read-only checks on an extraction
+of the head commit** (`git archive <head> | tar -x -C <scratch dir>`; then, for
+example, `npx prettier --check` on the changed files, `node scripts/scan-secrets.mjs
+--tracked`, and any script the diff adds) and to quote the real output. Static
+reading alone missed defects that only a run shows (see `docs/review-pr-iteration.md`).
+They must not install packages, use the network, or write inside the repository.
+
 ## Phase 4: Consolidate
 
+0. Check the reviewers' work: confirm each returned the required first line, all
+   five headings (pr-reviewer) or SA1–SA8 (security-reviewer), a verdict, and a
+   findings table. If one is missing, say so in the summary; do not fill it in.
 1. Save each reviewer's output verbatim, unedited, as
    `evidence/p3/reviews/<slug>-pr-reviewer.md` and
    `evidence/p3/reviews/<slug>-security-reviewer.md`
@@ -62,9 +72,22 @@ verbatim.
 2. Write `evidence/p3/reviews/<slug>-summary.md`: a deduplicated findings table
    (id, source, C.L.E.A.R. heading, file:line, severity, finding), the two
    verdicts, and the first line `AI review (not a human review)`.
-3. For every finding rated high, open the cited file and confirm it. Mark each
-   as confirmed, not reproduced, or could-not-check. Do not drop findings
-   silently; mark them.
+   - **Merge duplicates** found by both reviewers into one row listing both
+     sources. If the two rated it differently, use the higher severity and write
+     both (for example `medium (pr) / low (sec)`).
+   - Add a row for anything one reviewer reported that the other's scope
+     contradicts, instead of dropping it.
+3. **Verify** every finding rated medium or high, and every finding that claims a
+   file, check name, or evidence reference is missing or wrong, by opening the
+   cited file or running a quick `grep`/`git show`. Mark each as `confirmed`,
+   `not reproduced`, or `could-not-check`, with the command used. Do not drop
+   findings silently; mark them.
+4. List separately the claims that **cannot be verified offline** (for example
+   GitHub Actions runs, action SHAs, real Supabase behavior) so they are not
+   mistaken for passes.
+5. Where a finding says an approval or decision is "not recorded", check whether
+   it is recorded in the repo or PR draft. If it exists only in conversation,
+   report it as a documentation gap, not as a missing approval.
 
 ## Phase 5: Report
 
