@@ -20,6 +20,7 @@ describe("analysis response readers", () => {
     const data = { ...valid, items: [item], counts: { ...valid.counts, unknown: 1 } };
     expect(isAnalysis(data, id)).toBe(true);
     expect(isAnalysis({ ...data, items: [{ ...item, category: "gap" }] }, id)).toBe(false);
+    expect(isAnalysis({ ...data, items: [{ ...item, importance: ["required"] }] }, id)).toBe(false);
     expect(isAnalysis({ ...data, items: [item, item] }, id)).toBe(false);
     expect(isAnalysis({ ...data, items: [{ ...item, clarification: 3 }] }, id)).toBe(false);
   });

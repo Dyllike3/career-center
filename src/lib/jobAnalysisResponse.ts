@@ -28,7 +28,7 @@ export function isAnalysis(raw: unknown, jobId: string): raw is GapAnalysisResul
     if (!isRecord(item) || typeof item.requirementId !== "string" || !item.requirementId ||
         ids.has(item.requirementId) || typeof item.requirementName !== "string" ||
         !item.requirementName.trim() || item.requirementName.length > 100 ||
-        !isSkillStatus(item.category) || !["required", "preferred"].includes(String(item.importance)) ||
+        !isSkillStatus(item.category) || (item.importance !== "required" && item.importance !== "preferred") ||
         (item.clarification !== undefined && typeof item.clarification !== "string") ||
         (item.matchedSkillId !== undefined && typeof item.matchedSkillId !== "string")) return false;
     ids.add(item.requirementId);
