@@ -41,3 +41,16 @@ Notes:
 - Both worktrees ran `npm ci` before use. #3 was developed in its worktree in this session; #4 is reserved for a separate Claude Code session started by the user (`/implement-feature T6`).
 - p3/3 merged p3/2's review fixes (commit 026f5df); p3/4 was fast-forwarded to 9366b00 before the spec commit.
 - The PostToolUse lint hook only lints files under the main checkout (E:/career-center), so worktree edits were linted by running `npm run lint` in the worktree instead.
+
+## 2026-12-12T17:30:17-08:00: prepare adaptive-interview for /implement-feature T6
+
+```
+$ git merge --no-ff --no-edit p3/7-partner-b-handoff   # in E:/career-center-wt/adaptive-interview
+-> e3815b9 (no conflicts; brings p3/3 Resume Import, p3/7 docs incl. C.L.E.A.R. conventions)
+$ npm ci                      # node_modules were missing in this worktree
+found 0 vulnerabilities
+$ npx vitest run  -> 18 files, 222 tests passed; npm run typecheck -> clean; npm run lint -> clean
+$ diff .claude/skills/implement-feature/SKILL.md docs/skill-versions/v3/SKILL.md  -> identical (skill V3)
+```
+
+T6 is not implemented. The worktree waits for the user to run `/implement-feature T6` in a new Claude Code session started in this folder.
