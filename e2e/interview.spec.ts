@@ -9,7 +9,12 @@ test("interview: answer with an example, accept it, and the profile shows the ev
   await page.getByLabel("Status", { exact: true }).selectOption("unknown");
   // The list updates optimistically; wait for the save before navigating away.
   const saved = page.waitForResponse(
-    (r) => r.url().endsWith("/api/profile") && r.request().method() === "PUT" && r.ok(),
+    (r) =>
+      r.url().endsWith("/api/profile") &&
+      r.request().method() === "PUT" &&
+      r.ok() &&
+      // Saves are queued and send the whole profile: wait for the one that includes this skill.
+      (r.request().postData() ?? "").includes(JSON.stringify("Docker")),
   );
   await page.getByRole("button", { name: "Add skill" }).click();
   await expect(page.getByRole("listitem", { name: "Docker" }).getByText("Unknown")).toBeVisible();
