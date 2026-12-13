@@ -16,6 +16,11 @@ export function validateItemUpdate(raw:unknown):ValidationResult<{itemId:string;
  if(!isRecord(raw)||!isUuid(raw.itemId)||typeof raw.status!=="string"||!ITEM_STATUSES.includes(raw.status as ActionItemStatus)) return invalid("Choose a task and a valid status.");
  return {ok:true,value:{itemId:raw.itemId.toLowerCase(),status:raw.status as ActionItemStatus}};
 }
+/** Schedule a week's deadline without coupling calendar arithmetic to allocation. */
+function weekDeadline(startDate: string, week: number): string {
+ const date=new Date(startDate); date.setUTCDate(date.getUTCDate()+week*7+6);
+ return date.toISOString().slice(0,10);
+}
 export function buildPlan(input:PlanInput,recs:CareerRecommendation[],meta:{id:string;now:string;newId:()=>string}):ValidationResult<ActionPlan> {
  if(recs.length!==input.recommendationIds.length||recs.some(r=>!input.recommendationIds.includes(r.id)||typeof r.estimatedHours!=="number"||!Number.isFinite(r.estimatedHours)||r.estimatedHours<=0||r.estimatedHours>200)) return invalid("Every selected recommendation needs a valid estimate.");
  const total=recs.reduce((sum,r)=>sum+r.estimatedHours!,0), weekly=input.hoursPerWeek;
@@ -23,8 +28,7 @@ export function buildPlan(input:PlanInput,recs:CareerRecommendation[],meta:{id:s
  const items:ActionItem[]=[]; let week=0, weekUsed=0;
  for(const rec of recs) { let remaining=rec.estimatedHours!, part=0;
   while(remaining>0) { const chunk=Math.min(remaining,weekly-weekUsed); part++;
-   const date=new Date(input.startDate); date.setUTCDate(date.getUTCDate()+week*7+6);
-   items.push({id:meta.newId(),title:`${rec.title}${rec.estimatedHours!>chunk?` — part ${part}`:""}`,recommendationId:rec.id,estimatedHours:chunk,dueDate:date.toISOString().slice(0,10),status:"todo"});
+   items.push({id:meta.newId(),title:`${rec.title}${rec.estimatedHours!>chunk?` — part ${part}`:""}`,recommendationId:rec.id,estimatedHours:chunk,dueDate:weekDeadline(input.startDate,week),status:"todo"});
    remaining-=chunk; weekUsed+=chunk; if(weekUsed>=weekly){ week++; weekUsed=0; }
   }
  }
