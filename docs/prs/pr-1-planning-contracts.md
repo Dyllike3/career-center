@@ -24,8 +24,10 @@ P3 planning docs, shared contracts for both partners, modular `CLAUDE.md`, three
 - **Tools used:** Claude Code (Claude Opus 5.5), skills: none invoked, sub-agents: none, MCP: none
 - **Human review performed by the author:** __
 
-## Independent AI review
-Not done for this PR (docs and config). Recorded as a gap. Optionally run one before merging.
+## Independent AI review (REVIEW → REVISE)
+C.L.E.A.R. review by a separate sub-agent: `evidence/p3/reviews/pr-1-clear-review.md`. Verdict: request changes (L1 contract comment, R1 hook self-protection, R2 limitation). The REVISE commits are on `p3/7-partner-b-handoff` (PR 4), so this PR shows the reviewed state.
+
+**Decision for the author before merge:** R1 (and C1). Should the hooks also protect `.claude/settings.json`, `.claude/hooks/`, and `docs/skill-versions/v3/`?
 
 ## Human review (other partner)
-<!-- Partner B: C.L.E.A.R. structure from docs/conventions.md (once Q2 is answered). Please confirm the B-proposed tables and endpoints. -->
+<!-- Partner B: C.L.E.A.R. headings (Context, Logic, Evidence, Architecture, Risk). Please also confirm the B-proposed tables and endpoints. -->

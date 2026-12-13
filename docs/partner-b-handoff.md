@@ -12,6 +12,67 @@ means a suggestion that Partner B must confirm.
 
 ---
 
+## Start here (quick start for Partner B)
+
+You can start now. Your work does **not** depend on the Adaptive Interview
+(Partner A, #4) or on live AI or production credentials. Everything runs
+locally with the in-memory backend and the deterministic fake AI.
+
+**Start from branch `p3/7-partner-b-handoff`.** It is the top of Partner A's
+PR stack and contains everything below it: planning docs and contracts (p3/1),
+auth, isolation, and the database (p3/2), Resume Import (p3/3), and this
+onboarding documentation. Create your branches from it until A's PRs merge
+into `main`, then from `main`.
+
+```bash
+git clone https://github.com/Dyllike3/career-center.git
+cd career-center
+git switch p3/7-partner-b-handoff        # creates a local branch tracking origin
+npm ci
+npx playwright install chromium
+npx next typegen
+npm run typecheck && npm run lint && npm test && npm run test:e2e   # expect all green
+git switch -c p3/16-ci-cd                # your first branch (see task 1)
+```
+
+Leave `.env.local` absent or empty. The app then uses the memory backend and
+the fake AI, and you sign in at `/login` with any email and an 8+ character
+password.
+
+**Your first three tasks:**
+
+1. **#16 CI/CD (GitHub Actions)** on `p3/16-ci-cd`. Lint, typecheck,
+   `npm run test:coverage` with a ≥ 70 % gate, `npm run test:e2e` (memory
+   backend, fake LLM, no secrets needed), and `npm audit`. Then add a secrets
+   scanner, SAST or a security sub-agent, and AI PR review. Every later PR
+   (yours and A's) runs through it.
+2. **HUMAN REVIEW of Partner A's PRs 1–4** (§14). Post one review comment per
+   PR with the C.L.E.A.R. headings (`conventions.md#clear-reviews`). This is
+   the last step of the course's WRITE → REVIEW → REVISE → HUMAN REVIEW
+   workflow, and A's PRs cannot merge without it. Also confirm or change the
+   B-proposed tables and endpoints (`database-schema.md`, `api-contracts.md`).
+3. **#10 Job Center** with TDD on `p3/10-job-center`: migration `0010_jobs`
+   with RLS, `/api/jobs` CRUD with isolation tests, and a `/jobs` page.
+   RED → GREEN → REFACTOR commits, with evidence in
+   `evidence/p3/tdd/issue-10-job-center/`. It feeds #11 (JD extraction) and
+   #12 (Gap Analysis).
+
+**Shared contracts you must use** (change them only in a PR both partners review):
+
+| File | What you need from it |
+| --- | --- |
+| `src/lib/contracts.ts` | `TargetJob`, `JobRequirement`, `GapAnalysisResult`, `CareerRecommendation`, `ActionPlan`/`ActionItem`, `ApplicationRecord`, `ApiError`/`ApiResponse` |
+| `src/lib/profile.ts` | `Profile`, `Skill`, `SkillStatus`, evidence rules (read the profile, never redefine it) |
+| `docs/api-contracts.md` | Envelope format, error codes, your [proposed] endpoints |
+| `docs/database-schema.md` | Conventions (owner column, RLS policy shape), your migration ranges (0010+, 0020+, 0030+) |
+| `src/server/http.ts`, `src/server/services/profileService.ts`, `src/server/llm/` | `withUser`, `readJson`, `ok`/`fail`, `getProfileService(user)`, `getLlmClient()` (details in §5) |
+
+**Issue numbers:** `#1`–`#7` and `#10`–`#17` in these docs are **local**
+identifiers from `docs/issue-plan.md`. No GitHub Issues exist yet. When an
+issue is created on GitHub, record its real number in the "GitHub #" column of
+`issue-plan.md` and use that number in PRs (`Closes #<github-number>`). Branch
+names keep the local number.
+
 ## 1. Product vision and differentiating features
 
 Career Center is an **evidence-based career planning app** for job seekers. It
@@ -47,22 +108,24 @@ items that still need Partner B:
 | Pair Process (25) | Human PR reviews of A's work, B's standups, balanced contributions. |
 | Testing and TDD (30) | A third RED→GREEN→REFACTOR feature (one of B's). |
 
-Open questions for the professor: **Q1** (do distinct feature areas satisfy
-"two user roles"?) and **Q2** (the course's definition of C.L.E.A.R.). Do not
-invent either answer.
+Open question for the professor: **Q1** (do distinct feature areas satisfy
+"two user roles"?). Do not invent the answer. **Q2 is resolved:**
+C.L.E.A.R. = Context, Logic, Evidence, Architecture, Risk (course lecture 11;
+see §11).
 
 ## 3. Current repository state and verified work
 
-Branches (all **local** to Partner A's machine until the user pushes them; see §14):
+Branches (see §14 for the PR stack; "published" means pushed to
+`origin`; check `git branch -r`):
 
 | Branch | Contents | Status |
 | --- | --- | --- |
 | `main` | Homework project (T1 profile, T2 gap analysis, skill V1/V2, Playwright MCP). | published |
-| `p3/1-planning-contracts` | Planning docs, `src/lib/contracts.ts`, modular `CLAUDE.md`, hooks, skill V3. | local |
-| `p3/2-auth-profile-db` | Auth, user isolation, server-persisted profile, Supabase migration (TDD). Contains p3/1. | local |
-| `p3/3-resume-import` | AI Resume Import (TDD). Contains p3/2. | local |
-| `p3/4-adaptive-interview` | T6 spec only (`docs/tasks/T6-adaptive-interview.md`). | local, not started |
-| `p3/7-partner-b-handoff` | This document, checklist, README. Based on p3/3. | local |
+| `p3/1-planning-contracts` | Planning docs, `src/lib/contracts.ts`, modular `CLAUDE.md`, hooks, skill V3. | PR 1 |
+| `p3/2-auth-profile-db` | Auth, user isolation, server-persisted profile, Supabase migration (TDD). Contains p3/1. | PR 2 |
+| `p3/3-resume-import` | AI Resume Import (TDD). Contains p3/2. | PR 3 |
+| `p3/7-partner-b-handoff` | This document, checklist, production setup guide, C.L.E.A.R. conventions, PR 1 review revisions. Contains p3/3. **Start here.** | PR 4 |
+| `p3/4-adaptive-interview` | T6 spec, then Partner A's `/implement-feature T6` run. Contains p3/7. | PR 5, later |
 
 Verified at commit `c465d7a` (`p3/3-resume-import`):
 - 222 unit, integration, and component tests pass, with **87.2 % line coverage**.
@@ -144,13 +207,13 @@ Reserved for B (Partner A must not build these). Specs and acceptance criteria
 are in [`issue-plan.md`](issue-plan.md) #10–#17, and ownership is in
 [`team-ownership.md`](team-ownership.md).
 
-Suggested order:
+Suggested order (tasks 1–3 are the quick-start tasks above):
 1. **#16 CI/CD first.** GitHub Actions running lint, typecheck,
    `npm run test:coverage` (≥ 70 % gate), `npm run test:e2e` (memory backend,
    fake LLM), and `npm audit`. Then add SAST, AI PR review, and a secrets
    scanner. Every later PR benefits.
-2. **Review A's PRs** (human review + C.L.E.A.R.). This is required for A's
-   work to merge.
+2. **HUMAN REVIEW of A's PRs** with C.L.E.A.R. headings (§11). Required
+   for A's work to merge.
 3. **#10 Job Center** (migration `0010_jobs`, `/jobs`, CRUD routes with
    isolation tests).
 4. **#11 JD requirement extraction** (AI proposal → user confirms). A good
@@ -178,8 +241,7 @@ Decisions waiting for you (from `team-ownership.md`):
 ```bash
 git clone https://github.com/Dyllike3/career-center.git
 cd career-center
-git fetch origin            # after Partner A has pushed the p3/* branches
-git switch p3/7-partner-b-handoff   # or main, once A's PRs are merged
+git switch p3/7-partner-b-handoff   # start branch; use main once A's PRs are merged
 npm ci
 npx playwright install chromium
 npx next typegen            # route types; typecheck needs them on a fresh clone
@@ -204,26 +266,11 @@ Names only. Values go in `.env.local` (gitignored) or the Vercel/GitHub UI,
 | `ANTHROPIC_MODEL` | server | Optional override. |
 | `CAREER_CENTER_ALLOW_TEST_BACKENDS` | server | Only for a local `next build && next start` test run. Never on Vercel. |
 
-Manual production setup (issue #5, **not done**; needs a human with accounts,
-free tiers only):
-
-1. **Supabase:**
-   1. Create a free project.
-   2. In *SQL Editor*, run `supabase/migrations/0001_profile.sql`.
-   3. Run `supabase/tests/rls_isolation.sql` and save its output to
-      `evidence/p3/deploy/`.
-   4. In *Authentication → Providers*, keep Email enabled.
-   5. Set *Site URL* to the Vercel URL.
-2. **Vercel:**
-   1. Import the GitHub repo.
-   2. Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
-      in *Project Settings → Environment Variables*. Leave `LLM_PROVIDER`
-      unset until the Anthropic provider is enabled and approved.
-   3. Deploy a preview.
-3. **Check on the deployed URL:** sign up → add a skill → reload → sign out →
-   sign in as a second user, who must not see the first user's skill. Record
-   the result as evidence.
-4. **GitHub secrets for CI (B, #16):** add them in the repo settings UI only.
+Production setup (Supabase project, migration, Vercel env vars, production
+isolation check) is Partner A's issue #5. Steps: [`production-setup.md`](production-setup.md).
+**You do not need any of it to develop.** Local dev, tests, E2E, and CI run with
+the memory backend and the fake AI. GitHub secrets for CI (#16), if any, are
+added only in the repository settings UI.
 
 ## 9. Using the existing Claude Code skill and MCP
 
@@ -292,9 +339,26 @@ cd ../career-center-wt/<slug> && npm ci
   - **AI disclosure**: estimated AI % of the work, tools used, and what the
     human actually reviewed
   - a **human review by the other partner**. An AI review never replaces it.
-- **C.L.E.A.R.:** paste the course's definition into `docs/conventions.md`
-  (placeholder there) and use it as the review comment structure. Until then,
-  do not guess the expansion.
+- **Writer/Reviewer workflow** (course lecture 11): **WRITE → REVIEW → REVISE
+  → HUMAN REVIEW.**
+  1. WRITE: your session implements.
+  2. REVIEW: a separate context (reviewer sub-agent or fresh session) reviews
+     the diff with C.L.E.A.R.; save it verbatim in `evidence/p3/reviews/`.
+  3. REVISE: fix or explain each finding in a resolution table.
+  4. HUMAN REVIEW: the other partner reviews. Never skip it.
+- **C.L.E.A.R.** (`conventions.md#clear-reviews`): every review uses these
+  headings:
+  - **C**ontext: fits the architecture and conventions?
+  - **L**ogic: business logic correct, edge cases handled?
+  - **E**vidence: are there tests, and do they really verify the behavior?
+  - **A**rchitecture: established patterns, any new dependencies?
+  - **R**isk: security, performance, data exposure?
+
+  The PR template's human-review section has the headings ready.
+- **AI disclosure** (PR template): % AI-generated (estimate), AI tools,
+  what the human reviewed, and the security check.
+- Example AI reviews: `evidence/p3/reviews/`. `pr-1-clear-review.md` uses
+  C.L.E.A.R. The #2 and #3 reviews predate it and are kept as they were.
 
 ## 12. Sprints and standups
 
@@ -332,15 +396,20 @@ Use fictional data only.
 
 ## 14. Known blockers and incomplete features
 
-- **Not pushed yet.** Partner A's user must push the `p3/*` branches and
-  open the PRs (Claude is not allowed to). Suggested PR order, each targeting
-  `main` after the previous one merges:
-  1. p3/1
-  2. p3/2
-  3. p3/3
-  4. p3/7
-  5. p3/4 (later)
-- **No deployment.** Supabase and Vercel are not set up (§8). The
+- **PR stack (stacked PRs; each base is the branch below it):**
+
+  | PR | Head → base | Content |
+  | --- | --- | --- |
+  | 1 | `p3/1-planning-contracts` → `main` | Planning docs, contracts, CLAUDE.md, hooks, skill V3 |
+  | 2 | `p3/2-auth-profile-db` → `p3/1-planning-contracts` | Auth, isolation, persistence (TDD) |
+  | 3 | `p3/3-resume-import` → `p3/2-auth-profile-db` | Resume Import (TDD) |
+  | 4 | `p3/7-partner-b-handoff` → `p3/3-resume-import` | Handoff, C.L.E.A.R., production guide, PR 1 revisions |
+  | 5 (later) | `p3/4-adaptive-interview` → `p3/7-partner-b-handoff` | T6 (after A's skill run) |
+
+  Merge bottom-up (PR 1 first). After a PR merges, retarget the next one to
+  `main` (GitHub usually does this automatically when the base branch is
+  deleted). Never force-push or squash the TDD commits; use a merge commit.
+- **No deployment.** Supabase and Vercel are not set up (`production-setup.md`). The
   Supabase/RLS code paths are covered only by mocked unit tests.
 - **Real AI is not enabled.** Using `@anthropic-ai/sdk` needs the user's
   approval for a new dependency and for paid API use. Until then the
@@ -352,7 +421,6 @@ Use fictional data only.
 - **Experiences & Projects UI** (#6, P1) is not built. The schema exists.
 - **Open items:**
   - Q1 (roles vs feature areas).
-  - Q2 (C.L.E.A.R. definition).
   - H1 (Slack `#projects` approval evidence, not claimed).
   - H2 (Canvas deadline; working deadline Tue 2026-12-15 PT).
 - **Profile saves are last-write-wins** (no optimistic locking; decision D4).
@@ -368,8 +436,10 @@ Paste this into a new Claude Code session started in your clone of the repo:
 ```
 You are my AI pair for Career Center P3. I am Partner B. Before doing anything:
 
+0. I am on branch p3/7-partner-b-handoff (or a branch made from it).
 1. Read CLAUDE.md (it imports docs/architecture.md, conventions.md, testing.md,
-   security.md, claude-workflow.md), then docs/partner-b-handoff.md,
+   security.md, claude-workflow.md), then docs/partner-b-handoff.md (start
+   with "Start here"),
    docs/team-ownership.md, docs/issue-plan.md (#10–#17), docs/api-contracts.md,
    docs/database-schema.md, and docs/p3-checklist.md.
 2. Run: git status, git branch -a, npm ci (if needed), npx next typegen,
@@ -390,6 +460,13 @@ Rules:
   proposal until I confirm it; never invent experience or evidence.
 - One branch per issue (p3/<n>-<slug>), worktrees for parallel work, TDD with
   separate RED/GREEN/REFACTOR commits and evidence files under evidence/p3/.
+- Reviews follow WRITE -> REVIEW -> REVISE -> HUMAN REVIEW. The REVIEW step is
+  a separate-context sub-agent using the C.L.E.A.R. headings (Context, Logic,
+  Evidence, Architecture, Risk), saved verbatim in evidence/p3/reviews/. PRs
+  use .github/pull_request_template.md (AI disclosure included).
+- Issue numbers in docs are local until GitHub Issues exist; record the real
+  GitHub number in docs/issue-plan.md when one is created.
+- I write my own standups in docs/sprints/*/standups.md; never write them for me.
 - Ask me before: pushing, opening/merging PRs, creating GitHub issues, changing
   repo settings, adding dependencies, or anything paid. Never commit secrets.
 - Never write Partner A's standups, reviews, or reflections, and never claim

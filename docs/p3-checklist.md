@@ -1,7 +1,8 @@
 # P3 Checklist
 
 Status of each rubric item in [`p3-rubric.md`](p3-rubric.md). Updated
-2026-12-12 at the end of Partner A's solo stage. **P3 is not finished.**
+2026-12-12 (after Q2 was resolved and the repository was prepared for Partner B).
+**P3 is not finished.** Items stay open until verified with evidence.
 
 Key: ✅ done with evidence · 🟡 partly done · ⬜ not started · 🔒 blocked
 (credentials or approval) · **B** = Partner B's responsibility.
@@ -15,8 +16,8 @@ human, or merged.
 | A1.1 Real problem | 🟡 | Evidence-based career profile, AI resume import with human approval. Job Center, Gap Analysis v2, Planner, and Tracker are B's (#10–#15). |
 | A1.2 Roles or feature areas | 🟡 | Distinct feature areas (A: profile, import, interview; B: jobs, gap, portfolio, planner, tracker). **Q1 open** with the professor. |
 | A1.3 Portfolio quality | 🟡 | Accessible UI, validated APIs, 222 tests. Visual polish is not done. |
-| A1.4 Public deployment | 🔒 | Needs Supabase and Vercel accounts (#5); steps are in `partner-b-handoff.md` §8. |
-| A1.5 Next.js + DB + auth + Vercel | 🟡 | Next.js 16 full stack, Supabase auth/DB code, and an RLS migration are written. **Unverified** against a real project. Vercel is not linked. |
+| A1.4 Public deployment | 🔒 | **Required, open.** Needs Supabase and Vercel accounts (#5). Steps: [`production-setup.md`](production-setup.md). |
+| A1.5 Next.js + DB + auth + Vercel | 🟡 | Next.js 16 full stack, Supabase auth/DB code, and an RLS migration are written. **Unverified** against a real project; production auth and isolation are open until `production-setup.md` §3 is run. Vercel is not linked. |
 
 ## 2. Claude Code Mastery (55)
 
@@ -35,9 +36,9 @@ human, or merged.
 | C2.11 MCP via `.mcp.json` | ✅ | Playwright MCP. P3 check: `evidence/p3/mcp-checks/`. |
 | C2.12 Custom agent / SDK feature with usage | 🟡 | A used general-purpose sub-agents as independent reviewers (`evidence/p3/reviews/`). Custom agent definitions in `.claude/agents/` are **B** (#17). |
 | C2.13 Worktree parallel dev (≥ 2 features) | 🟡 | Worktrees for #3 and #4 exist (`evidence/p3/worktrees/log.md`). #3 is done; #4 awaits its own session. |
-| C2.14 ≥ 2 PRs with writer/reviewer workflow | 🟡 | AI reviews for #2 and #3 are ready to paste. PRs are not opened yet (need approval to push). |
-| C2.15 C.L.E.A.R. in PR comments | 🔒 | **Q2:** the course definition must be pasted into `conventions.md`. |
-| C2.16 AI disclosure in PRs | 🟡 | Template field exists (`.github/pull_request_template.md`). Fill it in when opening PRs. |
+| C2.14 ≥ 2 PRs with writer/reviewer workflow | 🟡 | WRITE/REVIEW/REVISE done for PRs 1–3 (AI reviews in `evidence/p3/reviews/`). PRs are not opened yet. HUMAN REVIEW (Partner B) is open. |
+| C2.15 C.L.E.A.R. in PR comments | 🟡 | Q2 resolved (Context, Logic, Evidence, Architecture, Risk) from course lecture 11. Added to `conventions.md` and the PR template. First C.L.E.A.R. AI review: `pr-1-clear-review.md`. **Open:** C.L.E.A.R. comments on GitHub PRs. |
+| C2.16 AI disclosure in PRs | 🟡 | Template has % AI-generated, tools, human review, security check. Drafts are in `docs/prs/`; the author fills in % and their own review. |
 
 ## 3. Testing and TDD (30)
 
@@ -54,7 +55,7 @@ human, or merged.
 
 | Item | Status | Notes |
 | --- | --- | --- |
-| Lint + Prettier, typecheck, tests, E2E in Actions | ⬜ B | Scripts exist locally. Prettier is not configured yet (decide in #16). |
+| Lint + Prettier, typecheck, tests, E2E in Actions | ⬜ B | **Open**: no workflow files exist. Scripts exist locally; Prettier is not configured yet (decide in #16). |
 | Dependency/security scanning | ⬜ B | |
 | AI PR review in CI | ⬜ B | |
 | Vercel preview + prod deploy | 🔒 | Needs accounts (#5, A with B). |
@@ -69,12 +70,12 @@ human, or merged.
 | Item | Status | Notes |
 | --- | --- | --- |
 | P5.1 Two sprints with planning + retro | 🟡 | `docs/sprints/sprint-1/`, `sprint-2/` templates. Both partners must fill them in. |
-| P5.2 GitHub Issues with ACs | 🟡 | Local specs in `docs/issue-plan.md`. Publishing needs approval. |
+| P5.2 GitHub Issues with ACs | 🟡 | Local specs in `docs/issue-plan.md` (local numbers). No GitHub Issues created yet. |
 | P5.3 Branch per issue | ✅ (A) | `p3/1`…`p3/4`, `p3/7`. |
-| P5.4 Authentic PR reviews | ⬜ | Needs Partner B as a human reviewer. |
+| P5.4 Authentic PR reviews | ⬜ | Needs Partner B as a human reviewer. None exist yet. |
 | P5.5 ≥ 3 standups/sprint/partner | ⬜ | Each partner writes their own. None are fabricated. |
-| P5.6 C.L.E.A.R. + AI disclosure | 🔒 | Q2. |
-| P5.7 Balanced contributions | ⬜ | Depends on B's work. |
+| P5.6 C.L.E.A.R. + AI disclosure | 🟡 | Definition and template ready; needs real PR reviews by both partners. |
+| P5.7 Balanced contributions | ⬜ | Depends on B's work. Partner B participation is not yet verified. |
 
 ## 6. Documentation and Demo (15)
 
@@ -91,6 +92,11 @@ human, or merged.
 
 | Item | Status |
 | --- | --- |
-| H1 Slack `#projects` approval | **Not claimed.** Needs a screenshot or link from the user. |
-| H2 Canvas deadline | Unconfirmed. Working deadline is Tue 2026-12-15 evening PT. |
-| H3 Q1 / Q2 answered | Open. |
+| H1 Slack `#projects` approval (professor approval) | **Open, not claimed.** Needs a screenshot or link from the user. |
+| H2 Canvas deadline | Unconfirmed (exact time open). Working deadline is Tue 2026-12-15 evening PT. |
+| H3 Q1 / Q2 answered | Q2 resolved 2026-12-12 (course slides). **Q1 open** (professor). |
+
+## Security review items (open)
+
+- Resume prompt-injection limitation: needs a review before the real AI provider is enabled (`security.md`, `production-setup.md` §5).
+- Hooks are accident guards (PR 1 review). Whether they should protect their own config is the user's decision.

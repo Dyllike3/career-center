@@ -43,7 +43,7 @@ security acceptance criteria every PR must meet.
 
 | Gate | Owner | Status |
 | --- | --- | --- |
-| Pre-commit secrets detection | A (local hook) / B (CI) | Claude Code PreToolUse hook blocks writes to `.env*` and staged-secret patterns in `git commit` (built); a git pre-commit scanner in CI is Partner B's. |
+| Pre-commit secrets detection | A (local hook) / B (CI) | Claude Code PreToolUse hook blocks writes to `.env*` and staged-secret patterns in `git commit` (built); a git pre-commit scanner in CI is Partner B's. **Limit:** Claude Code hooks are accident guards. Shell commands can bypass the file protection, and the hooks do not protect their own config (see `claude-workflow.md`). |
 | `npm audit` | B | planned |
 | SAST or security sub-agent | B | planned |
 | Security acceptance criteria in DoD | A | built (this file + `conventions.md`) |
@@ -56,3 +56,11 @@ security acceptance criteria every PR must meet.
   public by design (RLS protects data). `ANTHROPIC_API_KEY` is server-only.
 - Vercel and GitHub secrets are entered by a human in each service's UI;
   Claude never prints or writes secret values.
+
+## Open security review items (before production release)
+
+| Item | Status |
+| --- | --- |
+| Resume prompt-injection limitation: a planted sentence that the model quotes is verbatim in the user's own document and can pass the Demonstrated quote check. The user still has to tick it, and nothing is saved automatically. | **Open.** Needs a security review before the real AI provider is enabled. Details and options: `production-setup.md` §5. |
+| No rate limit on AI routes | Open. Required before paid AI is enabled (`production-setup.md` §4). |
+| Supabase RLS and auth not yet run against a real project | Open. Verification steps: `production-setup.md` §1–3. |
