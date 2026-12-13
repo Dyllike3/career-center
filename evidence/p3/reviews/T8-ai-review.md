@@ -80,4 +80,16 @@ No findings. No new dependencies, the route is thin, and the ESLint ignore list 
 
 ## Resolution (writer)
 
-_To be filled in after the fixes below are made._
+Fixes are in the commit that follows this review. Before/after runs are in `evidence/p3/tdd/T8/04-after-review-fixes.txt`: 2 new tests failed before for the intended reason, and 356 tests passed after. The full validation is in `05-validation.txt`.
+
+| # | Severity | Resolution |
+| --- | --- | --- |
+| C1 | Nit | **Fixed.** `resolveBackend()` now runs inside the `try`, so a misconfigured backend redirects to the notice. Covered by a new test. |
+| L1 | Minor | **Fixed.** The notice shows only until the first submit (`showNotice` state). A new `LoginForm.test.tsx` covers fail, then retry. |
+| E1 | Minor | **Fixed** with a new `confirm-cookies.test.ts`. It uses the real `createSupabaseServerClient` with only `@supabase/ssr` mocked, and asserts that the cookie `verifyOtp` sets reaches the request cookie store. Attaching those cookies to the redirect is Next's job (`finalizeResponse`). The manual check in `production-setup.md` §3.8 still covers that end to end. |
+| E2 | Minor | **Fixed.** `no-store` is now asserted for the failure, malformed-link and memory-backend paths. `type=signup` is now also tested through the route (AC1 note). |
+| E3 | Nit | **Accepted.** The PR draft does not count the `/auth/confirm` proxy case as RED evidence; it is a characterization test. |
+| E4 | Minor | **Fixed.** The full validation (typecheck, lint, coverage, E2E, build) is saved as `05-validation.txt`. No production refactor was needed after GREEN, so there is no `03-refactor.txt` and no refactor commit. The evidence README and the PR draft say so. |
+| R1 | Minor | **Fixed** in `production-setup.md` §1.4 and §3.8. The link uses the Site URL, so set the Site URL to the deployment under test. `emailRedirectTo` was not added, to keep the change small. |
+| R2 | Nit | **Fixed.** `release-checklist.md` dates the branch-state claims and tells the user to check with `git fetch && git status -sb`. |
+

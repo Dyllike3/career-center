@@ -52,6 +52,7 @@ describe("GET /auth/confirm", () => {
     const res = await get(`?token_hash=${HASH}&type=email`);
     expect(res.status).toBe(303);
     expect(location(res)).toBe("http://localhost:3000/login?error=confirm");
+    expect(res.headers.get("cache-control")).toMatch(/no-store/);
   });
 
   it("malformed parameters never reach Supabase", async () => {
@@ -72,6 +73,26 @@ describe("GET /auth/confirm", () => {
     vi.stubEnv("CAREER_CENTER_BACKEND", "memory");
     const res = await get(`?token_hash=${HASH}&type=email`);
     expect(location(res)).toBe("http://localhost:3000/login");
+    expect(res.headers.get("cache-control")).toMatch(/no-store/);
+    expect(verifyOtp).not.toHaveBeenCalled();
+  });
+
+  it("malformed links are not cached either (review E2)", async () => {
+    const res = await get("?type=email");
+    expect(res.headers.get("cache-control")).toMatch(/no-store/);
+  });
+
+  it("confirms a type=signup link through the route (review AC1 note)", async () => {
+    verifyOtp.mockResolvedValue({ data: { user: { id: "u1" }, session: {} }, error: null });
+    await get(`?token_hash=${HASH}&type=signup`);
+    expect(verifyOtp).toHaveBeenCalledWith({ type: "signup", token_hash: HASH });
+  });
+
+  it("a misconfigured backend still ends on the sign-in notice, not a 500 page (review C1)", async () => {
+    vi.stubEnv("CAREER_CENTER_BACKEND", "bogus");
+    const res = await get(`?token_hash=${HASH}&type=email`);
+    expect(res.status).toBe(303);
+    expect(location(res)).toBe("http://localhost:3000/login?error=confirm");
     expect(verifyOtp).not.toHaveBeenCalled();
   });
 });

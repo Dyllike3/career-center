@@ -14,8 +14,13 @@ git push -u origin p3/6-experiences-projects
 git push -u origin p3/8-release-readiness
 ```
 
-`p3/1`, `p3/2`, `p3/3` and `p3/7` are already on GitHub and up to date.
-`p3/4` is ahead of GitHub by 11 commits.
+As of 2026-12-13, by `git branch -vv` (local tracking refs, not a fresh fetch):
+- `p3/1`, `p3/2`, `p3/3` and `p3/7` matched their GitHub branches.
+- `p3/4` was ahead.
+- `p3/6` and `p3/8` were not on GitHub.
+
+Check again before pushing with `git fetch && git status -sb` on each branch.
+Push the others too if they show "ahead".
 
 ## 2. Open the stacked PRs (GitHub web UI; no `gh` CLI on this machine)
 

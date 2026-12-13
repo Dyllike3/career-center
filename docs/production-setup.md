@@ -56,6 +56,13 @@ machine). The code paths below are covered only by mocked unit tests. The
      invalid or expired lands on `/login` with a fixed notice. If you
      prefer to skip email confirmation for the demo, turn it off instead. Both
      work.
+
+     **The link always uses the Site URL.** The app sends no
+     `emailRedirectTo`, so the Redirect URLs list does not apply to this
+     template. While you verify on a **preview** deployment, set the Site URL
+     to that preview's URL. Once production is deployed, set it back to the
+     production URL. Otherwise the confirmation link opens a deployment that
+     may not have `/auth/confirm` yet (T8 review R1).
    - *Authentication → URL Configuration*: set **Site URL** to the Vercel URL
      once you have it, and add the preview URL pattern under Redirect URLs.
 5. **Copy two public values** from *Project Settings → API Keys / Data API*:
@@ -97,7 +104,8 @@ window), using fictional emails you control:
 7. `/resume-import` → Extract → expect "The AI service is unavailable right
    now. Nothing was saved" (AI deferred). This proves production does **not**
    fall back to fake AI.
-8. With "Confirm email" on: sign up as a new fictional user → open the email
+8. With "Confirm email" on, and the Site URL pointing at the deployment you
+   are checking (§1.4): sign up as a new fictional user → open the email
    → the link lands on `/profile` signed in. Open the same link again → `/login`
    shows "That confirmation link is invalid or has expired…".
 9. `/interview` as user A: answer "I've used it" for "Rust" with an example →
