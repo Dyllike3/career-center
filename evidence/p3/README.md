@@ -8,7 +8,7 @@ edited after the fact except to append. Homework evidence (`evidence/skill-v1/`,
 | --- | --- | --- |
 | Baseline | [`baseline/`](baseline/) | Tests, typecheck, lint, and E2E on `main` before P3 work (74 unit, 4 E2E). |
 | Hooks | [`hooks/`](hooks/) | `test-hooks.mjs` runs (17/18 with a real bug found, then 20/20 after the fix) and live firings of all three hooks during the session, including false positives. |
-| Auto-memory | [`memory/`](memory/) | Snapshot of Partner A's memory files created during the kickoff. A later-session recall is **still to capture** (see its README). |
+| Auto-memory | [`memory/`](memory/) | Snapshot of Partner A's memory files created during the kickoff. A later session (2026-12-13) loading the memories, reading them and acting on them, plus the end-of-session snapshot (`02-recall-2026-12-13.md`, `03-…`). |
 | TDD #2 auth/profile | [`tdd/issue-2-auth-profile/`](tdd/issue-2-auth-profile/) | `01-red` (64 failing), `02-green`, `03-refactor`, `04-after-review-fixes` (167 tests, 84.7 % lines, 8 E2E). |
 | TDD #3 resume import | [`tdd/issue-3-resume-import/`](tdd/issue-3-resume-import/) | `01-red` (39 failing), `02-green` (206 tests, 9 E2E), `03-refactor` (209, 87.0 % lines), `04-after-review-fixes` (222, 87.2 % lines, 9 E2E). |
 | TDD #4 adaptive interview | [`tdd/T6/`](tdd/T6/) | `01-red` (51 failing), `02-green` (274), `03-refactor` (284), `04-after-review-fixes` (7 failing before, 294 after). |
