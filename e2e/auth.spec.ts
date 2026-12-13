@@ -32,9 +32,15 @@ test("each user only sees their own profile", async ({ browser }, info) => {
   await expect(b.getByText(/No skills yet/)).toBeVisible();
   await expect(b.getByRole("listitem", { name: "Rust", exact: true })).toHaveCount(0);
 
-  // Alice's skill survives a reload; Bob's empty profile did not overwrite it.
+  // Bob saves his own profile...
+  await b.getByLabel("Skill name", { exact: true }).fill("Go");
+  await b.getByRole("button", { name: "Add skill", exact: true }).click();
+  await expect(b.getByRole("listitem", { name: "Go", exact: true })).toBeVisible();
+
+  // ...which neither replaces nor leaks into Alice's.
   await a.reload();
   await expect(a.getByRole("listitem", { name: "Rust", exact: true })).toBeVisible();
+  await expect(a.getByRole("listitem", { name: "Go", exact: true })).toHaveCount(0);
 
   await alice.close();
   await bob.close();

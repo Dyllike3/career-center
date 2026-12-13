@@ -3,7 +3,11 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { fail, ok, PayloadTooLargeError, readJson, withErrors } from "./http";
 
 const req = (body: string, headers: Record<string, string> = {}) =>
-  new Request("http://localhost/x", { method: "POST", body, headers });
+  new Request("http://localhost/x", {
+    method: "POST",
+    body,
+    headers: { "content-type": "application/json", ...headers },
+  });
 
 describe("http helpers", () => {
   afterEach(() => vi.restoreAllMocks());
@@ -28,6 +32,14 @@ describe("http helpers", () => {
     );
     // multi-byte characters count as bytes
     await expect(readJson(req(`"${"é".repeat(60)}"`), 100)).rejects.toBeInstanceOf(PayloadTooLargeError);
+  });
+
+  it("readJson refuses non-JSON content types (CSRF via HTML forms)", async () => {
+    const res = await withErrors(async (r) => {
+      await readJson(r, 100);
+      return ok(null);
+    })(new Request("http://localhost/x", { method: "POST", body: "{}", headers: { "content-type": "text/plain" } }));
+    expect(res.status).toBe(415);
   });
 
   it("withErrors hides internal error details from the client", async () => {

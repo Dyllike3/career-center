@@ -23,8 +23,14 @@ export function createProfileService(repo: ProfileRepository, user: AuthUser): P
     },
     async update(change) {
       const result = change(await repo.load(user.id));
-      if (result.ok) await repo.replace(user.id, result.value);
-      return result;
+      if (!result.ok) return result;
+      // Re-validate: other features call update(), so its output is not trusted blindly.
+      const checked = validateProfileInput(result.value);
+      if (!checked.ok) {
+        return { ok: false, error: Object.values(checked.fields)[0] ?? checked.error };
+      }
+      await repo.replace(user.id, checked.value);
+      return { ok: true, value: checked.value };
     },
   };
 }

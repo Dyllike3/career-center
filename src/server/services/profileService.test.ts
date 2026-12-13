@@ -62,6 +62,16 @@ describe("profile service", () => {
     expect(await svc.load()).toEqual(oneSkill);
   });
 
+  it("update() re-validates the domain result before saving", async () => {
+    const svc = createProfileService(repo, alice);
+    const r = await svc.update(() => ({
+      ok: true,
+      value: { skills: [{ id: "not-a-uuid", name: "Go", status: "unknown", evidence: [] }] },
+    }));
+    expect(r.ok).toBe(false);
+    expect(await svc.load()).toEqual({ skills: [] });
+  });
+
   it("returns copies so callers cannot mutate stored data", async () => {
     const svc = createProfileService(repo, alice);
     await svc.replace(oneSkill);

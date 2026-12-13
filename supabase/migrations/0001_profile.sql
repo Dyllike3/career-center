@@ -113,6 +113,9 @@ begin
   if v_user is null then
     raise exception 'not authenticated' using errcode = '28000';
   end if;
+  -- Serialize concurrent saves for the same user (two tabs, retries); without
+  -- this, READ COMMITTED lets two replaces merge instead of replace.
+  perform pg_advisory_xact_lock(hashtextextended(v_user::text, 0));
   if jsonb_typeof(p_profile -> 'skills') is distinct from 'array' then
     raise exception 'profile.skills must be an array' using errcode = '22023';
   end if;
@@ -125,7 +128,8 @@ begin
   for v_skill in select * from jsonb_array_elements(p_profile -> 'skills') loop
     if v_skill ->> 'status' = 'demonstrated'
        and coalesce(jsonb_array_length(v_skill -> 'evidence'), 0) = 0 then
-      raise exception 'demonstrated skill "%" needs evidence', v_skill ->> 'name' using errcode = '22023';
+      -- No skill name in the message: it is user data and would reach logs.
+      raise exception 'demonstrated skill needs evidence' using errcode = '22023';
     end if;
 
     insert into public.skills (id, user_id, name, status, position)

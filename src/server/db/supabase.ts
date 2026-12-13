@@ -32,7 +32,8 @@ export class SupabaseProfileRepository implements ProfileRepository {
       .select("id, name, status, position, evidence(id, text, url, position)")
       .eq("user_id", userId)
       .order("position", { ascending: true });
-    if (error) throw new Error(`Could not load profile: ${error.message}`);
+    // Only the Postgres error code: messages can contain user data.
+    if (error) throw new Error(`Could not load profile (code ${error.code ?? "unknown"})`);
     const skills: Skill[] = ((data ?? []) as SkillRow[]).map((row) => ({
       id: row.id,
       name: row.name,
@@ -48,6 +49,6 @@ export class SupabaseProfileRepository implements ProfileRepository {
     this.assertSessionUser(userId);
     // replace_profile() runs as the caller (security invoker) and uses auth.uid().
     const { error } = await this.client.rpc("replace_profile", { p_profile: profile });
-    if (error) throw new Error(`Could not save profile: ${error.message}`);
+    if (error) throw new Error(`Could not save profile (code ${error.code ?? "unknown"})`);
   }
 }

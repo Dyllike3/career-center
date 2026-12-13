@@ -10,7 +10,11 @@ export function SignOutButton() {
   async function signOut() {
     setBusy(true);
     try {
-      await fetch("/api/auth/logout", { method: "POST" });
+      await fetch("/api/auth/logout", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: "{}",
+      });
     } finally {
       router.replace("/login");
       router.refresh();

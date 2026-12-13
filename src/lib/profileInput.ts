@@ -30,6 +30,9 @@ export function isUuid(value: unknown): value is string {
 }
 
 export function isHttpUrl(value: string): boolean {
+  // new URL() alone accepts "http:evil.com"; require "//" so the app and the
+  // database check (url ~* '^https?://') agree.
+  if (!/^https?:\/\//i.test(value)) return false;
   try {
     const url = new URL(value);
     return url.protocol === "http:" || url.protocol === "https:";

@@ -115,7 +115,7 @@ describe("validateProfileInput", () => {
     ).toMatch(/1000 characters/);
   });
 
-  it.each(["javascript:alert(1)", "ftp://example.com", "not a url", `https://e.com/${"a".repeat(2000)}`])(
+  it.each(["javascript:alert(1)", "ftp://example.com", "not a url", "http:evil.com", "http:/evil.com", "https:\\\\x.com", `https://e.com/${"a".repeat(2000)}`])(
     "rejects evidence URL %#",
     (url) => {
       const f = fieldsOf({ skills: [skill({ evidence: [{ id: E1, text: "x", url }] })] });

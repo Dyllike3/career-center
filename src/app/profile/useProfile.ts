@@ -4,9 +4,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { emptyProfile, type Profile } from "@/lib/profile";
 
 const LOAD_FAILED = "Could not load your profile. Please refresh the page to try again.";
-const SAVE_FAILED = "Could not save your profile. Your last change was undone; please try again.";
+const SAVE_FAILED = "Your latest changes are not saved yet.";
+const SESSION_EXPIRED = "Your session has expired. Sign in again in another tab, then press Retry.";
 
 async function readError(res: Response, fallback: string): Promise<string> {
+  if (res.status === 401) return SESSION_EXPIRED;
   try {
     const body = await res.json();
     return typeof body?.error?.message === "string" ? `${fallback} (${body.error.message})` : fallback;
@@ -17,14 +19,16 @@ async function readError(res: Response, fallback: string): Promise<string> {
 
 /**
  * Career Profile stored on the server (/api/profile) for the signed-in user.
- * Saves are optimistic and sent one at a time in order; if one fails, the
- * profile reverts to the last version the server confirmed and `error` says so.
+ * Saves are optimistic and sent one at a time in order. If a save fails, the
+ * user's edit stays on screen, `error` explains that it is not saved, and
+ * `retry()` sends the current profile again. Any later successful save also
+ * stores the earlier unsaved change, because each save sends the whole profile.
  */
 export function useProfile() {
   const [profile, setProfile] = useState<Profile>(emptyProfile);
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const confirmed = useRef<Profile>(emptyProfile());
+  const latest = useRef<Profile>(emptyProfile());
   const queue = useRef<Promise<void>>(Promise.resolve());
 
   useEffect(() => {
@@ -35,7 +39,7 @@ export function useProfile() {
         if (!res.ok) throw new Error(await readError(res, LOAD_FAILED));
         const body = (await res.json()) as { data: Profile };
         if (cancelled) return;
-        confirmed.current = body.data;
+        latest.current = body.data;
         setProfile(body.data);
         setLoaded(true);
       } catch (e) {
@@ -47,16 +51,8 @@ export function useProfile() {
     };
   }, []);
 
-  // Bumped when a save fails: saves queued before the failure was seen were
-  // built on top of the failed change, so they are dropped, not sent.
-  const epoch = useRef(0);
-
-  const save = useCallback((next: Profile): void => {
-    setError(null);
-    setProfile(next);
-    const myEpoch = epoch.current;
+  const send = useCallback((next: Profile): void => {
     queue.current = queue.current.then(async () => {
-      if (myEpoch !== epoch.current) return;
       try {
         const res = await fetch("/api/profile", {
           method: "PUT",
@@ -64,16 +60,26 @@ export function useProfile() {
           body: JSON.stringify({ profile: next }),
         });
         if (!res.ok) throw new Error(await readError(res, SAVE_FAILED));
-        confirmed.current = ((await res.json()) as { data: Profile }).data;
+        // Only clear the error if nothing newer has been queued since.
+        if (latest.current === next) setError(null);
       } catch (e) {
-        epoch.current += 1;
-        setProfile(confirmed.current);
         setError(e instanceof Error && e.message ? e.message : SAVE_FAILED);
       }
     });
   }, []);
 
-  return { profile, loaded, error, save };
+  const save = useCallback(
+    (next: Profile): void => {
+      latest.current = next;
+      setProfile(next);
+      send(next);
+    },
+    [send],
+  );
+
+  const retry = useCallback((): void => send(latest.current), [send]);
+
+  return { profile, loaded, error, save, retry };
 }
 
 export function newId(): string {
