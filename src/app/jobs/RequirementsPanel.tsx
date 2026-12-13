@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import type { TargetJob } from "@/lib/contracts";
 import { useRequirements } from "./useRequirements";
 import styles from "./page.module.css";
@@ -13,13 +14,20 @@ export function RequirementsPanel({
   onJobChange: (job: TargetJob) => void;
 }) {
   const r = useRequirements(job, onJobChange);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  // The row the user just used may be gone (saved or removed), which drops keyboard focus.
+  useEffect(() => {
+    if (r.focusTick > 0) headingRef.current?.focus();
+  }, [r.focusTick]);
   const headingId = `job-${job.id}-requirements`;
   const selectedCount = r.proposals?.filter((p) => p.selected).length ?? 0;
   const noDescription = !job.description;
 
   return (
     <section aria-labelledby={headingId} className={styles.requirements}>
-      <h4 id={headingId}>Requirements</h4>
+      <h4 id={headingId} ref={headingRef} tabIndex={-1}>
+        Requirements
+      </h4>
 
       {job.requirements.length > 0 ? (
         <ul aria-label="Saved requirements" className={styles.requirementList}>

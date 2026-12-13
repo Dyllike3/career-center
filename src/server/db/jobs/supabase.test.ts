@@ -309,4 +309,26 @@ describe("SupabaseJobRepository requirements (mocked client, issue #11)", () => 
     expect((err as Error).message).toContain("23514");
     expect((err as Error).message).not.toContain("row detail");
   });
+
+  it("treats a foreign-key failure on insert (job deleted meanwhile) as not found", async () => {
+    const answers: Record<string, unknown> = {
+      target_jobs: { data: { id: ID }, error: null },
+      job_requirements: { data: null, error: { code: "23503", message: "row detail" } },
+    };
+    const client = {
+      from: (table: string) =>
+        new Proxy(
+          {},
+          {
+            get: (_t, prop: string) =>
+              prop === "then"
+                ? (resolve: (v: unknown) => unknown) => resolve(answers[table])
+                : () => client.from(table),
+          },
+        ),
+    } as unknown as SupabaseClient;
+    expect(
+      await new SupabaseJobRepository(client, ALICE).addRequirements(ALICE, ID, [requirement]),
+    ).toBe(false);
+  });
 });

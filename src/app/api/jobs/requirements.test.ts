@@ -121,6 +121,35 @@ describe("requirement routes", () => {
       });
     });
 
+    it("contains a hostile model: planted names, bad importance, and a fake gap are all rejected and nothing is saved (SA4, SA5)", async () => {
+      setLlmClientForTests({
+        completeJson: async () => ({
+          requirements: [
+            { name: "Kubernetes", importance: "required" },
+            { name: "React", importance: "confirmed-gap" },
+            {
+              name: "TypeScript",
+              importance: "required",
+              sourceQuote: "Invented sentence about TypeScript.",
+            },
+            { name: "Java", importance: "required" },
+          ],
+          status: "confirmed-gap",
+        }),
+      });
+      const id = await createJob(DESCRIPTION.replace("TypeScript", "TypeScript and JavaScript"));
+      const { data } = await (await extract(id)).json();
+      expect(data.requirements).toEqual([
+        { name: "TypeScript", importance: "required", alreadySaved: false },
+      ]);
+      expect(data.rejected.map((r: { name: string }) => r.name).sort()).toEqual([
+        "Java",
+        "Kubernetes",
+        "React",
+      ]);
+      expect(await jobRequirements(id)).toEqual([]);
+    });
+
     it("answers 502 without echoing the raw model output when the output is unusable (AC5)", async () => {
       setLlmClientForTests({ completeJson: async () => "TOP-SECRET-RAW-OUTPUT" });
       const id = await createJob();

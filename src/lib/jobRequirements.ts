@@ -89,20 +89,27 @@ Describe only what the job asks for. Never say or imply whether any person has o
 skill: missing information is not missing ability. Do not invent requirements or quotes
 that are not in the description.`;
 
-/** Build the prompt. The description is wrapped as data; a closing tag inside it is neutralized. */
+/** Break any `<job_description` / `</job_description` tag (any spacing or case) so the data cannot end its own block. */
+function neutralizeTags(text: string): string {
+  return text.replace(/<\s*\/?\s*job_description/gi, "< job_description_text");
+}
+
+/**
+ * Build the prompt. Everything user-written (title, company, description) sits inside the
+ * data block, and any tag-like text in it is neutralized.
+ */
 export function buildRequirementsPrompt(job: {
   title: string;
   company?: string;
   description: string;
 }): RequirementsPrompt {
-  const safe = job.description.replace(
-    /<\s*\/\s*job_description\s*>/gi,
-    "</ job_description_text>",
-  );
-  const heading = job.company ? `${job.title} at ${job.company}` : job.title;
+  const header = [
+    `Job title: ${neutralizeTags(job.title)}`,
+    ...(job.company ? [`Company: ${neutralizeTags(job.company)}`] : []),
+  ].join("\n");
   return {
     system: SYSTEM_PROMPT,
-    user: `Extract the requirements for the job "${heading.replace(/["\n\r]/g, " ")}".\n\n<job_description>\n${safe}\n</job_description>`,
+    user: `Extract the requirements for this job.\n\n<job_description>\n${header}\n\n${neutralizeTags(job.description)}\n</job_description>`,
   };
 }
 

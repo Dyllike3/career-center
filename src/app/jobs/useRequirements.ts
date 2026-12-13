@@ -1,8 +1,9 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import type { RequirementImportance, TargetJob } from "@/lib/contracts";
 import type { ProposedRequirement } from "@/lib/jobRequirements";
+import { normalizeSkillName } from "@/lib/profile";
 
 const SESSION_EXPIRED = "Your session has expired. Sign in again, then retry.";
 
@@ -31,7 +32,8 @@ const JSON_HEADERS = { "content-type": "application/json" };
  * tick items, save only the ticked ones, and remove saved ones.
  */
 export function useRequirements(job: TargetJob, onJobChange: (job: TargetJob) => void) {
-  const [proposals, setProposals] = useState<Proposal[] | null>(null);
+  const [stored, setProposals] = useState<Proposal[] | null>(null);
+  const [focusTick, setFocusTick] = useState(0);
   const [ignored, setIgnored] = useState(0);
   const [finding, setFinding] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -39,6 +41,15 @@ export function useRequirements(job: TargetJob, onJobChange: (job: TargetJob) =>
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState("");
   const busy = useRef(false);
+
+  // Whether a name is already saved follows the job as it is now, so removing a saved
+  // requirement makes its suggestion selectable again without asking the AI again.
+  const proposals = useMemo(() => {
+    const saved = new Set(job.requirements.map((r) => normalizeSkillName(r.name)));
+    return (
+      stored?.map((p) => ({ ...p, alreadySaved: saved.has(normalizeSkillName(p.name)) })) ?? null
+    );
+  }, [stored, job.requirements]);
 
   const find = useCallback(async () => {
     if (busy.current) return; // a second click while the request runs must not send another
@@ -122,6 +133,7 @@ export function useRequirements(job: TargetJob, onJobChange: (job: TargetJob) =>
         data: { job: TargetJob; added: unknown[]; skipped: string[] };
       };
       onJobChange(data.job);
+      setFocusTick((n) => n + 1);
       setProposals(null);
       setIgnored(0);
       setMessage(
@@ -154,6 +166,7 @@ export function useRequirements(job: TargetJob, onJobChange: (job: TargetJob) =>
           ...job,
           requirements: job.requirements.filter((r) => r.id !== requirementId),
         });
+        setFocusTick((n) => n + 1);
         setMessage("Requirement removed.");
       } catch {
         setError("Could not remove the requirement. Check your connection and try again.");
@@ -170,6 +183,7 @@ export function useRequirements(job: TargetJob, onJobChange: (job: TargetJob) =>
     finding,
     saving,
     removingId,
+    focusTick,
     error,
     message,
     find,

@@ -170,6 +170,8 @@ export class SupabaseJobRepository implements JobRepository {
         source_quote: r.sourceQuote ?? null,
       })),
     );
+    // 23503: the job was deleted between the ownership check and the insert, so it is gone.
+    if (error?.code === "23503") return false;
     if (error) this.fail("save", error);
     return true;
   }
