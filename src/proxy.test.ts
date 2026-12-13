@@ -30,7 +30,7 @@ describe("proxy route guard (memory backend)", () => {
     expect(res.headers.get("location")).toBeNull();
   });
 
-  it.each(["/", "/login", "/signup"])("does not guard public page %s", async (path) => {
+  it.each(["/", "/login", "/signup", "/auth/confirm"])("does not guard public page %s", async (path) => {
     const res = await proxy(request(path));
     expect(res.headers.get("location")).toBeNull();
   });
