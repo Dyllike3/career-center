@@ -297,3 +297,64 @@ describe("applyAcceptedRequirements", () => {
     expect(result.requirements[0].importance).toBe("required"); // existing never overwritten
   });
 });
+
+describe("boundaries", () => {
+  const jd = "We need " + "N".repeat(100) + " and Go and Rust.";
+
+  it("accepts a name of exactly 100 characters and rejects 101", () => {
+    const at = validateRequirementExtraction(
+      { requirements: [{ name: "N".repeat(100), importance: "required" }] },
+      jd,
+      [],
+    );
+    expect(at.ok && at.value.requirements).toHaveLength(1);
+    const over = validateRequirementAcceptance(
+      { requirements: [{ name: "N".repeat(101), importance: "required" }] },
+      jd,
+    );
+    expect(over.ok).toBe(false);
+  });
+
+  it("keeps a quote of exactly 15 characters and drops one of 14", () => {
+    const text = "Needs Go daily; Rust too.";
+    const r = (quote: string) =>
+      validateRequirementExtraction(
+        { requirements: [{ name: "Go", importance: "required", sourceQuote: quote }] },
+        text,
+        [],
+      );
+    expect(
+      r("Needs Go daily;").ok &&
+        (r("Needs Go daily;") as { value: { requirements: { sourceQuote?: string }[] } }).value
+          .requirements[0].sourceQuote,
+    ).toBe("Needs Go daily;");
+    expect(
+      (r("Needs Go daily") as { value: { requirements: { sourceQuote?: string }[] } }).value
+        .requirements[0].sourceQuote,
+    ).toBeUndefined();
+  });
+
+  it("treats a null or empty sourceQuote on acceptance as no quote", () => {
+    for (const sourceQuote of [null, ""]) {
+      const r = validateRequirementAcceptance(
+        { requirements: [{ name: "Go", importance: "required", sourceQuote }] },
+        jd,
+      );
+      expect(r).toEqual({ ok: true, value: [{ name: "Go", importance: "required" }] });
+    }
+  });
+
+  it("names with regex characters match literally", () => {
+    const r = validateRequirementExtraction(
+      {
+        requirements: [
+          { name: "C++", importance: "required" },
+          { name: "C.", importance: "required" },
+        ],
+      },
+      "Experience with C++ (not plain C).",
+      [],
+    );
+    expect(r.ok && r.value.requirements.map((x) => x.name)).toEqual(["C++"]);
+  });
+});

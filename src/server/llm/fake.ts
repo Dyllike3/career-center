@@ -42,14 +42,7 @@ export class FakeLlmClient implements LlmClient {
       };
     }
     if (request.task !== "resume-extraction") return { skills: [] };
-    const lines = request.document.split(/\r?\n/);
-    const found: { name: string; index: number; line: string }[] = [];
-    for (const name of VOCABULARY) {
-      const re = new RegExp(`(^|[^A-Za-z0-9])${escapeRegExp(name)}(?![A-Za-z0-9])`);
-      const lineIndex = lines.findIndex((l) => re.test(l));
-      if (lineIndex >= 0) found.push({ name, index: lineIndex, line: lines[lineIndex] });
-    }
-    found.sort((a, b) => a.index - b.index || a.name.localeCompare(b.name));
+    const found = findSkillLines(request.document);
     return {
       skills: found.map(({ name, line }) => {
         const quote = line.replace(/^\s*[-•*]\s*/, "").trim().slice(0, 300);
