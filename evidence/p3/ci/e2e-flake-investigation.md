@@ -44,7 +44,7 @@ stays unproven.
 
 - Raise the expect timeout (e.g. 10 s) or add a route warm-up step in `playwright.config.ts`
   (config file is shared; needs A's agreement).
-- In CI, run `retries: 1`, already allowed by `CI` env, and treat a pass-on-retry as flaky and
-  visible in the report.
+- Add `retries: 1` in CI (`playwright.config.ts` has no `retries` setting today) and treat a
+  pass-on-retry as flaky, visible in the report.
 - Make the dev-login cookie `secure` only when the request is https, then run E2E on a
   production build.
