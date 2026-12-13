@@ -91,6 +91,32 @@ Spec: [`docs/tasks/T6-adaptive-interview.md`](tasks/T6-adaptive-interview.md).
 - [ ] README describes the P3 app, setup, and where the evidence lives.
 - [ ] Manual Supabase/Vercel setup steps are written down (no credentials in the repo).
 
+## #10 Job Center — target jobs CRUD (B, TDD)
+
+Branch `p3/10-job-center` (worktree `../career-center-wt/job-center`, base `p3/7-partner-b-handoff`).
+Contract: `TargetJob` in `src/lib/contracts.ts` is **unchanged**; jobs are created with
+`requirements: []` (filled by #11). Migration `0010_jobs.sql` creates `target_jobs` only;
+`job_requirements` arrives with #11 as `0011_`.
+
+**Acceptance criteria**
+- [ ] AC1 Every `/api/jobs` route returns `401` JSON when signed out; the `/jobs` page redirects to `/login`.
+- [ ] AC2 `POST /api/jobs` creates a job for the signed-in user and returns `201 { data: TargetJob }` with a server-generated UUID `id`, `createdAt`, and `requirements: []`. A `userId`, `id`, `requirements`, or `createdAt` in the body is ignored.
+- [ ] AC3 Validation (`400 validation_failed` with per-field messages): `title` required, 1–150 characters after trimming; `company` ≤ 150; `url` must be `http(s)://` and ≤ 2000; `description` ≤ 20 000. Empty optional strings are treated as absent. Non-string values are rejected.
+- [ ] AC4 `GET /api/jobs` returns only the signed-in user's jobs, newest first.
+- [ ] AC5 `GET`, `PATCH`, `DELETE /api/jobs/:id` return `404 not_found` for an id that belongs to another user, does not exist, or is not a UUID (never `403`, never a hint that the id exists).
+- [ ] AC6 `PATCH` updates only the supplied fields; `null` or `""` clears `company`, `url`, or `description`; an empty `title` is rejected; a body with no known field is rejected.
+- [ ] AC7 A user can save at most 100 jobs: the 101st `POST` returns `409 conflict` and saves nothing.
+- [ ] AC8 Transport rules: non-JSON content type → `415`; body over 64 KiB → `413`; invalid JSON → `400`.
+- [ ] AC9 A storage failure returns a generic `500` envelope with no internals in the message.
+- [ ] AC10 The job description is untrusted data: it is stored verbatim, rendered as text (a `<script>` string appears escaped), and never interpreted.
+- [ ] AC11 `JobRepository` has a memory implementation (dev/test) and a Supabase implementation. The Supabase one is tested **only against a mocked client**; it is unverified against a real project.
+- [ ] AC12 Migration `0010_jobs.sql` creates `target_jobs` with check constraints that mirror AC3, an index on `user_id`, RLS enabled, `anon` revoked, and four `to authenticated` policies using `(select auth.uid()) = user_id`. `supabase/tests/rls_jobs.sql` checks isolation (written, **not run** against a real project).
+- [ ] AC13 `/jobs` page: list, empty state, add form, edit (single form switches to edit mode), delete with explicit confirmation. Accessible labels. Server validation errors keep the user's input on screen. A failed load shows an error. "Job Center" appears in the main navigation.
+- [ ] AC14 E2E: create → reload → still there; edit; delete; two users never see each other's jobs.
+- [ ] AC15 Coverage for new code ≥ 80 %; overall stays ≥ 70 %; typecheck, lint, tests, E2E pass.
+
+**Security:** SA1 (session only), SA2 (isolation tests + RLS), SA3 (validator with limits), SA6, SA7. SA4/SA5 do not apply (no AI in #10; the JD text becomes AI input only in #11).
+
 ## #10–#17 Partner B issues
 
 Partner B writes the detailed acceptance criteria for their issues (they own
