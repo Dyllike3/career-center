@@ -110,8 +110,23 @@ export interface InterviewQuestion {
   prompt: string;
 }
 
+/**
+ * The user's explicit choice for one question (T6). "skip" is handled in the
+ * browser only and is never sent to or stored by the server.
+ */
+export type InterviewChoice = "used" | "little" | "none" | "skip";
+
 export interface InterviewAnswer {
+  /** Server-assigned id of the stored answer (used by the decision endpoint). */
+  id: string;
   questionId: string;
+  /** Skill the answer is about (profile skill id at the time of answering). */
+  skillId: string;
+  skillName: string;
+  /** Question text shown to the user. */
+  question: string;
+  choice: Exclude<InterviewChoice, "skip">;
+  /** The user's example text (required for "used"; empty otherwise). */
   answer: string;
   /**
    * Status change proposed from the answer. Never applied without confirmation.
@@ -122,6 +137,8 @@ export interface InterviewAnswer {
   /** Evidence text proposed from the answer, if the user described any. */
   proposedEvidence?: string;
   decision: InterviewDecision;
+  createdAt: IsoDateTime;
+  decidedAt?: IsoDateTime;
 }
 
 // ---------------------------------------------------------------------------

@@ -1,0 +1,1041 @@
+# T6 RED — 2026-12-13T15:01:00-08:00
+# Command: npx vitest run src/lib/interview.test.ts src/app/api/interview src/app/interview
+# Expected: every new test fails because the behavior is missing (stubs throw "not implemented", route stubs return 500, page stub renders only a heading).
+# The one passing test is "requires sign-in for every endpoint (401)": the existing withUser wrapper already provides it.
+# npm run typecheck: clean at this commit.
+
+
+ RUN  v5.1.2 E:/career-center-wt/adaptive-interview
+
+ ❯ src/app/api/interview/interview.test.ts (16 tests | 15 failed) 24ms
+   ❯ /api/interview (16)
+     × generates questions from the signed-in user's profile only, per the selection table 4ms
+     × an answer creates a pending proposal and leaves the profile unchanged 1ms
+     × each server-side choice creates the specified proposal; profile unchanged 0ms
+     × skip is never accepted by the server, so it can never change a status or confirm a gap 0ms
+     × validates answers: example required for 'used', at most 1000 characters → 400 1ms
+     × answering about a skill that is not askable (demonstrated, or not in the profile) → 404 0ms
+     × pending answers persist on the server and a skill with a pending answer is not asked again 0ms
+     × accept applies the proposal via the profile service (evidence + status) 0ms
+     × accepting 'I don't have this skill' confirms the gap the user stated 0ms
+     × reject leaves the profile unchanged and closes the proposal 0ms
+     × a decided answer cannot be decided again (409) 0ms
+     × accepting after the skill was removed → 409, answer stays pending, profile unchanged 0ms
+     × validates the decision body (400) 0ms
+     × isolation: user B cannot list or decide user A's answers, and a body userId is ignored 0ms
+     × an unknown answer id → 404 0ms
+ ❯ src/lib/interview.test.ts (28 tests | 28 failed) 7ms
+   ❯ question selection (8)
+     × asks unknown skills first, then self-reported without evidence, in profile order 3ms
+     × never asks about demonstrated skills, confirmed gaps, or self-reported skills with evidence 0ms
+     × returns nothing for an empty profile or one with nothing to ask 0ms
+     × asks at most 10 questions 0ms
+     × excludes skills that already have an answer waiting for a decision 0ms
+     × uses a template prompt naming the skill and a question id derived from the skill id 0ms
+     × rejects question ids that are not ours 0ms
+     × findAskableSkill only returns skills the selection table would ask about 0ms
+   ❯ adaptive session (4)
+     × 'I've used it' is followed by exactly one follow-up asking for an example, then moves on 0ms
+     × other choices move straight to the next question without a follow-up 0ms
+     × a skipped skill is not asked again in the same session 0ms
+     × finishes after the last question and never exceeds the limit 0ms
+   ❯ answer → proposal (5)
+     × 'I've used it' proposes the example as evidence and self-reported, never demonstrated 0ms
+     × 'I know a little' proposes self-reported with no evidence 0ms
+     × 'I don't have this skill' proposes confirmed-gap (explicit user choice) 0ms
+     × skip proposes nothing: no status change and never confirmed-gap 0ms
+     × no choice other than 'none' can propose confirmed-gap, and none propose demonstrated 0ms
+   ❯ validateAnswerInput (4)
+     × accepts each server-side choice 0ms
+     × requires example text for 'I've used it' 0ms
+     × limits the answer to 1000 characters 0ms
+     × rejects bad choices, skip (handled in the browser), and bad question ids 0ms
+   ❯ validateDecisionInput (1)
+     × accepts accepted / rejected only 0ms
+   ❯ applyInterviewAnswer (6)
+     × 'used' adds the example as evidence and makes an unknown skill self-reported 0ms
+     × 'used' keeps a skill that became demonstrated meanwhile demonstrated 0ms
+     × 'little' makes an unknown skill self-reported without adding evidence 0ms
+     × 'none' confirms the gap the user stated 0ms
+     × fails (nothing applied) when the skill is no longer in the profile 0ms
+     × never sets confirmed-gap unless the stored choice was 'none' 0ms
+ ❯ src/app/interview/page.test.tsx (8 tests | 8 failed) 8072ms
+   ❯ Interview page (8)
+     × shows a helpful empty state linking to Profile and Resume Import when there is nothing to ask 1021ms
+     × asks the first question with the four explicit choices 1002ms
+     × 'I've used it' asks exactly one follow-up for an example, then saves a pending proposal 1009ms
+     × does not send an empty or over-long example 1005ms
+     × Skip sends nothing to the server and moves to the next question 1010ms
+     × 'I don't have this skill' creates a confirmed-gap proposal that still needs accepting 1014ms
+     × shows pending proposals saved earlier and accepts one 1007ms
+     × rejects a proposal without changing anything else 1003ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 51 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/interview.test.ts > question selection > asks unknown skills first, then self-reported without evidence, in profile order
+Error: not implemented
+ ❯ notImplemented src/lib/interview.ts:41:9
+     39|
+     40| function notImplemented(): never {
+     41|   throw new Error("not implemented");
+       |         ^
+     42| }
+     43|
+ ❯ selectQuestions src/lib/interview.ts:61:10
+ ❯ src/lib/interview.test.ts:43:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/51]⎯
+
+ FAIL  src/lib/interview.test.ts > question selection > never asks about demonstrated skills, confirmed gaps, or self-reported skills with evidence
+Error: not implemented
+ ❯ notImplemented src/lib/interview.ts:41:9
+     39|
+     40| function notImplemented(): never {
+     41|   throw new Error("not implemented");
+       |         ^
+     42| }
+     43|
+ ❯ selectQuestions src/lib/interview.ts:61:10
+ ❯ src/lib/interview.test.ts:59:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/51]⎯
+
+ FAIL  src/lib/interview.test.ts > question selection > returns nothing for an empty profile or one with nothing to ask
+Error: not implemented
+ ❯ notImplemented src/lib/interview.ts:41:9
+     39|
+     40| function notImplemented(): never {
+     41|   throw new Error("not implemented");
+       |         ^
+     42| }
+     43|
+ ❯ selectQuestions src/lib/interview.ts:61:10
+ ❯ src/lib/interview.test.ts:63:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/51]⎯
+
+ FAIL  src/lib/interview.test.ts > question selection > asks at most 10 questions
+Error: not implemented
+ ❯ notImplemented src/lib/interview.ts:41:9
+     39|
+     40| function notImplemented(): never {
+     41|   throw new Error("not implemented");
+       |         ^
+     42| }
+     43|
+ ❯ selectQuestions src/lib/interview.ts:61:10
+ ❯ src/lib/interview.test.ts:69:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/51]⎯
+
+ FAIL  src/lib/interview.test.ts > question selection > excludes skills that already have an answer waiting for a decision
+Error: not implemented
+ ❯ notImplemented src/lib/interview.ts:41:9
+     39|
+     40| function notImplemented(): never {
+     41|   throw new Error("not implemented");
+       |         ^
+     42| }
+     43|
+ ❯ selectQuestions src/lib/interview.ts:61:10
+ ❯ src/lib/interview.test.ts:78:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/51]⎯
+
+ FAIL  src/lib/interview.test.ts > question selection > uses a template prompt naming the skill and a question id derived from the skill id
+Error: not implemented
+ ❯ notImplemented src/lib/interview.ts:41:9
+     39|
+     40| function notImplemented(): never {
+     41|   throw new Error("not implemented");
+       |         ^
+     42| }
+     43|
+ ❯ selectQuestions src/lib/interview.ts:61:10
+ ❯ src/lib/interview.test.ts:83:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/51]⎯
+
+ FAIL  src/lib/interview.test.ts > question selection > rejects question ids that are not ours
+Error: not implemented
+ ❯ notImplemented src/lib/interview.ts:41:9
+     39|
+     40| function notImplemented(): never {
+     41|   throw new Error("not implemented");
+       |         ^
+     42| }
+     43|
+ ❯ skillIdFromQuestionId src/lib/interview.ts:49:10
+ ❯ src/lib/interview.test.ts:90:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/51]⎯
+
+ FAIL  src/lib/interview.test.ts > question selection > findAskableSkill only returns skills the selection table would ask about
+Error: not implemented
+ ❯ notImplemented src/lib/interview.ts:41:9
+     39|
+     40| function notImplemented(): never {
+     41|   throw new Error("not implemented");
+       |         ^
+     42| }
+     43|
+ ❯ findAskableSkill src/lib/interview.ts:101:10
+ ❯ src/lib/interview.test.ts:99:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/51]⎯
+
+ FAIL  src/lib/interview.test.ts > adaptive session > 'I've used it' is followed by exactly one follow-up asking for an example, then moves on
+Error: not implemented
+ ❯ notImplemented src/lib/interview.ts:41:9
+     39|
+     40| function notImplemented(): never {
+     41|   throw new Error("not implemented");
+       |         ^
+     42| }
+     43|
+ ❯ questionIdFor src/lib/interview.ts:45:10
+ ❯ q src/lib/interview.test.ts:107:9
+ ❯ src/lib/interview.test.ts:114:45
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/51]⎯
+
+ FAIL  src/lib/interview.test.ts > adaptive session > other choices move straight to the next question without a follow-up
+Error: not implemented
+ ❯ notImplemented src/lib/interview.ts:41:9
+     39|
+     40| function notImplemented(): never {
+     41|   throw new Error("not implemented");
+       |         ^
+     42| }
+     43|
+ ❯ questionIdFor src/lib/interview.ts:45:10
+ ❯ q src/lib/interview.test.ts:107:9
+ ❯ src/lib/interview.test.ts:129:44
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/51]⎯
+
+ FAIL  src/lib/interview.test.ts > adaptive session > a skipped skill is not asked again in the same session
+Error: not implemented
+ ❯ notImplemented src/lib/interview.ts:41:9
+     39|
+     40| function notImplemented(): never {
+     41|   throw new Error("not implemented");
+       |         ^
+     42| }
+     43|
+ ❯ questionIdFor src/lib/interview.ts:45:10
+ ❯ q src/lib/interview.test.ts:107:9
+ ❯ src/lib/interview.test.ts:135:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/51]⎯
+
+ FAIL  src/lib/interview.test.ts > adaptive session > finishes after the last question and never exceeds the limit
+Error: not implemented
+ ❯ notImplemented src/lib/interview.ts:41:9
+     39|
+     40| function notImplemented(): never {
+     41|   throw new Error("not implemented");
+       |         ^
+     42| }
+     43|
+ ❯ questionIdFor src/lib/interview.ts:45:10
+ ❯ q src/lib/interview.test.ts:107:9
+ ❯ src/lib/interview.test.ts:147:55
+ ❯ src/lib/interview.test.ts:147:24
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/51]⎯
+
+ FAIL  src/lib/interview.test.ts > answer → proposal > 'I've used it' proposes the example as evidence and self-reported, never demonstrated
+Error: not implemented
+ ❯ notImplemented src/lib/interview.ts:41:9
+     39|
+     40| function notImplemented(): never {
+     41|   throw new Error("not implemented");
+       |         ^
+     42| }
+     43|
+ ❯ proposalFor src/lib/interview.ts:81:10
+ ❯ src/lib/interview.test.ts:160:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/51]⎯
+
+ FAIL  src/lib/interview.test.ts > answer → proposal > 'I know a little' proposes self-reported with no evidence
+Error: not implemented
+ ❯ notImplemented src/lib/interview.ts:41:9
+     39|
+     40| function notImplemented(): never {
+     41|   throw new Error("not implemented");
+       |         ^
+     42| }
+     43|
+ ❯ proposalFor src/lib/interview.ts:81:10
+ ❯ src/lib/interview.test.ts:167:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/51]⎯
+
+ FAIL  src/lib/interview.test.ts > answer → proposal > 'I don't have this skill' proposes confirmed-gap (explicit user choice)
+Error: not implemented
+ ❯ notImplemented src/lib/interview.ts:41:9
+     39|
+     40| function notImplemented(): never {
+     41|   throw new Error("not implemented");
+       |         ^
+     42| }
+     43|
+ ❯ proposalFor src/lib/interview.ts:81:10
+ ❯ src/lib/interview.test.ts:171:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/51]⎯
+
+ FAIL  src/lib/interview.test.ts > answer → proposal > skip proposes nothing: no status change and never confirmed-gap
+Error: not implemented
+ ❯ notImplemented src/lib/interview.ts:41:9
+     39|
+     40| function notImplemented(): never {
+     41|   throw new Error("not implemented");
+       |         ^
+     42| }
+     43|
+ ❯ proposalFor src/lib/interview.ts:81:10
+ ❯ src/lib/interview.test.ts:175:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/51]⎯
+
+ FAIL  src/lib/interview.test.ts > answer → proposal > no choice other than 'none' can propose confirmed-gap, and none propose demonstrated
+Error: not implemented
+ ❯ notImplemented src/lib/interview.ts:41:9
+     39|
+     40| function notImplemented(): never {
+     41|   throw new Error("not implemented");
+       |         ^
+     42| }
+     43|
+ ❯ proposalFor src/lib/interview.ts:81:10
+ ❯ src/lib/interview.test.ts:181:14
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/51]⎯
+
+ FAIL  src/lib/interview.test.ts > validateAnswerInput > accepts each server-side choice
+Error: not implemented
+ ❯ notImplemented src/lib/interview.ts:41:9
+     39|
+     40| function notImplemented(): never {
+     41|   throw new Error("not implemented");
+       |         ^
+     42| }
+     43|
+ ❯ validateAnswerInput src/lib/interview.ts:85:10
+ ❯ src/lib/interview.test.ts:193:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/51]⎯
+
+ FAIL  src/lib/interview.test.ts > validateAnswerInput > requires example text for 'I've used it'
+Error: not implemented
+ ❯ notImplemented src/lib/interview.ts:41:9
+     39|
+     40| function notImplemented(): never {
+     41|   throw new Error("not implemented");
+       |         ^
+     42| }
+     43|
+ ❯ validateAnswerInput src/lib/interview.ts:85:10
+ ❯ src/lib/interview.test.ts:205:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/51]⎯
+
+ FAIL  src/lib/interview.test.ts > validateAnswerInput > limits the answer to 1000 characters
+Error: not implemented
+ ❯ notImplemented src/lib/interview.ts:41:9
+     39|
+     40| function notImplemented(): never {
+     41|   throw new Error("not implemented");
+       |         ^
+     42| }
+     43|
+ ❯ validateAnswerInput src/lib/interview.ts:85:10
+ ❯ src/lib/interview.test.ts:212:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/51]⎯
+
+ FAIL  src/lib/interview.test.ts > validateAnswerInput > rejects bad choices, skip (handled in the browser), and bad question ids
+Error: not implemented
+ ❯ notImplemented src/lib/interview.ts:41:9
+     39|
+     40| function notImplemented(): never {
+     41|   throw new Error("not implemented");
+       |         ^
+     42| }
+     43|
+ ❯ validateAnswerInput src/lib/interview.ts:85:10
+ ❯ src/lib/interview.test.ts:218:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/51]⎯
+
+ FAIL  src/lib/interview.test.ts > validateDecisionInput > accepts accepted / rejected only
+Error: not implemented
+ ❯ notImplemented src/lib/interview.ts:41:9
+     39|
+     40| function notImplemented(): never {
+     41|   throw new Error("not implemented");
+       |         ^
+     42| }
+     43|
+ ❯ validateDecisionInput src/lib/interview.ts:89:10
+ ❯ src/lib/interview.test.ts:231:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22/51]⎯
+
+ FAIL  src/lib/interview.test.ts > applyInterviewAnswer > 'used' adds the example as evidence and makes an unknown skill self-reported
+Error: not implemented
+ ❯ notImplemented src/lib/interview.ts:41:9
+     39|
+     40| function notImplemented(): never {
+     41|   throw new Error("not implemented");
+       |         ^
+     42| }
+     43|
+ ❯ applyInterviewAnswer src/lib/interview.ts:97:10
+ ❯ src/lib/interview.test.ts:244:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[23/51]⎯
+
+ FAIL  src/lib/interview.test.ts > applyInterviewAnswer > 'used' keeps a skill that became demonstrated meanwhile demonstrated
+Error: not implemented
+ ❯ notImplemented src/lib/interview.ts:41:9
+     39|
+     40| function notImplemented(): never {
+     41|   throw new Error("not implemented");
+       |         ^
+     42| }
+     43|
+ ❯ applyInterviewAnswer src/lib/interview.ts:97:10
+ ❯ src/lib/interview.test.ts:257:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[24/51]⎯
+
+ FAIL  src/lib/interview.test.ts > applyInterviewAnswer > 'little' makes an unknown skill self-reported without adding evidence
+Error: not implemented
+ ❯ notImplemented src/lib/interview.ts:41:9
+     39|
+     40| function notImplemented(): never {
+     41|   throw new Error("not implemented");
+       |         ^
+     42| }
+     43|
+ ❯ applyInterviewAnswer src/lib/interview.ts:97:10
+ ❯ src/lib/interview.test.ts:268:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[25/51]⎯
+
+ FAIL  src/lib/interview.test.ts > applyInterviewAnswer > 'none' confirms the gap the user stated
+Error: not implemented
+ ❯ notImplemented src/lib/interview.ts:41:9
+     39|
+     40| function notImplemented(): never {
+     41|   throw new Error("not implemented");
+       |         ^
+     42| }
+     43|
+ ❯ applyInterviewAnswer src/lib/interview.ts:97:10
+ ❯ src/lib/interview.test.ts:274:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[26/51]⎯
+
+ FAIL  src/lib/interview.test.ts > applyInterviewAnswer > fails (nothing applied) when the skill is no longer in the profile
+Error: not implemented
+ ❯ notImplemented src/lib/interview.ts:41:9
+     39|
+     40| function notImplemented(): never {
+     41|   throw new Error("not implemented");
+       |         ^
+     42| }
+     43|
+ ❯ applyInterviewAnswer src/lib/interview.ts:97:10
+ ❯ src/lib/interview.test.ts:279:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[27/51]⎯
+
+ FAIL  src/lib/interview.test.ts > applyInterviewAnswer > never sets confirmed-gap unless the stored choice was 'none'
+Error: not implemented
+ ❯ notImplemented src/lib/interview.ts:41:9
+     39|
+     40| function notImplemented(): never {
+     41|   throw new Error("not implemented");
+       |         ^
+     42| }
+     43|
+ ❯ applyInterviewAnswer src/lib/interview.ts:97:10
+ ❯ src/lib/interview.test.ts:285:22
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[28/51]⎯
+
+ FAIL  src/app/interview/page.test.tsx > Interview page > shows a helpful empty state linking to Profile and Resume Import when there is nothing to ask
+TestingLibraryElementError: Unable to find an element with the text: /nothing to ask/i. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<h1>[39m
+      [0mCareer Interview[0m
+    [36m</h1>[39m
+  [36m</div>[39m
+[36m</body>[39m
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<h1>[39m
+      [0mCareer Interview[0m
+    [36m</h1>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/app/interview/page.test.tsx:80:25
+     78|     serverQuestions = [];
+     79|     render(<InterviewPage />);
+     80|     expect(await screen.findByText(/nothing to ask/i)).toBeInTheDocume…
+       |                         ^
+     81|     expect(screen.getByRole("link", { name: "Career Profile" })).toHav…
+     82|     expect(screen.getByRole("link", { name: "Resume Import" })).toHave…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[29/51]⎯
+
+ FAIL  src/app/interview/page.test.tsx > Interview page > asks the first question with the four explicit choices
+TestingLibraryElementError: Unable to find role="region" and name "Current question"
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<h1>[39m
+      [0mCareer Interview[0m
+    [36m</h1>[39m
+  [36m</div>[39m
+[36m</body>[39m
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<h1>[39m
+      [0mCareer Interview[0m
+    [36m</h1>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/app/interview/page.test.tsx:87:34
+     85|   it("asks the first question with the four explicit choices", async (…
+     86|     render(<InterviewPage />);
+     87|     const current = await screen.findByRole("region", { name: "Current…
+       |                                  ^
+     88|     expect(within(current).getByRole("heading", { name: DOCKER_Q.promp…
+     89|     for (const name of ["I've used it", "I know a little / no example …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[30/51]⎯
+
+ FAIL  src/app/interview/page.test.tsx > Interview page > 'I've used it' asks exactly one follow-up for an example, then saves a pending proposal
+TestingLibraryElementError: Unable to find role="region" and name "Current question"
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<h1>[39m
+      [0mCareer Interview[0m
+    [36m</h1>[39m
+  [36m</div>[39m
+[36m</body>[39m
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<h1>[39m
+      [0mCareer Interview[0m
+    [36m</h1>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/app/interview/page.test.tsx:98:34
+     96|     const user = userEvent.setup();
+     97|     render(<InterviewPage />);
+     98|     const current = await screen.findByRole("region", { name: "Current…
+       |                                  ^
+     99|     await user.click(within(current).getByRole("button", { name: "I've…
+    100|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[31/51]⎯
+
+ FAIL  src/app/interview/page.test.tsx > Interview page > does not send an empty or over-long example
+TestingLibraryElementError: Unable to find role="region" and name "Current question"
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<h1>[39m
+      [0mCareer Interview[0m
+    [36m</h1>[39m
+  [36m</div>[39m
+[36m</body>[39m
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<h1>[39m
+      [0mCareer Interview[0m
+    [36m</h1>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/app/interview/page.test.tsx:121:34
+    119|     const user = userEvent.setup();
+    120|     render(<InterviewPage />);
+    121|     const current = await screen.findByRole("region", { name: "Current…
+       |                                  ^
+    122|     await user.click(within(current).getByRole("button", { name: "I've…
+    123|     await user.click(within(current).getByRole("button", { name: "Save…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[32/51]⎯
+
+ FAIL  src/app/interview/page.test.tsx > Interview page > Skip sends nothing to the server and moves to the next question
+TestingLibraryElementError: Unable to find role="region" and name "Current question"
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<h1>[39m
+      [0mCareer Interview[0m
+    [36m</h1>[39m
+  [36m</div>[39m
+[36m</body>[39m
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<h1>[39m
+      [0mCareer Interview[0m
+    [36m</h1>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/app/interview/page.test.tsx:137:34
+    135|     const user = userEvent.setup();
+    136|     render(<InterviewPage />);
+    137|     const current = await screen.findByRole("region", { name: "Current…
+       |                                  ^
+    138|     await user.click(within(current).getByRole("button", { name: "Skip…
+    139|     expect(within(current).getByRole("heading", { name: GO_Q.prompt })…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[33/51]⎯
+
+ FAIL  src/app/interview/page.test.tsx > Interview page > 'I don't have this skill' creates a confirmed-gap proposal that still needs accepting
+TestingLibraryElementError: Unable to find role="region" and name "Current question"
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<h1>[39m
+      [0mCareer Interview[0m
+    [36m</h1>[39m
+  [36m</div>[39m
+[36m</body>[39m
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<h1>[39m
+      [0mCareer Interview[0m
+    [36m</h1>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/app/interview/page.test.tsx:147:34
+    145|     const user = userEvent.setup();
+    146|     render(<InterviewPage />);
+    147|     const current = await screen.findByRole("region", { name: "Current…
+       |                                  ^
+    148|     await user.click(within(current).getByRole("button", { name: "I do…
+    149|     await waitFor(() => expect(answerPosts()).toHaveLength(1));
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[34/51]⎯
+
+ FAIL  src/app/interview/page.test.tsx > Interview page > shows pending proposals saved earlier and accepts one
+TestingLibraryElementError: Unable to find role="listitem" and name "Proposal: Docker"
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<h1>[39m
+      [0mCareer Interview[0m
+    [36m</h1>[39m
+  [36m</div>[39m
+[36m</body>[39m
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<h1>[39m
+      [0mCareer Interview[0m
+    [36m</h1>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/app/interview/page.test.tsx:161:35
+    159|     const user = userEvent.setup();
+    160|     render(<InterviewPage />);
+    161|     const proposal = await screen.findByRole("listitem", { name: "Prop…
+       |                                   ^
+    162|     await user.click(within(proposal).getByRole("button", { name: "Acc…
+    163|     await waitFor(() =>
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[35/51]⎯
+
+ FAIL  src/app/interview/page.test.tsx > Interview page > rejects a proposal without changing anything else
+TestingLibraryElementError: Unable to find role="listitem" and name "Proposal: Docker"
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<h1>[39m
+      [0mCareer Interview[0m
+    [36m</h1>[39m
+  [36m</div>[39m
+[36m</body>[39m
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<h1>[39m
+      [0mCareer Interview[0m
+    [36m</h1>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/app/interview/page.test.tsx:175:35
+    173|     const user = userEvent.setup();
+    174|     render(<InterviewPage />);
+    175|     const proposal = await screen.findByRole("listitem", { name: "Prop…
+       |                                   ^
+    176|     await user.click(within(proposal).getByRole("button", { name: "Rej…
+    177|     await waitFor(() => expect(calls.find((c) => c.url.endsWith("/deci…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[36/51]⎯
+
+ FAIL  src/app/api/interview/interview.test.ts > /api/interview > generates questions from the signed-in user's profile only, per the selection table
+AssertionError: expected 500 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 500
+
+ ❯ getQuestions src/app/api/interview/interview.test.ts:51:22
+     49| async function getQuestions(): Promise<InterviewQuestion[]> {
+     50|   const res = await questions(req("POST", {}));
+     51|   expect(res.status).toBe(200);
+       |                      ^
+     52|   return (await res.json()).data.questions;
+     53| }
+ ❯ src/app/api/interview/interview.test.ts:89:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[37/51]⎯
+
+ FAIL  src/app/api/interview/interview.test.ts > /api/interview > an answer creates a pending proposal and leaves the profile unchanged
+AssertionError: expected 500 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 500
+
+ ❯ getQuestions src/app/api/interview/interview.test.ts:51:22
+     49| async function getQuestions(): Promise<InterviewQuestion[]> {
+     50|   const res = await questions(req("POST", {}));
+     51|   expect(res.status).toBe(200);
+       |                      ^
+     52|   return (await res.json()).data.questions;
+     53| }
+ ❯ answerFor src/app/api/interview/interview.test.ts:60:14
+ ❯ src/app/api/interview/interview.test.ts:99:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[38/51]⎯
+
+ FAIL  src/app/api/interview/interview.test.ts > /api/interview > each server-side choice creates the specified proposal; profile unchanged
+AssertionError: expected 500 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 500
+
+ ❯ getQuestions src/app/api/interview/interview.test.ts:51:22
+     49| async function getQuestions(): Promise<InterviewQuestion[]> {
+     50|   const res = await questions(req("POST", {}));
+     51|   expect(res.status).toBe(200);
+       |                      ^
+     52|   return (await res.json()).data.questions;
+     53| }
+ ❯ answerFor src/app/api/interview/interview.test.ts:60:14
+ ❯ src/app/api/interview/interview.test.ts:113:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[39/51]⎯
+
+ FAIL  src/app/api/interview/interview.test.ts > /api/interview > skip is never accepted by the server, so it can never change a status or confirm a gap
+AssertionError: expected 500 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 500
+
+ ❯ getQuestions src/app/api/interview/interview.test.ts:51:22
+     49| async function getQuestions(): Promise<InterviewQuestion[]> {
+     50|   const res = await questions(req("POST", {}));
+     51|   expect(res.status).toBe(200);
+       |                      ^
+     52|   return (await res.json()).data.questions;
+     53| }
+ ❯ src/app/api/interview/interview.test.ts:122:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[40/51]⎯
+
+ FAIL  src/app/api/interview/interview.test.ts > /api/interview > validates answers: example required for 'used', at most 1000 characters → 400
+AssertionError: expected 500 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 500
+
+ ❯ getQuestions src/app/api/interview/interview.test.ts:51:22
+     49| async function getQuestions(): Promise<InterviewQuestion[]> {
+     50|   const res = await questions(req("POST", {}));
+     51|   expect(res.status).toBe(200);
+       |                      ^
+     52|   return (await res.json()).data.questions;
+     53| }
+ ❯ src/app/api/interview/interview.test.ts:130:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[41/51]⎯
+
+ FAIL  src/app/api/interview/interview.test.ts > /api/interview > answering about a skill that is not askable (demonstrated, or not in the profile) → 404
+AssertionError: expected 500 to be 404 // Object.is equality
+
+- Expected
++ Received
+
+- 404
++ 500
+
+ ❯ src/app/api/interview/interview.test.ts:145:86
+    143|
+    144|   it("answering about a skill that is not askable (demonstrated, or no…
+    145|     expect((await postAnswer({ questionId: `skill:${TS}`, choice: "non…
+       |                                                                                      ^
+    146|     expect((await postAnswer({ questionId: "skill:55555555-5555-4555-8…
+    147|     expect((await postAnswer({ questionId: "garbage", choice: "none" }…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[42/51]⎯
+
+ FAIL  src/app/api/interview/interview.test.ts > /api/interview > pending answers persist on the server and a skill with a pending answer is not asked again
+AssertionError: expected 500 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 500
+
+ ❯ getQuestions src/app/api/interview/interview.test.ts:51:22
+     49| async function getQuestions(): Promise<InterviewQuestion[]> {
+     50|   const res = await questions(req("POST", {}));
+     51|   expect(res.status).toBe(200);
+       |                      ^
+     52|   return (await res.json()).data.questions;
+     53| }
+ ❯ answerFor src/app/api/interview/interview.test.ts:60:14
+ ❯ src/app/api/interview/interview.test.ts:151:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[43/51]⎯
+
+ FAIL  src/app/api/interview/interview.test.ts > /api/interview > accept applies the proposal via the profile service (evidence + status)
+AssertionError: expected 500 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 500
+
+ ❯ getQuestions src/app/api/interview/interview.test.ts:51:22
+     49| async function getQuestions(): Promise<InterviewQuestion[]> {
+     50|   const res = await questions(req("POST", {}));
+     51|   expect(res.status).toBe(200);
+       |                      ^
+     52|   return (await res.json()).data.questions;
+     53| }
+ ❯ answerFor src/app/api/interview/interview.test.ts:60:14
+ ❯ src/app/api/interview/interview.test.ts:159:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[44/51]⎯
+
+ FAIL  src/app/api/interview/interview.test.ts > /api/interview > accepting 'I don't have this skill' confirms the gap the user stated
+AssertionError: expected 500 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 500
+
+ ❯ getQuestions src/app/api/interview/interview.test.ts:51:22
+     49| async function getQuestions(): Promise<InterviewQuestion[]> {
+     50|   const res = await questions(req("POST", {}));
+     51|   expect(res.status).toBe(200);
+       |                      ^
+     52|   return (await res.json()).data.questions;
+     53| }
+ ❯ answerFor src/app/api/interview/interview.test.ts:60:14
+ ❯ src/app/api/interview/interview.test.ts:172:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[45/51]⎯
+
+ FAIL  src/app/api/interview/interview.test.ts > /api/interview > reject leaves the profile unchanged and closes the proposal
+AssertionError: expected 500 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 500
+
+ ❯ getQuestions src/app/api/interview/interview.test.ts:51:22
+     49| async function getQuestions(): Promise<InterviewQuestion[]> {
+     50|   const res = await questions(req("POST", {}));
+     51|   expect(res.status).toBe(200);
+       |                      ^
+     52|   return (await res.json()).data.questions;
+     53| }
+ ❯ answerFor src/app/api/interview/interview.test.ts:60:14
+ ❯ src/app/api/interview/interview.test.ts:178:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[46/51]⎯
+
+ FAIL  src/app/api/interview/interview.test.ts > /api/interview > a decided answer cannot be decided again (409)
+AssertionError: expected 500 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 500
+
+ ❯ getQuestions src/app/api/interview/interview.test.ts:51:22
+     49| async function getQuestions(): Promise<InterviewQuestion[]> {
+     50|   const res = await questions(req("POST", {}));
+     51|   expect(res.status).toBe(200);
+       |                      ^
+     52|   return (await res.json()).data.questions;
+     53| }
+ ❯ answerFor src/app/api/interview/interview.test.ts:60:14
+ ❯ src/app/api/interview/interview.test.ts:186:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[47/51]⎯
+
+ FAIL  src/app/api/interview/interview.test.ts > /api/interview > accepting after the skill was removed → 409, answer stays pending, profile unchanged
+AssertionError: expected 500 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 500
+
+ ❯ getQuestions src/app/api/interview/interview.test.ts:51:22
+     49| async function getQuestions(): Promise<InterviewQuestion[]> {
+     50|   const res = await questions(req("POST", {}));
+     51|   expect(res.status).toBe(200);
+       |                      ^
+     52|   return (await res.json()).data.questions;
+     53| }
+ ❯ answerFor src/app/api/interview/interview.test.ts:60:14
+ ❯ src/app/api/interview/interview.test.ts:194:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[48/51]⎯
+
+ FAIL  src/app/api/interview/interview.test.ts > /api/interview > validates the decision body (400)
+AssertionError: expected 500 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 500
+
+ ❯ getQuestions src/app/api/interview/interview.test.ts:51:22
+     49| async function getQuestions(): Promise<InterviewQuestion[]> {
+     50|   const res = await questions(req("POST", {}));
+     51|   expect(res.status).toBe(200);
+       |                      ^
+     52|   return (await res.json()).data.questions;
+     53| }
+ ❯ answerFor src/app/api/interview/interview.test.ts:60:14
+ ❯ src/app/api/interview/interview.test.ts:204:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[49/51]⎯
+
+ FAIL  src/app/api/interview/interview.test.ts > /api/interview > isolation: user B cannot list or decide user A's answers, and a body userId is ignored
+AssertionError: expected 500 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 500
+
+ ❯ getQuestions src/app/api/interview/interview.test.ts:51:22
+     49| async function getQuestions(): Promise<InterviewQuestion[]> {
+     50|   const res = await questions(req("POST", {}));
+     51|   expect(res.status).toBe(200);
+       |                      ^
+     52|   return (await res.json()).data.questions;
+     53| }
+ ❯ answerFor src/app/api/interview/interview.test.ts:60:14
+ ❯ src/app/api/interview/interview.test.ts:210:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[50/51]⎯
+
+ FAIL  src/app/api/interview/interview.test.ts > /api/interview > an unknown answer id → 404
+AssertionError: expected 500 to be 404 // Object.is equality
+
+- Expected
++ Received
+
+- 404
++ 500
+
+ ❯ src/app/api/interview/interview.test.ts:225:87
+    223|
+    224|   it("an unknown answer id → 404", async () => {
+    225|     expect((await decide(req("POST", { decision: "accepted" }), ctx("n…
+       |                                                                                       ^
+    226|   });
+    227| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[51/51]⎯
+
+
+ Test Files  3 failed (3)
+      Tests  51 failed | 1 passed (52)
+   Start at  15:00:42
+   Duration  8.94s (tests 84%, environment 11%, setup 4%, import 1%, transform 1%)
+
