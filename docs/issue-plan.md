@@ -144,6 +144,30 @@ which to keep; only selected ones are saved. `JobRequirement` and `TargetJob` in
 
 Assumptions: A1 requirement names are matched against the description by whole word, so a paraphrase such as "collaboration" for "collaborate" is rejected (safe over clever). A2 the user may rename a requirement when saving; only the quote must come from the description. A3 `collapseSpace` and `findVerbatimQuote` are exported from Partner A's `src/lib/resumeImport.ts` (two `export` keywords, no behavior change) instead of copied. A4 the fake LLM calls a line "required" when it contains must/required/need/minimum/essential, else "preferred". A5 a prompt-injected sentence that the description itself contains can still be proposed (documented limitation, same as resume import); the user must tick it.
 
+## #12 Production Gap Analysis (B, TDD)
+
+Branch `p3/12-gap-analysis` (worktree `../career-center-wt/gap-analysis`, base `p3/11-jd-extraction`, which supplies the saved
+`TargetJob.requirements`). Goal: for a saved target job, classify each saved requirement against the signed-in user's server
+profile and tell them what to clarify. Computed on demand and **never stored** (decision D7), so there is no new table and no
+migration. `GapAnalysisItem` / `GapAnalysisResult` in `src/lib/contracts.ts` are **unchanged**. No AI is involved.
+
+- [ ] AC1 `GET /api/jobs/:id/gap-analysis` returns `401` JSON when signed out.
+- [ ] AC2 `200 { data: GapAnalysisResult }`: `targetJobId`, one item per saved requirement (`requirementId`, `requirementName`, `importance`, `category`, `matchedSkillId?`, `clarification?`), `counts` per category that sum to the number of items, and `generatedAt` (ISO time).
+- [ ] AC3 Classification (reusing `classifyRequirement` from `src/lib/gapAnalysis.ts`): a requirement with no profile skill of the same normalized name is **`unknown`, never `confirmed-gap`**; a matched skill carries its own status; `demonstrated` without any evidence is reported as `self-reported`; `confirmed-gap` appears only when the user's profile skill has that status; matching ignores case and extra spaces.
+- [ ] AC4 `clarification` is present for `unknown` and for `self-reported` without evidence, and absent for `demonstrated` and `confirmed-gap`.
+- [ ] AC5 Items are ordered required before preferred; within the same importance: `unknown`, `self-reported`, `confirmed-gap`, `demonstrated`; otherwise the saved order.
+- [ ] AC6 `404 not_found` for a missing, non-UUID, or other user's job; only the signed-in user's profile is read (a test proves user B's profile never affects user A's analysis and that B cannot analyze A's job).
+- [ ] AC7 Computed on every request: changing the profile changes the next result; nothing is written (no repository write is called).
+- [ ] AC8 A job with no saved requirements returns `200` with no items and zero counts.
+- [ ] AC9 Storage failures return the generic `500` envelope with no internals.
+- [ ] AC10 `/gap-analysis` gains an "Analyze a saved job" section above the existing manual quick check, which keeps working unchanged: job selector, counts, results grouped by category (Demonstrated, Self-reported, Confirmed gap, Unknown), importance shown, clarification prompts with a link to the Profile page, a plain-language note that Unknown means "not enough information, not a gap", and empty (no jobs / no requirements), loading, and error (401/404/500) states with accessible labels.
+- [ ] AC11 E2E: seed a profile (demonstrated, self-reported, confirmed-gap skills), save a job with requirements, open the job's analysis and see each category and the Unknown case; change the profile and see the result change; the existing manual quick-check E2E still passes.
+- [ ] AC12 Coverage for new code ≥ 80 %; overall stays ≥ 70 %; typecheck, lint, tests, E2E pass.
+
+**Security:** SA1 (session only), SA2 (isolation tests; no new tables, so no new RLS), SA3 (id validated), SA6, SA7. SA4/SA5/SA8 do not apply (no AI, no new dependency).
+
+Assumptions: A1 the job's requirements come from #11 (user-confirmed), so an empty list is normal until the user runs extraction. A2 `counts` includes all four statuses (zero when absent). A3 The page change to Partner A's `src/app/gap-analysis/page.tsx` is a single import and one rendered component; the manual quick check is untouched.
+
 ## #10–#17 Partner B issues
 
 Partner B writes the detailed acceptance criteria for their issues (they own

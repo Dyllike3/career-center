@@ -53,3 +53,4 @@ git worktree add ../career-center-wt/review-pr -b p3/17-review-pr p3/7-partner-b
 - `p3/10-job-center` and `p3/17-review-pr` ran in parallel: #17's review sub-agents read #16 and #10 diffs while #10 was being fixed.
 - Branches are local only; nothing pushed.
 - `git worktree add ../career-center-wt/jd-extraction -b p3/11-jd-extraction p3/10-job-center` then `npm ci` (2026-12-13, via `/implement-feature #11`).
+- `git worktree add ../career-center-wt/gap-analysis -b p3/12-gap-analysis p3/11-jd-extraction` then `npm ci` (2026-12-13, #12).
