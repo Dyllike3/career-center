@@ -1,7 +1,13 @@
 /**
  * Job Center domain logic (issue #10): validation of untrusted job input and
  * pure helpers that build and update a TargetJob. No React, Next, or I/O.
- * The job description is untrusted data and is kept verbatim.
+ * The job description is untrusted data: its inner content is kept exactly as written; only
+ * leading and trailing whitespace is trimmed.
+ *
+ * Limits count JavaScript string length (UTF-16 units), so an emoji counts as 2. The SQL
+ * check constraints count characters, so anything accepted here also satisfies them. JS
+ * `trim()` also removes tabs and other Unicode spaces that SQL `btrim` keeps; the app
+ * rejects such blank titles first.
  */
 import type { TargetJob } from "./contracts";
 import { isHttpUrl, type ValidationResult } from "./profileInput";
@@ -31,16 +37,9 @@ export interface JobPatch {
 }
 
 type OptionalField = "company" | "url" | "description";
-const OPTIONAL_FIELDS: readonly OptionalField[] = [
-  "company",
-  "url",
-  "description",
-];
+const OPTIONAL_FIELDS: readonly OptionalField[] = ["company", "url", "description"];
 
-const OPTIONAL_RULES: Record<
-  OptionalField,
-  { max: number; label: string; http?: boolean }
-> = {
+const OPTIONAL_RULES: Record<OptionalField, { max: number; label: string; http?: boolean }> = {
   company: { max: JOB_LIMITS.maxCompany, label: "Company" },
   url: { max: JOB_LIMITS.maxUrl, label: "URL", http: true },
   description: { max: JOB_LIMITS.maxDescription, label: "Description" },
@@ -50,10 +49,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-function checkTitle(
-  raw: unknown,
-  fields: Record<string, string>,
-): string | undefined {
+function checkTitle(raw: unknown, fields: Record<string, string>): string | undefined {
   if (typeof raw !== "string" || raw.trim() === "") {
     fields.title = "Job title is required.";
     return undefined;
@@ -125,15 +121,11 @@ export function validateJobPatch(raw: unknown): ValidationResult<JobPatch> {
     const text = checkOptional(field, raw[field], fields);
     if (text !== undefined) value[field] = text;
   }
-  if (!touched)
-    return invalid({ body: "Provide at least one field to update." });
+  if (!touched) return invalid({ body: "Provide at least one field to update." });
   return Object.keys(fields).length > 0 ? invalid(fields) : { ok: true, value };
 }
 
-export function buildJob(
-  input: JobInput,
-  meta: { id: string; now: string },
-): TargetJob {
+export function buildJob(input: JobInput, meta: { id: string; now: string }): TargetJob {
   const job: TargetJob = {
     id: meta.id,
     title: input.title,

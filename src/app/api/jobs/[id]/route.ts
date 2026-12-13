@@ -8,9 +8,7 @@ type Context = { params: Promise<{ id: string }> };
 // session check still runs before any data access.
 export async function GET(request: Request, { params }: Context) {
   const { id } = await params;
-  return withUser(async (user) =>
-    respond(await (await getJobService(user)).get(id)),
-  )(request);
+  return withUser(async (user) => respond(await (await getJobService(user)).get(id)))(request);
 }
 
 export async function PATCH(request: Request, { params }: Context) {
@@ -22,6 +20,8 @@ export async function PATCH(request: Request, { params }: Context) {
   })(request);
 }
 
+// DELETE has no body, so there is no content-type check. A cross-site DELETE needs a CORS
+// preflight, which this app never grants, and the session cookie is still required.
 export async function DELETE(request: Request, { params }: Context) {
   const { id } = await params;
   return withUser(async (user) => {

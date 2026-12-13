@@ -1,7 +1,7 @@
 /**
- * Supabase implementation of JobRepository. RLS restricts every query to auth.uid();
- * the userId argument is only checked against the session user, and every query also
- * filters on it. UNVERIFIED against a live project (no credentials): covered by
+ * Supabase implementation of JobRepository. RLS is intended to restrict every query to
+ * auth.uid() (migration 0010_jobs.sql); the userId argument is only checked against the
+ * session user, and every query also filters on it. UNVERIFIED against a live project (no credentials): covered by
  * mocked-client tests only.
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -49,15 +49,12 @@ export class SupabaseJobRepository implements JobRepository {
   ) {}
 
   private assertSessionUser(userId: string) {
-    if (userId !== this.sessionUserId)
-      throw new Error("Repository used for a different user.");
+    if (userId !== this.sessionUserId) throw new Error("Repository used for a different user.");
   }
 
   /** Only the Postgres error code is surfaced: messages can contain user data. */
   private fail(action: string, error: { code?: string } | null): never {
-    throw new Error(
-      `Could not ${action} jobs (code ${error?.code ?? "unknown"})`,
-    );
+    throw new Error(`Could not ${action} jobs (code ${error?.code ?? "unknown"})`);
   }
 
   async list(userId: string): Promise<TargetJob[]> {
@@ -69,6 +66,16 @@ export class SupabaseJobRepository implements JobRepository {
       .order("created_at", { ascending: false });
     if (error) this.fail("load", error);
     return ((data ?? []) as JobRow[]).map(toJob);
+  }
+
+  async count(userId: string): Promise<number> {
+    this.assertSessionUser(userId);
+    const { count, error } = await this.client
+      .from(TABLE)
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", userId);
+    if (error) this.fail("load", error);
+    return count ?? 0;
   }
 
   async get(userId: string, id: string): Promise<TargetJob | null> {

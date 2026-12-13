@@ -16,6 +16,10 @@ export class MemoryJobRepository implements JobRepository {
     return structuredClone([...this.jobs(userId)].reverse());
   }
 
+  async count(userId: string): Promise<number> {
+    return this.jobs(userId).length;
+  }
+
   async get(userId: string, id: string): Promise<TargetJob | null> {
     const job = this.jobs(userId).find((j) => j.id === id);
     return job ? structuredClone(job) : null;

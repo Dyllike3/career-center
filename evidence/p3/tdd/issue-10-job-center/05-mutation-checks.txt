@@ -1,0 +1,26 @@
+# Mutation checks for the #10 review-fix tests — 2026-12-13T10:56:06Z. Each mutation is applied to the file, the page tests are run, then the file is restored from a backup copy.
+# (An earlier attempt at M1 did not apply because the text had been reformatted, and its M3 removed only half of the guard; both are redone here and the earlier output is replaced.)
+## M1: DELETE 404 treated as failure
+     × treats 'already deleted elsewhere' as a successful delete, with no error 1039ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 17 passed (18)
+## M3: double-click guard fully removed (handler guard and disabled attribute)
+      Tests  18 passed (18)
+## M4: job-gone-while-editing no longer announced via status
+     × leaves edit mode and drops the stale row when the job was deleted in another tab 66ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 17 passed (18)
+## restored
+      Tests  18 passed (18)
+# M3 redone with a deterministic in-flight test (fetch double holds the first DELETE) — 2026-12-13T10:56:28Z
+## with the guard
+      Tests  18 passed (18)
+## M3: double-click guard fully removed
+     × sends only one DELETE when Confirm delete is double-clicked 35ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 17 passed (18)
+## restored
+      Tests  18 passed (18)
+page.tsx restored identically
+
+# NOTE: in the second run above, M3 SURVIVED (18 passed) because the original double-click test used user.dblClick, which lets the first request finish before the second click. The test was rewritten to hold the first DELETE in flight; the third block shows M3 is then caught.

@@ -8,6 +8,8 @@ import type { TargetJob } from "@/lib/contracts";
 export interface JobRepository {
   /** All of the user's jobs, newest first. */
   list(userId: string): Promise<TargetJob[]>;
+  /** Number of jobs the user has saved (used for the per-user limit). */
+  count(userId: string): Promise<number>;
   get(userId: string, id: string): Promise<TargetJob | null>;
   create(userId: string, job: TargetJob): Promise<void>;
   /** Replace the stored job with the same id. Returns false when the user has no such job. */

@@ -1,6 +1,7 @@
 // @vitest-environment node
 // Mocked-client tests only. They prove the query shapes and row mapping, NOT behavior
-// against a real Supabase project (see docs/ci-cd.md and docs/production-setup.md).
+// against a real Supabase project (see docs/production-setup.md): RLS and the SQL
+// constraints have never run against a real database.
 import { describe, expect, it } from "vitest";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { TargetJob } from "@/lib/contracts";
@@ -12,34 +13,42 @@ const NOW = "2026-12-13T10:00:00.000Z";
 
 type Call = [string, ...unknown[]];
 
-/** Chainable fake of the PostgREST builder: records calls, resolves to `result` when awaited. */
+/**
+ * Chainable fake of the PostgREST builder. Each `from()` starts a new query and its calls
+ * are recorded separately, so a test can tell which query a filter was attached to.
+ */
 function fakeClient(result: {
   data?: unknown;
+  count?: number | null;
   error?: { code?: string; message?: string } | null;
 }) {
-  const calls: Call[] = [];
-  const builder: unknown = new Proxy(
-    {},
-    {
-      get(_t, prop: string) {
-        if (prop === "then") {
-          return (resolve: (v: unknown) => unknown) =>
-            resolve({ data: null, error: null, ...result });
-        }
-        return (...args: unknown[]) => {
-          calls.push([prop, ...args]);
-          return builder;
-        };
-      },
+  const queries: Call[][] = [];
+  const client = {
+    from: (table: string) => {
+      const calls: Call[] = [["from", table]];
+      queries.push(calls);
+      const builder: unknown = new Proxy(
+        {},
+        {
+          get(_t, prop: string) {
+            if (prop === "then") {
+              return (resolve: (v: unknown) => unknown) =>
+                resolve({ data: null, error: null, count: null, ...result });
+            }
+            return (...args: unknown[]) => {
+              calls.push([prop, ...args]);
+              return builder;
+            };
+          },
+        },
+      );
+      return builder;
     },
-  );
-  return {
-    client: {
-      from: (...a: unknown[]) => (calls.push(["from", ...a]), builder),
-    } as unknown as SupabaseClient,
-    calls,
-  };
+  } as unknown as SupabaseClient;
+  return { client, queries };
 }
+
+const filters = (query: Call[]) => query.filter((c) => c[0] === "eq").map((c) => [c[1], c[2]]);
 
 const job: TargetJob = {
   id: ID,
@@ -51,7 +60,7 @@ const job: TargetJob = {
 
 describe("SupabaseJobRepository (mocked client)", () => {
   it("lists the user's rows newest first and maps columns to a TargetJob", async () => {
-    const { client, calls } = fakeClient({
+    const { client, queries } = fakeClient({
       data: [
         {
           id: ID,
@@ -73,22 +82,46 @@ describe("SupabaseJobRepository (mocked client)", () => {
         createdAt: NOW,
       },
     ]);
-    expect(calls).toContainEqual(["from", "target_jobs"]);
-    expect(calls).toContainEqual(["eq", "user_id", ALICE]);
-    expect(calls).toContainEqual(["order", "created_at", { ascending: false }]);
+    expect(queries).toHaveLength(1);
+    expect(queries[0]).toContainEqual(["from", "target_jobs"]);
+    expect(filters(queries[0])).toEqual([["user_id", ALICE]]);
+    expect(queries[0]).toContainEqual(["order", "created_at", { ascending: false }]);
   });
 
-  it("returns null when a single job is not found", async () => {
-    const { client } = fakeClient({ data: null });
-    expect(
-      await new SupabaseJobRepository(client, ALICE).get(ALICE, ID),
-    ).toBeNull();
+  it("gets one job filtered by both the user and the id, and returns null when absent", async () => {
+    const hit = fakeClient({
+      data: {
+        id: ID,
+        title: "T",
+        company: null,
+        url: null,
+        description: null,
+        created_at: NOW,
+      },
+    });
+    expect(await new SupabaseJobRepository(hit.client, ALICE).get(ALICE, ID)).toMatchObject({
+      id: ID,
+    });
+    expect(filters(hit.queries[0])).toEqual([
+      ["user_id", ALICE],
+      ["id", ID],
+    ]);
+
+    const miss = fakeClient({ data: null });
+    expect(await new SupabaseJobRepository(miss.client, ALICE).get(ALICE, ID)).toBeNull();
+  });
+
+  it("counts only the user's rows without downloading them", async () => {
+    const { client, queries } = fakeClient({ count: 7 });
+    expect(await new SupabaseJobRepository(client, ALICE).count(ALICE)).toBe(7);
+    expect(queries[0]).toContainEqual(["select", "id", { count: "exact", head: true }]);
+    expect(filters(queries[0])).toEqual([["user_id", ALICE]]);
   });
 
   it("inserts a row with the session user and null for absent optional fields", async () => {
-    const { client, calls } = fakeClient({});
+    const { client, queries } = fakeClient({});
     await new SupabaseJobRepository(client, ALICE).create(ALICE, job);
-    expect(calls).toContainEqual([
+    expect(queries[0]).toContainEqual([
       "insert",
       {
         id: ID,
@@ -102,41 +135,60 @@ describe("SupabaseJobRepository (mocked client)", () => {
     ]);
   });
 
-  it("scopes update and delete by both id and user, and reports whether a row matched", async () => {
+  it("updates only the editable columns, filtered by id and user, and reports a match", async () => {
     const hit = fakeClient({ data: [{ id: ID }] });
-    const repo = new SupabaseJobRepository(hit.client, ALICE);
-    expect(await repo.update(ALICE, job)).toBe(true);
-    expect(await repo.delete(ALICE, ID)).toBe(true);
-    for (const [name, value] of [
+    expect(await new SupabaseJobRepository(hit.client, ALICE).update(ALICE, job)).toBe(true);
+    const update = hit.queries[0].find((c) => c[0] === "update");
+    expect(Object.keys(update![1] as object).sort()).toEqual([
+      "company",
+      "description",
+      "title",
+      "updated_at",
+      "url",
+    ]); // never user_id, id, or created_at
+    expect(filters(hit.queries[0])).toEqual([
       ["id", ID],
       ["user_id", ALICE],
-    ] as const) {
-      expect(
-        hit.calls.filter(
-          (c) => c[0] === "eq" && c[1] === name && c[2] === value,
-        ),
-      ).toHaveLength(2);
-    }
+    ]);
+
     const miss = fakeClient({ data: [] });
-    const missRepo = new SupabaseJobRepository(miss.client, ALICE);
-    expect(await missRepo.update(ALICE, job)).toBe(false);
-    expect(await missRepo.delete(ALICE, ID)).toBe(false);
+    expect(await new SupabaseJobRepository(miss.client, ALICE).update(ALICE, job)).toBe(false);
   });
 
-  it("refuses to be used for a different user than the session user", async () => {
-    const { client } = fakeClient({});
-    await expect(
-      new SupabaseJobRepository(client, ALICE).list("someone-else"),
-    ).rejects.toThrow(/different user/);
+  it("deletes filtered by id and user, and reports whether a row matched", async () => {
+    const hit = fakeClient({ data: [{ id: ID }] });
+    expect(await new SupabaseJobRepository(hit.client, ALICE).delete(ALICE, ID)).toBe(true);
+    expect(hit.queries[0].map((c) => c[0])).toContain("delete");
+    expect(filters(hit.queries[0])).toEqual([
+      ["id", ID],
+      ["user_id", ALICE],
+    ]);
+    const miss = fakeClient({ data: [] });
+    expect(await new SupabaseJobRepository(miss.client, ALICE).delete(ALICE, ID)).toBe(false);
+  });
+
+  it("refuses to be used for a different user than the session user, for every method", async () => {
+    const { client, queries } = fakeClient({});
+    const repo = new SupabaseJobRepository(client, ALICE);
+    const other = "someone-else";
+    for (const call of [
+      () => repo.list(other),
+      () => repo.count(other),
+      () => repo.get(other, ID),
+      () => repo.create(other, job),
+      () => repo.update(other, job),
+      () => repo.delete(other, ID),
+    ]) {
+      await expect(call()).rejects.toThrow(/different user/);
+    }
+    expect(queries).toHaveLength(0); // no query was sent
   });
 
   it("throws errors that carry only the Postgres code, never the message", async () => {
     const { client } = fakeClient({
       error: { code: "42501", message: "secret row detail" },
     });
-    const err = await new SupabaseJobRepository(client, ALICE)
-      .list(ALICE)
-      .catch((e: Error) => e);
+    const err = await new SupabaseJobRepository(client, ALICE).list(ALICE).catch((e: Error) => e);
     expect(err).toBeInstanceOf(Error);
     expect((err as Error).message).toContain("42501");
     expect((err as Error).message).not.toContain("secret row detail");

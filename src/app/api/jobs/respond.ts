@@ -14,5 +14,8 @@ export function respond<T>(result: JobResult<T>, status = 200): Response {
   }
 }
 
-/** Largest accepted request body: 20 000 characters of description plus fields, with headroom. */
-export const MAX_JOB_BYTES = 64 * 1024;
+/**
+ * Largest accepted request body. 20 000 characters of description can be up to 6 bytes each
+ * when JSON-escaped (control characters), so 128 KiB keeps every valid job under the cap.
+ */
+export const MAX_JOB_BYTES = 128 * 1024;

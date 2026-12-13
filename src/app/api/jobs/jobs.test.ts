@@ -5,10 +5,7 @@ import { cookieJar, cookiesMock } from "@/test/cookies";
 vi.mock("next/headers", () => cookiesMock);
 
 import { DEV_SESSION_COOKIE } from "@/server/auth";
-import {
-  getMemoryJobRepository,
-  resetMemoryJobs,
-} from "@/server/db/jobs/memory";
+import { getMemoryJobRepository, resetMemoryJobs } from "@/server/db/jobs/memory";
 import { resetMemoryBackend } from "@/server/db/memory";
 import { GET, POST } from "./route";
 import { DELETE, GET as GET_ONE, PATCH } from "./[id]/route";
@@ -17,11 +14,7 @@ const signInAs = (email: string | null) => {
   cookieJar.clear();
   if (email) cookieJar.set(DEV_SESSION_COOKIE, email);
 };
-const json = (
-  method: string,
-  body: unknown,
-  extra: Record<string, string> = {},
-) =>
+const json = (method: string, body: unknown, extra: Record<string, string> = {}) =>
   new Request("http://localhost/api/jobs", {
     method,
     headers: { "content-type": "application/json", ...extra },
@@ -50,10 +43,7 @@ describe("/api/jobs", () => {
       await POST(json("POST", { title: "T" })),
       await GET_ONE(new Request("http://localhost/api/jobs/x"), ctx(id)),
       await PATCH(json("PATCH", { title: "T" }), ctx(id)),
-      await DELETE(
-        new Request("http://localhost/api/jobs/x", { method: "DELETE" }),
-        ctx(id),
-      ),
+      await DELETE(new Request("http://localhost/api/jobs/x", { method: "DELETE" }), ctx(id)),
     ];
     for (const res of responses) {
       expect(res.status).toBe(401);
@@ -65,12 +55,14 @@ describe("/api/jobs", () => {
 
   it("creates a job: 201, server-made id, empty requirements, and ignores userId in the body", async () => {
     signInAs("alice@example.com");
+    const before = Date.now();
     const { res, body } = await create({
       title: "Frontend Engineer",
       company: "Example Corp",
       userId: "someone-else",
       id: "not-used",
       requirements: [{ name: "Go" }],
+      createdAt: "2000-01-01T00:00:00.000Z",
     });
     expect(res.status).toBe(201);
     expect(body.data).toMatchObject({
@@ -81,7 +73,10 @@ describe("/api/jobs", () => {
     expect(body.data.id).toMatch(
       /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/,
     );
-    expect(new Date(body.data.createdAt).toString()).not.toBe("Invalid Date");
+    // createdAt is made by the server, not taken from the body.
+    const createdAt = new Date(body.data.createdAt).getTime();
+    expect(createdAt).toBeGreaterThanOrEqual(before);
+    expect(createdAt).toBeLessThanOrEqual(Date.now());
 
     const stored = await (await list()).json();
     expect(stored.data).toHaveLength(1);
@@ -108,11 +103,43 @@ describe("/api/jobs", () => {
       body: JSON.stringify({ title: "T" }),
     });
     expect((await POST(form)).status).toBe(415);
-    const huge = await POST(
-      json("POST", { title: "T", description: "x".repeat(70 * 1024) }),
-    );
+    const huge = await POST(json("POST", { title: "T", description: "x".repeat(130 * 1024) }));
     expect(huge.status).toBe(413);
     expect((await huge.json()).error.code).toBe("payload_too_large");
+  });
+
+  it("applies the same transport rules to PATCH: 415, 413 (also via content-length), and 400", async () => {
+    signInAs("alice@example.com");
+    const { body } = await create({ title: "T" });
+    const id = body.data.id as string;
+    const text = new Request("http://localhost/api/jobs/" + id, {
+      method: "PATCH",
+      headers: { "content-type": "text/plain" },
+      body: JSON.stringify({ title: "X" }),
+    });
+    expect((await PATCH(text, ctx(id))).status).toBe(415);
+    expect((await PATCH(json("PATCH", "{nope"), ctx(id))).status).toBe(400);
+    const declared = json("PATCH", { title: "X" }, { "content-length": String(200 * 1024) });
+    expect((await PATCH(declared, ctx(id))).status).toBe(413);
+    const huge = json("PATCH", { description: "x".repeat(130 * 1024) });
+    expect((await PATCH(huge, ctx(id))).status).toBe(413);
+  });
+
+  it("accepts a maximum-length description even when every character is JSON-escaped", async () => {
+    signInAs("alice@example.com");
+    const { res } = await create({
+      title: "Big",
+      description: "\u0001".repeat(20_000),
+    });
+    expect(res.status).toBe(201);
+  });
+
+  it("accepts an upper-case uuid in the path", async () => {
+    signInAs("alice@example.com");
+    const { body } = await create({ title: "Case" });
+    const upper = (body.data.id as string).toUpperCase();
+    const res = await GET_ONE(new Request("http://localhost/api/jobs/x"), ctx(upper));
+    expect(res.status).toBe(200);
   });
 
   it("lists only the signed-in user's jobs, newest first", async () => {
@@ -126,10 +153,7 @@ describe("/api/jobs", () => {
     expect(bob.data.map((j: { title: string }) => j.title)).toEqual(["B1"]);
     signInAs("alice@example.com");
     const alice = await (await list()).json();
-    expect(alice.data.map((j: { title: string }) => j.title)).toEqual([
-      "A2",
-      "A1",
-    ]);
+    expect(alice.data.map((j: { title: string }) => j.title)).toEqual(["A2", "A1"]);
   });
 
   it("gets, patches, and deletes one's own job", async () => {
@@ -137,17 +161,11 @@ describe("/api/jobs", () => {
     const { body } = await create({ title: "T", company: "Example Corp" });
     const id = body.data.id as string;
 
-    const got = await GET_ONE(
-      new Request("http://localhost/api/jobs/" + id),
-      ctx(id),
-    );
+    const got = await GET_ONE(new Request("http://localhost/api/jobs/" + id), ctx(id));
     expect(got.status).toBe(200);
     expect((await got.json()).data.title).toBe("T");
 
-    const patched = await PATCH(
-      json("PATCH", { title: "T2", company: null }),
-      ctx(id),
-    );
+    const patched = await PATCH(json("PATCH", { title: "T2", company: null }), ctx(id));
     expect(patched.status).toBe(200);
     const patchedBody = await patched.json();
     expect(patchedBody.data.title).toBe("T2");
@@ -173,10 +191,7 @@ describe("/api/jobs", () => {
     const responses = [
       await GET_ONE(new Request("http://localhost/api/jobs/" + id), ctx(id)),
       await PATCH(json("PATCH", { title: "Hacked" }), ctx(id)),
-      await DELETE(
-        new Request("http://localhost/api/jobs/" + id, { method: "DELETE" }),
-        ctx(id),
-      ),
+      await DELETE(new Request("http://localhost/api/jobs/" + id, { method: "DELETE" }), ctx(id)),
     ];
     for (const res of responses) {
       expect(res.status).toBe(404);
@@ -188,15 +203,8 @@ describe("/api/jobs", () => {
 
   it("answers 404 for unknown and malformed ids", async () => {
     signInAs("alice@example.com");
-    for (const id of [
-      "22222222-2222-4222-8222-222222222222",
-      "not-a-uuid",
-      "1' or '1'='1",
-    ]) {
-      const res = await GET_ONE(
-        new Request("http://localhost/api/jobs/x"),
-        ctx(id),
-      );
+    for (const id of ["22222222-2222-4222-8222-222222222222", "not-a-uuid", "1' or '1'='1"]) {
+      const res = await GET_ONE(new Request("http://localhost/api/jobs/x"), ctx(id));
       expect(res.status).toBe(404);
     }
   });

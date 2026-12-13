@@ -1,11 +1,8 @@
 // @vitest-environment node
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { AuthUser } from "@/lib/contracts";
 import { JOB_LIMITS } from "@/lib/jobs";
-import {
-  getMemoryJobRepository,
-  resetMemoryJobs,
-} from "@/server/db/jobs/memory";
+import { getMemoryJobRepository, resetMemoryJobs } from "@/server/db/jobs/memory";
 import { createJobService } from "./jobService";
 
 const alice: AuthUser = {
@@ -22,8 +19,7 @@ const deps = {
   newId: () => `00000000-0000-4000-8000-${String(++counter).padStart(12, "0")}`,
   now: () => new Date(Date.UTC(2026, 11, 13, 10, 0, counter)).toISOString(),
 };
-const serviceFor = (user: AuthUser) =>
-  createJobService(getMemoryJobRepository(), user, deps);
+const serviceFor = (user: AuthUser) => createJobService(getMemoryJobRepository(), user, deps);
 
 describe("jobService", () => {
   beforeEach(() => {
@@ -58,11 +54,7 @@ describe("jobService", () => {
     await svc.create({ title: "First" });
     await svc.create({ title: "Second" });
     await svc.create({ title: "Third" });
-    expect((await svc.list()).map((j) => j.title)).toEqual([
-      "Third",
-      "Second",
-      "First",
-    ]);
+    expect((await svc.list()).map((j) => j.title)).toEqual(["Third", "Second", "First"]);
   });
 
   it("isolates users: B cannot list, read, update, or delete A's job", async () => {
@@ -137,6 +129,30 @@ describe("jobService", () => {
     });
   });
 
+  it("treats an upper-case uuid like the lower-case one (Postgres compares uuids case-insensitively)", async () => {
+    const svc = serviceFor(alice);
+    const created = await svc.create({ title: "Case" });
+    if (!created.ok) throw new Error("setup failed");
+    const upper = created.value.id.toUpperCase();
+    expect(await svc.get(upper)).toMatchObject({
+      ok: true,
+      value: { title: "Case" },
+    });
+    expect(await svc.update(upper, { title: "Case 2" })).toMatchObject({
+      ok: true,
+    });
+    expect(await svc.remove(upper)).toEqual({ ok: true, value: undefined });
+  });
+
+  it("counts jobs with the repository, without loading every row", async () => {
+    const repo = getMemoryJobRepository();
+    const list = vi.spyOn(repo, "list");
+    const svc = createJobService(repo, alice, deps);
+    await svc.create({ title: "One" });
+    expect(list).not.toHaveBeenCalled();
+    expect(await repo.count(alice.id)).toBe(1);
+  });
+
   it("deletes a job", async () => {
     const svc = serviceFor(alice);
     const created = await svc.create({ title: "Gone soon" });
@@ -159,8 +175,6 @@ describe("jobService", () => {
     });
     expect(await svc.list()).toHaveLength(JOB_LIMITS.maxJobsPerUser);
     // the limit is per user
-    expect((await serviceFor(bob).create({ title: "Bob's first" })).ok).toBe(
-      true,
-    );
+    expect((await serviceFor(bob).create({ title: "Bob's first" })).ok).toBe(true);
   });
 });

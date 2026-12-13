@@ -43,10 +43,7 @@ const defaultDeps: JobServiceDeps = {
 
 const NOT_FOUND = { ok: false, kind: "not_found" } as const;
 
-function validationFailure(failure: {
-  error: string;
-  fields: Record<string, string>;
-}) {
+function validationFailure(failure: { error: string; fields: Record<string, string> }) {
   return {
     ok: false,
     kind: "validation",
@@ -55,7 +52,12 @@ function validationFailure(failure: {
   } as const;
 }
 
-/** All operations are scoped to `user`, which must come from the session. */
+/**
+ * All operations are scoped to `user`, which must come from the session. Ids are lower-cased
+ * because Postgres compares uuids case-insensitively and the memory backend must agree.
+ * The per-user limit is checked here (best effort); the database trigger in 0010_jobs.sql is
+ * the hard cap under concurrency.
+ */
 export function createJobService(
   repo: JobRepository,
   user: AuthUser,
@@ -64,8 +66,9 @@ export function createJobService(
   return {
     list: () => repo.list(user.id),
 
-    async get(id) {
-      if (!isUuid(id)) return NOT_FOUND;
+    async get(rawId) {
+      if (!isUuid(rawId)) return NOT_FOUND;
+      const id = rawId.toLowerCase();
       const job = await repo.get(user.id, id);
       return job ? { ok: true, value: job } : NOT_FOUND;
     },
@@ -73,7 +76,7 @@ export function createJobService(
     async create(input) {
       const parsed = validateJobInput(input);
       if (!parsed.ok) return validationFailure(parsed);
-      if ((await repo.list(user.id)).length >= JOB_LIMITS.maxJobsPerUser) {
+      if ((await repo.count(user.id)) >= JOB_LIMITS.maxJobsPerUser) {
         return {
           ok: false,
           kind: "limit",
@@ -85,8 +88,9 @@ export function createJobService(
       return { ok: true, value: job };
     },
 
-    async update(id, input) {
-      if (!isUuid(id)) return NOT_FOUND;
+    async update(rawId, input) {
+      if (!isUuid(rawId)) return NOT_FOUND;
+      const id = rawId.toLowerCase();
       const current = await repo.get(user.id, id);
       if (!current) return NOT_FOUND;
       const parsed = validateJobPatch(input);
@@ -96,11 +100,10 @@ export function createJobService(
       return { ok: true, value: next };
     },
 
-    async remove(id) {
-      if (!isUuid(id)) return NOT_FOUND;
-      return (await repo.delete(user.id, id))
-        ? { ok: true, value: undefined }
-        : NOT_FOUND;
+    async remove(rawId) {
+      if (!isUuid(rawId)) return NOT_FOUND;
+      const id = rawId.toLowerCase();
+      return (await repo.delete(user.id, id)) ? { ok: true, value: undefined } : NOT_FOUND;
     },
   };
 }

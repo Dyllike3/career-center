@@ -31,7 +31,8 @@ applied to a real Supabase project** (no credentials available on
 | --- | --- | --- |
 | `0001_profile` | A | `skills`, `evidence`, `experiences`, `projects`, `replace_profile()` |
 | `0002_interview` | A | `interview_answers` (T6) |
-| `0010_jobs` … | B | `target_jobs`, `job_requirements` |
+| `0010_jobs` | B | `target_jobs` (written, unapplied) |
+| `0011_job_requirements` | B | `job_requirements` (planned with #11) |
 | `0020_planning` … | B | `recommendations`, `action_plans`, `action_items` |
 | `0030_applications` … | B | `applications` |
 
@@ -117,7 +118,7 @@ cascades) and inserts the supplied ones in one transaction. It always uses
 
 | Table | Key columns |
 | --- | --- |
-| `target_jobs` | `id, user_id, title, company, url, description, created_at` |
+| `target_jobs` | **Written in `0010_jobs.sql`, not applied to a real project, RLS script `supabase/tests/rls_jobs.sql` never run.** `id, user_id, title (1–150), company (≤150), url (http(s), ≤2000), description (≤20 000), created_at, updated_at`; `unique (id, user_id)`; index `(user_id, created_at desc)`; trigger `target_jobs_limit` caps 100 rows per user. |
 | `job_requirements` | `id, user_id, target_job_id → target_jobs, name, importance ('required'/'preferred'), source_quote` |
 | `recommendations` | `id, user_id, kind, title, rationale, skill_names text[], project_id → projects null, estimated_hours` |
 | `action_plans` | `id, user_id, target_job_id null, hours_per_week, weeks, created_at` |

@@ -129,13 +129,21 @@ are reported in `skipped`. If adding the skills would take the profile past
 
 | Method | Path | Data |
 | --- | --- | --- |
-| `GET/POST` | `/api/jobs` | `TargetJob[]` / create `TargetJob` |
-| `GET/PATCH/DELETE` | `/api/jobs/:id` | `TargetJob` |
+| `GET/POST` | `/api/jobs` | `TargetJob[]` newest first / create `TargetJob` (`201`) |
+| `GET/PATCH/DELETE` | `/api/jobs/:id` | `TargetJob`; `DELETE` returns `{ id }` |
 | `POST` | `/api/jobs/:id/extract-requirements` | `{ requirements: JobRequirement[] }` proposal (not saved until confirmed) |
 | `GET` | `/api/jobs/:id/gap-analysis` | `GapAnalysisResult` (computed on demand) |
 | `GET/POST` | `/api/recommendations` | `CareerRecommendation[]` |
 | `GET/POST` | `/api/plans`, `/api/plans/:id/items` | `ActionPlan`, `ActionItem` |
 | `GET/POST/PATCH` | `/api/applications` | `ApplicationRecord` |
+
+**Job endpoints [built in #10; Supabase path unverified]**
+
+- Body limit 128 KiB (`413 payload_too_large`); non-JSON content type `415`; invalid JSON or fields `400 validation_failed` with `fields` keyed `title`, `company`, `url`, `description`.
+- Limits: title 1–150, company ≤ 150, url `http(s)://` ≤ 2000, description ≤ 20 000 characters (counted as JavaScript string length). Leading and trailing whitespace is trimmed; the inside of the description is stored exactly.
+- A user may save 100 jobs; the 101st `POST` returns `409 conflict`.
+- An id that belongs to another user, does not exist, or is not a UUID returns `404 not_found` (never `403`). Upper-case UUIDs are accepted and treated as lower case.
+- `PATCH` changes only the supplied fields; `null` or `""` clears `company`, `url`, or `description`.
 
 Partner B features read the profile server-side through
 `getProfileService(user).load()` rather than calling `/api/profile`.
