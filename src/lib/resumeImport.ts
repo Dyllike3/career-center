@@ -88,6 +88,26 @@ Never output "confirmed-gap" and never infer that the person lacks a skill:
 missing information is not missing ability. Do not invent skills, experience,
 or quotes that are not in the resume.`;
 
+export type ResumeTextResult =
+  | { ok: true; value: string }
+  | { ok: false; reason: "missing" | "too_long"; error: string };
+
+/** Validate the pasted resume text from an untrusted request body. */
+export function validateResumeText(raw: unknown): ResumeTextResult {
+  const text = isRecord(raw) ? raw.text : undefined;
+  if (typeof text !== "string" || text.trim() === "") {
+    return { ok: false, reason: "missing", error: "Paste your resume text first." };
+  }
+  if (text.length > RESUME_LIMITS.maxChars) {
+    return {
+      ok: false,
+      reason: "too_long",
+      error: `Resume text must be at most ${RESUME_LIMITS.maxChars} characters.`,
+    };
+  }
+  return { ok: true, value: text };
+}
+
 /** Build the prompt. The resume is wrapped as data; a closing tag inside it is neutralized. */
 export function buildExtractionPrompt(resumeText: string): ExtractionPrompt {
   const safe = resumeText.replace(/<\s*\/\s*resume\s*>/gi, "</ resume_text>");

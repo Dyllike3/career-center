@@ -8,6 +8,7 @@ import {
   RESUME_LIMITS,
   validateExtraction,
   validateResumeAcceptance,
+  validateResumeText,
 } from "./resumeImport";
 
 const empty: Profile = { skills: [] };
@@ -237,5 +238,22 @@ describe("applyAcceptedSkills", () => {
   it("keeps evidence for self-reported skills when the user supplied it", () => {
     const r = applyAcceptedSkills(empty, [{ name: "Git", status: "self-reported", evidenceText: "Daily use" }], id);
     expect(r.profile.skills[0]).toMatchObject({ name: "Git", status: "self-reported", evidence: [{ text: "Daily use" }] });
+  });
+});
+
+describe("validateResumeText", () => {
+  it("accepts non-blank text up to the limit", () => {
+    expect(validateResumeText({ text: "x".repeat(RESUME_LIMITS.maxChars) })).toMatchObject({ ok: true });
+  });
+  it("rejects missing, non-string, or blank text", () => {
+    for (const raw of [null, {}, { text: 42 }, { text: "  \t " }, "text"]) {
+      expect(validateResumeText(raw)).toMatchObject({ ok: false, reason: "missing" });
+    }
+  });
+  it("rejects text over the limit", () => {
+    expect(validateResumeText({ text: "x".repeat(RESUME_LIMITS.maxChars + 1) })).toMatchObject({
+      ok: false,
+      reason: "too_long",
+    });
   });
 });

@@ -34,14 +34,11 @@ export async function acceptResumeSkills(
   user: AuthUser,
   accepted: AcceptedSkill[],
 ): Promise<{ profile: Profile; added: string[]; skipped: string[] }> {
-  let added: string[] = [];
-  let skipped: string[] = [];
+  let applied: ReturnType<typeof applyAcceptedSkills> | undefined;
   const result = await (await getProfileService(user)).update((current) => {
-    const applied = applyAcceptedSkills(current, accepted, () => crypto.randomUUID());
-    added = applied.added;
-    skipped = applied.skipped;
+    applied = applyAcceptedSkills(current, accepted, () => crypto.randomUUID());
     return { ok: true, value: applied.profile };
   });
-  if (!result.ok) throw new Error(result.error);
-  return { profile: result.value, added, skipped };
+  if (!result.ok || !applied) throw new Error(result.ok ? "Profile update did not run." : result.error);
+  return { profile: result.value, added: applied.added, skipped: applied.skipped };
 }
