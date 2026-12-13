@@ -43,9 +43,9 @@ security acceptance criteria every PR must meet.
 
 | Gate | Owner | Status |
 | --- | --- | --- |
-| Pre-commit secrets detection | A (local hook) / B (CI) | Claude Code PreToolUse hook blocks writes to `.env*` and staged-secret patterns in `git commit` (built); a git pre-commit scanner in CI is Partner B's. **Limit:** Claude Code hooks are accident guards. Shell commands can bypass the file protection, and the hooks do not protect their own config (see `claude-workflow.md`). |
-| `npm audit` | B | planned |
-| SAST or security sub-agent | B | planned |
+| Pre-commit secrets detection | A (local hook) / B (CI) | Claude Code PreToolUse hook blocks writes to `.env*` and staged-secret patterns in `git commit` (built); a git pre-commit scanner (`.githooks/pre-commit`, verified locally) and gitleaks in CI (written, not yet run on GitHub) are Partner B's (`ci-cd.md`). **Limit:** Claude Code hooks are accident guards. Shell commands can bypass the file protection, and the hooks do not protect their own config (see `claude-workflow.md`). |
+| `npm audit` | B | job written (`ci.yml`); local run clean; not yet run on GitHub |
+| SAST or security sub-agent | B | CodeQL workflow written, not yet run; sub-agent is #17 |
 | Security acceptance criteria in DoD | A | built (this file + `conventions.md`) |
 | OWASP awareness in CLAUDE.md | A | built (`CLAUDE.md` imports this file) |
 

@@ -1,0 +1,5 @@
+#!/bin/sh
+# Enable once per clone:  git config core.hooksPath .githooks
+# Blocks commits whose staged content looks like a secret. Skipping this hook
+# is not allowed by project rules, and CI scans the history again.
+exec node scripts/scan-secrets.mjs --staged

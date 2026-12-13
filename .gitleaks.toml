@@ -1,0 +1,11 @@
+title = "Career Center gitleaks config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Fictional fixtures and lockfile"
+paths = [
+  '''package-lock\.json''',
+  '''src/lib/fixtures/.*''',
+]

@@ -55,13 +55,13 @@ human, or merged.
 
 | Item | Status | Notes |
 | --- | --- | --- |
-| Lint + Prettier, typecheck, tests, E2E in Actions | ⬜ B | **Open**: no workflow files exist. Scripts exist locally; Prettier is not configured yet (decide in #16). |
-| Dependency/security scanning | ⬜ B | |
-| AI PR review in CI | ⬜ B | |
+| Lint + Prettier, typecheck, tests, E2E in Actions | 🟡 B | Workflow `ci.yml` written on local branch `p3/16-ci-cd`; each command passes locally (`evidence/p3/ci/`). **Not yet run on GitHub Actions** (nothing pushed). Prettier checks changed files only until a later `style:` commit. |
+| Dependency/security scanning | 🟡 B | `audit` and `dependency-review` jobs written; local `npm audit` shows 0 vulnerabilities. **Not run on GitHub.** |
+| AI PR review in CI | 🟡 B | `ai-review.yml` written and **disabled by default** (needs an approved API key and budget). Never run. |
 | Vercel preview + prod deploy | 🔒 | Needs accounts (#5, A with B). |
-| S4.1 Pre-commit secrets detection | 🟡 | Claude Code hooks block `.env*` writes and secret-looking commits. A git/CI scanner is **B**. |
-| S4.2 `npm audit` | ⬜ B | |
-| S4.3 SAST / security sub-agent | ⬜ B | |
+| S4.1 Pre-commit secrets detection | 🟡 | Claude Code hooks block `.env*` writes and secret-looking commits. `.githooks/pre-commit` + `scripts/scan-secrets.mjs` verified locally with negative tests; gitleaks in CI **not run yet**. |
+| S4.2 `npm audit` | 🟡 B | Job written; local run found 0 vulnerabilities. **Not run on GitHub.** |
+| S4.3 SAST / security sub-agent | 🟡 B | CodeQL workflow written, **not run on GitHub**. Security sub-agent is #17 (not built). |
 | S4.4 Security criteria in DoD | ✅ | `docs/security.md` SA1–SA8, `conventions.md` DoD. |
 | S4.5 OWASP in `CLAUDE.md` | ✅ | `security.md` (imported) maps OWASP Top 10. |
 
