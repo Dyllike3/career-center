@@ -70,3 +70,15 @@ found 0 vulnerabilities
 ```
 
 Started by the Partner A Claude Code session after the user approved autonomous completion of remaining Partner A work (2026-12-13). Stacked on p3/4 so it can reuse the T6 fixes (E2E save waits).
+
+## 2026-12-13: release-readiness worktree for #8 (T8)
+
+```
+$ git worktree add ../career-center-wt/release-readiness -b p3/8-release-readiness p3/6-experiences-projects   # run in E:/career-center
+HEAD is now at df2d0fb docs(experience): T7 review resolutions, validation, browser check, PR 6 draft (#6)
+$ npm ci   # in the new worktree
+found 0 vulnerabilities
+```
+
+The Partner A Claude Code session started it under the same approval. It is stacked on p3/6 and is now the top of Partner A's stack.
+During the T7 browser check, a leftover `next dev` from the T6 walkthrough (started by this session) was still holding port 3200. The T7 check used port 3201, and both servers were then stopped by PID.

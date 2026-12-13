@@ -108,7 +108,7 @@ A production deployment without Supabase configuration fails closed.
 | Feature area | Owner | Route | Status |
 | --- | --- | --- | --- |
 | App shell + navigation | A | layout | built |
-| Auth (sign up / sign in / sign out) | A | `/login`, `/signup` | built (supabase unverified) |
+| Auth (sign up / sign in / sign out, email confirmation) | A | `/login`, `/signup`, `/auth/confirm` | built (supabase unverified; `/auth/confirm` added in T8) |
 | Career Profile + Evidence | A | `/profile` | built (server persistence) |
 | AI Resume Import | A | `/resume-import` | built with fake LLM (anthropic provider not enabled) |
 | Experiences & Projects | A | `/experience` | built (T7, #6; supabase path unverified) |

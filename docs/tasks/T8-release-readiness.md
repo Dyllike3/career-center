@@ -1,6 +1,6 @@
 # T8 — Release readiness (local issue #8)
 
-**Status:** In progress 2026-12-13. Built by Claude Code in Partner A's session,
+**Status:** Done (local) 2026-12-13. Validation, review and evidence are in `evidence/p3/tdd/T8/` and `evidence/p3/reviews/T8-ai-review.md`. Built by Claude Code in Partner A's session,
 under the user's approval for autonomous completion. Not a skill run.
 Branch `p3/8-release-readiness` (worktree `../career-center-wt/release-readiness`),
 stacked on `p3/6-experiences-projects`. Partner A.

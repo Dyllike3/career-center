@@ -13,7 +13,8 @@ edited after the fact except to append. Homework evidence (`evidence/skill-v1/`,
 | TDD #3 resume import | [`tdd/issue-3-resume-import/`](tdd/issue-3-resume-import/) | `01-red` (39 failing), `02-green` (206 tests, 9 E2E), `03-refactor` (209, 87.0 % lines), `04-after-review-fixes` (222, 87.2 % lines, 9 E2E). |
 | TDD #4 adaptive interview | [`tdd/T6/`](tdd/T6/) | `01-red` (51 failing), `02-green` (274), `03-refactor` (284), `04-after-review-fixes` (7 failing before, 294 after). |
 | TDD #6 experiences & projects | [`tdd/T7/`](tdd/T7/) | Done by hand, not a skill run. `01-red` (29 failing), `02-green` (325), `03-refactor` (330; **tests only, no production refactor**), `04-after-review-fixes` (3 failing before, 338 after), `05-validation` (typecheck, lint, 338 tests at 90.73 % lines, 11 E2E, build), browser check with 1 screenshot. |
-| Independent AI reviews | [`reviews/`](reviews/) | Verbatim reviews by a separate sub-agent for #2, #3, T6 (#4) and T7 (#6), with a resolution table for each finding. These are **not** human reviews. |
+| TDD #8 release readiness | [`tdd/T8/`](tdd/T8/) | `/auth/confirm`, done by hand. `01-red` (missing modules + 1 failing), `02-green` (351), **no refactor step** (nothing to refactor; not claimed), `04-after-review-fixes` (2 failing before, 356 after), `validation-3bb545a-e2e-failed.txt` (an E2E race, fixed in `0bd1612`), `05-validation` (typecheck, lint, 356 tests at 93.35 % lines, 11 E2E, build). |
+| Independent AI reviews | [`reviews/`](reviews/) | Verbatim reviews by a separate sub-agent for #2, #3, T6 (#4), T7 (#6) and T8 (#8), with a resolution table for each finding. These are **not** human reviews. |
 | Playwright MCP | [`mcp-checks/`](mcp-checks/) | Agent-driven browser check of Resume Import with two screenshots. |
 | Worktrees | [`worktrees/log.md`](worktrees/log.md) | Commands that created the `resume-import` and `adaptive-interview` worktrees, and their state afterwards. |
 | Skill runs | [`skills/T6/`](skills/T6/) | The user's `/implement-feature T6` run (skill V3), 2026-12-13: report, final validation (and two earlier failed runs), Playwright MCP browser check with 3 screenshots, rendered session transcript. |
@@ -26,6 +27,9 @@ edited after the fact except to append. Homework evidence (`evidence/skill-v1/`,
 | #3 AI resume import | `1fb251f` | `b8416ae` | `687335c` | `c465d7a` |
 | #4 adaptive interview (T6) | `d3b8075` | `ed565d5` | `1fa582a` | `b52c8b0` |
 | #6 experiences & projects (T7) | `30ee12d` | `b9ce718` | `a18a259` (test-only, see note) | `bdce511` |
+| #8 email confirmation (T8) | `dacae98` | `6a0b403` | none (see note) | `3bb545a` |
+
+Note on #8: no production refactor followed GREEN, and none is claimed. The `/auth/confirm` case in `src/proxy.test.ts` already passed at RED; it is a characterization test, not RED evidence.
 
 Note on #6: the third commit added tests (Supabase repository paths and the E2E) and changed no production code. No production refactor was needed after GREEN, and none is claimed.
 

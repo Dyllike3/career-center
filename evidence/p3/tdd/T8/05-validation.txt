@@ -1,0 +1,202 @@
+# T8 validation at 0bd1612 — 2026-12-13T15:45:03-08:00
+
+## $ npm run typecheck
+
+> career-center@0.1.0 typecheck
+> next typegen && tsc --noEmit
+
+Generating route types...
+✓ Types generated successfully
+exit=0
+
+## $ npm run lint
+
+> career-center@0.1.0 lint
+> eslint
+
+exit=0
+
+## $ npm run test:coverage
+
+> career-center@0.1.0 test:coverage
+> vitest run --coverage
+
+
+ RUN  v5.1.2 E:/career-center-wt/release-readiness
+      Coverage enabled with v8
+
+
+ Test Files  31 passed (31)
+      Tests  356 passed (356)
+   Start at  15:45:09
+   Duration  8.40s (environment 42%, tests 29%, setup 22%, import 4%, worker 2%, transform 1%)
+
+    Isolate  31 workers spawned · ~1.24s startup each (spawn + environment, per file)
+             at least ~430ms faster with isolate: false — reuses workers across files instead of one per file
+
+[34m % [39m[2mCoverage report from [22m[33mv8[39m
+
+=============================== Coverage summary ===============================
+Statements   : 91.27% ( 1622/1777 )
+Branches     : 84.07% ( 1109/1319 )
+Functions    : 95.02% ( 401/422 )
+Lines        : 93.35% ( 1404/1504 )
+================================================================================
+-------------------|---------|----------|---------|---------|-------------------
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-------------------|---------|----------|---------|---------|-------------------
+All files          |   91.27 |    84.07 |   95.02 |   93.35 |                   
+ src               |   72.72 |    85.71 |   66.66 |   81.48 |                   
+  proxy.ts         |   72.72 |    85.71 |   66.66 |   81.48 | 40-46             
+ src/app           |   50.94 |     12.5 |   56.25 |      50 |                   
+  AppHeader.tsx    |       0 |        0 |       0 |       0 | 7-36              
+  ...OutButton.tsx |       0 |      100 |       0 |       0 | 1-24              
+  layout.tsx       |       0 |      100 |       0 |       0 | 5-12              
+  ...oredString.ts |   82.75 |    33.33 |   77.77 |   84.61 | 13,29,44,55       
+ ...api/auth/login |   58.82 |       25 |     100 |      60 |                   
+  route.ts         |   58.82 |       25 |     100 |      60 | 26-36             
+ ...pi/auth/logout |   83.33 |       50 |     100 |   83.33 |                   
+  route.ts         |   83.33 |       50 |     100 |   83.33 | 12                
+ ...erview/answers |   93.75 |     87.5 |     100 |    90.9 |                   
+  route.ts         |   93.75 |     87.5 |     100 |    90.9 | 25                
+ .../[id]/decision |   93.33 |     87.5 |     100 |     100 |                   
+  route.ts         |   93.33 |     87.5 |     100 |     100 | 10                
+ ...view/questions |      80 |       50 |     100 |     100 |                   
+  route.ts         |      80 |       50 |     100 |     100 | 8                 
+ ...-import/accept |   83.33 |    66.66 |     100 |   88.88 |                   
+  route.ts         |   83.33 |    66.66 |     100 |   88.88 | 15                
+ ...import/extract |    87.5 |       80 |     100 |   93.33 |                   
+  route.ts         |    87.5 |       80 |     100 |   93.33 | 28                
+ ...p/auth/confirm |     100 |     87.5 |     100 |     100 |                   
+  route.ts         |     100 |     87.5 |     100 |     100 | 33                
+ ...app/experience |   89.92 |    77.86 |      94 |   95.72 |                   
+  page.tsx         |   89.92 |    77.86 |      94 |   95.72 | 27,56,172,222,329 
+ ...p/gap-analysis |     100 |    92.85 |     100 |     100 |                   
+  page.tsx         |     100 |    92.85 |     100 |     100 | 43,54             
+ src/app/interview |   90.72 |    85.54 |      96 |   96.29 |                   
+  page.tsx         |   90.72 |    85.54 |      96 |   96.29 | 41,145-146        
+ src/app/login     |   89.74 |    74.41 |   83.33 |    92.1 |                   
+  LoginForm.tsx    |   88.23 |    71.79 |      80 |    90.9 | 51-54             
+ src/app/profile   |   94.95 |     80.3 |   94.44 |   97.22 |                   
+  SkillItem.tsx    |   96.87 |    71.42 |      90 |   96.77 | 97                
+  page.tsx         |     100 |       95 |     100 |     100 | 60                
+  useProfile.ts    |   90.38 |    69.23 |    90.9 |   95.45 | 16,90             
+ .../resume-import |   85.39 |       75 |   95.65 |   87.34 |                   
+  page.tsx         |   85.39 |       75 |   95.65 |   87.34 | ...08-109,128-129 
+ src/app/signup    |       0 |      100 |       0 |       0 |                   
+  page.tsx         |       0 |      100 |       0 |       0 | 6-10              
+ src/lib           |   95.58 |    94.29 |     100 |   96.48 |                   
+  careerHistory.ts |   95.83 |     95.4 |     100 |    97.4 | 64-65             
+  interview.ts     |   97.91 |    95.78 |     100 |     100 | 132,145,233-234   
+  profile.ts       |   96.15 |    95.23 |     100 |     100 | 82,145,173,190    
+  profileInput.ts  |   89.62 |    88.31 |     100 |   88.77 | ...09-110,146-147 
+  resumeImport.ts  |   95.27 |    92.15 |     100 |   95.61 | ...47-248,252,266 
+ src/server        |   95.65 |    91.37 |     100 |   96.55 |                   
+  config.ts        |   93.75 |    96.55 |     100 |   93.33 | 42                
+  historyRoutes.ts |    90.9 |       75 |     100 |   93.75 | 25                
+  http.ts          |     100 |    90.47 |     100 |     100 | 32,67             
+ src/server/auth   |     100 |    88.57 |     100 |     100 |                   
+  credentials.ts   |     100 |       85 |     100 |     100 | 13-16             
+  index.ts         |     100 |    88.88 |     100 |     100 | 29                
+ src/server/db     |   89.08 |    64.28 |   96.42 |   93.47 |                   
+  index.ts         |   66.66 |       50 |     100 |      50 | 19,24,29,34       
+  memory.ts        |   98.55 |    95.83 |     100 |     100 | 63                
+  supabase.ts      |   94.11 |     62.5 |     100 |     100 | 36-41,52          
+  ...aseHistory.ts |   86.11 |       50 |   81.81 |    93.1 | 48,61             
+  ...eInterview.ts |      80 |    63.15 |     100 |      90 | 77-84             
+ src/server/llm    |   96.77 |    96.29 |     100 |     100 |                   
+  fake.ts          |   94.44 |     87.5 |     100 |     100 | 21                
+ ...erver/services |   95.41 |    88.23 |     100 |   96.66 |                   
+  ...iewService.ts |    90.9 |    83.33 |     100 |   91.66 | 61,102-103        
+  ...ileService.ts |     100 |     87.5 |     100 |     100 | 30                
+  ...ortService.ts |   94.44 |     87.5 |     100 |     100 | 53                
+ ...erver/supabase |   85.71 |      100 |   66.66 |   85.71 |                   
+  server.ts        |   85.71 |      100 |   66.66 |   85.71 | 17                
+-------------------|---------|----------|---------|---------|-------------------
+exit=0
+
+## $ npm run test:e2e
+
+> career-center@0.1.0 test:e2e
+> playwright test
+
+
+Running 11 tests using 11 workers
+
+  ok  5 [chromium] › e2e\auth.spec.ts:57:1 › the API rejects signed-out requests with a JSON 401 (176ms)
+  ok  6 [chromium] › e2e\home.spec.ts:3:1 › home page loads with the Career Center title (960ms)
+  ok  2 [chromium] › e2e\auth.spec.ts:4:1 › signed-out visitors are sent to sign in, then back to the page they wanted (1.4s)
+  ok  1 [chromium] › e2e\auth.spec.ts:49:1 › sign out ends the session (2.3s)
+  ok 11 [chromium] › e2e\profile.spec.ts:38:1 › removing the last evidence never turns a skill into a confirmed gap (2.0s)
+[WebServer] [api] unexpected error: aborted
+  ok  4 [chromium] › e2e\gap-analysis.spec.ts:22:1 › profile → requirements → results, persisted across refresh (2.7s)
+  ok 10 [chromium] › e2e\resume-import.spec.ts:5:1 › resume import: review AI suggestions, add only the chosen ones (2.7s)
+  ok  9 [chromium] › e2e\profile.spec.ts:4:1 › add a skill from the home page, refresh, and it is still there (2.8s)
+  ok  3 [chromium] › e2e\auth.spec.ts:20:1 › each user only sees their own profile (3.2s)
+  ok  7 [chromium] › e2e\experience.spec.ts:4:1 › experience & projects: add an experience and a linked project, still there after refresh (3.0s)
+  ok  8 [chromium] › e2e\interview.spec.ts:4:1 › interview: answer with an example, accept it, and the profile shows the evidence (3.6s)
+
+  11 passed (6.4s)
+exit=0
+
+## $ npm run build
+
+> career-center@0.1.0 build
+> next build
+
+▲ Next.js 16.5.0 (Turbopack)
+✓ Running next.config.ts took 22ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 282ms
+  Running TypeScript ...
+  Finished TypeScript in 1213ms ...
+  Collecting page data using 23 workers ...
+  Generating static pages using 23 workers (0/22) ...
+  Generating static pages using 23 workers (5/22) 
+[header] could not resolve user: The memory backend is for development and tests only and is refused in production. Configure the real service.
+  Generating static pages using 23 workers (10/22) 
+[header] could not resolve user: The memory backend is for development and tests only and is refused in production. Configure the real service.
+[header] could not resolve user: The memory backend is for development and tests only and is refused in production. Configure the real service.
+  Generating static pages using 23 workers (16/22) 
+[header] could not resolve user: The memory backend is for development and tests only and is refused in production. Configure the real service.
+[header] could not resolve user: The memory backend is for development and tests only and is refused in production. Configure the real service.
+[header] could not resolve user: The memory backend is for development and tests only and is refused in production. Configure the real service.
+[header] could not resolve user: The memory backend is for development and tests only and is refused in production. Configure the real service.
+[header] could not resolve user: The memory backend is for development and tests only and is refused in production. Configure the real service.
+[header] could not resolve user: The memory backend is for development and tests only and is refused in production. Configure the real service.
+✓ Generating static pages using 23 workers (22/22) in 175ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ƒ /api/auth/login
+├ ƒ /api/auth/logout
+├ ƒ /api/experiences
+├ ƒ /api/experiences/[id]
+├ ƒ /api/interview/answers
+├ ƒ /api/interview/answers/[id]/decision
+├ ƒ /api/interview/questions
+├ ƒ /api/me
+├ ƒ /api/profile
+├ ƒ /api/projects
+├ ƒ /api/projects/[id]
+├ ƒ /api/resume-import/accept
+├ ƒ /api/resume-import/extract
+├ ƒ /auth/confirm
+├ ○ /experience
+├ ○ /gap-analysis
+├ ○ /interview
+├ ƒ /login
+├ ○ /profile
+├ ○ /resume-import
+└ ƒ /signup
+
+
+ƒ Proxy (Middleware)
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+exit=0
