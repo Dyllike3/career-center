@@ -1,0 +1,64 @@
+## prettier --check (new/changed files; .gitleaks.toml is not a Prettier file type)
+Checking formatting...
+All matched files use Prettier code style!
+exit=0
+
+## NEGATIVE 1: coverage gate. Run only src/lib tests with coverage over all of src/ (expected: threshold errors, non-zero exit)
+      Tests  118 passed (118)
+Statements   : 38.1% ( 391/1026 )
+Branches     : 40.79% ( 299/733 )
+Functions    : 28.57% ( 64/224 )
+Lines        : 37.58% ( 336/894 )
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+ERROR: Coverage for lines (37.58%) does not meet global threshold (70%)
+ERROR: Coverage for functions (28.57%) does not meet global threshold (70%)
+ERROR: Coverage for statements (38.1%) does not meet global threshold (70%)
+ERROR: Coverage for branches (40.79%) does not meet global threshold (70%)
+exit=1
+
+## NEGATIVE 2: lint gate. Temporary file with an unused variable (expected: eslint error, non-zero exit)
+
+/Users/fiona/Desktop/career-center/src/lib/__neg_lint.ts
+  2:9  warning  'unused' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+✖ 1 problem (0 errors, 1 warning)
+
+exit=0
+
+## NEGATIVE 3: typecheck gate. Temporary file with a type error (expected: TS2322, non-zero exit)
+src/lib/__neg_type.ts(1,14): error TS2322: Type 'string' is not assignable to type 'number'.
+exit=2
+
+## NEGATIVE 4: Prettier gate on a badly formatted file (expected: warn, non-zero exit)
+Checking formatting...
+[warn] src/lib/__neg_fmt.ts
+[warn] Code style issues found in the above file. Run Prettier with --write to fix.
+exit=1
+
+## NEGATIVE 5: E2E gate. Temporary failing spec (expected: 1 failed, non-zero exit)
+    Error: expect(page).toHaveTitle(expected) failed
+    Expected: "this title does not exist"
+    Received: "Career Center"
+  1 failed
+exit=1
+
+## NEGATIVE 6: deploy smoke rejects http and unreachable URLs (expected: non-zero exit)
+deploy-smoke: DEPLOY_URL must use https
+exit=1
+[TypeError: fetch failed] {
+  [cause]: Error: bad port
+exit=1
+
+## NEGATIVE 2b (follow-up): finding from 2 was that warnings exit 0. CI now runs 'npm run lint -- --max-warnings 0'.
+/Users/fiona/Desktop/career-center/src/lib/__neg_lint.ts
+  2:9  warning  'unused' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+✖ 1 problem (0 errors, 1 warning)
+
+ESLint found too many warnings (maximum: 0).
+exit=1
+## and on the clean tree:
+> career-center@0.1.0 lint
+> eslint --max-warnings 0
+
+exit=0
