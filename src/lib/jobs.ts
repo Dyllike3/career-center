@@ -31,6 +31,11 @@ export interface JobPatch {
 }
 
 type OptionalField = "company" | "url" | "description";
+const OPTIONAL_FIELDS: readonly OptionalField[] = [
+  "company",
+  "url",
+  "description",
+];
 
 const OPTIONAL_RULES: Record<
   OptionalField,
@@ -96,7 +101,7 @@ export function validateJobInput(raw: unknown): ValidationResult<JobInput> {
   const fields: Record<string, string> = {};
   const title = checkTitle(raw.title, fields);
   const value: JobInput = { title: title ?? "" };
-  for (const field of ["company", "url", "description"] as const) {
+  for (const field of OPTIONAL_FIELDS) {
     const text = checkOptional(field, raw[field], fields);
     if (text) value[field] = text;
   }
@@ -114,7 +119,7 @@ export function validateJobPatch(raw: unknown): ValidationResult<JobPatch> {
     const title = checkTitle(raw.title, fields);
     if (title !== undefined) value.title = title;
   }
-  for (const field of ["company", "url", "description"] as const) {
+  for (const field of OPTIONAL_FIELDS) {
     if (!(field in raw)) continue;
     touched = true;
     const text = checkOptional(field, raw[field], fields);
@@ -145,7 +150,7 @@ export function buildJob(
 export function applyJobPatch(job: TargetJob, patch: JobPatch): TargetJob {
   const next: TargetJob = { ...job };
   if (patch.title !== undefined) next.title = patch.title;
-  for (const field of ["company", "url", "description"] as const) {
+  for (const field of OPTIONAL_FIELDS) {
     const change = patch[field];
     if (change === undefined) continue;
     if (change === null) delete next[field];

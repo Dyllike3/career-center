@@ -43,6 +43,18 @@ const defaultDeps: JobServiceDeps = {
 
 const NOT_FOUND = { ok: false, kind: "not_found" } as const;
 
+function validationFailure(failure: {
+  error: string;
+  fields: Record<string, string>;
+}) {
+  return {
+    ok: false,
+    kind: "validation",
+    error: failure.error,
+    fields: failure.fields,
+  } as const;
+}
+
 /** All operations are scoped to `user`, which must come from the session. */
 export function createJobService(
   repo: JobRepository,
@@ -60,13 +72,7 @@ export function createJobService(
 
     async create(input) {
       const parsed = validateJobInput(input);
-      if (!parsed.ok)
-        return {
-          ok: false,
-          kind: "validation",
-          error: parsed.error,
-          fields: parsed.fields,
-        };
+      if (!parsed.ok) return validationFailure(parsed);
       if ((await repo.list(user.id)).length >= JOB_LIMITS.maxJobsPerUser) {
         return {
           ok: false,
@@ -84,13 +90,7 @@ export function createJobService(
       const current = await repo.get(user.id, id);
       if (!current) return NOT_FOUND;
       const parsed = validateJobPatch(input);
-      if (!parsed.ok)
-        return {
-          ok: false,
-          kind: "validation",
-          error: parsed.error,
-          fields: parsed.fields,
-        };
+      if (!parsed.ok) return validationFailure(parsed);
       const next = applyJobPatch(current, parsed.value);
       if (!(await repo.update(user.id, next))) return NOT_FOUND;
       return { ok: true, value: next };
