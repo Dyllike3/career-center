@@ -9,6 +9,10 @@ type Env = Record<string, string | undefined>;
  * production-build test run.
  */
 export function assertTestBackendAllowed(what: string, env: Env = process.env): void {
+  // On Vercel (any environment) test backends are never allowed, whatever the flags say.
+  if (env.VERCEL || env.VERCEL_ENV) {
+    throw new Error(`${what} is for local development and tests only and is refused on Vercel.`);
+  }
   if (env.NODE_ENV === "production" && env.CAREER_CENTER_ALLOW_TEST_BACKENDS !== "1") {
     throw new Error(
       `${what} is for development and tests only and is refused in production. Configure the real service.`,

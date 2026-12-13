@@ -21,8 +21,21 @@ export function fail(
 
 export class PayloadTooLargeError extends Error {}
 
+export class UnsupportedMediaTypeError extends Error {}
+
+/**
+ * State-changing requests must declare JSON. A cross-site HTML form can only
+ * send form/text content types, so this blocks login/logout CSRF (a JSON
+ * content type also forces a CORS preflight for cross-origin fetch).
+ */
+export function assertJsonRequest(request: Request): void {
+  const type = request.headers.get("content-type") ?? "";
+  if (!/^application\/json\b/i.test(type)) throw new UnsupportedMediaTypeError();
+}
+
 /** Parse a JSON body, enforcing a byte limit. Throws PayloadTooLargeError. */
 export async function readJson(request: Request, maxBytes: number): Promise<Result<unknown>> {
+  assertJsonRequest(request);
   const declared = Number(request.headers.get("content-length") ?? "0");
   if (declared > maxBytes) throw new PayloadTooLargeError();
   const text = await request.text();
@@ -47,6 +60,9 @@ export function withErrors(handler: Handler): Handler {
     } catch (error) {
       if (error instanceof PayloadTooLargeError) {
         return fail(413, "payload_too_large", "The request is too large.");
+      }
+      if (error instanceof UnsupportedMediaTypeError) {
+        return fail(415, "validation_failed", "Requests must be sent as application/json.");
       }
       console.error("[api] unexpected error:", error instanceof Error ? error.message : error);
       return fail(500, "internal", "Something went wrong. Please try again.");

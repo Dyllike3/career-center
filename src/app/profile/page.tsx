@@ -28,7 +28,7 @@ const STATUS_DESCRIPTIONS: Record<SkillStatus, string> = {
 };
 
 export default function ProfilePage() {
-  const { profile, loaded, error: storageError, save } = useProfile();
+  const { profile, loaded, error: storageError, save, retry } = useProfile();
   const [name, setName] = useState("");
   const [status, setStatus] = useState<SkillStatus>("unknown");
   const [addError, setAddError] = useState<string | null>(null);
@@ -130,9 +130,14 @@ export default function ProfilePage() {
       <section aria-labelledby="skills-heading">
         <h2 id="skills-heading">Your skills</h2>
         {storageError && (
-          <p role="alert" className={styles.error}>
-            {storageError}
-          </p>
+          <div role="alert" className={styles.error}>
+            <p>{storageError}</p>
+            {loaded && (
+              <button type="button" onClick={retry}>
+                Retry saving
+              </button>
+            )}
+          </div>
         )}
         <p role="status" className={notice ? styles.notice : undefined}>
           {notice}

@@ -29,6 +29,13 @@ describe("resolveBackend", () => {
     ).toBe("memory");
   });
 
+  it("refuses test backends on Vercel even with the opt-in flag", () => {
+    expect(() =>
+      resolveBackend({ VERCEL: "1", NODE_ENV: "production", CAREER_CENTER_ALLOW_TEST_BACKENDS: "1" }),
+    ).toThrow(/Vercel/);
+    expect(() => resolveBackend({ VERCEL_ENV: "preview", CAREER_CENTER_BACKEND: "memory" })).toThrow(/Vercel/);
+  });
+
   it("rejects an unknown backend name", () => {
     expect(() => resolveBackend({ CAREER_CENTER_BACKEND: "mysql" })).toThrow(/CAREER_CENTER_BACKEND/);
   });

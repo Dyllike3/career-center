@@ -136,17 +136,30 @@ describe("Career Profile page", () => {
     expect(screen.getByLabelText("Skill name")).toBeDisabled();
   });
 
-  it("reverts to the last saved profile and explains when a save fails", async () => {
+  it("keeps the edit visible, says it is unsaved, and saves it on Retry", async () => {
     await renderPage();
     await addSkill("TypeScript");
     await waitFor(() => expect(storedProfile().skills).toHaveLength(1));
 
     api.failNextSave();
-    await addSkill("Docker");
-    expect(await screen.findByRole("alert")).toHaveTextContent(/Could not save your profile/);
-    expect(screen.queryByRole("listitem", { name: "Docker" })).not.toBeInTheDocument();
-    expect(skillItem("TypeScript")).toBeInTheDocument();
+    const user = await addSkill("Docker");
+    expect(await screen.findByRole("alert")).toHaveTextContent(/not saved/);
+    expect(skillItem("Docker")).toBeInTheDocument();
     expect(storedProfile().skills.map((s) => s.name)).toEqual(["TypeScript"]);
+
+    await user.click(screen.getByRole("button", { name: "Retry saving" }));
+    await waitFor(() => expect(storedProfile().skills.map((s) => s.name)).toEqual(["TypeScript", "Docker"]));
+    await waitFor(() => expect(screen.queryByRole("alert")).not.toBeInTheDocument());
+  });
+
+  it("a later successful save also stores an earlier unsaved change", async () => {
+    await renderPage();
+    api.failNextSave();
+    await addSkill("A");
+    expect(await screen.findByRole("alert")).toBeInTheDocument();
+    await addSkill("B");
+    await waitFor(() => expect(storedProfile().skills.map((s) => s.name)).toEqual(["A", "B"]));
+    await waitFor(() => expect(screen.queryByRole("alert")).not.toBeInTheDocument());
   });
 
   it("sends skills in the order the user saved them, even for quick successive edits", async () => {

@@ -55,9 +55,29 @@ describe("auth routes (memory backend)", () => {
     expect((await res.json()).data.email).toBe("alice@example.com");
   });
 
+  it("rejects login and logout sent as a cross-site form (not JSON) with 415", async () => {
+    const form = (url: string, body: string) =>
+      new Request(url, { method: "POST", headers: { "content-type": "text/plain" }, body });
+    const res = await login(
+      form("http://localhost/api/auth/login", '{"email":"evil@example.com","password":"correct-horse","mode":"signin","x":"="}'),
+    );
+    expect(res.status).toBe(415);
+    expect(cookieJar.has(DEV_SESSION_COOKIE)).toBe(false);
+
+    await loginWith({ email: "alice@example.com", password: "correct-horse", mode: "signin" });
+    expect((await logout(form("http://localhost/api/auth/logout", ""))).status).toBe(415);
+    expect(cookieJar.has(DEV_SESSION_COOKIE)).toBe(true);
+  });
+
   it("logout clears the session", async () => {
     await loginWith({ email: "alice@example.com", password: "correct-horse", mode: "signin" });
-    const res = await logout(new Request("http://localhost/api/auth/logout", { method: "POST" }));
+    const res = await logout(
+      new Request("http://localhost/api/auth/logout", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: "{}",
+      }),
+    );
     expect(res.status).toBe(200);
     expect(cookieJar.has(DEV_SESSION_COOKIE)).toBe(false);
     expect((await me(new Request("http://localhost/api/me"))).status).toBe(401);
