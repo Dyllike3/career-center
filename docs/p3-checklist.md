@@ -106,3 +106,5 @@ human, or merged.
 Issue #12 recovered from Claude Code's existing RED commit and uncommitted GREEN work. OpenAI Codex independently rechecked it, committed GREEN, and addressed a separate Codex review. This is not Claude Code skill usage. See `docs/prs/pr-12-gap-analysis.md` and `evidence/p3/tdd/issue-12-gap-analysis/`. Existing Claude evidence preserved. Human review, live services and remote workflows remain unverified. Initial parallel E2E sign-in failures are preserved; serial E2E passes all 16 tests.
 
 Issue #13 locally verified: 445 tests, 92.14% lines, 17 serial E2E; draft and review evidence in `docs/prs/pr-13-portfolio.md`. Human review and live Supabase remain open.
+
+Issue #14 locally verified:459 tests,92.19% lines,18 serial E2E; see `docs/prs/pr-14-planner.md`. Human/live SQL review remains open.

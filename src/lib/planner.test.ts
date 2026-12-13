@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildPlan, validatePlanInput, validateItemUpdate } from "./planner";
+import { buildPlan, validatePlanInput, validateItemUpdate, isActionPlan } from "./planner";
 const id="aaaaaaaa-0000-4000-8000-000000000001";
 const input={recommendationIds:[id],hoursPerWeek:4,weeks:3,startDate:"2026-12-14"};
 const rec={id,kind:"new-project" as const,title:"Practice SQL",rationale:"Confirmed gap",skillNames:["SQL"],estimatedHours:10};
@@ -21,4 +21,13 @@ describe("time-budgeted planner",()=>{
   expect(validateItemUpdate({itemId:id,status:"done"}).ok).toBe(true);
   expect(validateItemUpdate({itemId:id,status:"finished"}).ok).toBe(false);
  });
+});
+
+
+it("preserves fractional effort and reads the full accepted scheduling horizon",()=>{
+ const fractional=buildPlan(input,[{...rec,estimatedHours:0.07}],{id,now:"2026-12-13T00:00:00Z",newId:()=>id});
+ expect(fractional.ok&&fractional.value.items[0].estimatedHours).toBe(0.07);
+ const late=buildPlan({...input,startDate:"2200-12-31"},[rec],{id,now:"2026-12-13T00:00:00Z",newId:()=>id});
+ expect(late.ok&&isActionPlan(late.value)).toBe(true);
+ expect(validatePlanInput({...input,startDate:"2201-01-01"}).ok).toBe(false);
 });

@@ -1,0 +1,60 @@
+
+> career-center@0.1.0 build
+> next build
+
+▲ Next.js 16.5.0 (Turbopack)
+✓ Running next.config.ts took 14ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 354ms
+  Running TypeScript ...
+  Finished TypeScript in 1245ms ...
+  Collecting page data using 7 workers ...
+  Generating static pages using 7 workers (0/19) ...
+  Generating static pages using 7 workers (4/19) 
+[header] could not resolve user: The memory backend is for development and tests only and is refused in production. Configure the real service.
+  Generating static pages using 7 workers (9/19) 
+[header] could not resolve user: The memory backend is for development and tests only and is refused in production. Configure the real service.
+[header] could not resolve user: The memory backend is for development and tests only and is refused in production. Configure the real service.
+[header] could not resolve user: The memory backend is for development and tests only and is refused in production. Configure the real service.
+[header] could not resolve user: The memory backend is for development and tests only and is refused in production. Configure the real service.
+  Generating static pages using 7 workers (14/19) 
+[header] could not resolve user: The memory backend is for development and tests only and is refused in production. Configure the real service.
+[header] could not resolve user: The memory backend is for development and tests only and is refused in production. Configure the real service.
+[header] could not resolve user: The memory backend is for development and tests only and is refused in production. Configure the real service.
+✓ Generating static pages using 7 workers (19/19) in 137ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ƒ /api/auth/login
+├ ƒ /api/auth/logout
+├ ƒ /api/jobs
+├ ƒ /api/jobs/[id]
+├ ƒ /api/jobs/[id]/extract-requirements
+├ ƒ /api/jobs/[id]/gap-analysis
+├ ƒ /api/jobs/[id]/requirements
+├ ƒ /api/jobs/[id]/requirements/[reqId]
+├ ƒ /api/me
+├ ƒ /api/plans
+├ ƒ /api/plans/[id]/items
+├ ƒ /api/profile
+├ ƒ /api/recommendations
+├ ƒ /api/resume-import/accept
+├ ƒ /api/resume-import/extract
+├ ○ /gap-analysis
+├ ○ /jobs
+├ ƒ /login
+├ ƒ /planner
+├ ƒ /portfolio
+├ ○ /profile
+├ ○ /resume-import
+└ ƒ /signup
+
+
+ƒ Proxy (Middleware)
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+

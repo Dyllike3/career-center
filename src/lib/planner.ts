@@ -3,12 +3,12 @@ import { isRecord } from "./jobAnalysisResponse";
 import { isUuid, type ValidationResult } from "./profileInput";
 export const ITEM_STATUSES: ActionItemStatus[]=["todo","in-progress","done","dropped"];
 export function isCalendarDate(raw: unknown): raw is string {
- return typeof raw==="string" && /^\d{4}-\d{2}-\d{2}$/.test(raw) && raw>="1900-01-01" && raw<="2200-12-31" && Number.isFinite(Date.parse(raw)) && new Date(raw).toISOString().slice(0,10)===raw;
+ return typeof raw==="string" && /^\d{4}-\d{2}-\d{2}$/.test(raw) && raw>="1900-01-01" && raw<="2201-12-31" && Number.isFinite(Date.parse(raw)) && new Date(raw).toISOString().slice(0,10)===raw;
 }
 export interface PlanInput { recommendationIds:string[]; hoursPerWeek:number; weeks:number; startDate:string; targetJobId?:string }
 function invalid(message:string): ValidationResult<never> { return {ok:false,error:message,fields:{plan:message}}; }
 export function validatePlanInput(raw:unknown):ValidationResult<PlanInput> {
- if(!isRecord(raw)||!Array.isArray(raw.recommendationIds)||raw.recommendationIds.length<1||raw.recommendationIds.length>50||!raw.recommendationIds.every(isUuid)||!Number.isInteger(raw.hoursPerWeek)||typeof raw.hoursPerWeek!=="number"||raw.hoursPerWeek<1||raw.hoursPerWeek>40||!Number.isInteger(raw.weeks)||typeof raw.weeks!=="number"||raw.weeks<1||raw.weeks>52||!isCalendarDate(raw.startDate)||(raw.targetJobId!==undefined&&!isUuid(raw.targetJobId))) return invalid("Choose 1–50 recommendations, 1–40 hours/week, 1–52 weeks and a valid start date (1900–2200).");
+ if(!isRecord(raw)||!Array.isArray(raw.recommendationIds)||raw.recommendationIds.length<1||raw.recommendationIds.length>50||!raw.recommendationIds.every(isUuid)||!Number.isInteger(raw.hoursPerWeek)||typeof raw.hoursPerWeek!=="number"||raw.hoursPerWeek<1||raw.hoursPerWeek>40||!Number.isInteger(raw.weeks)||typeof raw.weeks!=="number"||raw.weeks<1||raw.weeks>52||(!isCalendarDate(raw.startDate)||raw.startDate>"2200-12-31")||(raw.targetJobId!==undefined&&!isUuid(raw.targetJobId))) return invalid("Choose 1–50 recommendations, 1–40 hours/week, 1–52 weeks and a valid start date (1900–2200).");
  const ids=raw.recommendationIds.map(id=>id.toLowerCase()); if(new Set(ids).size!==ids.length) return invalid("Select each recommendation once.");
  return {ok:true,value:{recommendationIds:ids,hoursPerWeek:raw.hoursPerWeek,weeks:raw.weeks,startDate:raw.startDate,...(typeof raw.targetJobId==="string"?{targetJobId:raw.targetJobId.toLowerCase()}:{})}};
 }
@@ -17,15 +17,15 @@ export function validateItemUpdate(raw:unknown):ValidationResult<{itemId:string;
  return {ok:true,value:{itemId:raw.itemId.toLowerCase(),status:raw.status as ActionItemStatus}};
 }
 export function buildPlan(input:PlanInput,recs:CareerRecommendation[],meta:{id:string;now:string;newId:()=>string}):ValidationResult<ActionPlan> {
- if(recs.length!==input.recommendationIds.length||recs.some(r=>!input.recommendationIds.includes(r.id)||typeof r.estimatedHours!=="number"||!Number.isFinite(r.estimatedHours)||r.estimatedHours<=0||r.estimatedHours>200||!Number.isInteger(r.estimatedHours*60))) return invalid("Every selected recommendation needs a valid estimate in whole minutes.");
- const total=recs.reduce((sum,r)=>sum+r.estimatedHours!*60,0), weekly=input.hoursPerWeek*60;
- if(total>weekly*input.weeks) return invalid(`Selected work needs ${total/60} hours; capacity is ${input.hoursPerWeek*input.weeks}. Increase the budget or select less work.`);
- const items:ActionItem[]=[]; let used=0;
- for(const rec of recs) { let remaining=rec.estimatedHours!*60, part=0;
-  while(remaining>0) { const week=Math.floor(used/weekly), chunk=Math.min(remaining,weekly-used%weekly); part++;
+ if(recs.length!==input.recommendationIds.length||recs.some(r=>!input.recommendationIds.includes(r.id)||typeof r.estimatedHours!=="number"||!Number.isFinite(r.estimatedHours)||r.estimatedHours<=0||r.estimatedHours>200)) return invalid("Every selected recommendation needs a valid estimate.");
+ const total=recs.reduce((sum,r)=>sum+r.estimatedHours!,0), weekly=input.hoursPerWeek;
+ if(total>weekly*input.weeks) return invalid(`Selected work needs ${total} hours; capacity is ${input.hoursPerWeek*input.weeks}. Increase the budget or select less work.`);
+ const items:ActionItem[]=[]; let week=0, weekUsed=0;
+ for(const rec of recs) { let remaining=rec.estimatedHours!, part=0;
+  while(remaining>0) { const chunk=Math.min(remaining,weekly-weekUsed); part++;
    const date=new Date(input.startDate); date.setUTCDate(date.getUTCDate()+week*7+6);
-   items.push({id:meta.newId(),title:`${rec.title}${rec.estimatedHours!*60>chunk?` — part ${part}`:""}`,recommendationId:rec.id,estimatedHours:chunk/60,dueDate:date.toISOString().slice(0,10),status:"todo"});
-   remaining-=chunk; used+=chunk;
+   items.push({id:meta.newId(),title:`${rec.title}${rec.estimatedHours!>chunk?` — part ${part}`:""}`,recommendationId:rec.id,estimatedHours:chunk,dueDate:date.toISOString().slice(0,10),status:"todo"});
+   remaining-=chunk; weekUsed+=chunk; if(weekUsed>=weekly){ week++; weekUsed=0; }
   }
  }
  return {ok:true,value:{id:meta.id,...(input.targetJobId?{targetJobId:input.targetJobId}:{}),hoursPerWeek:input.hoursPerWeek,weeks:input.weeks,items,createdAt:meta.now}};

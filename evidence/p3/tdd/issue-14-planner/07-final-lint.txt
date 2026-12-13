@@ -1,0 +1,14 @@
+
+> career-center@0.1.0 lint
+> eslint
+
+
+/Users/fiona/.codex/worktrees/planner/career-center/coverage/block-navigation.js
+  1:1  warning  Unused eslint-disable directive (no problems were reported)
+
+/Users/fiona/.codex/worktrees/planner/career-center/coverage/theme.js
+  1:1  warning  Unused eslint-disable directive (no problems were reported)
+
+✖ 2 problems (0 errors, 2 warnings)
+  0 errors and 2 warnings potentially fixable with the `--fix` option.
+
