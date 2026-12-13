@@ -34,18 +34,16 @@ export async function readJson(request: Request, maxBytes: number): Promise<Resu
   }
 }
 
+type Handler = (request: Request) => Promise<Response>;
+
 /**
- * Wrap a handler so it only runs for a signed-in user. Unexpected errors
- * become a generic 500 envelope; details go to the server log only.
+ * Turn thrown errors into envelopes: oversized bodies → 413, anything else →
+ * a generic 500. Details go to the server log only, never to the client.
  */
-export function withUser(
-  handler: (user: AuthUser, request: Request) => Promise<Response>,
-): (request: Request) => Promise<Response> {
+export function withErrors(handler: Handler): Handler {
   return async (request: Request) => {
     try {
-      const user = await getCurrentUser();
-      if (!user) return fail(401, "unauthorized", "Please sign in.");
-      return await handler(user, request);
+      return await handler(request);
     } catch (error) {
       if (error instanceof PayloadTooLargeError) {
         return fail(413, "payload_too_large", "The request is too large.");
@@ -54,4 +52,13 @@ export function withUser(
       return fail(500, "internal", "Something went wrong. Please try again.");
     }
   };
+}
+
+/** Wrap a handler so it only runs for a signed-in user (401 otherwise). */
+export function withUser(handler: (user: AuthUser, request: Request) => Promise<Response>): Handler {
+  return withErrors(async (request) => {
+    const user = await getCurrentUser();
+    if (!user) return fail(401, "unauthorized", "Please sign in.");
+    return handler(user, request);
+  });
 }

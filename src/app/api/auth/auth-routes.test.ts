@@ -48,18 +48,18 @@ describe("auth routes (memory backend)", () => {
   });
 
   it("/api/me returns the signed-in user, or 401", async () => {
-    expect((await me()).status).toBe(401);
+    expect((await me(new Request("http://localhost/api/me"))).status).toBe(401);
     await loginWith({ email: "alice@example.com", password: "correct-horse", mode: "signup" });
-    const res = await me();
+    const res = await me(new Request("http://localhost/api/me"));
     expect(res.status).toBe(200);
     expect((await res.json()).data.email).toBe("alice@example.com");
   });
 
   it("logout clears the session", async () => {
     await loginWith({ email: "alice@example.com", password: "correct-horse", mode: "signin" });
-    const res = await logout();
+    const res = await logout(new Request("http://localhost/api/auth/logout", { method: "POST" }));
     expect(res.status).toBe(200);
     expect(cookieJar.has(DEV_SESSION_COOKIE)).toBe(false);
-    expect((await me()).status).toBe(401);
+    expect((await me(new Request("http://localhost/api/me"))).status).toBe(401);
   });
 });
