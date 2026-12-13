@@ -1,0 +1,3963 @@
+# RED — issue #2 auth, isolation, server-persisted profile — 2026-12-12T16:39:49-08:00
+# branch p3/2-auth-profile-db, before commit; command: npx vitest run
+
+
+ RUN  v5.1.2 E:/career-center
+
+ ❯ src/app/api/profile/route.test.ts (9 tests | 9 failed) 5ms
+   ❯ /api/profile (9)
+     × returns 401 with the error envelope when not signed in 3ms
+     × treats a malformed session cookie as signed out 0ms
+     × returns an empty profile for a new signed-in user 0ms
+     × saves and returns the signed-in user's profile 0ms
+     × isolates users: Bob cannot see or overwrite Alice's profile 0ms
+     × ignores a userId in the body and writes only to the session user 0ms
+     × rejects invalid profiles with 400 and field messages 0ms
+     × rejects malformed JSON and a missing profile property with 400 0ms
+     × rejects an oversized body with 413 0ms
+ ❯ src/app/api/auth/auth-routes.test.ts (6 tests | 6 failed) 18ms
+   ❯ auth routes (memory backend) (6)
+     × signs in with a valid email and password and sets the dev session cookie 15ms
+     × rejects invalid credentials input 0 1ms
+     × rejects invalid credentials input 1 1ms
+     × rejects invalid credentials input 2 0ms
+     × /api/me returns the signed-in user, or 401 0ms
+     × logout clears the session 0ms
+ ❯ src/proxy.test.ts (9 tests | 4 failed) 10ms
+   ❯ proxy route guard (memory backend) (9)
+     × redirects signed-out visitors from /profile to /login with a return path 6ms
+     × redirects signed-out visitors from /gap-analysis to /login with a return path 1ms
+     × redirects signed-out visitors from /resume-import to /login with a return path 0ms
+     × redirects signed-out visitors from /interview to /login with a return path 0ms
+ ❯ src/lib/profileInput.test.ts (22 tests | 22 failed) 6ms
+   ❯ isUuid (1)
+     × accepts canonical UUIDs and rejects anything else 3ms
+   ❯ validateProfileInput (21)
+     × accepts a valid profile and trims names, evidence text, and URLs 0ms
+     × accepts an empty profile 0ms
+     × drops empty optional URLs instead of storing blank strings 0ms
+     × rejects a non-profile body 0 0ms
+     × rejects a non-profile body 1 0ms
+     × rejects a non-profile body 2 0ms
+     × rejects a non-profile body 3 0ms
+     × rejects a non-profile body 4 0ms
+     × rejects blank and over-long names with a field path 0ms
+     × rejects case-insensitive duplicate names 0ms
+     × rejects duplicate ids 0ms
+     × rejects an unknown status rather than guessing one 0ms
+     × rejects demonstrated without evidence (missing evidence is not proof) 0ms
+     × rejects non-UUID ids for skills and evidence 0ms
+     × rejects blank or over-long evidence text 0ms
+     × rejects evidence URL 0 0ms
+     × rejects evidence URL 1 0ms
+     × rejects evidence URL 2 0ms
+     × rejects evidence URL 3 0ms
+     × rejects too many skills and too much evidence 0ms
+     × ignores unexpected properties such as a client-supplied userId 0ms
+ ❯ src/server/config.test.ts (6 tests | 6 failed) 6ms
+   ❯ resolveBackend (6)
+     × uses supabase when its URL is configured 2ms
+     × falls back to memory in development when nothing is configured 0ms
+     × honors an explicit CAREER_CENTER_BACKEND 0ms
+     × refuses the memory backend in production (fails closed) 2ms
+     × allows test backends in a production build only with the explicit opt-in 0ms
+     × rejects an unknown backend name 0ms
+ ❯ src/server/services/profileService.test.ts (7 tests | 7 failed) 5ms
+   ❯ profile service (7)
+     × returns an empty profile for a new user 3ms
+     × saves valid input and loads it back 0ms
+     × keeps each user's profile isolated 0ms
+     × does not save invalid input and leaves the stored profile unchanged 0ms
+     × applies a domain change with update() and persists it for that user only 0ms
+     × does not save when the domain change fails 0ms
+     × returns copies so callers cannot mutate stored data 0ms
+ ❯ src/app/gap-analysis/page.test.tsx (5 tests | 2 failed) 4167ms
+   ❯ Gap Analysis page (5)
+     × classifies requirements against the stored Career Profile 1185ms
+     × loads a stored role and explains when the profile cannot be loaded 1020ms
+ ❯ src/app/profile/page.test.tsx (11 tests | 8 failed) 9116ms
+   ❯ Career Profile page (11)
+     × adds a skill and persists it 1479ms
+     × prevents duplicate names case-insensitively 636ms
+     × edits a skill's name and status 305ms
+     × downgrades to Self-reported with an explanation when the last evidence is removed 2336ms
+     × loads existing skills from the server 40ms
+     × shows an error and keeps the form disabled when the profile cannot be loaded 1011ms
+     × reverts to the last saved profile and explains when a save fails 1330ms
+     × sends skills in the order the user saved them, even for quick successive edits 1515ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 64 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/proxy.test.ts > proxy route guard (memory backend) > redirects signed-out visitors from /profile to /login with a return path
+ FAIL  src/proxy.test.ts > proxy route guard (memory backend) > redirects signed-out visitors from /gap-analysis to /login with a return path
+ FAIL  src/proxy.test.ts > proxy route guard (memory backend) > redirects signed-out visitors from /resume-import to /login with a return path
+ FAIL  src/proxy.test.ts > proxy route guard (memory backend) > redirects signed-out visitors from /interview to /login with a return path
+AssertionError: expected 200 to be 307 // Object.is equality
+
+- Expected
++ Received
+
+- 307
++ 200
+
+ ❯ src/proxy.test.ts:21:26
+       |                          ^
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/44]⎯
+
+ FAIL  src/lib/profileInput.test.ts > isUuid > accepts canonical UUIDs and rejects anything else
+Error: not implemented
+ ❯ isUuid src/lib/profileInput.ts:22:9
+       |         ^
+ ❯ src/lib/profileInput.test.ts:20:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/44]⎯
+
+ FAIL  src/lib/profileInput.test.ts > validateProfileInput > accepts a valid profile and trims names, evidence text, and URLs
+Error: not implemented
+ ❯ validateProfileInput src/lib/profileInput.ts:27:9
+       |         ^
+ ❯ src/lib/profileInput.test.ts:30:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/44]⎯
+
+ FAIL  src/lib/profileInput.test.ts > validateProfileInput > accepts an empty profile
+Error: not implemented
+ ❯ validateProfileInput src/lib/profileInput.ts:27:9
+       |         ^
+ ❯ src/lib/profileInput.test.ts:57:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/44]⎯
+
+ FAIL  src/lib/profileInput.test.ts > validateProfileInput > drops empty optional URLs instead of storing blank strings
+Error: not implemented
+ ❯ validateProfileInput src/lib/profileInput.ts:27:9
+       |         ^
+ ❯ src/lib/profileInput.test.ts:61:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/44]⎯
+
+ FAIL  src/lib/profileInput.test.ts > validateProfileInput > rejects a non-profile body 0
+ FAIL  src/lib/profileInput.test.ts > validateProfileInput > rejects a non-profile body 1
+ FAIL  src/lib/profileInput.test.ts > validateProfileInput > rejects a non-profile body 2
+ FAIL  src/lib/profileInput.test.ts > validateProfileInput > rejects a non-profile body 3
+ FAIL  src/lib/profileInput.test.ts > validateProfileInput > rejects a non-profile body 4
+Error: not implemented
+ ❯ validateProfileInput src/lib/profileInput.ts:27:9
+       |         ^
+ ❯ src/lib/profileInput.test.ts:66:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/44]⎯
+
+ FAIL  src/lib/profileInput.test.ts > validateProfileInput > rejects blank and over-long names with a field path
+Error: not implemented
+ ❯ validateProfileInput src/lib/profileInput.ts:27:9
+       |         ^
+ ❯ fieldsOf src/lib/profileInput.test.ts:13:13
+ ❯ src/lib/profileInput.test.ts:71:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/44]⎯
+
+ FAIL  src/lib/profileInput.test.ts > validateProfileInput > rejects case-insensitive duplicate names
+Error: not implemented
+ ❯ validateProfileInput src/lib/profileInput.ts:27:9
+       |         ^
+ ❯ fieldsOf src/lib/profileInput.test.ts:13:13
+ ❯ src/lib/profileInput.test.ts:79:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/44]⎯
+
+ FAIL  src/lib/profileInput.test.ts > validateProfileInput > rejects duplicate ids
+Error: not implemented
+ ❯ validateProfileInput src/lib/profileInput.ts:27:9
+       |         ^
+ ❯ fieldsOf src/lib/profileInput.test.ts:13:13
+ ❯ src/lib/profileInput.test.ts:84:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/44]⎯
+
+ FAIL  src/lib/profileInput.test.ts > validateProfileInput > rejects an unknown status rather than guessing one
+Error: not implemented
+ ❯ validateProfileInput src/lib/profileInput.ts:27:9
+       |         ^
+ ❯ fieldsOf src/lib/profileInput.test.ts:13:13
+ ❯ src/lib/profileInput.test.ts:89:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/44]⎯
+
+ FAIL  src/lib/profileInput.test.ts > validateProfileInput > rejects demonstrated without evidence (missing evidence is not proof)
+Error: not implemented
+ ❯ validateProfileInput src/lib/profileInput.ts:27:9
+       |         ^
+ ❯ fieldsOf src/lib/profileInput.test.ts:13:13
+ ❯ src/lib/profileInput.test.ts:95:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/44]⎯
+
+ FAIL  src/lib/profileInput.test.ts > validateProfileInput > rejects non-UUID ids for skills and evidence
+Error: not implemented
+ ❯ validateProfileInput src/lib/profileInput.ts:27:9
+       |         ^
+ ❯ fieldsOf src/lib/profileInput.test.ts:13:13
+ ❯ src/lib/profileInput.test.ts:101:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/44]⎯
+
+ FAIL  src/lib/profileInput.test.ts > validateProfileInput > rejects blank or over-long evidence text
+Error: not implemented
+ ❯ validateProfileInput src/lib/profileInput.ts:27:9
+       |         ^
+ ❯ fieldsOf src/lib/profileInput.test.ts:13:13
+ ❯ src/lib/profileInput.test.ts:110:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/44]⎯
+
+ FAIL  src/lib/profileInput.test.ts > validateProfileInput > rejects evidence URL 0
+ FAIL  src/lib/profileInput.test.ts > validateProfileInput > rejects evidence URL 1
+ FAIL  src/lib/profileInput.test.ts > validateProfileInput > rejects evidence URL 2
+ FAIL  src/lib/profileInput.test.ts > validateProfileInput > rejects evidence URL 3
+Error: not implemented
+ ❯ validateProfileInput src/lib/profileInput.ts:27:9
+       |         ^
+ ❯ fieldsOf src/lib/profileInput.test.ts:13:13
+ ❯ src/lib/profileInput.test.ts:121:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/44]⎯
+
+ FAIL  src/lib/profileInput.test.ts > validateProfileInput > rejects too many skills and too much evidence
+Error: not implemented
+ ❯ validateProfileInput src/lib/profileInput.ts:27:9
+       |         ^
+ ❯ fieldsOf src/lib/profileInput.test.ts:13:13
+ ❯ src/lib/profileInput.test.ts:130:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/44]⎯
+
+ FAIL  src/lib/profileInput.test.ts > validateProfileInput > ignores unexpected properties such as a client-supplied userId
+Error: not implemented
+ ❯ validateProfileInput src/lib/profileInput.ts:27:9
+       |         ^
+ ❯ src/lib/profileInput.test.ts:140:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/44]⎯
+
+ FAIL  src/server/config.test.ts > resolveBackend > uses supabase when its URL is configured
+Error: not implemented
+ ❯ resolveBackend src/server/config.ts:8:9
+       |         ^
+ ❯ src/server/config.test.ts:6:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/44]⎯
+
+ FAIL  src/server/config.test.ts > resolveBackend > falls back to memory in development when nothing is configured
+Error: not implemented
+ ❯ resolveBackend src/server/config.ts:8:9
+       |         ^
+ ❯ src/server/config.test.ts:10:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/44]⎯
+
+ FAIL  src/server/config.test.ts > resolveBackend > honors an explicit CAREER_CENTER_BACKEND
+Error: not implemented
+ ❯ resolveBackend src/server/config.ts:8:9
+       |         ^
+ ❯ src/server/config.test.ts:15:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/44]⎯
+
+ FAIL  src/server/config.test.ts > resolveBackend > refuses the memory backend in production (fails closed)
+AssertionError: expected [Function] to throw error matching /production/ but got 'not implemented'
+
+- Expected:
+/production/
+
++ Received:
+"not implemented"
+
+ ❯ src/server/config.test.ts:20:62
+       |                                                              ^
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/44]⎯
+
+ FAIL  src/server/config.test.ts > resolveBackend > allows test backends in a production build only with the explicit opt-in
+Error: not implemented
+ ❯ resolveBackend src/server/config.ts:8:9
+       |         ^
+ ❯ src/server/config.test.ts:28:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/44]⎯
+
+ FAIL  src/server/config.test.ts > resolveBackend > rejects an unknown backend name
+AssertionError: expected [Function] to throw error matching /CAREER_CENTER_BACKEND/ but got 'not implemented'
+
+- Expected:
+/CAREER_CENTER_BACKEND/
+
++ Received:
+"not implemented"
+
+ ❯ src/server/config.test.ts:33:70
+       |                                                                      ^
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22/44]⎯
+
+ FAIL  src/app/gap-analysis/page.test.tsx > Gap Analysis page > classifies requirements against the stored Career Profile
+TestingLibraryElementError: Unable to find an element with the text: TypeScript. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<section[39m
+  [33maria-labelledby[39m=[32m"cat-demonstrated"[39m
+  [33mclass[39m=[32m"category"[39m
+[36m>[39m
+  [36m<h3[39m
+    [33mid[39m=[32m"cat-demonstrated"[39m
+  [36m>[39m
+    [0mDemonstrated[0m
+  [36m</h3>[39m
+  [36m<p[39m
+    [33mclass[39m=[32m"muted"[39m
+  [36m>[39m
+    [0mNone[0m
+  [36m</p>[39m
+[36m</section>[39m
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/app/gap-analysis/page.test.tsx:50:43
+       |                                           ^
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[23/44]⎯
+
+ FAIL  src/app/gap-analysis/page.test.tsx > Gap Analysis page > loads a stored role and explains when the profile cannot be loaded
+TestingLibraryElementError: Unable to find role="alert"
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"page"[39m
+    [36m>[39m
+      [36m<header>[39m
+        [36m<p>[39m
+          [36m<a[39m
+            [33mhref[39m=[32m"/"[39m
+          [36m>[39m
+            [0m← Career Center[0m
+          [36m</a>[39m
+        [36m</p>[39m
+        [36m<h1>[39m
+          [0mGap Analysis[0m
+        [36m</h1>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"muted"[39m
+        [36m>[39m
+          [0mCompare a target role's required skills with your[0m
+          [0m [0m
+          [36m<a[39m
+            [33mhref[39m=[32m"/profile"[39m
+          [36m>[39m
+            [0mCareer Profile[0m
+          [36m</a>[39m
+          [0m. A skill missing from your profile is unknown, not a gap.[0m
+        [36m</p>[39m
+      [36m</header>[39m
+      [36m<section[39m
+        [33maria-labelledby[39m=[32m"role-heading"[39m
+      [36m>[39m
+        [36m<h2[39m
+          [33mid[39m=[32m"role-heading"[39m
+        [36m>[39m
+          [0mTarget role[0m
+        [36m</h2>[39m
+        [36m<fieldset[39m
+          [33mclass[39m=[32m"fieldset"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"field"[39m
+          [36m>[39m
+            [36m<label[39m
+              [33mfor[39m=[32m"role-name"[39m
+            [36m>[39m
+              [0mRole name[0m
+            [36m</label>[39m
+            [36m<input[39m
+              [33mid[39m=[32m"role-name"[39m
+              [33mplaceholder[39m=[32m"e.g. Frontend Engineer"[39m
+              [33mvalue[39m=[32m"Data Engineer"[39m
+            [36m/>[39m
+          [36m</div>[39m
+          [36m<form[39m
+            [33mclass[39m=[32m"form"[39m
+            [33mnovalidate[39m=[32m""[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"field"[39m
+            [36m>[39m
+              [36m<label[39m
+                [33mfor[39m=[32m"new-requirement"[39m
+              [36m>[39m
+                [0mRequired skill[0m
+              [36m</label>[39m
+              [36m<input[39m
+                [33mid[39m=[32m"new-requirement"[39m
+                [33mplaceholder[39m=[32m"e.g. TypeScript"[39m
+                [33mvalue[39m=[32m""[39m
+              [36m/>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"actions"[39m
+            [36m>[39m
+              [36m<button[39m
+                [33mtype[39m=[32m"submit"[39m
+              [36m>[39m
+                [0mAdd requirement[0m
+              [36m</button>[39m
+            [36m</div>[39m
+          [36m</form>[39m
+        [36m</fieldset>[39m
+        [36m<ul[39m
+          [33maria-label[39m=[32m"Requirements"[39m
+          [33mclass[39m=[32m"requirements"[39m
+        [36m>[39m
+          [36m<li>[39m
+            [36m<span>[39m
+              [0mSQL[0m
+            [36m</span>[39m
+            [36m<button[39m
+              [33maria-label[39m=[32m"Remove requirement SQL"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [0mRemove[0m
+            [36m</button>[39m
+          [36m</li>[39m
+        [36m</ul>[39m
+      [36m</section>[39m
+      [36m<section[39m
+        [33maria-labelledby[39m=[32m"results-heading"[39m
+      [36m>[39m
+        [36m<h2[39m
+          [33mid[39m=[32m"results-heading"[39m
+        [36m>[39m
+          [0mResults[0m
+        [36m</h2>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"notice"[39m
+        [36m>[39m
+          [0mYour Career Profile is empty, so every requirement is Unknown. Add skills and evidence on the[0m
+          [0m [0m
+          [36m<a[39m
+            [33mhref[39m=[32m"/profile"[39m
+          [36m>[39m
+            [0mCareer Profile[0m
+          [36m</a>[39m
+          [0m page.[0m
+        [36m</p>[39m
+        [36m<ul[39m
+          [33maria-label[39m=[32m"Summary"[39m
+          [33mclass[39m=[32m"summary"[39m
+        [36m>[39m
+          [36m<li>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"badge status-demonstrated"[39m
+            [36m>[39m
+              [0mDemonstrated[0m
+            [36m</span>[39m
+            [0m [0m
+            [0m0[0m
+          [36m</li>[39m
+          [36m<li>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"badge status-self-reported"[39m
+            [36m>[39m
+              [0mSelf-reported[0m
+            [36m</span>[39m
+            [0m [0m
+            [0m0[0m
+          [36m</li>[39m
+          [36m<li>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"badge status-confirmed-gap"[39m
+            [36m>[39m
+              [0mConfirmed gap[0m
+            [36m</span>[39m
+            [0m [0m
+            [0m0[0m
+          [36m</li>[39m
+          [36m<li>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"badge status-unknown"[39m
+            [36m>[39m
+              [0mUnknown[0m
+            [36m</span>[39m
+            [0m [0m
+            [0m1[0m
+          [36m</li>[39m
+        [36m</ul>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"categories"[39m
+        [36m>[39m
+          [36m<section[39m
+            [33maria-labelledby[39m=[32m"cat-demonstrated"[39m
+            [33mclass[39m=[32m"category"[39m
+          [36m>[39m
+            [36m<h3[39m
+              [33mid[39m=[32m"cat-demonstrated"[39m
+            [36m>[39m
+              [0mDemonstrated[0m
+            [36m</h3>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"muted"[39m
+            [36m>[39m
+              [0mNone[0m
+            [36m</p>[39m
+          [36m</section>[39m
+          [36m<section[39m
+            [33maria-labelledby[39m=[32m"cat-self-reported"[39m
+            [33mclass[39m=[32m"category"[39m
+          [36m>[39m
+            [36m<h3[39m
+              [33mid[39m=[32m"cat-self-reported"[39m
+            [36m>[39m
+              [0mSelf-reported[0m
+            [36m</h3>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"muted"[39m
+            [36m>[39m
+              [0mNone[0m
+            [36m</p>[39m
+          [36m</section>[39m
+          [36m<section[39m
+            [33maria-labelledby[39m=[32m"cat-confirmed-gap"[39m
+            [33mclass[39m=[32m"category"[39m
+          [36m>[39m
+            [36m<h3[39m
+              [33mid[39m=[32m"cat-confirmed-gap"[39m
+            [36m>[39m
+              [0mConfirmed gap[0m
+            [36m</h3>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"muted"[39m
+            [36m>[39m
+              [0mNone[0m
+            [36m</p>[39m
+          [36m</section>[39m
+          [36m<section[39m
+            [33maria-labelledby[39m=[32m"cat-unknown"[39m
+            [33mclass[39m=[32m"category"[39m
+          [36m>[39m
+            [36m<h3[39m
+              [33mid[39m=[32m"cat-unknown"[39m
+            [36m>[39m
+              [0mUnknown[0m
+            [36m</h3>[39m
+            [36m<ul>[39m
+              [36m<li>[39m
+                [36m<strong>[39m
+                  [0mSQL[0m
+                [36m</strong>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"muted"[39m
+                [36m>[39m
+                  [0m — [0m
+                  [0mNot in your profile[0m
+                [36m</span>[39m
+              [36m</li>[39m
+            [36m</ul>[39m
+          [36m</section>[39m
+        [36m</div>[39m
+        [36m<section[39m
+          [33maria-labelledby[39m=[32m"clarify-heading"[39m
+        [36m>[39m
+          [36m<h3[39m
+            [33mid[39m=[32m"clarify-heading"[39m
+          [36m>[39m
+            [0mNeeds clarification[0m
+          [36m</h3>[39m
+          [36m<ul[39m
+            [33mclass[39m=[32m"prompts"[39m
+          [36m>[39m
+            [36m<li>[39m
+              [0mDo you have experience with SQL? Add it to your profile with evidence.[0m
+            [36m</li>[39m
+          [36m</ul>[39m
+        [36m</section>[39m
+      [36m</section>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</body>[39m
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"page"[39m
+    [36m>[39m
+      [36m<header>[39m
+        [36m<p>[39m
+          [36m<a[39m
+            [33mhref[39m=[32m"/"[39m
+          [36m>[39m
+            [0m← Career Center[0m
+          [36m</a>[39m
+        [36m</p>[39m
+        [36m<h1>[39m
+          [0mGap Analysis[0m
+        [36m</h1>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"muted"[39m
+        [36m>[39m
+          [0mCompare a target role's required skills with your[0m
+          [0m [0m
+          [36m<a[39m
+            [33mhref[39m=[32m"/profile"[39m
+          [36m>[39m
+            [0mCareer Profile[0m
+          [36m</a>[39m
+          [0m. A skill missing from your profile is unknown, not a gap.[0m
+        [36m</p>[39m
+      [36m</header>[39m
+      [36m<section[39m
+        [33maria-labelledby[39m=[32m"role-heading"[39m
+      [36m>[39m
+        [36m<h2[39m
+          [33mid[39m=[32m"role-heading"[39m
+        [36m>[39m
+          [0mTarget role[0m
+        [36m</h2>[39m
+        [36m<fieldset[39m
+          [33mclass[39m=[32m"fieldset"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"field"[39m
+          [36m>[39m
+            [36m<label[39m
+              [33mfor[39m=[32m"role-name"[39m
+            [36m>[39m
+              [0mRole name[0m
+            [36m</label>[39m
+            [36m<input[39m
+              [33mid[39m=[32m"role-name"[39m
+              [33mplaceholder[39m=[32m"e.g. Frontend Engineer"[39m
+              [33mvalue[39m=[32m"Data Engineer"[39m
+            [36m/>[39m
+          [36m</div>[39m
+          [36m<form[39m
+            [33mclass[39m=[32m"form"[39m
+            [33mnovalidate[39m=[32m""[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"field"[39m
+            [36m>[39m
+              [36m<label[39m
+                [33mfor[39m=[32m"new-requirement"[39m
+              [36m>[39m
+                [0mRequired skill[0m
+              [36m</label>[39m
+              [36m<input[39m
+                [33mid[39m=[32m"new-requirement"[39m
+                [33mplaceholder[39m=[32m"e.g. TypeScript"[39m
+                [33mvalue[39m=[32m""[39m
+              [36m/>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"actions"[39m
+            [36m>[39m
+              [36m<button[39m
+                [33mtype[39m=[32m"submit"[39m
+              [36m>[39m
+                [0mAdd requirement[0m
+              [36m</button>[39m
+            [36m</div>[39m
+          [36m</form>[39m
+        [36m</fieldset>[39m
+        [36m<ul[39m
+          [33maria-label[39m=[32m"Requirements"[39m
+          [33mclass[39m=[32m"requirements"[39m
+        [36m>[39m
+          [36m<li>[39m
+            [36m<span>[39m
+              [0mSQL[0m
+            [36m</span>[39m
+            [36m<button[39m
+              [33maria-label[39m=[32m"Remove requirement SQL"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [0mRemove[0m
+            [36m</button>[39m
+          [36m</li>[39m
+        [36m</ul>[39m
+      [36m</section>[39m
+      [36m<section[39m
+        [33maria-labelledby[39m=[32m"results-heading"[39m
+      [36m>[39m
+        [36m<h2[39m
+          [33mid[39m=[32m"results-heading"[39m
+        [36m>[39m
+          [0mResults[0m
+        [36m</h2>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"notice"[39m
+        [36m>[39m
+          [0mYour Career Profile is empty, so every requirement is Unknown. Add skills and evidence on the[0m
+          [0m [0m
+          [36m<a[39m
+            [33mhref[39m=[32m"/profile"[39m
+          [36m>[39m
+            [0mCareer Profile[0m
+          [36m</a>[39m
+          [0m page.[0m
+        [36m</p>[39m
+        [36m<ul[39m
+          [33maria-label[39m=[32m"Summary"[39m
+          [33mclass[39m=[32m"summary"[39m
+        [36m>[39m
+          [36m<li>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"badge status-demonstrated"[39m
+            [36m>[39m
+              [0mDemonstrated[0m
+            [36m</span>[39m
+            [0m [0m
+            [0m0[0m
+          [36m</li>[39m
+          [36m<li>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"badge status-self-reported"[39m
+            [36m>[39m
+              [0mSelf-reported[0m
+            [36m</span>[39m
+            [0m [0m
+            [0m0[0m
+          [36m</li>[39m
+          [36m<li>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"badge status-confirmed-gap"[39m
+            [36m>[39m
+              [0mConfirmed gap[0m
+            [36m</span>[39m
+            [0m [0m
+            [0m0[0m
+          [36m</li>[39m
+          [36m<li>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"badge status-unknown"[39m
+            [36m>[39m
+              [0mUnknown[0m
+            [36m</span>[39m
+            [0m [0m
+            [0m1[0m
+          [36m</li>[39m
+        [36m</ul>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"categories"[39m
+        [36m>[39m
+          [36m<section[39m
+            [33maria-labelledby[39m=[32m"cat-demonstrated"[39m
+            [33mclass[39m=[32m"category"[39m
+          [36m>[39m
+            [36m<h3[39m
+              [33mid[39m=[32m"cat-demonstrated"[39m
+            [36m>[39m
+              [0mDemonstrated[0m
+            [36m</h3>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"muted"[39m
+            [36m>[39m
+              [0mNone[0m
+            [36m</p>[39m
+          [36m</section>[39m
+          [36m<section[39m
+            [33maria-labelledby[39m=[32m"cat-self-reported"[39m
+            [33mclass[39m=[32m"category"[39m
+          [36m>[39m
+            [36m<h3[39m
+              [33mid[39m=[32m"cat-self-reported"[39m
+            [36m>[39m
+              [0mSelf-reported[0m
+            [36m</h3>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"muted"[39m
+            [36m>[39m
+              [0mNone[0m
+            [36m</p>[39m
+          [36m</section>[39m
+          [36m<section[39m
+            [33maria-labelledby[39m=[32m"cat-confirmed-gap"[39m
+            [33mclass[39m=[32m"category"[39m
+          [36m>[39m
+            [36m<h3[39m
+              [33mid[39m=[32m"cat-confirmed-gap"[39m
+            [36m>[39m
+              [0mConfirmed gap[0m
+            [36m</h3>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"muted"[39m
+            [36m>[39m
+              [0mNone[0m
+            [36m</p>[39m
+          [36m</section>[39m
+          [36m<section[39m
+            [33maria-labelledby[39m=[32m"cat-unknown"[39m
+            [33mclass[39m=[32m"category"[39m
+          [36m>[39m
+            [36m<h3[39m
+              [33mid[39m=[32m"cat-unknown"[39m
+            [36m>[39m
+              [0mUnknown[0m
+            [36m</h3>[39m
+            [36m<ul>[39m
+              [36m<li>[39m
+                [36m<strong>[39m
+                  [0mSQL[0m
+                [36m</strong>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"muted"[39m
+                [36m>[39m
+                  [0m — [0m
+                  [0mNot in your profile[0m
+                [36m</span>[39m
+              [36m</li>[39m
+            [36m</ul>[39m
+          [36m</section>[39m
+        [36m</div>[39m
+        [36m<section[39m
+          [33maria-labelledby[39m=[32m"clarify-heading"[39m
+        [36m>[39m
+          [36m<h3[39m
+            [33mid[39m=[32m"clarify-heading"[39m
+          [36m>[39m
+            [0mNeeds clarification[0m
+          [36m</h3>[39m
+          [36m<ul[39m
+            [33mclass[39m=[32m"prompts"[39m
+          [36m>[39m
+            [36m<li>[39m
+              [0mDo you have experience with SQL? Add it to your profile with evidence.[0m
+            [36m</li>[39m
+          [36m</ul>[39m
+        [36m</section>[39m
+      [36m</section>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/app/gap-analysis/page.test.tsx:111:25
+       |                         ^
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[24/44]⎯
+
+ FAIL  src/app/profile/page.test.tsx > Career Profile page > adds a skill and persists it
+AssertionError: expected [] to match object [ { name: 'TypeScript', …(1) } ]
+
+Ignored nodes: comments, script, style
+[36m<html>[39m
+  [36m<head />[39m
+  [36m<body>[39m
+    [36m<div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"page"[39m
+      [36m>[39m
+        [36m<header>[39m
+          [36m<p>[39m
+            [36m<a[39m
+              [33mhref[39m=[32m"/"[39m
+            [36m>[39m
+              [0m← Career Center[0m
+            [36m</a>[39m
+          [36m</p>[39m
+          [36m<h1>[39m
+            [0mCareer Profile[0m
+          [36m</h1>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"muted"[39m
+          [36m>[39m
+            [0mRecord your skills and the evidence behind them. Missing evidence does not imply missing ability.[0m
+          [36m</p>[39m
+        [36m</header>[39m
+        [36m<section[39m
+          [33maria-labelledby[39m=[32m"statuses-heading"[39m
+        [36m>[39m
+          [36m<h2[39m
+            [33mid[39m=[32m"statuses-heading"[39m
+          [36m>[39m
+            [0mStatuses[0m
+          [36m</h2>[39m
+          [36m<ul[39m
+            [33mclass[39m=[32m"legend"[39m
+          [36m>[39m
+            [36m<li>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"badge status-demonstrated"[39m
+              [36m>[39m
+                [0mDemonstrated[0m
+              [36m</span>[39m
+              [0m [0m
+              [0mbacked by at least one evidence item.[0m
+            [36m</li>[39m
+            [36m<li>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"badge status-self-reported"[39m
+              [36m>[39m
+                [0mSelf-reported[0m
+              [36m</span>[39m
+              [0m [0m
+              [0myou say you have it; no evidence recorded yet.[0m
+            [36m</li>[39m
+            [36m<li>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"badge status-confirmed-gap"[39m
+              [36m>[39m
+                [0mConfirmed gap[0m
+              [36m</span>[39m
+              [0m [0m
+              [0myou have explicitly confirmed you lack it.[0m
+            [36m</li>[39m
+            [36m<li>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"badge status-unknown"[39m
+              [36m>[39m
+                [0mUnknown[0m
+              [36m</span>[39m
+              [0m [0m
+              [0mnot assessed yet.[0m
+            [36m</li>[39m
+          [36m</ul>[39m
+        [36m</section>[39m
+        [36m<section[39m
+          [33maria-labelledby[39m=[32m"add-heading"[39m
+        [36m>[39m
+          [36m<h2[39m
+            [33mid[39m=[32m"add-heading"[39m
+          [36m>[39m
+            [0mAdd a skill[0m
+          [36m</h2>[39m
+          [36m<form[39m
+            [33mclass[39m=[32m"form"[39m
+            [33mnovalidate[39m=[32m""[39m
+          [36m>[39m
+            [36m<fieldset[39m
+              [33mclass[39m=[32m"fieldset"[39m
+            [36m>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"field"[39m
+              [36m>[39m
+                [36m<label[39m
+                  [33mfor[39m=[32m"new-skill-name"[39m
+                [36m>[39m
+                  [0mSkill name[0m
+                [36m</label>[39m
+                [36m<input[39m
+                  [33mid[39m=[32m"new-skill-name"[39m
+                  [33mplaceholder[39m=[32m"e.g. TypeScript"[39m
+                  [33mvalue[39m=[32m""[39m
+                [36m/>[39m
+              [36m</div>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"field"[39m
+              [36m>[39m
+                [36m<label[39m
+                  [33mfor[39m=[32m"new-skill-status"[39m
+                [36m>[39m
+                  [0mStatus[0m
+                [36m</label>[39m
+                [36m<select[39m
+                  [33mid[39m=[32m"new-skill-status"[39m
+                [36m>[39m
+                  [36m<option[39m
+                    [33mdisabled[39m=[32m""[39m
+                    [33mvalue[39m=[32m"demonstrated"[39m
+                  [36m>[39m
+                    [0mDemonstrated[0m
+                    [0m (needs evidence)[0m
+                  [36m</option>[39m
+                  [36m<option[39m
+                    [33mvalue[39m=[32m"self-reported"[39m
+                  [36m>[39m
+                    [0mSelf-reported[0m
+                  [36m</option>[39m
+                  [36m<option[39m
+                    [33mvalue[39m=[32m"confirmed-gap"[39m
+                  [36m>[39m
+                    [0mConfirmed gap[0m
+                  [36m</option>[39m
+                  [36m<option[39m
+                    [33mvalue[39m=[32m"unknown"[39m
+                  [36m>[39m
+                    [0mUnknown[0m
+                  [36m</option>[39m
+                [36m</select>[39m
+              [36m</div>[39m
+              [36m<p[39m
+                [33mclass[39m=[32m"muted"[39m
+              [36m>[39m
+                [0mTo mark a skill Demonstrated, add it first, then attach evidence.[0m
+              [36m</p>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"actions"[39m
+              [36m>[39m
+                [36m<button[39m
+                  [33mtype[39m=[32m"submit"[39m
+                [36m>[39m
+                  [0mAdd skill[0m
+                [36m</button>[39m
+              [36m</div>[39m
+            [36m</fieldset>[39m
+          [36m</form>[39m
+        [36m</section>[39m
+        [36m<section[39m
+          [33maria-labelledby[39m=[32m"skills-heading"[39m
+        [36m>[39m
+          [36m<h2[39m
+            [33mid[39m=[32m"skills-heading"[39m
+          [36m>[39m
+            [0mYour skills[0m
+          [36m</h2>[39m
+          [36m<p[39m
+            [33mrole[39m=[32m"status"[39m
+          [36m/>[39m
+          [36m<ul[39m
+            [33maria-label[39m=[32m"Skills"[39m
+            [33mclass[39m=[32m"skills"[39m
+          [36m>[39m
+            [36m<li[39m
+              [33maria-labelledby[39m=[32m"_r_0_-heading"[39m
+              [33mclass[39m=[32m"skill"[39m
+            [36m>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"skillHeader"[39m
+              [36m>[39m
+                [36m<h3[39m
+                  [33mid[39m=[32m"_r_0_-heading"[39m
+                [36m>[39m
+                  [0mTypeScript[0m
+                [36m</h3>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"badge status-self-reported"[39m
+                  [33mdata-status[39m=[32m"self-reported"[39m
+                [36m>[39m
+                  [0mSelf-reported[0m
+                [36m</span>[39m
+              [36m</div>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"actions"[39m
+              [36m>[39m
+                [36m<button[39m
+                  [33maria-label[39m=[32m"Edit TypeScript"[39m
+                  [33mtype[39m=[32m"button"[39m
+                [36m>[39m
+                  [0mEdit[0m
+                [36m</button>[39m
+                [36m<button[39m
+                  [33maria-label[39m=[32m"Remove TypeScript"[39m
+                  [33mtype[39m=[32m"button"[39m
+                [36m>[39m
+                  [0mRemove[0m
+                [36m</button>[39m
+              [36m</div>[39m
+              [36m<section[39m
+                [33maria-label[39m=[32m"Evidence for TypeScript"[39m
+              [36m>[39m
+                [36m<h4>[39m
+                  [0mEvidence[0m
+                [36m</h4>[39m
+                [36m<p[39m
+                  [33mclass[39m=[32m"muted"[39m
+                [36m>[39m
+                  [0mNo evidence yet.[0m
+                [36m</p>[39m
+                [36m<form[39m
+                  [33mclass[39m=[32m"form"[39m
+                  [33mnovalidate[39m=[32m""[39m
+                [36m>[39m
+                  [36m<div[39m
+                    [33mclass[39m=[32m"field"[39m
+                  [36m>[39m
+                    [36m<label[39m
+                      [33mfor[39m=[32m"_r_0_-ev-text"[39m
+                    [36m>[39m
+                      [0mEvidence description[0m
+                    [36m</label>[39m
+                    [36m<input[39m
+                      [33mid[39m=[32m"_r_0_-ev-text"[39m
+                      [33mplaceholder[39m=[32m"e.g. Built Career Center in TypeScript"[39m
+                      [33mvalue[39m=[32m""[39m
+                    [36m/>[39m
+                  [36m</div>[39m
+                  [36m<div[39m
+                    [33mclass[39m=[32m"field"[39m
+                  [36m>[39m
+                    [36m<label[39m
+                      [33mfor[39m=[32m"_r_0_-ev-url"[39m
+                    [36m>[39m
+                      [0mLink (optional)[0m
+                    [36m</label>[39m
+                    [36m<input[39m
+                      [33mid[39m=[32m"_r_0_-ev-url"[39m
+                      [33mplaceholder[39m=[32m"https://…"[39m
+                      [33mtype[39m=[32m"url"[39m
+                      [33mvalue[39m=[32m""[39m
+                    [36m/>[39m
+                  [36m</div>[39m
+                  [36m<div[39m
+                    [33mclass[39m=[32m"actions"[39m
+                  [36m>[39m
+                    [36m<button[39m
+                      [33mtype[39m=[32m"submit"[39m
+                    [36m>[39m
+                      [0mAdd evidence[0m
+                    [36m</button>[39m
+                  [36m</div>[39m
+                [36m</form>[39m
+              [36m</section>[39m
+            [36m</li>[39m
+          [36m</ul>[39m
+        [36m</section>[39m
+      [36m</div>[39m
+    [36m</div>[39m
+  [36m</body>[39m
+[36m</html>[39m
+
+- Expected
++ Received
+
+- [
+-   {
+-     "name": "TypeScript",
+-     "status": "self-reported",
+-   },
+- ]
++ []
+
+ ❯ src/app/profile/page.test.tsx:47:38
+       |                                      ^
+ ❯ runWithExpensiveErrorDiagnosticsDisabled node_modules/@testing-library/dom/dist/config.js:47:12
+ ❯ checkCallback node_modules/@testing-library/dom/dist/wait-for.js:124:77
+ ❯ Timeout.checkRealTimersCallback node_modules/@testing-library/dom/dist/wait-for.js:118:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[25/44]⎯
+
+ FAIL  src/app/profile/page.test.tsx > Career Profile page > prevents duplicate names case-insensitively
+AssertionError: expected [] to have a length of 1 but got +0
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ src/app/profile/page.test.tsx:63:36
+       |                                    ^
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[26/44]⎯
+
+ FAIL  src/app/profile/page.test.tsx > Career Profile page > edits a skill's name and status
+TestingLibraryElementError: Unable to find an accessible element with the role "listitem" and name "Typescript"
+
+Here are the accessible roles:
+
+  banner:
+
+  Name "":
+  [36m<header />[39m
+
+  --------------------------------------------------
+  paragraph:
+
+  Name "":
+  [36m<p />[39m
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"muted"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"muted"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"muted"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  link:
+
+  Name "← Career Center":
+  [36m<a[39m
+    [33mhref[39m=[32m"/"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  heading:
+
+  Name "Career Profile":
+  [36m<h1 />[39m
+
+  Name "Statuses":
+  [36m<h2[39m
+    [33mid[39m=[32m"statuses-heading"[39m
+  [36m/>[39m
+
+  Name "Add a skill":
+  [36m<h2[39m
+    [33mid[39m=[32m"add-heading"[39m
+  [36m/>[39m
+
+  Name "Your skills":
+  [36m<h2[39m
+    [33mid[39m=[32m"skills-heading"[39m
+  [36m/>[39m
+
+  Name "TypeScript":
+  [36m<h3[39m
+    [33mid[39m=[32m"_r_4_-heading"[39m
+  [36m/>[39m
+
+  Name "Evidence":
+  [36m<h4 />[39m
+
+  --------------------------------------------------
+  region:
+
+  Name "Statuses":
+  [36m<section[39m
+    [33maria-labelledby[39m=[32m"statuses-heading"[39m
+  [36m/>[39m
+
+  Name "Add a skill":
+  [36m<section[39m
+    [33maria-labelledby[39m=[32m"add-heading"[39m
+  [36m/>[39m
+
+  Name "Your skills":
+  [36m<section[39m
+    [33maria-labelledby[39m=[32m"skills-heading"[39m
+  [36m/>[39m
+
+  Name "Evidence for TypeScript":
+  [36m<section[39m
+    [33maria-label[39m=[32m"Evidence for TypeScript"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  list:
+
+  Name "":
+  [36m<ul[39m
+    [33mclass[39m=[32m"legend"[39m
+  [36m/>[39m
+
+  Name "Skills":
+  [36m<ul[39m
+    [33maria-label[39m=[32m"Skills"[39m
+    [33mclass[39m=[32m"skills"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  listitem:
+
+  Name "":
+  [36m<li />[39m
+
+  Name "":
+  [36m<li />[39m
+
+  Name "":
+  [36m<li />[39m
+
+  Name "":
+  [36m<li />[39m
+
+  Name "TypeScript":
+  [36m<li[39m
+    [33maria-labelledby[39m=[32m"_r_4_-heading"[39m
+    [33mclass[39m=[32m"skill"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  group:
+
+  Name "":
+  [36m<fieldset[39m
+    [33mclass[39m=[32m"fieldset"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  textbox:
+
+  Name "Skill name":
+  [36m<input[39m
+    [33mid[39m=[32m"new-skill-name"[39m
+    [33mplaceholder[39m=[32m"e.g. TypeScript"[39m
+    [33mvalue[39m=[32m"Typescript"[39m
+  [36m/>[39m
+
+  Name "Evidence description":
+  [36m<input[39m
+    [33mid[39m=[32m"_r_4_-ev-text"[39m
+    [33mplaceholder[39m=[32m"e.g. Built Career Center in TypeScript"[39m
+    [33mvalue[39m=[32m""[39m
+  [36m/>[39m
+
+  Name "Link (optional)":
+  [36m<input[39m
+    [33mid[39m=[32m"_r_4_-ev-url"[39m
+    [33mplaceholder[39m=[32m"https://…"[39m
+    [33mtype[39m=[32m"url"[39m
+    [33mvalue[39m=[32m""[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  combobox:
+
+  Name "Status":
+  [36m<select[39m
+    [33mid[39m=[32m"new-skill-status"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  option:
+
+  Name "Demonstrated (needs evidence)":
+  [36m<option[39m
+    [33mdisabled[39m=[32m""[39m
+    [33mvalue[39m=[32m"demonstrated"[39m
+  [36m/>[39m
+
+  Name "Self-reported":
+  [36m<option[39m
+    [33mvalue[39m=[32m"self-reported"[39m
+  [36m/>[39m
+
+  Name "Confirmed gap":
+  [36m<option[39m
+    [33mvalue[39m=[32m"confirmed-gap"[39m
+  [36m/>[39m
+
+  Name "Unknown":
+  [36m<option[39m
+    [33mvalue[39m=[32m"unknown"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  alert:
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"error"[39m
+    [33mrole[39m=[32m"alert"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  button:
+
+  Name "Add skill":
+  [36m<button[39m
+    [33mtype[39m=[32m"submit"[39m
+  [36m/>[39m
+
+  Name "Edit TypeScript":
+  [36m<button[39m
+    [33maria-label[39m=[32m"Edit TypeScript"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Remove TypeScript":
+  [36m<button[39m
+    [33maria-label[39m=[32m"Remove TypeScript"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Add evidence":
+  [36m<button[39m
+    [33mtype[39m=[32m"submit"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  status:
+
+  Name "":
+  [36m<p[39m
+    [33mrole[39m=[32m"status"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"page"[39m
+    [36m>[39m
+      [36m<header>[39m
+        [36m<p>[39m
+          [36m<a[39m
+            [33mhref[39m=[32m"/"[39m
+          [36m>[39m
+            [0m← Career Center[0m
+          [36m</a>[39m
+        [36m</p>[39m
+        [36m<h1>[39m
+          [0mCareer Profile[0m
+        [36m</h1>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"muted"[39m
+        [36m>[39m
+          [0mRecord your skills and the evidence behind them. Missing evidence does not imply missing ability.[0m
+        [36m</p>[39m
+      [36m</header>[39m
+      [36m<section[39m
+        [33maria-labelledby[39m=[32m"statuses-heading"[39m
+      [36m>[39m
+        [36m<h2[39m
+          [33mid[39m=[32m"statuses-heading"[39m
+        [36m>[39m
+          [0mStatuses[0m
+        [36m</h2>[39m
+        [36m<ul[39m
+          [33mclass[39m=[32m"legend"[39m
+        [36m>[39m
+          [36m<li>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"badge status-demonstrated"[39m
+            [36m>[39m
+              [0mDemonstrated[0m
+            [36m</span>[39m
+            [0m [0m
+            [0mbacked by at least one evidence item.[0m
+          [36m</li>[39m
+          [36m<li>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"badge status-self-reported"[39m
+            [36m>[39m
+              [0mSelf-reported[0m
+            [36m</span>[39m
+            [0m [0m
+            [0myou say you have it; no evidence recorded yet.[0m
+          [36m</li>[39m
+          [36m<li>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"badge status-confirmed-gap"[39m
+            [36m>[39m
+              [0mConfirmed gap[0m
+            [36m</span>[39m
+            [0m [0m
+            [0myou have explicitly confirmed you lack it.[0m
+          [36m</li>[39m
+          [36m<li>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"badge status-unknown"[39m
+            [36m>[39m
+              [0mUnknown[0m
+            [36m</span>[39m
+            [0m [0m
+            [0mnot assessed yet.[0m
+          [36m</li>[39m
+        [36m</ul>[39m
+      [36m</section>[39m
+      [36m<section[39m
+        [33maria-labelledby[39m=[32m"add-heading"[39m
+      [36m>[39m
+        [36m<h2[39m
+          [33mid[39m=[32m"add-heading"[39m
+        [36m>[39m
+          [0mAdd a skill[0m
+        [36m</h2>[39m
+        [36m<form[39m
+          [33mclass[39m=[32m"form"[39m
+          [33mnovalidate[39m=[32m""[39m
+        [36m>[39m
+          [36m<fieldset[39m
+            [33mclass[39m=[32m"fieldset"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"field"[39m
+            [36m>[39m
+              [36m<label[39m
+                [33mfor[39m=[32m"new-skill-name"[39m
+              [36m>[39m
+                [0mSkill name[0m
+              [36m</label>[39m
+              [36m<input[39m
+                [33mid[39m=[32m"new-skill-name"[39m
+                [33mplaceholder[39m=[32m"e.g. TypeScript"[39m
+                [33mvalue[39m=[32m"Typescript"[39m
+              [36m/>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"field"[39m
+            [36m>[39m
+              [36m<label[39m
+                [33mfor[39m=[32m"new-skill-status"[39m
+              [36m>[39m
+                [0mStatus[0m
+              [36m</label>[39m
+              [36m<select[39m
+                [33mid[39m=[32m"new-skill-status"[39m
+              [36m>[39m
+                [36m<option[39m
+                  [33mdisabled[39m=[32m""[39m
+                  [33mvalue[39m=[32m"demonstrated"[39m
+                [36m>[39m
+                  [0mDemonstrated[0m
+                  [0m (needs evidence)[0m
+                [36m</option>[39m
+                [36m<option[39m
+                  [33mvalue[39m=[32m"self-reported"[39m
+                [36m>[39m
+                  [0mSelf-reported[0m
+                [36m</option>[39m
+                [36m<option[39m
+                  [33mvalue[39m=[32m"confirmed-gap"[39m
+                [36m>[39m
+                  [0mConfirmed gap[0m
+                [36m</option>[39m
+                [36m<option[39m
+                  [33mvalue[39m=[32m"unknown"[39m
+                [36m>[39m
+                  [0mUnknown[0m
+                [36m</option>[39m
+              [36m</select>[39m
+            [36m</div>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"muted"[39m
+            [36m>[39m
+              [0mTo mark a skill Demonstrated, add it first, then attach evidence.[0m
+            [36m</p>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"error"[39m
+              [33mrole[39m=[32m"alert"[39m
+            [36m>[39m
+              [0m"TypeScript" is already in your profile.[0m
+            [36m</p>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"actions"[39m
+            [36m>[39m
+              [36m<button[39m
+                [33mtype[39m=[32m"submit"[39m
+              [36m>[39m
+                [0mAdd skill[0m
+              [36m</button>[39m
+            [36m</div>[39m
+          [36m</fieldset>[39m
+        [36m</form>[39m
+      [36m</section>[39m
+      [36m<section[39m
+        [33maria-labelledby[39m=[32m"skills-heading"[39m
+      [36m>[39m
+        [36m<h2[39m
+          [33mid[39m=[32m"skills-heading"[39m
+        [36m>[39m
+          [0mYour skills[0m
+        [36m</h2>[39m
+        [36m<p[39m
+          [33mrole[39m=[32m"status"[39m
+        [36m/>[39m
+        [36m<ul[39m
+          [33maria-label[39m=[32m"Skills"[39m
+          [33mclass[39m=[32m"skills"[39m
+        [36m>[39m
+          [36m<li[39m
+            [33maria-labelledby[39m=[32m"_r_4_-heading"[39m
+            [33mclass[39m=[32m"skill"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"skillHeader"[39m
+            [36m>[39m
+              [36m<h3[39m
+                [33mid[39m=[32m"_r_4_-heading"[39m
+              [36m>[39m
+                [0mTypeScript[0m
+              [36m</h3>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"badge status-self-reported"[39m
+                [33mdata-status[39m=[32m"self-reported"[39m
+              [36m>[39m
+                [0mSelf-reported[0m
+              [36m</span>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"actions"[39m
+            [36m>[39m
+              [36m<button[39m
+                [33maria-label[39m=[32m"Edit TypeScript"[39m
+                [33mtype[39m=[32m"button"[39m
+              [36m>[39m
+                [0mEdit[0m
+              [36m</button>[39m
+              [36m<button[39m
+                [33maria-label[39m=[32m"Remove TypeScript"[39m
+                [33mtype[39m=[32m"button"[39m
+              [36m>[39m
+                [0mRemove[0m
+              [36m</button>[39m
+            [36m</div>[39m
+            [36m<section[39m
+              [33maria-label[39m=[32m"Evidence for TypeScript"[39m
+            [36m>[39m
+              [36m<h4>[39m
+                [0mEvidence[0m
+              [36m</h4>[39m
+              [36m<p[39m
+                [33mclass[39m=[32m"muted"[39m
+              [36m>[39m
+                [0mNo evidence yet.[0m
+              [36m</p>[39m
+              [36m<form[39m
+                [33mclass[39m=[32m"form"[39m
+                [33mnovalidate[39m=[32m""[39m
+              [36m>[39m
+                [36m<div[39m
+                  [33mclass[39m=[32m"field"[39m
+                [36m>[39m
+                  [36m<label[39m
+                    [33mfor[39m=[32m"_r_4_-ev-text"[39m
+                  [36m>[39m
+                    [0mEvidence description[0m
+                  [36m</label>[39m
+                  [36m<input[39m
+                    [33mid[39m=[32m"_r_4_-ev-text"[39m
+                    [33mplaceholder[39m=[32m"e.g. Built Career Center in TypeScript"[39m
+                    [33mvalue[39m=[32m""[39m
+                  [36m/>[39m
+                [36m</div>[39m
+                [36m<div[39m
+                  [33mclass[39m=[32m"field"[39m
+                [36m>[39m
+                  [36m<label[39m
+                    [33mfor[39m=[32m"_r_4_-ev-url"[39m
+                  [36m>[39m
+                    [0mLink (optional)[0m
+                  [36m</label>[39m
+                  [36m<input[39m
+                    [33mid[39m=[32m"_r_4_-ev-url"[39m
+                    [33mplaceholder[39m=[32m"https://…"[39m
+                    [33mtype[39m=[32m"url"[39m
+                    [33mvalue[39m=[32m""[39m
+                  [36m/>[39m
+                [36m</div>[39m
+                [36m<div[39m
+                  [33mclass[39m=[32m"actions"[39m
+                [36m>[39m
+                  [36m<button[39m
+                    [33mtype[39m=[32m"submit"[39m
+                  [36m>[39m
+                    [0mAdd evidence[0m
+                  [36m</button>[39m
+                [36m</div>[39m
+              [36m</form>[39m
+            [36m</section>[39m
+          [36m</li>[39m
+        [36m</ul>[39m
+      [36m</section>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ skillItem src/app/profile/page.test.tsx:30:17
+       |                 ^
+ ❯ src/app/profile/page.test.tsx:77:29
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[27/44]⎯
+
+ FAIL  src/app/profile/page.test.tsx > Career Profile page > downgrades to Self-reported with an explanation when the last evidence is removed
+TypeError: Cannot read properties of undefined (reading 'status')
+
+Ignored nodes: comments, script, style
+[36m<html>[39m
+  [36m<head />[39m
+  [36m<body>[39m
+    [36m<div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"page"[39m
+      [36m>[39m
+        [36m<header>[39m
+          [36m<p>[39m
+            [36m<a[39m
+              [33mhref[39m=[32m"/"[39m
+            [36m>[39m
+              [0m← Career Center[0m
+            [36m</a>[39m
+          [36m</p>[39m
+          [36m<h1>[39m
+            [0mCareer Profile[0m
+          [36m</h1>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"muted"[39m
+          [36m>[39m
+            [0mRecord your skills and the evidence behind them. Missing evidence does not imply missing ability.[0m
+          [36m</p>[39m
+        [36m</header>[39m
+        [36m<section[39m
+          [33maria-labelledby[39m=[32m"statuses-heading"[39m
+        [36m>[39m
+          [36m<h2[39m
+            [33mid[39m=[32m"statuses-heading"[39m
+          [36m>[39m
+            [0mStatuses[0m
+          [36m</h2>[39m
+          [36m<ul[39m
+            [33mclass[39m=[32m"legend"[39m
+          [36m>[39m
+            [36m<li>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"badge status-demonstrated"[39m
+              [36m>[39m
+                [0mDemonstrated[0m
+              [36m</span>[39m
+              [0m [0m
+              [0mbacked by at least one evidence item.[0m
+            [36m</li>[39m
+            [36m<li>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"badge status-self-reported"[39m
+              [36m>[39m
+                [0mSelf-reported[0m
+              [36m</span>[39m
+              [0m [0m
+              [0myou say you have it; no evidence recorded yet.[0m
+            [36m</li>[39m
+            [36m<li>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"badge status-confirmed-gap"[39m
+              [36m>[39m
+                [0mConfirmed gap[0m
+              [36m</span>[39m
+              [0m [0m
+              [0myou have explicitly confirmed you lack it.[0m
+            [36m</li>[39m
+            [36m<li>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"badge status-unknown"[39m
+              [36m>[39m
+                [0mUnknown[0m
+              [36m</span>[39m
+              [0m [0m
+              [0mnot assessed yet.[0m
+            [36m</li>[39m
+          [36m</ul>[39m
+        [36m</section>[39m
+        [36m<section[39m
+          [33maria-labelledby[39m=[32m"add-heading"[39m
+        [36m>[39m
+          [36m<h2[39m
+            [33mid[39m=[32m"add-heading"[39m
+          [36m>[39m
+            [0mAdd a skill[0m
+          [36m</h2>[39m
+          [36m<form[39m
+            [33mclass[39m=[32m"form"[39m
+            [33mnovalidate[39m=[32m""[39m
+          [36m>[39m
+            [36m<fieldset[39m
+              [33mclass[39m=[32m"fieldset"[39m
+            [36m>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"field"[39m
+              [36m>[39m
+                [36m<label[39m
+                  [33mfor[39m=[32m"new-skill-name"[39m
+                [36m>[39m
+                  [0mSkill name[0m
+                [36m</label>[39m
+                [36m<input[39m
+                  [33mid[39m=[32m"new-skill-name"[39m
+                  [33mplaceholder[39m=[32m"e.g. TypeScript"[39m
+                  [33mvalue[39m=[32m"TypeScript"[39m
+                [36m/>[39m
+              [36m</div>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"field"[39m
+              [36m>[39m
+                [36m<label[39m
+                  [33mfor[39m=[32m"new-skill-status"[39m
+                [36m>[39m
+                  [0mStatus[0m
+                [36m</label>[39m
+                [36m<select[39m
+                  [33mid[39m=[32m"new-skill-status"[39m
+                [36m>[39m
+                  [36m<option[39m
+                    [33mdisabled[39m=[32m""[39m
+                    [33mvalue[39m=[32m"demonstrated"[39m
+                  [36m>[39m
+                    [0mDemonstrated[0m
+                    [0m (needs evidence)[0m
+                  [36m</option>[39m
+                  [36m<option[39m
+                    [33mvalue[39m=[32m"self-reported"[39m
+                  [36m>[39m
+                    [0mSelf-reported[0m
+                  [36m</option>[39m
+                  [36m<option[39m
+                    [33mvalue[39m=[32m"confirmed-gap"[39m
+                  [36m>[39m
+                    [0mConfirmed gap[0m
+                  [36m</option>[39m
+                  [36m<option[39m
+                    [33mvalue[39m=[32m"unknown"[39m
+                  [36m>[39m
+                    [0mUnknown[0m
+                  [36m</option>[39m
+                [36m</select>[39m
+              [36m</div>[39m
+              [36m<p[39m
+                [33mclass[39m=[32m"muted"[39m
+              [36m>[39m
+                [0mTo mark a skill Demonstrated, add it first, then attach evidence.[0m
+              [36m</p>[39m
+              [36m<p[39m
+                [33mclass[39m=[32m"error"[39m
+                [33mrole[39m=[32m"alert"[39m
+              [36m>[39m
+                [0m"TypeScript" is already in your profile.[0m
+              [36m</p>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"actions"[39m
+              [36m>[39m
+                [36m<button[39m
+                  [33mtype[39m=[32m"submit"[39m
+                [36m>[39m
+                  [0mAdd skill[0m
+                [36m</button>[39m
+              [36m</div>[39m
+            [36m</fieldset>[39m
+          [36m</form>[39m
+        [36m</section>[39m
+        [36m<section[39m
+          [33maria-labelledby[39m=[32m"skills-heading"[39m
+        [36m>[39m
+          [36m<h2[39m
+            [33mid[39m=[32m"skills-heading"[39m
+          [36m>[39m
+            [0mYour skills[0m
+          [36m</h2>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"notice"[39m
+            [33mrole[39m=[32m"status"[39m
+          [36m>[39m
+            [0m"TypeScript" is no longer Demonstrated because its last evidence item was removed. It is now Self-reported; add evidence to mark it Demonstrated again.[0m
+          [36m</p>[39m
+          [36m<ul[39m
+            [33maria-label[39m=[32m"Skills"[39m
+            [33mclass[39m=[32m"skills"[39m
+          [36m>[39m
+            [36m<li[39m
+              [33maria-labelledby[39m=[32m"_r_7_-heading"[39m
+              [33mclass[39m=[32m"skill"[39m
+            [36m>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"skillHeader"[39m
+              [36m>[39m
+                [36m<h3[39m
+                  [33mid[39m=[32m"_r_7_-heading"[39m
+                [36m>[39m
+                  [0mTypeScript[0m
+                [36m</h3>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"badge status-self-reported"[39m
+                  [33mdata-status[39m=[32m"self-reported"[39m
+                [36m>[39m
+                  [0mSelf-reported[0m
+                [36m</span>[39m
+              [36m</div>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"actions"[39m
+              [36m>[39m
+                [36m<button[39m
+                  [33maria-label[39m=[32m"Edit TypeScript"[39m
+                  [33mtype[39m=[32m"button"[39m
+                [36m>[39m
+                  [0mEdit[0m
+                [36m</button>[39m
+                [36m<button[39m
+                  [33maria-label[39m=[32m"Remove TypeScript"[39m
+                  [33mtype[39m=[32m"button"[39m
+                [36m>[39m
+                  [0mRemove[0m
+                [36m</button>[39m
+              [36m</div>[39m
+              [36m<section[39m
+                [33maria-label[39m=[32m"Evidence for TypeScript"[39m
+              [36m>[39m
+                [36m<h4>[39m
+                  [0mEvidence[0m
+                [36m</h4>[39m
+                [36m<p[39m
+                  [33mclass[39m=[32m"muted"[39m
+                [36m>[39m
+                  [0mNo evidence yet.[0m
+                [36m</p>[39m
+                [36m<form[39m
+                  [33mclass[39m=[32m"form"[39m
+                  [33mnovalidate[39m=[32m""[39m
+                [36m>[39m
+                  [36m<div[39m
+                    [33mclass[39m=[32m"field"[39m
+                  [36m>[39m
+                    [36m<label[39m
+                      [33mfor[39m=[32m"_r_7_-ev-text"[39m
+                    [36m>[39m
+                      [0mEvidence description[0m
+                    [36m</label>[39m
+                    [36m<input[39m
+                      [33mid[39m=[32m"_r_7_-ev-text"[39m
+                      [33mplaceholder[39m=[32m"e.g. Built Career Center in TypeScript"[39m
+                      [33mvalue[39m=[32m""[39m
+                    [36m/>[39m
+                  [36m</div>[39m
+                  [36m<div[39m
+                    [33mclass[39m=[32m"field"[39m
+                  [36m>[39m
+                    [36m<label[39m
+                      [33mfor[39m=[32m"_r_7_-ev-url"[39m
+                    [36m>[39m
+                      [0mLink (optional)[0m
+                    [36m</label>[39m
+                    [36m<input[39m
+                      [33mid[39m=[32m"_r_7_-ev-url"[39m
+                      [33mplaceholder[39m=[32m"https://…"[39m
+                      [33mtype[39m=[32m"url"[39m
+                      [33mvalue[39m=[32m""[39m
+                    [36m/>[39m
+                  [36m</div>[39m
+                  [36m<div[39m
+                    [33mclass[39m=[32m"actions"[39m
+                  [36m>[39m
+                    [36m<button[39m
+                      [33mtype[39m=[32m"submit"[39m
+                    [36m>[39m
+                      [0mAdd evidence[0m
+                    [36m</button>[39m
+                  [36m</div>[39m
+                [36m</form>[39m
+              [36m</section>[39m
+            [36m</li>[39m
+          [36m</ul>[39m
+        [36m</section>[39m
+      [36m</div>[39m
+    [36m</div>[39m
+  [36m</body>[39m
+[36m</html>[39m
+ ❯ src/app/profile/page.test.tsx:120:57
+       |                                                         ^
+ ❯ runWithExpensiveErrorDiagnosticsDisabled node_modules/@testing-library/dom/dist/config.js:47:12
+ ❯ checkCallback node_modules/@testing-library/dom/dist/wait-for.js:124:77
+ ❯ Timeout.checkRealTimersCallback node_modules/@testing-library/dom/dist/wait-for.js:118:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[28/44]⎯
+
+ FAIL  src/app/profile/page.test.tsx > Career Profile page > loads existing skills from the server
+TestingLibraryElementError: Unable to find an accessible element with the role "listitem" and name "SQL"
+
+Here are the accessible roles:
+
+  banner:
+
+  Name "":
+  [36m<header />[39m
+
+  --------------------------------------------------
+  paragraph:
+
+  Name "":
+  [36m<p />[39m
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"muted"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"muted"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"muted"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  link:
+
+  Name "← Career Center":
+  [36m<a[39m
+    [33mhref[39m=[32m"/"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  heading:
+
+  Name "Career Profile":
+  [36m<h1 />[39m
+
+  Name "Statuses":
+  [36m<h2[39m
+    [33mid[39m=[32m"statuses-heading"[39m
+  [36m/>[39m
+
+  Name "Add a skill":
+  [36m<h2[39m
+    [33mid[39m=[32m"add-heading"[39m
+  [36m/>[39m
+
+  Name "Your skills":
+  [36m<h2[39m
+    [33mid[39m=[32m"skills-heading"[39m
+  [36m/>[39m
+
+  Name "TypeScript":
+  [36m<h3[39m
+    [33mid[39m=[32m"_r_8_-heading"[39m
+  [36m/>[39m
+
+  Name "Evidence":
+  [36m<h4 />[39m
+
+  --------------------------------------------------
+  region:
+
+  Name "Statuses":
+  [36m<section[39m
+    [33maria-labelledby[39m=[32m"statuses-heading"[39m
+  [36m/>[39m
+
+  Name "Add a skill":
+  [36m<section[39m
+    [33maria-labelledby[39m=[32m"add-heading"[39m
+  [36m/>[39m
+
+  Name "Your skills":
+  [36m<section[39m
+    [33maria-labelledby[39m=[32m"skills-heading"[39m
+  [36m/>[39m
+
+  Name "Evidence for TypeScript":
+  [36m<section[39m
+    [33maria-label[39m=[32m"Evidence for TypeScript"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  list:
+
+  Name "":
+  [36m<ul[39m
+    [33mclass[39m=[32m"legend"[39m
+  [36m/>[39m
+
+  Name "Skills":
+  [36m<ul[39m
+    [33maria-label[39m=[32m"Skills"[39m
+    [33mclass[39m=[32m"skills"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  listitem:
+
+  Name "":
+  [36m<li />[39m
+
+  Name "":
+  [36m<li />[39m
+
+  Name "":
+  [36m<li />[39m
+
+  Name "":
+  [36m<li />[39m
+
+  Name "TypeScript":
+  [36m<li[39m
+    [33maria-labelledby[39m=[32m"_r_8_-heading"[39m
+    [33mclass[39m=[32m"skill"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  group:
+
+  Name "":
+  [36m<fieldset[39m
+    [33mclass[39m=[32m"fieldset"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  textbox:
+
+  Name "Skill name":
+  [36m<input[39m
+    [33mid[39m=[32m"new-skill-name"[39m
+    [33mplaceholder[39m=[32m"e.g. TypeScript"[39m
+    [33mvalue[39m=[32m""[39m
+  [36m/>[39m
+
+  Name "Evidence description":
+  [36m<input[39m
+    [33mid[39m=[32m"_r_8_-ev-text"[39m
+    [33mplaceholder[39m=[32m"e.g. Built Career Center in TypeScript"[39m
+    [33mvalue[39m=[32m""[39m
+  [36m/>[39m
+
+  Name "Link (optional)":
+  [36m<input[39m
+    [33mid[39m=[32m"_r_8_-ev-url"[39m
+    [33mplaceholder[39m=[32m"https://…"[39m
+    [33mtype[39m=[32m"url"[39m
+    [33mvalue[39m=[32m""[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  combobox:
+
+  Name "Status":
+  [36m<select[39m
+    [33mid[39m=[32m"new-skill-status"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  option:
+
+  Name "Demonstrated (needs evidence)":
+  [36m<option[39m
+    [33mdisabled[39m=[32m""[39m
+    [33mvalue[39m=[32m"demonstrated"[39m
+  [36m/>[39m
+
+  Name "Self-reported":
+  [36m<option[39m
+    [33mvalue[39m=[32m"self-reported"[39m
+  [36m/>[39m
+
+  Name "Confirmed gap":
+  [36m<option[39m
+    [33mvalue[39m=[32m"confirmed-gap"[39m
+  [36m/>[39m
+
+  Name "Unknown":
+  [36m<option[39m
+    [33mvalue[39m=[32m"unknown"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  button:
+
+  Name "Add skill":
+  [36m<button[39m
+    [33mtype[39m=[32m"submit"[39m
+  [36m/>[39m
+
+  Name "Edit TypeScript":
+  [36m<button[39m
+    [33maria-label[39m=[32m"Edit TypeScript"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Remove TypeScript":
+  [36m<button[39m
+    [33maria-label[39m=[32m"Remove TypeScript"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Add evidence":
+  [36m<button[39m
+    [33mtype[39m=[32m"submit"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  status:
+
+  Name "":
+  [36m<p[39m
+    [33mrole[39m=[32m"status"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"page"[39m
+    [36m>[39m
+      [36m<header>[39m
+        [36m<p>[39m
+          [36m<a[39m
+            [33mhref[39m=[32m"/"[39m
+          [36m>[39m
+            [0m← Career Center[0m
+          [36m</a>[39m
+        [36m</p>[39m
+        [36m<h1>[39m
+          [0mCareer Profile[0m
+        [36m</h1>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"muted"[39m
+        [36m>[39m
+          [0mRecord your skills and the evidence behind them. Missing evidence does not imply missing ability.[0m
+        [36m</p>[39m
+      [36m</header>[39m
+      [36m<section[39m
+        [33maria-labelledby[39m=[32m"statuses-heading"[39m
+      [36m>[39m
+        [36m<h2[39m
+          [33mid[39m=[32m"statuses-heading"[39m
+        [36m>[39m
+          [0mStatuses[0m
+        [36m</h2>[39m
+        [36m<ul[39m
+          [33mclass[39m=[32m"legend"[39m
+        [36m>[39m
+          [36m<li>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"badge status-demonstrated"[39m
+            [36m>[39m
+              [0mDemonstrated[0m
+            [36m</span>[39m
+            [0m [0m
+            [0mbacked by at least one evidence item.[0m
+          [36m</li>[39m
+          [36m<li>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"badge status-self-reported"[39m
+            [36m>[39m
+              [0mSelf-reported[0m
+            [36m</span>[39m
+            [0m [0m
+            [0myou say you have it; no evidence recorded yet.[0m
+          [36m</li>[39m
+          [36m<li>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"badge status-confirmed-gap"[39m
+            [36m>[39m
+              [0mConfirmed gap[0m
+            [36m</span>[39m
+            [0m [0m
+            [0myou have explicitly confirmed you lack it.[0m
+          [36m</li>[39m
+          [36m<li>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"badge status-unknown"[39m
+            [36m>[39m
+              [0mUnknown[0m
+            [36m</span>[39m
+            [0m [0m
+            [0mnot assessed yet.[0m
+          [36m</li>[39m
+        [36m</ul>[39m
+      [36m</section>[39m
+      [36m<section[39m
+        [33maria-labelledby[39m=[32m"add-heading"[39m
+      [36m>[39m
+        [36m<h2[39m
+          [33mid[39m=[32m"add-heading"[39m
+        [36m>[39m
+          [0mAdd a skill[0m
+        [36m</h2>[39m
+        [36m<form[39m
+          [33mclass[39m=[32m"form"[39m
+          [33mnovalidate[39m=[32m""[39m
+        [36m>[39m
+          [36m<fieldset[39m
+            [33mclass[39m=[32m"fieldset"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"field"[39m
+            [36m>[39m
+              [36m<label[39m
+                [33mfor[39m=[32m"new-skill-name"[39m
+              [36m>[39m
+                [0mSkill name[0m
+              [36m</label>[39m
+              [36m<input[39m
+                [33mid[39m=[32m"new-skill-name"[39m
+                [33mplaceholder[39m=[32m"e.g. TypeScript"[39m
+                [33mvalue[39m=[32m""[39m
+              [36m/>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"field"[39m
+            [36m>[39m
+              [36m<label[39m
+                [33mfor[39m=[32m"new-skill-status"[39m
+              [36m>[39m
+                [0mStatus[0m
+              [36m</label>[39m
+              [36m<select[39m
+                [33mid[39m=[32m"new-skill-status"[39m
+              [36m>[39m
+                [36m<option[39m
+                  [33mdisabled[39m=[32m""[39m
+                  [33mvalue[39m=[32m"demonstrated"[39m
+                [36m>[39m
+                  [0mDemonstrated[0m
+                  [0m (needs evidence)[0m
+                [36m</option>[39m
+                [36m<option[39m
+                  [33mvalue[39m=[32m"self-reported"[39m
+                [36m>[39m
+                  [0mSelf-reported[0m
+                [36m</option>[39m
+                [36m<option[39m
+                  [33mvalue[39m=[32m"confirmed-gap"[39m
+                [36m>[39m
+                  [0mConfirmed gap[0m
+                [36m</option>[39m
+                [36m<option[39m
+                  [33mvalue[39m=[32m"unknown"[39m
+                [36m>[39m
+                  [0mUnknown[0m
+                [36m</option>[39m
+              [36m</select>[39m
+            [36m</div>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"muted"[39m
+            [36m>[39m
+              [0mTo mark a skill Demonstrated, add it first, then attach evidence.[0m
+            [36m</p>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"actions"[39m
+            [36m>[39m
+              [36m<button[39m
+                [33mtype[39m=[32m"submit"[39m
+              [36m>[39m
+                [0mAdd skill[0m
+              [36m</button>[39m
+            [36m</div>[39m
+          [36m</fieldset>[39m
+        [36m</form>[39m
+      [36m</section>[39m
+      [36m<section[39m
+        [33maria-labelledby[39m=[32m"skills-heading"[39m
+      [36m>[39m
+        [36m<h2[39m
+          [33mid[39m=[32m"skills-heading"[39m
+        [36m>[39m
+          [0mYour skills[0m
+        [36m</h2>[39m
+        [36m<p[39m
+          [33mrole[39m=[32m"status"[39m
+        [36m/>[39m
+        [36m<ul[39m
+          [33maria-label[39m=[32m"Skills"[39m
+          [33mclass[39m=[32m"skills"[39m
+        [36m>[39m
+          [36m<li[39m
+            [33maria-labelledby[39m=[32m"_r_8_-heading"[39m
+            [33mclass[39m=[32m"skill"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"skillHeader"[39m
+            [36m>[39m
+              [36m<h3[39m
+                [33mid[39m=[32m"_r_8_-heading"[39m
+              [36m>[39m
+                [0mTypeScript[0m
+              [36m</h3>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"badge status-self-reported"[39m
+                [33mdata-status[39m=[32m"self-reported"[39m
+              [36m>[39m
+                [0mSelf-reported[0m
+              [36m</span>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"actions"[39m
+            [36m>[39m
+              [36m<button[39m
+                [33maria-label[39m=[32m"Edit TypeScript"[39m
+                [33mtype[39m=[32m"button"[39m
+              [36m>[39m
+                [0mEdit[0m
+              [36m</button>[39m
+              [36m<button[39m
+                [33maria-label[39m=[32m"Remove TypeScript"[39m
+                [33mtype[39m=[32m"button"[39m
+              [36m>[39m
+                [0mRemove[0m
+              [36m</button>[39m
+            [36m</div>[39m
+            [36m<section[39m
+              [33maria-label[39m=[32m"Evidence for TypeScript"[39m
+            [36m>[39m
+              [36m<h4>[39m
+                [0mEvidence[0m
+              [36m</h4>[39m
+              [36m<p[39m
+                [33mclass[39m=[32m"muted"[39m
+              [36m>[39m
+                [0mNo evidence yet.[0m
+              [36m</p>[39m
+              [36m<form[39m
+                [33mclass[39m=[32m"form"[39m
+                [33mnovalidate[39m=[32m""[39m
+              [36m>[39m
+                [36m<div[39m
+                  [33mclass[39m=[32m"field"[39m
+                [36m>[39m
+                  [36m<label[39m
+                    [33mfor[39m=[32m"_r_8_-ev-text"[39m
+                  [36m>[39m
+                    [0mEvidence description[0m
+                  [36m</label>[39m
+                  [36m<input[39m
+                    [33mid[39m=[32m"_r_8_-ev-text"[39m
+                    [33mplaceholder[39m=[32m"e.g. Built Career Center in TypeScript"[39m
+                    [33mvalue[39m=[32m""[39m
+                  [36m/>[39m
+                [36m</div>[39m
+                [36m<div[39m
+                  [33mclass[39m=[32m"field"[39m
+                [36m>[39m
+                  [36m<label[39m
+                    [33mfor[39m=[32m"_r_8_-ev-url"[39m
+                  [36m>[39m
+                    [0mLink (optional)[0m
+                  [36m</label>[39m
+                  [36m<input[39m
+                    [33mid[39m=[32m"_r_8_-ev-url"[39m
+                    [33mplaceholder[39m=[32m"https://…"[39m
+                    [33mtype[39m=[32m"url"[39m
+                    [33mvalue[39m=[32m""[39m
+                  [36m/>[39m
+                [36m</div>[39m
+                [36m<div[39m
+                  [33mclass[39m=[32m"actions"[39m
+                [36m>[39m
+                  [36m<button[39m
+                    [33mtype[39m=[32m"submit"[39m
+                  [36m>[39m
+                    [0mAdd evidence[0m
+                  [36m</button>[39m
+                [36m</div>[39m
+              [36m</form>[39m
+            [36m</section>[39m
+          [36m</li>[39m
+        [36m</ul>[39m
+      [36m</section>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ skillItem src/app/profile/page.test.tsx:30:17
+       |                 ^
+ ❯ src/app/profile/page.test.tsx:129:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[29/44]⎯
+
+ FAIL  src/app/profile/page.test.tsx > Career Profile page > shows an error and keeps the form disabled when the profile cannot be loaded
+TestingLibraryElementError: Unable to find role="alert"
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"page"[39m
+    [36m>[39m
+      [36m<header>[39m
+        [36m<p>[39m
+          [36m<a[39m
+            [33mhref[39m=[32m"/"[39m
+          [36m>[39m
+            [0m← Career Center[0m
+          [36m</a>[39m
+        [36m</p>[39m
+        [36m<h1>[39m
+          [0mCareer Profile[0m
+        [36m</h1>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"muted"[39m
+        [36m>[39m
+          [0mRecord your skills and the evidence behind them. Missing evidence does not imply missing ability.[0m
+        [36m</p>[39m
+      [36m</header>[39m
+      [36m<section[39m
+        [33maria-labelledby[39m=[32m"statuses-heading"[39m
+      [36m>[39m
+        [36m<h2[39m
+          [33mid[39m=[32m"statuses-heading"[39m
+        [36m>[39m
+          [0mStatuses[0m
+        [36m</h2>[39m
+        [36m<ul[39m
+          [33mclass[39m=[32m"legend"[39m
+        [36m>[39m
+          [36m<li>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"badge status-demonstrated"[39m
+            [36m>[39m
+              [0mDemonstrated[0m
+            [36m</span>[39m
+            [0m [0m
+            [0mbacked by at least one evidence item.[0m
+          [36m</li>[39m
+          [36m<li>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"badge status-self-reported"[39m
+            [36m>[39m
+              [0mSelf-reported[0m
+            [36m</span>[39m
+            [0m [0m
+            [0myou say you have it; no evidence recorded yet.[0m
+          [36m</li>[39m
+          [36m<li>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"badge status-confirmed-gap"[39m
+            [36m>[39m
+              [0mConfirmed gap[0m
+            [36m</span>[39m
+            [0m [0m
+            [0myou have explicitly confirmed you lack it.[0m
+          [36m</li>[39m
+          [36m<li>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"badge status-unknown"[39m
+            [36m>[39m
+              [0mUnknown[0m
+            [36m</span>[39m
+            [0m [0m
+            [0mnot assessed yet.[0m
+          [36m</li>[39m
+        [36m</ul>[39m
+      [36m</section>[39m
+      [36m<section[39m
+        [33maria-labelledby[39m=[32m"add-heading"[39m
+      [36m>[39m
+        [36m<h2[39m
+          [33mid[39m=[32m"add-heading"[39m
+        [36m>[39m
+          [0mAdd a skill[0m
+        [36m</h2>[39m
+        [36m<form[39m
+          [33mclass[39m=[32m"form"[39m
+          [33mnovalidate[39m=[32m""[39m
+        [36m>[39m
+          [36m<fieldset[39m
+            [33mclass[39m=[32m"fieldset"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"field"[39m
+            [36m>[39m
+              [36m<label[39m
+                [33mfor[39m=[32m"new-skill-name"[39m
+              [36m>[39m
+                [0mSkill name[0m
+              [36m</label>[39m
+              [36m<input[39m
+                [33mid[39m=[32m"new-skill-name"[39m
+                [33mplaceholder[39m=[32m"e.g. TypeScript"[39m
+                [33mvalue[39m=[32m""[39m
+              [36m/>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"field"[39m
+            [36m>[39m
+              [36m<label[39m
+                [33mfor[39m=[32m"new-skill-status"[39m
+              [36m>[39m
+                [0mStatus[0m
+              [36m</label>[39m
+              [36m<select[39m
+                [33mid[39m=[32m"new-skill-status"[39m
+              [36m>[39m
+                [36m<option[39m
+                  [33mdisabled[39m=[32m""[39m
+                  [33mvalue[39m=[32m"demonstrated"[39m
+                [36m>[39m
+                  [0mDemonstrated[0m
+                  [0m (needs evidence)[0m
+                [36m</option>[39m
+                [36m<option[39m
+                  [33mvalue[39m=[32m"self-reported"[39m
+                [36m>[39m
+                  [0mSelf-reported[0m
+                [36m</option>[39m
+                [36m<option[39m
+                  [33mvalue[39m=[32m"confirmed-gap"[39m
+                [36m>[39m
+                  [0mConfirmed gap[0m
+                [36m</option>[39m
+                [36m<option[39m
+                  [33mvalue[39m=[32m"unknown"[39m
+                [36m>[39m
+                  [0mUnknown[0m
+                [36m</option>[39m
+              [36m</select>[39m
+            [36m</div>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"muted"[39m
+            [36m>[39m
+              [0mTo mark a skill Demonstrated, add it first, then attach evidence.[0m
+            [36m</p>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"actions"[39m
+            [36m>[39m
+              [36m<button[39m
+                [33mtype[39m=[32m"submit"[39m
+              [36m>[39m
+                [0mAdd skill[0m
+              [36m</button>[39m
+            [36m</div>[39m
+          [36m</fieldset>[39m
+        [36m</form>[39m
+      [36m</section>[39m
+      [36m<section[39m
+        [33maria-labelledby[39m=[32m"skills-heading"[39m
+      [36m>[39m
+        [36m<h2[39m
+          [33mid[39m=[32m"skills-heading"[39m
+        [36m>[39m
+          [0mYour skills[0m
+        [36m</h2>[39m
+        [36m<p[39m
+          [33mrole[39m=[32m"status"[39m
+        [36m/>[39m
+        [36m<ul[39m
+          [33maria-label[39m=[32m"Skills"[39m
+          [33mclass[39m=[32m"skills"[39m
+        [36m>[39m
+          [36m<li[39m
+            [33maria-labelledby[39m=[32m"_r_9_-heading"[39m
+            [33mclass[39m=[32m"skill"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"skillHeader"[39m
+            [36m>[39m
+              [36m<h3[39m
+                [33mid[39m=[32m"_r_9_-heading"[39m
+              [36m>[39m
+                [0mTypeScript[0m
+              [36m</h3>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"badge status-self-reported"[39m
+                [33mdata-status[39m=[32m"self-reported"[39m
+              [36m>[39m
+                [0mSelf-reported[0m
+              [36m</span>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"actions"[39m
+            [36m>[39m
+              [36m<button[39m
+                [33maria-label[39m=[32m"Edit TypeScript"[39m
+                [33mtype[39m=[32m"button"[39m
+              [36m>[39m
+                [0mEdit[0m
+              [36m</button>[39m
+              [36m<button[39m
+                [33maria-label[39m=[32m"Remove TypeScript"[39m
+                [33mtype[39m=[32m"button"[39m
+              [36m>[39m
+                [0mRemove[0m
+              [36m</button>[39m
+            [36m</div>[39m
+            [36m<section[39m
+              [33maria-label[39m=[32m"Evidence for TypeScript"[39m
+            [36m>[39m
+              [36m<h4>[39m
+                [0mEvidence[0m
+              [36m</h4>[39m
+              [36m<p[39m
+                [33mclass[39m=[32m"muted"[39m
+              [36m>[39m
+                [0mNo evidence yet.[0m
+              [36m</p>[39m
+              [36m<form[39m
+                [33mclass[39m=[32m"form"[39m
+                [33mnovalidate[39m=[32m""[39m
+              [36m>[39m
+                [36m<div[39m
+                  [33mclass[39m=[32m"field"[39m
+                [36m>[39m
+                  [36m<label[39m
+                    [33mfor[39m=[32m"_r_9_-ev-text"[39m
+                  [36m>[39m
+                    [0mEvidence description[0m
+                  [36m</label>[39m
+                  [36m<input[39m
+                    [33mid[39m=[32m"_r_9_-ev-text"[39m
+                    [33mplaceholder[39m=[32m"e.g. Built Career Center in TypeScript"[39m
+                    [33mvalue[39m=[32m""[39m
+                  [36m/>[39m
+                [36m</div>[39m
+                [36m<div[39m
+                  [33mclass[39m=[32m"field"[39m
+                [36m>[39m
+                  [36m<label[39m
+                    [33mfor[39m=[32m"_r_9_-ev-url"[39m
+                  [36m>[39m
+                    [0mLink (optional)[0m
+                  [36m</label>[39m
+                  [36m<input[39m
+                    [33mid[39m=[32m"_r_9_-ev-url"[39m
+                    [33mplaceholder[39m=[32m"https://…"[39m
+                    [33mtype[39m=[32m"url"[39m
+                    [33mvalue[39m=[32m""[39m
+                  [36m/>[39m
+                [36m</div>[39m
+                [36m<div[39m
+                  [33mclass[39m=[32m"actions"[39m
+                [36m>[39m
+                  [36m<button[39m
+                    [33mtype[39m=[32m"submit"[39m
+                  [36m>[39m
+                    [0mAdd evidence[0m
+                  [36m</button>[39m
+                [36m</div>[39m
+              [36m</form>[39m
+            [36m</section>[39m
+          [36m</li>[39m
+        [36m</ul>[39m
+      [36m</section>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</body>[39m
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"page"[39m
+    [36m>[39m
+      [36m<header>[39m
+        [36m<p>[39m
+          [36m<a[39m
+            [33mhref[39m=[32m"/"[39m
+          [36m>[39m
+            [0m← Career Center[0m
+          [36m</a>[39m
+        [36m</p>[39m
+        [36m<h1>[39m
+          [0mCareer Profile[0m
+        [36m</h1>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"muted"[39m
+        [36m>[39m
+          [0mRecord your skills and the evidence behind them. Missing evidence does not imply missing ability.[0m
+        [36m</p>[39m
+      [36m</header>[39m
+      [36m<section[39m
+        [33maria-labelledby[39m=[32m"statuses-heading"[39m
+      [36m>[39m
+        [36m<h2[39m
+          [33mid[39m=[32m"statuses-heading"[39m
+        [36m>[39m
+          [0mStatuses[0m
+        [36m</h2>[39m
+        [36m<ul[39m
+          [33mclass[39m=[32m"legend"[39m
+        [36m>[39m
+          [36m<li>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"badge status-demonstrated"[39m
+            [36m>[39m
+              [0mDemonstrated[0m
+            [36m</span>[39m
+            [0m [0m
+            [0mbacked by at least one evidence item.[0m
+          [36m</li>[39m
+          [36m<li>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"badge status-self-reported"[39m
+            [36m>[39m
+              [0mSelf-reported[0m
+            [36m</span>[39m
+            [0m [0m
+            [0myou say you have it; no evidence recorded yet.[0m
+          [36m</li>[39m
+          [36m<li>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"badge status-confirmed-gap"[39m
+            [36m>[39m
+              [0mConfirmed gap[0m
+            [36m</span>[39m
+            [0m [0m
+            [0myou have explicitly confirmed you lack it.[0m
+          [36m</li>[39m
+          [36m<li>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"badge status-unknown"[39m
+            [36m>[39m
+              [0mUnknown[0m
+            [36m</span>[39m
+            [0m [0m
+            [0mnot assessed yet.[0m
+          [36m</li>[39m
+        [36m</ul>[39m
+      [36m</section>[39m
+      [36m<section[39m
+        [33maria-labelledby[39m=[32m"add-heading"[39m
+      [36m>[39m
+        [36m<h2[39m
+          [33mid[39m=[32m"add-heading"[39m
+        [36m>[39m
+          [0mAdd a skill[0m
+        [36m</h2>[39m
+        [36m<form[39m
+          [33mclass[39m=[32m"form"[39m
+          [33mnovalidate[39m=[32m""[39m
+        [36m>[39m
+          [36m<fieldset[39m
+            [33mclass[39m=[32m"fieldset"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"field"[39m
+            [36m>[39m
+              [36m<label[39m
+                [33mfor[39m=[32m"new-skill-name"[39m
+              [36m>[39m
+                [0mSkill name[0m
+              [36m</label>[39m
+              [36m<input[39m
+                [33mid[39m=[32m"new-skill-name"[39m
+                [33mplaceholder[39m=[32m"e.g. TypeScript"[39m
+                [33mvalue[39m=[32m""[39m
+              [36m/>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"field"[39m
+            [36m>[39m
+              [36m<label[39m
+                [33mfor[39m=[32m"new-skill-status"[39m
+              [36m>[39m
+                [0mStatus[0m
+              [36m</label>[39m
+              [36m<select[39m
+                [33mid[39m=[32m"new-skill-status"[39m
+              [36m>[39m
+                [36m<option[39m
+                  [33mdisabled[39m=[32m""[39m
+                  [33mvalue[39m=[32m"demonstrated"[39m
+                [36m>[39m
+                  [0mDemonstrated[0m
+                  [0m (needs evidence)[0m
+                [36m</option>[39m
+                [36m<option[39m
+                  [33mvalue[39m=[32m"self-reported"[39m
+                [36m>[39m
+                  [0mSelf-reported[0m
+                [36m</option>[39m
+                [36m<option[39m
+                  [33mvalue[39m=[32m"confirmed-gap"[39m
+                [36m>[39m
+                  [0mConfirmed gap[0m
+                [36m</option>[39m
+                [36m<option[39m
+                  [33mvalue[39m=[32m"unknown"[39m
+                [36m>[39m
+                  [0mUnknown[0m
+                [36m</option>[39m
+              [36m</select>[39m
+            [36m</div>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"muted"[39m
+            [36m>[39m
+              [0mTo mark a skill Demonstrated, add it first, then attach evidence.[0m
+            [36m</p>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"actions"[39m
+            [36m>[39m
+              [36m<button[39m
+                [33mtype[39m=[32m"submit"[39m
+              [36m>[39m
+                [0mAdd skill[0m
+              [36m</button>[39m
+            [36m</div>[39m
+          [36m</fieldset>[39m
+        [36m</form>[39m
+      [36m</section>[39m
+      [36m<section[39m
+        [33maria-labelledby[39m=[32m"skills-heading"[39m
+      [36m>[39m
+        [36m<h2[39m
+          [33mid[39m=[32m"skills-heading"[39m
+        [36m>[39m
+          [0mYour skills[0m
+        [36m</h2>[39m
+        [36m<p[39m
+          [33mrole[39m=[32m"status"[39m
+        [36m/>[39m
+        [36m<ul[39m
+          [33maria-label[39m=[32m"Skills"[39m
+          [33mclass[39m=[32m"skills"[39m
+        [36m>[39m
+          [36m<li[39m
+            [33maria-labelledby[39m=[32m"_r_9_-heading"[39m
+            [33mclass[39m=[32m"skill"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"skillHeader"[39m
+            [36m>[39m
+              [36m<h3[39m
+                [33mid[39m=[32m"_r_9_-heading"[39m
+              [36m>[39m
+                [0mTypeScript[0m
+              [36m</h3>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"badge status-self-reported"[39m
+                [33mdata-status[39m=[32m"self-reported"[39m
+              [36m>[39m
+                [0mSelf-reported[0m
+              [36m</span>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"actions"[39m
+            [36m>[39m
+              [36m<button[39m
+                [33maria-label[39m=[32m"Edit TypeScript"[39m
+                [33mtype[39m=[32m"button"[39m
+              [36m>[39m
+                [0mEdit[0m
+              [36m</button>[39m
+              [36m<button[39m
+                [33maria-label[39m=[32m"Remove TypeScript"[39m
+                [33mtype[39m=[32m"button"[39m
+              [36m>[39m
+                [0mRemove[0m
+              [36m</button>[39m
+            [36m</div>[39m
+            [36m<section[39m
+              [33maria-label[39m=[32m"Evidence for TypeScript"[39m
+            [36m>[39m
+              [36m<h4>[39m
+                [0mEvidence[0m
+              [36m</h4>[39m
+              [36m<p[39m
+                [33mclass[39m=[32m"muted"[39m
+              [36m>[39m
+                [0mNo evidence yet.[0m
+              [36m</p>[39m
+              [36m<form[39m
+                [33mclass[39m=[32m"form"[39m
+                [33mnovalidate[39m=[32m""[39m
+              [36m>[39m
+                [36m<div[39m
+                  [33mclass[39m=[32m"field"[39m
+                [36m>[39m
+                  [36m<label[39m
+                    [33mfor[39m=[32m"_r_9_-ev-text"[39m
+                  [36m>[39m
+                    [0mEvidence description[0m
+                  [36m</label>[39m
+                  [36m<input[39m
+                    [33mid[39m=[32m"_r_9_-ev-text"[39m
+                    [33mplaceholder[39m=[32m"e.g. Built Career Center in TypeScript"[39m
+                    [33mvalue[39m=[32m""[39m
+                  [36m/>[39m
+                [36m</div>[39m
+                [36m<div[39m
+                  [33mclass[39m=[32m"field"[39m
+                [36m>[39m
+                  [36m<label[39m
+                    [33mfor[39m=[32m"_r_9_-ev-url"[39m
+                  [36m>[39m
+                    [0mLink (optional)[0m
+                  [36m</label>[39m
+                  [36m<input[39m
+                    [33mid[39m=[32m"_r_9_-ev-url"[39m
+                    [33mplaceholder[39m=[32m"https://…"[39m
+                    [33mtype[39m=[32m"url"[39m
+                    [33mvalue[39m=[32m""[39m
+                  [36m/>[39m
+                [36m</div>[39m
+                [36m<div[39m
+                  [33mclass[39m=[32m"actions"[39m
+                [36m>[39m
+                  [36m<button[39m
+                    [33mtype[39m=[32m"submit"[39m
+                  [36m>[39m
+                    [0mAdd evidence[0m
+                  [36m</button>[39m
+                [36m</div>[39m
+              [36m</form>[39m
+            [36m</section>[39m
+          [36m</li>[39m
+        [36m</ul>[39m
+      [36m</section>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/app/profile/page.test.tsx:135:25
+       |                         ^
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[30/44]⎯
+
+ FAIL  src/app/profile/page.test.tsx > Career Profile page > reverts to the last saved profile and explains when a save fails
+AssertionError: expected [] to have a length of 1 but got +0
+
+Ignored nodes: comments, script, style
+[36m<html>[39m
+  [36m<head />[39m
+  [36m<body>[39m
+    [36m<div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"page"[39m
+      [36m>[39m
+        [36m<header>[39m
+          [36m<p>[39m
+            [36m<a[39m
+              [33mhref[39m=[32m"/"[39m
+            [36m>[39m
+              [0m← Career Center[0m
+            [36m</a>[39m
+          [36m</p>[39m
+          [36m<h1>[39m
+            [0mCareer Profile[0m
+          [36m</h1>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"muted"[39m
+          [36m>[39m
+            [0mRecord your skills and the evidence behind them. Missing evidence does not imply missing ability.[0m
+          [36m</p>[39m
+        [36m</header>[39m
+        [36m<section[39m
+          [33maria-labelledby[39m=[32m"statuses-heading"[39m
+        [36m>[39m
+          [36m<h2[39m
+            [33mid[39m=[32m"statuses-heading"[39m
+          [36m>[39m
+            [0mStatuses[0m
+          [36m</h2>[39m
+          [36m<ul[39m
+            [33mclass[39m=[32m"legend"[39m
+          [36m>[39m
+            [36m<li>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"badge status-demonstrated"[39m
+              [36m>[39m
+                [0mDemonstrated[0m
+              [36m</span>[39m
+              [0m [0m
+              [0mbacked by at least one evidence item.[0m
+            [36m</li>[39m
+            [36m<li>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"badge status-self-reported"[39m
+              [36m>[39m
+                [0mSelf-reported[0m
+              [36m</span>[39m
+              [0m [0m
+              [0myou say you have it; no evidence recorded yet.[0m
+            [36m</li>[39m
+            [36m<li>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"badge status-confirmed-gap"[39m
+              [36m>[39m
+                [0mConfirmed gap[0m
+              [36m</span>[39m
+              [0m [0m
+              [0myou have explicitly confirmed you lack it.[0m
+            [36m</li>[39m
+            [36m<li>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"badge status-unknown"[39m
+              [36m>[39m
+                [0mUnknown[0m
+              [36m</span>[39m
+              [0m [0m
+              [0mnot assessed yet.[0m
+            [36m</li>[39m
+          [36m</ul>[39m
+        [36m</section>[39m
+        [36m<section[39m
+          [33maria-labelledby[39m=[32m"add-heading"[39m
+        [36m>[39m
+          [36m<h2[39m
+            [33mid[39m=[32m"add-heading"[39m
+          [36m>[39m
+            [0mAdd a skill[0m
+          [36m</h2>[39m
+          [36m<form[39m
+            [33mclass[39m=[32m"form"[39m
+            [33mnovalidate[39m=[32m""[39m
+          [36m>[39m
+            [36m<fieldset[39m
+              [33mclass[39m=[32m"fieldset"[39m
+            [36m>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"field"[39m
+              [36m>[39m
+                [36m<label[39m
+                  [33mfor[39m=[32m"new-skill-name"[39m
+                [36m>[39m
+                  [0mSkill name[0m
+                [36m</label>[39m
+                [36m<input[39m
+                  [33mid[39m=[32m"new-skill-name"[39m
+                  [33mplaceholder[39m=[32m"e.g. TypeScript"[39m
+                  [33mvalue[39m=[32m"TypeScript"[39m
+                [36m/>[39m
+              [36m</div>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"field"[39m
+              [36m>[39m
+                [36m<label[39m
+                  [33mfor[39m=[32m"new-skill-status"[39m
+                [36m>[39m
+                  [0mStatus[0m
+                [36m</label>[39m
+                [36m<select[39m
+                  [33mid[39m=[32m"new-skill-status"[39m
+                [36m>[39m
+                  [36m<option[39m
+                    [33mdisabled[39m=[32m""[39m
+                    [33mvalue[39m=[32m"demonstrated"[39m
+                  [36m>[39m
+                    [0mDemonstrated[0m
+                    [0m (needs evidence)[0m
+                  [36m</option>[39m
+                  [36m<option[39m
+                    [33mvalue[39m=[32m"self-reported"[39m
+                  [36m>[39m
+                    [0mSelf-reported[0m
+                  [36m</option>[39m
+                  [36m<option[39m
+                    [33mvalue[39m=[32m"confirmed-gap"[39m
+                  [36m>[39m
+                    [0mConfirmed gap[0m
+                  [36m</option>[39m
+                  [36m<option[39m
+                    [33mvalue[39m=[32m"unknown"[39m
+                  [36m>[39m
+                    [0mUnknown[0m
+                  [36m</option>[39m
+                [36m</select>[39m
+              [36m</div>[39m
+              [36m<p[39m
+                [33mclass[39m=[32m"muted"[39m
+              [36m>[39m
+                [0mTo mark a skill Demonstrated, add it first, then attach evidence.[0m
+              [36m</p>[39m
+              [36m<p[39m
+                [33mclass[39m=[32m"error"[39m
+                [33mrole[39m=[32m"alert"[39m
+              [36m>[39m
+                [0m"TypeScript" is already in your profile.[0m
+              [36m</p>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"actions"[39m
+              [36m>[39m
+                [36m<button[39m
+                  [33mtype[39m=[32m"submit"[39m
+                [36m>[39m
+                  [0mAdd skill[0m
+                [36m</button>[39m
+              [36m</div>[39m
+            [36m</fieldset>[39m
+          [36m</form>[39m
+        [36m</section>[39m
+        [36m<section[39m
+          [33maria-labelledby[39m=[32m"skills-heading"[39m
+        [36m>[39m
+          [36m<h2[39m
+            [33mid[39m=[32m"skills-heading"[39m
+          [36m>[39m
+            [0mYour skills[0m
+          [36m</h2>[39m
+          [36m<p[39m
+            [33mrole[39m=[32m"status"[39m
+          [36m/>[39m
+          [36m<ul[39m
+            [33maria-label[39m=[32m"Skills"[39m
+            [33mclass[39m=[32m"skills"[39m
+          [36m>[39m
+            [36m<li[39m
+              [33maria-labelledby[39m=[32m"_r_a_-heading"[39m
+              [33mclass[39m=[32m"skill"[39m
+            [36m>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"skillHeader"[39m
+              [36m>[39m
+                [36m<h3[39m
+                  [33mid[39m=[32m"_r_a_-heading"[39m
+                [36m>[39m
+                  [0mTypeScript[0m
+                [36m</h3>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"badge status-self-reported"[39m
+                  [33mdata-status[39m=[32m"self-reported"[39m
+                [36m>[39m
+                  [0mSelf-reported[0m
+                [36m</span>[39m
+              [36m</div>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"actions"[39m
+              [36m>[39m
+                [36m<button[39m
+                  [33maria-label[39m=[32m"Edit TypeScript"[39m
+                  [33mtype[39m=[32m"button"[39m
+                [36m>[39m
+                  [0mEdit[0m
+                [36m</button>[39m
+                [36m<button[39m
+                  [33maria-label[39m=[32m"Remove TypeScript"[39m
+                  [33mtype[39m=[32m"button"[39m
+                [36m>[39m
+                  [0mRemove[0m
+                [36m</button>[39m
+              [36m</div>[39m
+              [36m<section[39m
+                [33maria-label[39m=[32m"Evidence for TypeScript"[39m
+              [36m>[39m
+                [36m<h4>[39m
+                  [0mEvidence[0m
+                [36m</h4>[39m
+                [36m<p[39m
+                  [33mclass[39m=[32m"muted"[39m
+                [36m>[39m
+                  [0mNo evidence yet.[0m
+                [36m</p>[39m
+                [36m<form[39m
+                  [33mclass[39m=[32m"form"[39m
+                  [33mnovalidate[39m=[32m""[39m
+                [36m>[39m
+                  [36m<div[39m
+                    [33mclass[39m=[32m"field"[39m
+                  [36m>[39m
+                    [36m<label[39m
+                      [33mfor[39m=[32m"_r_a_-ev-text"[39m
+                    [36m>[39m
+                      [0mEvidence description[0m
+                    [36m</label>[39m
+                    [36m<input[39m
+                      [33mid[39m=[32m"_r_a_-ev-text"[39m
+                      [33mplaceholder[39m=[32m"e.g. Built Career Center in TypeScript"[39m
+                      [33mvalue[39m=[32m""[39m
+                    [36m/>[39m
+                  [36m</div>[39m
+                  [36m<div[39m
+                    [33mclass[39m=[32m"field"[39m
+                  [36m>[39m
+                    [36m<label[39m
+                      [33mfor[39m=[32m"_r_a_-ev-url"[39m
+                    [36m>[39m
+                      [0mLink (optional)[0m
+                    [36m</label>[39m
+                    [36m<input[39m
+                      [33mid[39m=[32m"_r_a_-ev-url"[39m
+                      [33mplaceholder[39m=[32m"https://…"[39m
+                      [33mtype[39m=[32m"url"[39m
+                      [33mvalue[39m=[32m""[39m
+                    [36m/>[39m
+                  [36m</div>[39m
+                  [36m<div[39m
+                    [33mclass[39m=[32m"actions"[39m
+                  [36m>[39m
+                    [36m<button[39m
+                      [33mtype[39m=[32m"submit"[39m
+                    [36m>[39m
+                      [0mAdd evidence[0m
+                    [36m</button>[39m
+                  [36m</div>[39m
+                [36m</form>[39m
+              [36m</section>[39m
+            [36m</li>[39m
+          [36m</ul>[39m
+        [36m</section>[39m
+      [36m</div>[39m
+    [36m</div>[39m
+  [36m</body>[39m
+[36m</html>[39m
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ src/app/profile/page.test.tsx:142:56
+       |                                                        ^
+ ❯ runWithExpensiveErrorDiagnosticsDisabled node_modules/@testing-library/dom/dist/config.js:47:12
+ ❯ checkCallback node_modules/@testing-library/dom/dist/wait-for.js:124:77
+ ❯ Timeout.checkRealTimersCallback node_modules/@testing-library/dom/dist/wait-for.js:118:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[31/44]⎯
+
+ FAIL  src/app/profile/page.test.tsx > Career Profile page > sends skills in the order the user saved them, even for quick successive edits
+AssertionError: expected [] to deeply equal [ 'A', 'B', 'C' ]
+
+Ignored nodes: comments, script, style
+[36m<html>[39m
+  [36m<head />[39m
+  [36m<body>[39m
+    [36m<div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"page"[39m
+      [36m>[39m
+        [36m<header>[39m
+          [36m<p>[39m
+            [36m<a[39m
+              [33mhref[39m=[32m"/"[39m
+            [36m>[39m
+              [0m← Career Center[0m
+            [36m</a>[39m
+          [36m</p>[39m
+          [36m<h1>[39m
+            [0mCareer Profile[0m
+          [36m</h1>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"muted"[39m
+          [36m>[39m
+            [0mRecord your skills and the evidence behind them. Missing evidence does not imply missing ability.[0m
+          [36m</p>[39m
+        [36m</header>[39m
+        [36m<section[39m
+          [33maria-labelledby[39m=[32m"statuses-heading"[39m
+        [36m>[39m
+          [36m<h2[39m
+            [33mid[39m=[32m"statuses-heading"[39m
+          [36m>[39m
+            [0mStatuses[0m
+          [36m</h2>[39m
+          [36m<ul[39m
+            [33mclass[39m=[32m"legend"[39m
+          [36m>[39m
+            [36m<li>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"badge status-demonstrated"[39m
+              [36m>[39m
+                [0mDemonstrated[0m
+              [36m</span>[39m
+              [0m [0m
+              [0mbacked by at least one evidence item.[0m
+            [36m</li>[39m
+            [36m<li>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"badge status-self-reported"[39m
+              [36m>[39m
+                [0mSelf-reported[0m
+              [36m</span>[39m
+              [0m [0m
+              [0myou say you have it; no evidence recorded yet.[0m
+            [36m</li>[39m
+            [36m<li>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"badge status-confirmed-gap"[39m
+              [36m>[39m
+                [0mConfirmed gap[0m
+              [36m</span>[39m
+              [0m [0m
+              [0myou have explicitly confirmed you lack it.[0m
+            [36m</li>[39m
+            [36m<li>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"badge status-unknown"[39m
+              [36m>[39m
+                [0mUnknown[0m
+              [36m</span>[39m
+              [0m [0m
+              [0mnot assessed yet.[0m
+            [36m</li>[39m
+          [36m</ul>[39m
+        [36m</section>[39m
+        [36m<section[39m
+          [33maria-labelledby[39m=[32m"add-heading"[39m
+        [36m>[39m
+          [36m<h2[39m
+            [33mid[39m=[32m"add-heading"[39m
+          [36m>[39m
+            [0mAdd a skill[0m
+          [36m</h2>[39m
+          [36m<form[39m
+            [33mclass[39m=[32m"form"[39m
+            [33mnovalidate[39m=[32m""[39m
+          [36m>[39m
+            [36m<fieldset[39m
+              [33mclass[39m=[32m"fieldset"[39m
+            [36m>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"field"[39m
+              [36m>[39m
+                [36m<label[39m
+                  [33mfor[39m=[32m"new-skill-name"[39m
+                [36m>[39m
+                  [0mSkill name[0m
+                [36m</label>[39m
+                [36m<input[39m
+                  [33mid[39m=[32m"new-skill-name"[39m
+                  [33mplaceholder[39m=[32m"e.g. TypeScript"[39m
+                  [33mvalue[39m=[32m""[39m
+                [36m/>[39m
+              [36m</div>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"field"[39m
+              [36m>[39m
+                [36m<label[39m
+                  [33mfor[39m=[32m"new-skill-status"[39m
+                [36m>[39m
+                  [0mStatus[0m
+                [36m</label>[39m
+                [36m<select[39m
+                  [33mid[39m=[32m"new-skill-status"[39m
+                [36m>[39m
+                  [36m<option[39m
+                    [33mdisabled[39m=[32m""[39m
+                    [33mvalue[39m=[32m"demonstrated"[39m
+                  [36m>[39m
+                    [0mDemonstrated[0m
+                    [0m (needs evidence)[0m
+                  [36m</option>[39m
+                  [36m<option[39m
+                    [33mvalue[39m=[32m"self-reported"[39m
+                  [36m>[39m
+                    [0mSelf-reported[0m
+                  [36m</option>[39m
+                  [36m<option[39m
+                    [33mvalue[39m=[32m"confirmed-gap"[39m
+                  [36m>[39m
+                    [0mConfirmed gap[0m
+                  [36m</option>[39m
+                  [36m<option[39m
+                    [33mvalue[39m=[32m"unknown"[39m
+                  [36m>[39m
+                    [0mUnknown[0m
+                  [36m</option>[39m
+                [36m</select>[39m
+              [36m</div>[39m
+              [36m<p[39m
+                [33mclass[39m=[32m"muted"[39m
+              [36m>[39m
+                [0mTo mark a skill Demonstrated, add it first, then attach evidence.[0m
+              [36m</p>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"actions"[39m
+              [36m>[39m
+                [36m<button[39m
+                  [33mtype[39m=[32m"submit"[39m
+                [36m>[39m
+                  [0mAdd skill[0m
+                [36m</button>[39m
+              [36m</div>[39m
+            [36m</fieldset>[39m
+          [36m</form>[39m
+        [36m</section>[39m
+        [36m<section[39m
+          [33maria-labelledby[39m=[32m"skills-heading"[39m
+        [36m>[39m
+          [36m<h2[39m
+            [33mid[39m=[32m"skills-heading"[39m
+          [36m>[39m
+            [0mYour skills[0m
+          [36m</h2>[39m
+          [36m<p[39m
+            [33mrole[39m=[32m"status"[39m
+          [36m/>[39m
+          [36m<ul[39m
+            [33maria-label[39m=[32m"Skills"[39m
+            [33mclass[39m=[32m"skills"[39m
+          [36m>[39m
+            [36m<li[39m
+              [33maria-labelledby[39m=[32m"_r_b_-heading"[39m
+              [33mclass[39m=[32m"skill"[39m
+            [36m>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"skillHeader"[39m
+              [36m>[39m
+                [36m<h3[39m
+                  [33mid[39m=[32m"_r_b_-heading"[39m
+                [36m>[39m
+                  [0mTypeScript[0m
+                [36m</h3>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"badge status-self-reported"[39m
+                  [33mdata-status[39m=[32m"self-reported"[39m
+                [36m>[39m
+                  [0mSelf-reported[0m
+                [36m</span>[39m
+              [36m</div>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"actions"[39m
+              [36m>[39m
+                [36m<button[39m
+                  [33maria-label[39m=[32m"Edit TypeScript"[39m
+                  [33mtype[39m=[32m"button"[39m
+                [36m>[39m
+                  [0mEdit[0m
+                [36m</button>[39m
+                [36m<button[39m
+                  [33maria-label[39m=[32m"Remove TypeScript"[39m
+                  [33mtype[39m=[32m"button"[39m
+                [36m>[39m
+                  [0mRemove[0m
+                [36m</button>[39m
+              [36m</div>[39m
+              [36m<section[39m
+                [33maria-label[39m=[32m"Evidence for TypeScript"[39m
+              [36m>[39m
+                [36m<h4>[39m
+                  [0mEvidence[0m
+                [36m</h4>[39m
+                [36m<p[39m
+                  [33mclass[39m=[32m"muted"[39m
+                [36m>[39m
+                  [0mNo evidence yet.[0m
+                [36m</p>[39m
+                [36m<form[39m
+                  [33mclass[39m=[32m"form"[39m
+                  [33mnovalidate[39m=[32m""[39m
+                [36m>[39m
+                  [36m<div[39m
+                    [33mclass[39m=[32m"field"[39m
+                  [36m>[39m
+                    [36m<label[39m
+                      [33mfor[39m=[32m"_r_b_-ev-text"[39m
+                    [36m>[39m
+                      [0mEvidence description[0m
+                    [36m</label>[39m
+                    [36m<input[39m
+                      [33mid[39m=[32m"_r_b_-ev-text"[39m
+                      [33mplaceholder[39m=[32m"e.g. Built Career Center in TypeScript"[39m
+                      [33mvalue[39m=[32m""[39m
+                    [36m/>[39m
+                  [36m</div>[39m
+                  [36m<div[39m
+                    [33mclass[39m=[32m"field"[39m
+                  [36m>[39m
+                    [36m<label[39m
+                      [33mfor[39m=[32m"_r_b_-ev-url"[39m
+                    [36m>[39m
+                      [0mLink (optional)[0m
+                    [36m</label>[39m
+                    [36m<input[39m
+                      [33mid[39m=[32m"_r_b_-ev-url"[39m
+                      [33mplaceholder[39m=[32m"https://…"[39m
+                      [33mtype[39m=[32m"url"[39m
+                      [33mvalue[39m=[32m""[39m
+                    [36m/>[39m
+                  [36m</div>[39m
+                  [36m<div[39m
+                    [33mclass[39m=[32m"actions"[39m
+                  [36m>[39m
+                    [36m<button[39m
+                      [33mtype[39m=[32m"submit"[39m
+                    [36m>[39m
+                      [0mAdd evidence[0m
+                    [36m</button>[39m
+                  [36m</div>[39m
+                [36m</form>[39m
+              [36m</section>[39m
+            [36m</li>[39m
+            [36m<li[39m
+              [33maria-labelledby[39m=[32m"_r_c_-heading"[39m
+              [33mclass[39m=[32m"skill"[39m
+            [36m>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"skillHeader"[39m
+              [36m>[39m
+                [36m<h3[39m
+                  [33mid[39m=[32m"_r_c_-heading"[39m
+                [36m>[39m
+                  [0mA[0m
+                [36m</h3>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"badge status-unknown"[39m
+                  [33mdata-status[39m=[32m"unknown"[39m
+                [36m>[39m
+                  [0mUnknown[0m
+                [36m</span>[39m
+              [36m</div>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"actions"[39m
+              [36m>[39m
+                [36m<button[39m
+                  [33maria-label[39m=[32m"Edit A"[39m
+                  [33mtype[39m=[32m"button"[39m
+                [36m>[39m
+                  [0mEdit[0m
+                [36m</button>[39m
+                [36m<button[39m
+                  [33maria-label[39m=[32m"Remove A"[39m
+                  [33mtype[39m=[32m"button"[39m
+                [36m>[39m
+                  [0mRemove[0m
+                [36m</button>[39m
+              [36m</div>[39m
+              [36m<section[39m
+                [33maria-label[39m=[32m"Evidence for A"[39m
+              [36m>[39m
+                [36m<h4>[39m
+                  [0mEvidence[0m
+                [36m</h4>[39m
+                [36m<p[39m
+                  [33mclass[39m=[32m"muted"[39m
+                [36m>[39m
+                  [0mNo evidence yet.[0m
+                [36m</p>[39m
+                [36m<form[39m
+                  [33mclass[39m=[32m"form"[39m
+                  [33mnovalidate[39m=[32m""[39m
+                [36m>[39m
+                  [36m<div[39m
+                    [33mclass[39m=[32m"field"[39m
+                  [36m>[39m
+                    [36m<label[39m
+                      [33mfor[39m=[32m"_r_c_-ev-text"[39m
+                    [36m>[39m
+                      [0mEvidence description[0m
+                    [36m</label>[39m
+                    [36m<input[39m
+                      [33mid[39m=[32m"_r_c_-ev-text"[39m
+                      [33mplaceholder[39m=[32m"e.g. Built Career Center in TypeScript"[39m
+                      [33mvalue[39m=[32m""[39m
+                    [36m/>[39m
+                  [36m</div>[39m
+                  [36m<div[39m
+                    [33mclass[39m=[32m"field"[39m
+                  [36m>[39m
+                    [36m<label[39m
+                      [33mfor[39m=[32m"_r_c_-ev-url"[39m
+                    [36m>[39m
+                      [0mLink (optional)[0m
+                    [36m</label>[39m
+                    [36m<input[39m
+                      [33mid[39m=[32m"_r_c_-ev-url"[39m
+                      [33mplaceholder[39m=[32m"https://…"[39m
+                      [33mtype[39m=[32m"url"[39m
+                      [33mvalue[39m=[32m""[39m
+                    [36m/>[39m
+                  [36m</div>[39m
+                  [36m<div[39m
+                    [33mclass[39m=[32m"actions"[39m
+                  [36m>[39m
+                    [36m<button[39m
+                      [33mtype[39m=[32m"submit"[39m
+                    [36m>[39m
+                      [0mAdd evidence[0m
+                    [36m</button>[39m
+                  [36m</div>[39m
+                [36m</form>[39m
+              [36m</section>[39m
+            [36m</li>[39m
+            [36m<li[39m
+              [33maria-labelledby[39m=[32m"_r_d_-heading"[39m
+              [33mclass[39m=[32m"skill"[39m
+            [36m>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"skillHeader"[39m
+              [36m>[39m
+                [36m<h3[39m
+                  [33mid[39m=[32m"_r_d_-heading"[39m
+                [36m>[39m
+                  [0mB[0m
+                [36m</h3>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"badge status-unknown"[39m
+                  [33mdata-status[39m=[32m"unknown"[39m
+                [36m>[39m
+                  [0mUnknown[0m
+                [36m</span>[39m
+              [36m</div>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"actions"[39m
+              [36m>[39m
+                [36m<button[39m
+                  [33maria-label[39m=[32m"Edit B"[39m
+                  [33mtype[39m=[32m"button"[39m
+                [36m>[39m
+                  [0mEdit[0m
+                [36m</button>[39m
+                [36m<button[39m
+                  [33maria-label[39m=[32m"Remove B"[39m
+                  [33mtype[39m=[32m"button"[39m
+                [36m>[39m
+                  [0mRemove[0m
+                [36m</button>[39m
+              [36m</div>[39m
+              [36m<section[39m
+                [33maria-label[39m=[32m"Evidence for B"[39m
+              [36m>[39m
+                [36m<h4>[39m
+                  [0mEvidence[0m
+                [36m</h4>[39m
+                [36m<p[39m
+                  [33mclass[39m=[32m"muted"[39m
+                [36m>[39m
+                  [0mNo evidence yet.[0m
+                [36m</p>[39m
+                [36m<form[39m
+                  [33mclass[39m=[32m"form"[39m
+                  [33mnovalidate[39m=[32m""[39m
+                [36m>[39m
+                  [36m<div[39m
+                    [33mclass[39m=[32m"field"[39m
+                  [36m>[39m
+                    [36m<label[39m
+                      [33mfor[39m=[32m"_r_d_-ev-text"[39m
+                    [36m>[39m
+                      [0mEvidence description[0m
+                    [36m</label>[39m
+                    [36m<input[39m
+                      [33mid[39m=[32m"_r_d_-ev-text"[39m
+                      [33mplaceholder[39m=[32m"e.g. Built Career Center in TypeScript"[39m
+                      [33mvalue[39m=[32m""[39m
+                    [36m/>[39m
+                  [36m</div>[39m
+                  [36m<div[39m
+                    [33mclass[39m=[32m"field"[39m
+                  [36m>[39m
+                    [36m<label[39m
+                      [33mfor[39m=[32m"_r_d_-ev-url"[39m
+                    [36m>[39m
+                      [0mLink (optional)[0m
+                    [36m</label>[39m
+                    [36m<input[39m
+                      [33mid[39m=[32m"_r_d_-ev-url"[39m
+                      [33mplaceholder[39m=[32m"https://…"[39m
+                      [33mtype[39m=[32m"url"[39m
+                      [33mvalue[39m=[32m""[39m
+                    [36m/>[39m
+                  [36m</div>[39m
+                  [36m<div[39m
+                    [33mclass[39m=[32m"actions"[39m
+                  [36m>[39m
+                    [36m<button[39m
+                      [33mtype[39m=[32m"submit"[39m
+                    [36m>[39m
+                      [0mAdd evidence[0m
+                    [36m</button>[39m
+                  [36m</div>[39m
+                [36m</form>[39m
+              [36m</section>[39m
+            [36m</li>[39m
+            [36m<li[39m
+              [33maria-labelledby[39m=[32m"_r_e_-heading"[39m
+              [33mclass[39m=[32m"skill"[39m
+            [36m>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"skillHeader"[39m
+              [36m>[39m
+                [36m<h3[39m
+                  [33mid[39m=[32m"_r_e_-heading"[39m
+                [36m>[39m
+                  [0mC[0m
+                [36m</h3>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"badge status-unknown"[39m
+                  [33mdata-status[39m=[32m"unknown"[39m
+                [36m>[39m
+                  [0mUnknown[0m
+                [36m</span>[39m
+              [36m</div>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"actions"[39m
+              [36m>[39m
+                [36m<button[39m
+                  [33maria-label[39m=[32m"Edit C"[39m
+                  [33mtype[39m=[32m"button"[39m
+                [36m>[39m
+                  [0mEdit[0m
+                [36m</button>[39m
+                [36m<button[39m
+                  [33maria-label[39m=[32m"Remove C"[39m
+                  [33mtype[39m=[32m"button"[39m
+                [36m>[39m
+                  [0mRemove[0m
+                [36m</button>[39m
+              [36m</div>[39m
+              [36m<section[39m
+                [33maria-label[39m=[32m"Evidence for C"[39m
+              [36m>[39m
+                [36m<h4>[39m
+                  [0mEvidence[0m
+                [36m</h4>[39m
+                [36m<p[39m
+                  [33mclass[39m=[32m"muted"[39m
+                [36m>[39m
+                  [0mNo evidence yet.[0m
+                [36m</p>[39m
+                [36m<form[39m
+                  [33mclass[39m=[32m"form"[39m
+                  [33mnovalidate[39m=[32m""[39m
+                [36m>[39m
+                  [36m<div[39m
+                    [33mclass[39m=[32m"field"[39m
+                  [36m>[39m
+                    [36m<label[39m
+                      [33mfor[39m=[32m"_r_e_-ev-text"[39m
+                    [36m>[39m
+                      [0mEvidence description[0m
+                    [36m</label>[39m
+                    [36m<input[39m
+                      [33mid[39m=[32m"_r_e_-ev-text"[39m
+                      [33mplaceholder[39m=[32m"e.g. Built Career Center in TypeScript"[39m
+                      [33mvalue[39m=[32m""[39m
+                    [36m/>[39m
+                  [36m</div>[39m
+                  [36m<div[39m
+                    [33mclass[39m=[32m"field"[39m
+                  [36m>[39m
+                    [36m<label[39m
+                      [33mfor[39m=[32m"_r_e_-ev-url"[39m
+                    [36m>[39m
+                      [0mLink (optional)[0m
+                    [36m</label>[39m
+                    [36m<input[39m
+                      [33mid[39m=[32m"_r_e_-ev-url"[39m
+                      [33mplaceholder[39m=[32m"https://…"[39m
+                      [33mtype[39m=[32m"url"[39m
+                      [33mvalue[39m=[32m""[39m
+                    [36m/>[39m
+                  [36m</div>[39m
+                  [36m<div[39m
+                    [33mclass[39m=[32m"actions"[39m
+                  [36m>[39m
+                    [36m<button[39m
+                      [33mtype[39m=[32m"submit"[39m
+                    [36m>[39m
+                      [0mAdd evidence[0m
+                    [36m</button>[39m
+                  [36m</div>[39m
+                [36m</form>[39m
+              [36m</section>[39m
+            [36m</li>[39m
+          [36m</ul>[39m
+        [36m</section>[39m
+      [36m</div>[39m
+    [36m</div>[39m
+  [36m</body>[39m
+[36m</html>[39m
+
+- Expected
++ Received
+
+- [
+-   "A",
+-   "B",
+-   "C",
+- ]
++ []
+
+ ❯ src/app/profile/page.test.tsx:157:75
+       |                                                                           ^
+ ❯ runWithExpensiveErrorDiagnosticsDisabled node_modules/@testing-library/dom/dist/config.js:47:12
+ ❯ checkCallback node_modules/@testing-library/dom/dist/wait-for.js:124:77
+ ❯ Timeout.checkRealTimersCallback node_modules/@testing-library/dom/dist/wait-for.js:118:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[32/44]⎯
+
+ FAIL  src/server/services/profileService.test.ts > profile service > returns an empty profile for a new user
+Error: not implemented
+ ❯ createProfileService src/server/services/profileService.ts:16:9
+       |         ^
+ ❯ src/server/services/profileService.test.ts:21:18
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[33/44]⎯
+
+ FAIL  src/server/services/profileService.test.ts > profile service > saves valid input and loads it back
+Error: not implemented
+ ❯ createProfileService src/server/services/profileService.ts:16:9
+       |         ^
+ ❯ src/server/services/profileService.test.ts:25:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[34/44]⎯
+
+ FAIL  src/server/services/profileService.test.ts > profile service > keeps each user's profile isolated
+Error: not implemented
+ ❯ createProfileService src/server/services/profileService.ts:16:9
+       |         ^
+ ❯ src/server/services/profileService.test.ts:32:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[35/44]⎯
+
+ FAIL  src/server/services/profileService.test.ts > profile service > does not save invalid input and leaves the stored profile unchanged
+Error: not implemented
+ ❯ createProfileService src/server/services/profileService.ts:16:9
+       |         ^
+ ❯ src/server/services/profileService.test.ts:40:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[36/44]⎯
+
+ FAIL  src/server/services/profileService.test.ts > profile service > applies a domain change with update() and persists it for that user only
+Error: not implemented
+ ❯ createProfileService src/server/services/profileService.ts:16:9
+       |         ^
+ ❯ src/server/services/profileService.test.ts:48:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[37/44]⎯
+
+ FAIL  src/server/services/profileService.test.ts > profile service > does not save when the domain change fails
+Error: not implemented
+ ❯ createProfileService src/server/services/profileService.ts:16:9
+       |         ^
+ ❯ src/server/services/profileService.test.ts:58:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[38/44]⎯
+
+ FAIL  src/server/services/profileService.test.ts > profile service > returns copies so callers cannot mutate stored data
+Error: not implemented
+ ❯ createProfileService src/server/services/profileService.ts:16:9
+       |         ^
+ ❯ src/server/services/profileService.test.ts:66:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[39/44]⎯
+
+ FAIL  src/app/api/auth/auth-routes.test.ts > auth routes (memory backend) > signs in with a valid email and password and sets the dev session cookie
+Error: not implemented
+ ❯ Module.POST src/app/api/auth/login/route.ts:3:9
+       |         ^
+ ❯ loginWith src/app/api/auth/auth-routes.test.ts:13:10
+ ❯ src/app/api/auth/auth-routes.test.ts:29:23
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[40/44]⎯
+
+ FAIL  src/app/api/auth/auth-routes.test.ts > auth routes (memory backend) > rejects invalid credentials input 0
+ FAIL  src/app/api/auth/auth-routes.test.ts > auth routes (memory backend) > rejects invalid credentials input 1
+ FAIL  src/app/api/auth/auth-routes.test.ts > auth routes (memory backend) > rejects invalid credentials input 2
+Error: not implemented
+ ❯ Module.POST src/app/api/auth/login/route.ts:3:9
+       |         ^
+ ❯ loginWith src/app/api/auth/auth-routes.test.ts:13:10
+ ❯ src/app/api/auth/auth-routes.test.ts:42:23
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[41/44]⎯
+
+ FAIL  src/app/api/auth/auth-routes.test.ts > auth routes (memory backend) > /api/me returns the signed-in user, or 401
+Error: not implemented
+ ❯ Module.GET src/app/api/me/route.ts:2:9
+       |         ^
+ ❯ src/app/api/auth/auth-routes.test.ts:51:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[42/44]⎯
+
+ FAIL  src/app/api/auth/auth-routes.test.ts > auth routes (memory backend) > logout clears the session
+Error: not implemented
+ ❯ Module.POST src/app/api/auth/login/route.ts:3:9
+       |         ^
+ ❯ loginWith src/app/api/auth/auth-routes.test.ts:13:10
+ ❯ src/app/api/auth/auth-routes.test.ts:59:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[43/44]⎯
+
+ FAIL  src/app/api/profile/route.test.ts > /api/profile > returns 401 with the error envelope when not signed in
+ FAIL  src/app/api/profile/route.test.ts > /api/profile > treats a malformed session cookie as signed out
+ FAIL  src/app/api/profile/route.test.ts > /api/profile > returns an empty profile for a new signed-in user
+ FAIL  src/app/api/profile/route.test.ts > /api/profile > saves and returns the signed-in user's profile
+ FAIL  src/app/api/profile/route.test.ts > /api/profile > isolates users: Bob cannot see or overwrite Alice's profile
+ FAIL  src/app/api/profile/route.test.ts > /api/profile > ignores a userId in the body and writes only to the session user
+ FAIL  src/app/api/profile/route.test.ts > /api/profile > rejects invalid profiles with 400 and field messages
+ FAIL  src/app/api/profile/route.test.ts > /api/profile > rejects malformed JSON and a missing profile property with 400
+ FAIL  src/app/api/profile/route.test.ts > /api/profile > rejects an oversized body with 413
+Error: not implemented
+ ❯ Module.resetMemoryBackend src/server/db/memory.ts:22:9
+       |         ^
+ ❯ src/app/api/profile/route.test.ts:34:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[44/44]⎯
+
+
+ Test Files  8 failed | 3 passed (11)
+      Tests  64 failed | 71 passed (135)
+   Start at  16:39:50
+   Duration  10.51s (tests 59%, environment 28%, setup 11%, import 1%)
+

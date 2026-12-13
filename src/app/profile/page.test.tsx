@@ -1,11 +1,20 @@
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it } from "vitest";
-import { parseProfile, STORAGE_KEY } from "@/lib/profile";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { Profile } from "@/lib/profile";
+import { installProfileApi, type ProfileApiMock } from "@/test/profileApi";
 import ProfilePage from "./page";
 
+let api: ProfileApiMock;
+
 function storedProfile() {
-  return parseProfile(window.localStorage.getItem(STORAGE_KEY));
+  return api.stored();
+}
+
+/** Render and wait until the profile has loaded from the API. */
+async function renderPage() {
+  render(<ProfilePage />);
+  await waitFor(() => expect(screen.getByLabelText("Skill name")).toBeEnabled());
 }
 
 async function addSkill(name: string, status?: string) {
@@ -23,34 +32,39 @@ function skillItem(name: string) {
 
 describe("Career Profile page", () => {
   beforeEach(() => {
-    window.localStorage.clear();
+    api = installProfileApi();
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
   });
 
   it("adds a skill and persists it", async () => {
-    render(<ProfilePage />);
+    await renderPage();
     await addSkill("TypeScript", "self-reported");
     const item = skillItem("TypeScript");
     expect(within(item).getByText("Self-reported")).toBeInTheDocument();
-    expect(storedProfile().skills).toMatchObject([{ name: "TypeScript", status: "self-reported" }]);
+    await waitFor(() =>
+      expect(storedProfile().skills).toMatchObject([{ name: "TypeScript", status: "self-reported" }]),
+    );
   });
 
   it("rejects whitespace-only names with a visible message", async () => {
-    render(<ProfilePage />);
+    await renderPage();
     await addSkill("   ");
     expect(screen.getByRole("alert")).toHaveTextContent("Skill name is required.");
     expect(storedProfile().skills).toEqual([]);
   });
 
   it("prevents duplicate names case-insensitively", async () => {
-    render(<ProfilePage />);
+    await renderPage();
     await addSkill("TypeScript");
     await addSkill("  typescript ");
     expect(screen.getByRole("alert")).toHaveTextContent(/already in your profile/);
     expect(storedProfile().skills).toHaveLength(1);
   });
 
-  it("does not offer Demonstrated for a new skill without evidence", () => {
-    render(<ProfilePage />);
+  it("does not offer Demonstrated for a new skill without evidence", async () => {
+    await renderPage();
     const option = within(screen.getByLabelText("Status")).getByRole("option", {
       name: /Demonstrated/,
     });
@@ -58,7 +72,7 @@ describe("Career Profile page", () => {
   });
 
   it("edits a skill's name and status", async () => {
-    render(<ProfilePage />);
+    await renderPage();
     const user = await addSkill("Typescript");
     await user.click(within(skillItem("Typescript")).getByRole("button", { name: /Edit/ }));
     const item = skillItem("Typescript");
@@ -70,15 +84,15 @@ describe("Career Profile page", () => {
   });
 
   it("removes a skill", async () => {
-    render(<ProfilePage />);
+    await renderPage();
     const user = await addSkill("Docker");
     await user.click(within(skillItem("Docker")).getByRole("button", { name: /Remove Docker/ }));
     expect(screen.queryByRole("listitem", { name: "Docker" })).not.toBeInTheDocument();
-    expect(storedProfile().skills).toEqual([]);
+    await waitFor(() => expect(storedProfile().skills).toEqual([]));
   });
 
   it("downgrades to Self-reported with an explanation when the last evidence is removed", async () => {
-    render(<ProfilePage />);
+    await renderPage();
     const user = await addSkill("TypeScript");
     let item = skillItem("TypeScript");
     await user.type(within(item).getByLabelText("Evidence description"), "Built Career Center");
@@ -103,21 +117,57 @@ describe("Career Profile page", () => {
     expect(screen.getByRole("status")).toHaveTextContent(
       /no longer Demonstrated because its last evidence item was removed/,
     );
-    expect(storedProfile().skills[0].status).toBe("self-reported");
+    await waitFor(() => expect(storedProfile().skills[0].status).toBe("self-reported"));
   });
 
-  it("loads existing skills from storage", () => {
-    window.localStorage.setItem(
-      STORAGE_KEY,
-      JSON.stringify({ skills: [{ id: "a", name: "SQL", status: "unknown", evidence: [] }] }),
-    );
-    render(<ProfilePage />);
+  it("loads existing skills from the server", async () => {
+    const existing: Profile = {
+      skills: [{ id: "11111111-1111-4111-8111-111111111111", name: "SQL", status: "unknown", evidence: [] }],
+    };
+    api = installProfileApi(existing);
+    await renderPage();
     expect(within(skillItem("SQL")).getByText("Unknown")).toBeInTheDocument();
   });
 
-  it("falls back to an empty profile when stored data is corrupt", () => {
-    window.localStorage.setItem(STORAGE_KEY, "{not valid json");
+  it("shows an error and keeps the form disabled when the profile cannot be loaded", async () => {
+    api = installProfileApi({ skills: [] }, { failLoad: true });
     render(<ProfilePage />);
-    expect(screen.getByText(/No skills yet/)).toBeInTheDocument();
+    expect(await screen.findByRole("alert")).toHaveTextContent(/Could not load your profile/);
+    expect(screen.getByLabelText("Skill name")).toBeDisabled();
+  });
+
+  it("keeps the edit visible, says it is unsaved, and saves it on Retry", async () => {
+    await renderPage();
+    await addSkill("TypeScript");
+    await waitFor(() => expect(storedProfile().skills).toHaveLength(1));
+
+    api.failNextSave();
+    const user = await addSkill("Docker");
+    expect(await screen.findByRole("alert")).toHaveTextContent(/not saved/);
+    expect(skillItem("Docker")).toBeInTheDocument();
+    expect(storedProfile().skills.map((s) => s.name)).toEqual(["TypeScript"]);
+
+    await user.click(screen.getByRole("button", { name: "Retry saving" }));
+    await waitFor(() => expect(storedProfile().skills.map((s) => s.name)).toEqual(["TypeScript", "Docker"]));
+    await waitFor(() => expect(screen.queryByRole("alert")).not.toBeInTheDocument());
+  });
+
+  it("a later successful save also stores an earlier unsaved change", async () => {
+    await renderPage();
+    api.failNextSave();
+    await addSkill("A");
+    expect(await screen.findByRole("alert")).toBeInTheDocument();
+    await addSkill("B");
+    await waitFor(() => expect(storedProfile().skills.map((s) => s.name)).toEqual(["A", "B"]));
+    await waitFor(() => expect(screen.queryByRole("alert")).not.toBeInTheDocument());
+  });
+
+  it("sends skills in the order the user saved them, even for quick successive edits", async () => {
+    await renderPage();
+    await addSkill("A");
+    await addSkill("B");
+    await addSkill("C");
+    await waitFor(() => expect(storedProfile().skills.map((s) => s.name)).toEqual(["A", "B", "C"]));
+    expect(api.saves()).toBe(3);
   });
 });

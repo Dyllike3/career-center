@@ -13,6 +13,8 @@ export default defineConfig({
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: {
     command: `npm run dev -- --port ${PORT}`,
+    // Deterministic test doubles: in-memory data + dev sign-in, fake LLM.
+    env: { CAREER_CENTER_BACKEND: "memory", LLM_PROVIDER: "fake" },
     url: `http://localhost:${PORT}`,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,

@@ -1,0 +1,95 @@
+# REFACTOR — issue #2 — 2026-12-12T16:47:30-08:00 — branch p3/2-auth-profile-db (before commit)
+
+$ npm run typecheck
+
+> career-center@0.1.0 typecheck
+> next typegen && tsc --noEmit
+
+Generating route types...
+✓ Types generated successfully
+exit=0
+
+$ npm run lint
+
+> career-center@0.1.0 lint
+> eslint
+
+exit=0
+
+$ npx vitest run --coverage
+
+ RUN  v5.1.2 E:/career-center
+      Coverage enabled with v8
+
+
+ Test Files  13 passed (13)
+      Tests  149 passed (149)
+   Start at  16:47:35
+   Duration  6.53s (tests 41%, environment 38%, setup 15%, import 3%, worker 2%, transform 1%)
+
+[34m % [39m[2mCoverage report from [22m[33mv8[39m
+
+=============================== Coverage summary ===============================
+Statements   : 79.69% ( 569/714 )
+Branches     : 74.59% ( 367/492 )
+Functions    : 82.84% ( 140/169 )
+Lines        : 79.77% ( 497/623 )
+================================================================================
+-------------------|---------|----------|---------|---------|-------------------
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-------------------|---------|----------|---------|---------|-------------------
+All files          |   79.69 |    74.59 |   82.84 |   79.77 |                   
+ src               |   45.45 |       50 |   66.66 |   48.14 |                   
+  proxy.ts         |   45.45 |       50 |   66.66 |   48.14 | 35-56             
+ src/app           |   50.94 |     12.5 |   56.25 |      50 |                   
+  AppHeader.tsx    |       0 |        0 |       0 |       0 | 7-33              
+  ...OutButton.tsx |       0 |      100 |       0 |       0 | 1-20              
+  layout.tsx       |       0 |      100 |       0 |       0 | 5-12              
+  ...oredString.ts |   82.75 |    33.33 |   77.77 |   84.61 | 13,29,44,55       
+ ...api/auth/login |   58.82 |       25 |     100 |      60 |                   
+  route.ts         |   58.82 |       25 |     100 |      60 | 26-36             
+ ...pi/auth/logout |      80 |       50 |     100 |      80 |                   
+  route.ts         |      80 |       50 |     100 |      80 | 11                
+ ...p/gap-analysis |     100 |    92.85 |     100 |     100 |                   
+  page.tsx         |     100 |    92.85 |     100 |     100 | 43,54             
+ src/app/login     |       0 |        0 |       0 |       0 |                   
+  LoginForm.tsx    |       0 |        0 |       0 |       0 | 1-82              
+  page.tsx         |       0 |      100 |       0 |       0 | 6-10              
+ src/app/profile   |   94.87 |    80.64 |   94.11 |   97.22 |                   
+  SkillItem.tsx    |   96.87 |    71.42 |      90 |   96.77 | 97                
+  page.tsx         |     100 |    94.44 |     100 |     100 | 60                
+  useProfile.ts    |      90 |    70.83 |   88.88 |   95.45 | 14,84             
+ src/app/signup    |       0 |      100 |       0 |       0 |                   
+  page.tsx         |       0 |      100 |       0 |       0 | 6-10              
+ src/lib           |   95.01 |    93.05 |     100 |   95.74 |                   
+  profile.ts       |   96.15 |    92.85 |     100 |     100 | ...45,154-173,190 
+  profileInput.ts  |   90.38 |       88 |     100 |   89.69 | ...06-107,143-144 
+ src/server        |   87.17 |       85 |      90 |   85.71 |                   
+  config.ts        |   64.28 |       80 |   66.66 |   61.53 | 35-42             
+  http.ts          |     100 |    93.33 |     100 |     100 | 51                
+ src/server/auth   |   84.84 |    74.28 |     100 |   85.71 |                   
+  credentials.ts   |     100 |       85 |     100 |     100 | 13-16             
+  index.ts         |   44.44 |    33.33 |     100 |      50 | 24-27,29          
+ src/server/db     |   33.33 |    18.75 |   41.66 |   36.36 |                   
+  index.ts         |   66.66 |       50 |     100 |      50 | 12                
+  supabase.ts      |       0 |        0 |       0 |       0 | 20-51             
+ ...erver/supabase |       0 |      100 |       0 |       0 |                   
+  server.ts        |       0 |      100 |       0 |       0 | 12-22             
+-------------------|---------|----------|---------|---------|-------------------
+exit=0
+
+$ npx playwright test
+
+Running 8 tests using 8 workers
+
+  ok 1 [chromium] › e2e\auth.spec.ts:51:1 › the API rejects signed-out requests with a JSON 401 (370ms)
+  ok 5 [chromium] › e2e\home.spec.ts:3:1 › home page loads with the Career Center title (684ms)
+  ok 7 [chromium] › e2e\auth.spec.ts:4:1 › signed-out visitors are sent to sign in, then back to the page they wanted (1.8s)
+  ok 6 [chromium] › e2e\profile.spec.ts:28:1 › removing the last evidence never turns a skill into a confirmed gap (2.2s)
+  ok 3 [chromium] › e2e\auth.spec.ts:43:1 › sign out ends the session (2.5s)
+  ok 8 [chromium] › e2e\profile.spec.ts:4:1 › add a skill from the home page, refresh, and it is still there (2.4s)
+  ok 2 [chromium] › e2e\auth.spec.ts:20:1 › each user only sees their own profile (3.0s)
+  ok 4 [chromium] › e2e\gap-analysis.spec.ts:11:1 › profile → requirements → results, persisted across refresh (3.0s)
+
+  8 passed (6.1s)
+exit=0
