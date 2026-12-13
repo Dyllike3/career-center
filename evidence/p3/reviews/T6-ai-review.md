@@ -125,3 +125,25 @@ It reuses `withUser`, `readJson`, `ok`/`fail` and `getProfileService`, and adds 
 | Security | Met | Migration written with RLS; unapplied and unverified as the spec allows. |
 
 **No acceptance criterion is clearly unmet.** AC5 and AC7 are met for the single-request path, with the caveats in findings 4–6. Suggested before merge: fix finding 4 (claim then apply), and add the pending-uniqueness guard from finding 5 plus the follow-up Back button from finding 6. The rest can be recorded as accepted or deferred.
+
+## Resolutions (writer session, 2026-12-13)
+
+Fixes are in commit `b52c8b0` (`fix(interview): address independent AI review findings (#4)`).
+Before/after test output: `evidence/p3/tdd/T6/04-after-review-fixes.txt`.
+
+| # | Severity | Resolution |
+| --- | --- | --- |
+| 1 | Minor | **Accepted, flagged.** The shared `InterviewAnswer` change is listed under "Shared contract change" in the PR draft (`docs/prs/pr-5-adaptive-interview.md`) with an explicit request for Partner B's review. |
+| 2 | Minor | **Fixed.** `evidence/p3/skills/T6/` is committed with the report (after a secrets/personal-data grep). |
+| 3 | Nit | **Fixed.** README test counts refreshed from the final validation run. |
+| 4 | Minor | **Fixed.** `decideAnswer` now: dry-run apply (409 if it no longer applies) → claim (`decide`, pending-only) → `ProfileService.update` → on failure `reopen` (accepted → pending). New `InterviewRepository.reopen` (memory + Supabase). Remaining limit: profile save and claim are still two writes, not one DB transaction; a crash between them leaves the answer "accepted" without the profile change (the safe direction: never applied twice). A single RPC is a follow-up for #5. |
+| 5 | Minor | **Fixed (main part).** One pending answer per skill: memory repository check + partial unique index `(user_id, skill_id) where decision = 'pending'` in `0002` (23505 → `PendingAnswerExistsError` → 409). **Deferred:** showing the skill's current status on the proposal card / refusing `none` on a skill that gained evidence. The user explicitly accepts "Status: Confirmed gap", so no gap is inferred; noted as a follow-up. |
+| 6 | Minor | **Fixed.** "Back to the question" on the follow-up step; pure `cancelFollowUp` with unit + component tests. |
+| 7 | Nit | **Accepted as is.** `skipped` is what `startSession(questions, skipped)` uses to restart a session without the skipped questions (unit-tested); persisting it in `sessionStorage` is not required by the spec ("same session"). |
+| 8 | Nit | **Deferred.** "No status change" wording needs the current status on the card; same follow-up as #5's deferred part. |
+| 9 | Nit | **Fixed.** Text sent with `little`/`none` is dropped server-side (test added). |
+| 10 | Minor | **Fixed.** Deterministic overlap test (the second accept runs while the first is at its claim step). It fails on the old code with 2 evidence items and passes now. |
+| 11 | Nit | **Fixed.** Test: the questions endpoint ignores a body `userId`. |
+| 12 | Nit | **Accepted.** Supabase path stays [unverified] until #5 (RLS scripts written, not run). |
+| 13 | Nit | **Accepted as is.** One dynamic route; a `withUserParams` helper is not worth it yet (no unrelated refactors). |
+| 14 | Minor | **Fixed** with #4 and #5. Last-write-wins between a Profile-page save and an accept stays the existing D4 trade-off. |

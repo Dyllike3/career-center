@@ -23,7 +23,7 @@ from [docs/partner-b-handoff.md](docs/partner-b-handoff.md).
 | Adaptive Interview | Built on `p3/4-adaptive-interview` (spec: `docs/tasks/T6-adaptive-interview.md`; Supabase path unverified) |
 | Job Center, Portfolio, Planner, Applications, CI/CD | Partner B (planned) |
 | Deployment | Not deployed yet (needs Supabase + Vercel accounts) |
-| Tests | 222 unit/integration/component (87 % lines) + 9 Playwright E2E, at `c465d7a` |
+| Tests | 294 unit/integration/component (89 % lines) + 10 Playwright E2E, at `44b79fb` (`p3/4-adaptive-interview`) |
 
 Architecture (with Mermaid diagram): [docs/architecture.md](docs/architecture.md).
 Security model: [docs/security.md](docs/security.md). Evidence index:
