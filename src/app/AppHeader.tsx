@@ -11,6 +11,7 @@ export const NAV_LINKS = [
   { href: "/gap-analysis", label: "Gap Analysis" },
   { href: "/portfolio", label: "Portfolio" },
   { href: "/planner", label: "Planner" },
+  { href: "/applications", label: "Applications" },
 ] as const;
 
 export async function AppHeader() {
