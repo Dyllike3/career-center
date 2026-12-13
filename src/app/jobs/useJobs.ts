@@ -157,5 +157,10 @@ export function useJobs() {
     [request],
   );
 
-  return { jobs, loaded, loadError, retryLoad, add, update, remove };
+  /** Replace one job with a newer copy from the server (e.g. after its requirements changed). */
+  const replaceJob = useCallback((job: TargetJob) => {
+    setJobs((current) => current.map((j) => (j.id === job.id ? job : j)));
+  }, []);
+
+  return { jobs, loaded, loadError, retryLoad, add, update, remove, replaceJob };
 }

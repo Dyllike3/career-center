@@ -214,8 +214,20 @@ describe("SupabaseJobRepository requirements (mocked client, issue #11)", () => 
         description: null,
         created_at: NOW,
         job_requirements: [
-          { id: "b", name: "Go", importance: "preferred", source_quote: null, created_at: "2026-12-13T10:00:02.000Z" },
-          { id: REQ, name: "React", importance: "required", source_quote: "Required: React.", created_at: "2026-12-13T10:00:01.000Z" },
+          {
+            id: "b",
+            name: "Go",
+            importance: "preferred",
+            source_quote: null,
+            created_at: "2026-12-13T10:00:02.000Z",
+          },
+          {
+            id: REQ,
+            name: "React",
+            importance: "required",
+            source_quote: "Required: React.",
+            created_at: "2026-12-13T10:00:01.000Z",
+          },
         ],
       },
     });
@@ -234,7 +246,9 @@ describe("SupabaseJobRepository requirements (mocked client, issue #11)", () => 
 
   it("checks the job belongs to the user before inserting, then inserts with the session user", async () => {
     const { client, queries } = fakeClient({ data: { id: ID } });
-    expect(await new SupabaseJobRepository(client, ALICE).addRequirements(ALICE, ID, [requirement])).toBe(true);
+    expect(
+      await new SupabaseJobRepository(client, ALICE).addRequirements(ALICE, ID, [requirement]),
+    ).toBe(true);
     expect(queries).toHaveLength(2);
     expect(queries[0]).toContainEqual(["from", "target_jobs"]);
     expect(filters(queries[0])).toEqual([
@@ -259,13 +273,17 @@ describe("SupabaseJobRepository requirements (mocked client, issue #11)", () => 
 
   it("returns false and inserts nothing when the user has no such job", async () => {
     const { client, queries } = fakeClient({ data: null });
-    expect(await new SupabaseJobRepository(client, ALICE).addRequirements(ALICE, ID, [requirement])).toBe(false);
+    expect(
+      await new SupabaseJobRepository(client, ALICE).addRequirements(ALICE, ID, [requirement]),
+    ).toBe(false);
     expect(queries).toHaveLength(1);
   });
 
   it("removes one requirement filtered by id, job, and user, and reports whether a row matched", async () => {
     const hit = fakeClient({ data: [{ id: REQ }] });
-    expect(await new SupabaseJobRepository(hit.client, ALICE).removeRequirement(ALICE, ID, REQ)).toBe(true);
+    expect(
+      await new SupabaseJobRepository(hit.client, ALICE).removeRequirement(ALICE, ID, REQ),
+    ).toBe(true);
     expect(hit.queries[0]).toContainEqual(["from", "job_requirements"]);
     expect(hit.queries[0].map((c) => c[0])).toContain("delete");
     expect(filters(hit.queries[0])).toEqual([
@@ -274,13 +292,17 @@ describe("SupabaseJobRepository requirements (mocked client, issue #11)", () => 
       ["user_id", ALICE],
     ]);
     const miss = fakeClient({ data: [] });
-    expect(await new SupabaseJobRepository(miss.client, ALICE).removeRequirement(ALICE, ID, REQ)).toBe(false);
+    expect(
+      await new SupabaseJobRepository(miss.client, ALICE).removeRequirement(ALICE, ID, REQ),
+    ).toBe(false);
   });
 
   it("refuses a different user and leaks only the Postgres code on errors", async () => {
     const { client, queries } = fakeClient({ error: { code: "23514", message: "row detail" } });
     const repo = new SupabaseJobRepository(client, ALICE);
-    await expect(repo.addRequirements("other", ID, [requirement])).rejects.toThrow(/different user/);
+    await expect(repo.addRequirements("other", ID, [requirement])).rejects.toThrow(
+      /different user/,
+    );
     await expect(repo.removeRequirement("other", ID, REQ)).rejects.toThrow(/different user/);
     expect(queries).toHaveLength(0);
     const err = await repo.removeRequirement(ALICE, ID, REQ).catch((e: Error) => e);

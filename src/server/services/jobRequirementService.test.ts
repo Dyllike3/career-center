@@ -26,7 +26,9 @@ const job = (over: Partial<TargetJob> = {}): TargetJob => ({
 });
 
 function llmReturning(output: unknown) {
-  const completeJson = vi.fn(async (_req: JsonCompletionRequest) => output);
+  const completeJson = vi.fn<(request: JsonCompletionRequest) => Promise<unknown>>(
+    async () => output,
+  );
   return { client: { completeJson } as LlmClient, completeJson };
 }
 
@@ -78,7 +80,9 @@ describe("jobRequirementService", () => {
         alice.id,
         job({ requirements: [{ id: newId(), name: "react", importance: "required" }] }),
       );
-      const { client } = llmReturning({ requirements: [{ name: "React", importance: "required" }] });
+      const { client } = llmReturning({
+        requirements: [{ name: "React", importance: "required" }],
+      });
       const result = await serviceFor(alice, client).propose(JOB_ID);
       expect(result.ok && result.value.requirements[0].alreadySaved).toBe(true);
     });
@@ -86,8 +90,14 @@ describe("jobRequirementService", () => {
     it("answers not_found for a missing job, a non-UUID id, and another user's job without calling the model", async () => {
       await getMemoryJobRepository().create(alice.id, job());
       const { client, completeJson } = llmReturning(GOOD);
-      expect(await serviceFor(bob, client).propose(JOB_ID)).toEqual({ ok: false, kind: "not_found" });
-      expect(await serviceFor(alice, client).propose("nope")).toEqual({ ok: false, kind: "not_found" });
+      expect(await serviceFor(bob, client).propose(JOB_ID)).toEqual({
+        ok: false,
+        kind: "not_found",
+      });
+      expect(await serviceFor(alice, client).propose("nope")).toEqual({
+        ok: false,
+        kind: "not_found",
+      });
       expect(
         await serviceFor(alice, client).propose("33333333-3333-4333-8333-333333333333"),
       ).toEqual({ ok: false, kind: "not_found" });
@@ -98,7 +108,11 @@ describe("jobRequirementService", () => {
       await getMemoryJobRepository().create(alice.id, job({ description: undefined }));
       const { client, completeJson } = llmReturning(GOOD);
       const result = await serviceFor(alice, client).propose(JOB_ID);
-      expect(result).toMatchObject({ ok: false, kind: "validation", fields: { description: expect.any(String) } });
+      expect(result).toMatchObject({
+        ok: false,
+        kind: "validation",
+        fields: { description: expect.any(String) },
+      });
       expect(completeJson).not.toHaveBeenCalled();
     });
 
@@ -160,7 +174,10 @@ describe("jobRequirementService", () => {
 
     it("skips names already saved and never overwrites them", async () => {
       const repo = getMemoryJobRepository();
-      await repo.create(alice.id, job({ requirements: [{ id: newId(), name: "React", importance: "required" }] }));
+      await repo.create(
+        alice.id,
+        job({ requirements: [{ id: newId(), name: "React", importance: "required" }] }),
+      );
       const result = await serviceFor(alice, never).accept(JOB_ID, {
         requirements: [
           { name: "react", importance: "preferred" },
@@ -203,9 +220,15 @@ describe("jobRequirementService", () => {
 
     it("validates before touching storage (invalid body, unknown job)", async () => {
       const svc = serviceFor(alice, never);
-      expect(await svc.accept(JOB_ID, { requirements: [] })).toEqual({ ok: false, kind: "not_found" });
+      expect(await svc.accept(JOB_ID, { requirements: [] })).toEqual({
+        ok: false,
+        kind: "not_found",
+      });
       await getMemoryJobRepository().create(alice.id, job());
-      expect(await svc.accept(JOB_ID, { requirements: [] })).toMatchObject({ ok: false, kind: "validation" });
+      expect(await svc.accept(JOB_ID, { requirements: [] })).toMatchObject({
+        ok: false,
+        kind: "validation",
+      });
     });
   });
 
@@ -219,7 +242,10 @@ describe("jobRequirementService", () => {
         alice.id,
         job({ requirements: [{ id: REQ, name: "React", importance: "required" }] }),
       );
-      expect(await serviceFor(alice, never).remove(JOB_ID, REQ)).toEqual({ ok: true, value: undefined });
+      expect(await serviceFor(alice, never).remove(JOB_ID, REQ)).toEqual({
+        ok: true,
+        value: undefined,
+      });
       expect((await repo.get(alice.id, JOB_ID))?.requirements).toEqual([]);
     });
 
@@ -229,8 +255,14 @@ describe("jobRequirementService", () => {
         alice.id,
         job({ requirements: [{ id: REQ, name: "React", importance: "required" }] }),
       );
-      expect(await serviceFor(bob, never).remove(JOB_ID, REQ)).toEqual({ ok: false, kind: "not_found" });
-      expect(await serviceFor(alice, never).remove(JOB_ID, "x")).toEqual({ ok: false, kind: "not_found" });
+      expect(await serviceFor(bob, never).remove(JOB_ID, REQ)).toEqual({
+        ok: false,
+        kind: "not_found",
+      });
+      expect(await serviceFor(alice, never).remove(JOB_ID, "x")).toEqual({
+        ok: false,
+        kind: "not_found",
+      });
       expect(
         await serviceFor(alice, never).remove(JOB_ID, "55555555-5555-4555-8555-555555555555"),
       ).toEqual({ ok: false, kind: "not_found" });
@@ -251,7 +283,9 @@ describe("jobRequirementService", () => {
   describe("repository behavior kept from #10 (AC9)", () => {
     it("keeps requirements when the job is edited and drops them when the job is deleted", async () => {
       const repo = getMemoryJobRepository();
-      const withReq = job({ requirements: [{ id: newId(), name: "React", importance: "required" }] });
+      const withReq = job({
+        requirements: [{ id: newId(), name: "React", importance: "required" }],
+      });
       await repo.create(alice.id, withReq);
       await repo.update(alice.id, { ...withReq, title: "Renamed" });
       expect((await repo.get(alice.id, JOB_ID))?.requirements).toHaveLength(1);

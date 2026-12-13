@@ -1,5 +1,5 @@
 /** In-memory backend for development and tests. Never used in production. */
-import type { TargetJob } from "@/lib/contracts";
+import type { JobRequirement, TargetJob } from "@/lib/contracts";
 import type { JobRepository } from "./types";
 
 export class MemoryJobRepository implements JobRepository {
@@ -42,6 +42,25 @@ export class MemoryJobRepository implements JobRepository {
     const index = jobs.findIndex((j) => j.id === id);
     if (index === -1) return false;
     jobs.splice(index, 1);
+    return true;
+  }
+
+  async addRequirements(
+    userId: string,
+    jobId: string,
+    requirements: JobRequirement[],
+  ): Promise<boolean> {
+    const job = this.jobs(userId).find((j) => j.id === jobId);
+    if (!job) return false;
+    job.requirements.push(...structuredClone(requirements));
+    return true;
+  }
+
+  async removeRequirement(userId: string, jobId: string, requirementId: string): Promise<boolean> {
+    const job = this.jobs(userId).find((j) => j.id === jobId);
+    const index = job ? job.requirements.findIndex((r) => r.id === requirementId) : -1;
+    if (!job || index === -1) return false;
+    job.requirements.splice(index, 1);
     return true;
   }
 }

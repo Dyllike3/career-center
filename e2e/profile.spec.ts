@@ -42,5 +42,5 @@ test("removing the last evidence never turns a skill into a confirmed gap", asyn
   await item.getByRole("button", { name: "Remove evidence: Containerized a side project" }).click();
   await expect(item.getByText("Self-reported", { exact: true })).toBeVisible();
   await expect(item.getByText("Confirmed gap")).toHaveCount(0);
-  await expect(page.getByRole("status")).toContainText("no longer Demonstrated");
+  await expect(page.getByRole("status").filter({ hasText: "no longer Demonstrated" })).toBeVisible();
 });

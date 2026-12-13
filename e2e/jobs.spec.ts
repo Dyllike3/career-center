@@ -87,7 +87,9 @@ test("job description markup is shown as text, never executed", async ({ page },
   ).toBeUndefined();
 });
 
-test("find, select, save, reload, and remove requirements (AI proposes, user confirms)", async ({ page }, info) => {
+test("find, select, save, reload, and remove requirements (AI proposes, user confirms)", async ({
+  page,
+}, info) => {
   await signIn(page, testEmail(info), "/jobs");
   await page.getByLabel("Job title").fill("Platform Engineer");
   await page
@@ -109,11 +111,13 @@ test("find, select, save, reload, and remove requirements (AI proposes, user con
   await fresh.getByRole("checkbox", { name: "React" }).check();
   await fresh.getByRole("button", { name: "Save selected requirements" }).click();
   const saved = fresh.getByRole("list", { name: "Saved requirements" });
-  await expect(saved.getByText("React")).toBeVisible();
+  await expect(saved.getByText("React", { exact: true })).toBeVisible();
 
   await page.reload();
   const again = page.getByRole("listitem", { name: "Platform Engineer" });
-  await expect(again.getByRole("list", { name: "Saved requirements" }).getByText("React")).toBeVisible();
+  await expect(
+    again.getByRole("list", { name: "Saved requirements" }).getByText("React", { exact: true }),
+  ).toBeVisible();
 
   await again.getByRole("button", { name: "Remove React" }).click();
   await expect(again.getByRole("list", { name: "Saved requirements" })).toHaveCount(0);

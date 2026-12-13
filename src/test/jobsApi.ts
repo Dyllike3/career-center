@@ -68,8 +68,10 @@ export function installJobsApi(
         const status = failNext;
         failNext = null;
         if (status === 401) return error(401, "unauthorized", "Please sign in.");
-        if (status === 502) return error(502, "ai_invalid_output", "The AI returned something we could not use.");
-        if (status === 503) return error(503, "ai_unavailable", "The AI service is unavailable right now.");
+        if (status === 502)
+          return error(502, "ai_invalid_output", "The AI returned something we could not use.");
+        if (status === 503)
+          return error(503, "ai_unavailable", "The AI service is unavailable right now.");
         return error(500, "internal", "Something went wrong. Please try again.");
       }
       const body = init?.body ? JSON.parse(String(init.body)) : undefined;
@@ -98,8 +100,13 @@ export function installJobsApi(
             description: "Add a job description first.",
           });
         }
-        const result = validateRequirementExtraction(modelOutput, found.description, found.requirements);
-        if (!result.ok) return error(502, "ai_invalid_output", "The AI returned something we could not use.");
+        const result = validateRequirementExtraction(
+          modelOutput,
+          found.description,
+          found.requirements,
+        );
+        if (!result.ok)
+          return error(502, "ai_invalid_output", "The AI returned something we could not use.");
         return json(200, { data: result.value });
       }
       const accept = /^\/api\/jobs\/([^/]+)\/requirements$/.exec(path);
@@ -112,7 +119,9 @@ export function installJobsApi(
           return `00000000-0000-4000-9000-${String(nextRequirement++).padStart(12, "0")}`;
         });
         jobs[index] = { ...jobs[index], requirements: applied.requirements };
-        return json(200, { data: { job: jobs[index], added: applied.added, skipped: applied.skipped } });
+        return json(200, {
+          data: { job: jobs[index], added: applied.added, skipped: applied.skipped },
+        });
       }
       const removeReq = /^\/api\/jobs\/([^/]+)\/requirements\/([^/]+)$/.exec(path);
       if (removeReq && method === "DELETE") {

@@ -18,7 +18,10 @@ const signInAs = (email: string | null) => {
   cookieJar.clear();
   if (email) cookieJar.set(DEV_SESSION_COOKIE, email);
 };
-const post = (body: unknown, extra: Record<string, string> = { "content-type": "application/json" }) =>
+const post = (
+  body: unknown,
+  extra: Record<string, string> = { "content-type": "application/json" },
+) =>
   new Request("http://localhost/x", {
     method: "POST",
     headers: extra,
@@ -34,7 +37,9 @@ const DESCRIPTION = [
 ].join("\n");
 
 async function createJob(description: string | undefined = DESCRIPTION) {
-  const res = await CREATE(post({ title: "Frontend Engineer", ...(description ? { description } : {}) }));
+  const res = await CREATE(
+    post({ title: "Frontend Engineer", ...(description ? { description } : {}) }),
+  );
   return (await res.json()).data.id as string;
 }
 const extract = (id: string) => EXTRACT(post({}), idCtx(id));
@@ -64,7 +69,9 @@ describe("requirement routes", () => {
     ];
     for (const res of responses) {
       expect(res.status).toBe(401);
-      expect(await res.json()).toEqual({ error: { code: "unauthorized", message: expect.any(String) } });
+      expect(await res.json()).toEqual({
+        error: { code: "unauthorized", message: expect.any(String) },
+      });
     }
   });
 
@@ -76,7 +83,9 @@ describe("requirement routes", () => {
       const res = await extract(id);
       expect(res.status).toBe(200);
       const { data } = await res.json();
-      const byName = Object.fromEntries(data.requirements.map((r: { name: string }) => [r.name, r]));
+      const byName = Object.fromEntries(
+        data.requirements.map((r: { name: string }) => [r.name, r]),
+      );
       expect(byName.TypeScript).toMatchObject({ importance: "required", alreadySaved: false });
       expect(byName.React).toMatchObject({ importance: "required" });
       expect(byName.GraphQL).toMatchObject({ importance: "preferred" });
@@ -152,7 +161,11 @@ describe("requirement routes", () => {
       const res = await accept(id, {
         userId: "evil",
         requirements: [
-          { name: "TypeScript", importance: "required", sourceQuote: "Required: TypeScript, React." },
+          {
+            name: "TypeScript",
+            importance: "required",
+            sourceQuote: "Required: TypeScript, React.",
+          },
         ],
       });
       expect(res.status).toBe(200);
@@ -173,7 +186,9 @@ describe("requirement routes", () => {
     it("persists across reads, survives a job edit, and is skipped when repeated (AC9)", async () => {
       const id = await createJob();
       await accept(id, { requirements: [{ name: "React", importance: "required" }] });
-      const again = await accept(id, { requirements: [{ name: "react", importance: "preferred" }] });
+      const again = await accept(id, {
+        requirements: [{ name: "react", importance: "preferred" }],
+      });
       expect((await again.json()).data.skipped).toEqual(["react"]);
       const { PATCH } = await import("./[id]/route");
       await PATCH(
@@ -192,7 +207,11 @@ describe("requirement routes", () => {
       const res = await accept(id, {
         requirements: [
           { name: "React", importance: "confirmed-gap" },
-          { name: "Go", importance: "required", sourceQuote: "This sentence is not in the posting." },
+          {
+            name: "Go",
+            importance: "required",
+            sourceQuote: "This sentence is not in the posting.",
+          },
         ],
       });
       expect(res.status).toBe(400);
@@ -207,7 +226,10 @@ describe("requirement routes", () => {
 
     it("409s beyond 50 requirements and saves nothing (AC7)", async () => {
       const id = await createJob();
-      const fifty = Array.from({ length: 50 }, (_, i) => ({ name: `Skill${i}`, importance: "required" }));
+      const fifty = Array.from({ length: 50 }, (_, i) => ({
+        name: `Skill${i}`,
+        importance: "required",
+      }));
       expect((await accept(id, { requirements: fifty })).status).toBe(200);
       const res = await accept(id, { requirements: [{ name: "Extra", importance: "required" }] });
       expect(res.status).toBe(409);
@@ -217,9 +239,13 @@ describe("requirement routes", () => {
 
     it("applies the transport rules: 415, 400 for bad JSON, 413 for a huge body (AC7)", async () => {
       const id = await createJob();
-      expect((await ACCEPT(post("{}", { "content-type": "text/plain" }), idCtx(id))).status).toBe(415);
+      expect((await ACCEPT(post("{}", { "content-type": "text/plain" }), idCtx(id))).status).toBe(
+        415,
+      );
       expect((await ACCEPT(post("{not json"), idCtx(id))).status).toBe(400);
-      const huge = JSON.stringify({ requirements: [{ name: "x".repeat(200 * 1024), importance: "required" }] });
+      const huge = JSON.stringify({
+        requirements: [{ name: "x".repeat(200 * 1024), importance: "required" }],
+      });
       expect((await ACCEPT(post(huge), idCtx(id))).status).toBe(413);
     });
 
@@ -238,9 +264,15 @@ describe("requirement routes", () => {
 
     it("removes one requirement and answers 200 { id } (AC8)", async () => {
       const id = await createJob();
-      const added = (await (await accept(id, { requirements: [{ name: "React", importance: "required" }] })).json())
-        .data.added[0];
-      const res = await REMOVE(new Request("http://localhost/x", { method: "DELETE" }), reqCtx(id, added.id));
+      const added = (
+        await (
+          await accept(id, { requirements: [{ name: "React", importance: "required" }] })
+        ).json()
+      ).data.added[0];
+      const res = await REMOVE(
+        new Request("http://localhost/x", { method: "DELETE" }),
+        reqCtx(id, added.id),
+      );
       expect(res.status).toBe(200);
       expect((await res.json()).data).toEqual({ id: added.id });
       expect(await jobRequirements(id)).toEqual([]);
@@ -248,8 +280,11 @@ describe("requirement routes", () => {
 
     it("404s for an unknown requirement and for another user's job (AC8, SA2)", async () => {
       const id = await createJob();
-      const added = (await (await accept(id, { requirements: [{ name: "React", importance: "required" }] })).json())
-        .data.added[0];
+      const added = (
+        await (
+          await accept(id, { requirements: [{ name: "React", importance: "required" }] })
+        ).json()
+      ).data.added[0];
       const del = (jobId: string, reqId: string) =>
         REMOVE(new Request("http://localhost/x", { method: "DELETE" }), reqCtx(jobId, reqId));
       expect((await del(id, "55555555-5555-4555-8555-555555555555")).status).toBe(404);

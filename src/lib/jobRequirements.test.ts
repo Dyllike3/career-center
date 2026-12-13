@@ -133,7 +133,11 @@ describe("validateRequirementExtraction (AC5)", () => {
     const r = run({
       requirements: [
         { name: "React", importance: "required", sourceQuote: "React." },
-        { name: "GraphQL", importance: "preferred", sourceQuote: "NICE TO HAVE: FAMILIARITY WITH GRAPHQL." },
+        {
+          name: "GraphQL",
+          importance: "preferred",
+          sourceQuote: "NICE TO HAVE: FAMILIARITY WITH GRAPHQL.",
+        },
         { name: "TypeScript", importance: "required", sourceQuote: "x".repeat(301) },
       ],
     });
