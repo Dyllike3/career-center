@@ -1,21 +1,24 @@
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { parseTargetRole, TARGET_ROLE_STORAGE_KEY } from "@/lib/gapAnalysis";
-import { STORAGE_KEY } from "@/lib/profile";
+import { installProfileApi } from "@/test/profileApi";
 import GapAnalysisPage from "./page";
 
 function seedProfile() {
-  window.localStorage.setItem(
-    STORAGE_KEY,
-    JSON.stringify({
-      skills: [
-        { id: "1", name: "TypeScript", status: "demonstrated", evidence: [{ id: "e", text: "Built Career Center" }] },
-        { id: "2", name: "React", status: "self-reported", evidence: [] },
-        { id: "3", name: "Kubernetes", status: "confirmed-gap", evidence: [] },
-      ],
-    }),
-  );
+  installProfileApi({
+    skills: [
+      { id: "1", name: "TypeScript", status: "demonstrated", evidence: [{ id: "e", text: "Built Career Center" }] },
+      { id: "2", name: "React", status: "self-reported", evidence: [] },
+      { id: "3", name: "Kubernetes", status: "confirmed-gap", evidence: [] },
+    ],
+  });
+}
+
+/** Render and wait until the profile (API) and target role (storage) are loaded. */
+async function renderPage() {
+  render(<GapAnalysisPage />);
+  await waitFor(() => expect(screen.getByLabelText("Required skill")).toBeEnabled());
 }
 
 async function addRequirements(...names: string[]) {
@@ -33,11 +36,15 @@ const region = (name: string) => screen.getByRole("region", { name });
 describe("Gap Analysis page", () => {
   beforeEach(() => {
     window.localStorage.clear();
+    installProfileApi();
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
   });
 
   it("classifies requirements against the stored Career Profile", async () => {
     seedProfile();
-    render(<GapAnalysisPage />);
+    await renderPage();
     await addRequirements("TypeScript", "react", "Kubernetes", "Docker");
 
     expect(within(region("Demonstrated")).getByText("TypeScript")).toBeInTheDocument();
@@ -63,7 +70,7 @@ describe("Gap Analysis page", () => {
   });
 
   it("explains an empty profile and treats every requirement as Unknown", async () => {
-    render(<GapAnalysisPage />);
+    await renderPage();
     await addRequirements("TypeScript", "Kubernetes");
     expect(screen.getByText(/Your Career Profile is empty/)).toBeInTheDocument();
     expect(within(region("Unknown")).getByText("TypeScript")).toBeInTheDocument();
@@ -72,7 +79,7 @@ describe("Gap Analysis page", () => {
   });
 
   it("flags blank and duplicate requirements", async () => {
-    render(<GapAnalysisPage />);
+    await renderPage();
     await addRequirements("Docker", "   ");
     expect(screen.getByRole("alert")).toHaveTextContent("Enter a required skill.");
     await addRequirements(" docker ");
@@ -81,7 +88,7 @@ describe("Gap Analysis page", () => {
   });
 
   it("persists the role name and removes requirements", async () => {
-    render(<GapAnalysisPage />);
+    await renderPage();
     const user = await addRequirements("Docker", "Linux");
     await user.type(screen.getByLabelText("Role name"), "SRE");
     await user.click(screen.getByRole("button", { name: "Remove requirement Docker" }));
@@ -94,15 +101,16 @@ describe("Gap Analysis page", () => {
     });
   });
 
-  it("loads a stored role and tolerates corrupt stored data", () => {
+  it("loads a stored role and explains when the profile cannot be loaded", async () => {
     window.localStorage.setItem(
       TARGET_ROLE_STORAGE_KEY,
       JSON.stringify({ name: "Data Engineer", requirements: [{ id: "r", name: "SQL" }] }),
     );
-    window.localStorage.setItem(STORAGE_KEY, "{corrupt");
+    installProfileApi({ skills: [] }, { failLoad: true });
     render(<GapAnalysisPage />);
+    expect(await screen.findByRole("alert")).toHaveTextContent(/Could not load your profile/);
     expect(screen.getByLabelText("Role name")).toHaveValue("Data Engineer");
-    expect(within(region("Unknown")).getByText("SQL")).toBeInTheDocument();
-    expect(screen.getByText(/Your Career Profile is empty/)).toBeInTheDocument();
+    // No analysis is shown from a profile we could not load: nothing becomes a gap.
+    expect(screen.queryByRole("region", { name: "Confirmed gap" })).not.toBeInTheDocument();
   });
 });

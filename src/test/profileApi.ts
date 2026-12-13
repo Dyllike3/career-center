@@ -1,0 +1,58 @@
+/**
+ * Component-test double for the /api/profile endpoint. Stubs global fetch
+ * with an in-memory profile so page tests exercise the real client code.
+ */
+import { vi } from "vitest";
+import type { Profile } from "@/lib/profile";
+
+export interface ProfileApiMock {
+  /** What the "server" currently stores. */
+  stored(): Profile;
+  /** Make the next PUT fail with a 500 envelope. */
+  failNextSave(): void;
+  /** Number of PUT requests received. */
+  saves(): number;
+}
+
+export function installProfileApi(
+  initial: Profile = { skills: [] },
+  options: { failLoad?: boolean } = {},
+): ProfileApiMock {
+  let stored: Profile = structuredClone(initial);
+  let failSave = false;
+  let saves = 0;
+
+  const json = (status: number, body: unknown) =>
+    new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
+
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+      const method = (init?.method ?? "GET").toUpperCase();
+      if (!url.endsWith("/api/profile")) return json(404, { error: { code: "not_found", message: "Not found." } });
+      if (method === "GET") {
+        if (options.failLoad) return json(500, { error: { code: "internal", message: "Something went wrong." } });
+        return json(200, { data: stored });
+      }
+      if (method === "PUT") {
+        saves += 1;
+        if (failSave) {
+          failSave = false;
+          return json(500, { error: { code: "internal", message: "Something went wrong." } });
+        }
+        stored = JSON.parse(String(init?.body)).profile;
+        return json(200, { data: stored });
+      }
+      return json(405, { error: { code: "validation_failed", message: "Method not allowed." } });
+    }),
+  );
+
+  return {
+    stored: () => stored,
+    failNextSave: () => {
+      failSave = true;
+    },
+    saves: () => saves,
+  };
+}
