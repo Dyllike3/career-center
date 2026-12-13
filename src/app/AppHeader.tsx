@@ -6,6 +6,7 @@ import styles from "./AppHeader.module.css";
 /** Feature areas that exist today. Partner B adds theirs as they land. */
 export const NAV_LINKS = [
   { href: "/profile", label: "Profile" },
+  { href: "/resume-import", label: "Resume Import" },
   { href: "/gap-analysis", label: "Gap Analysis" },
 ] as const;
 

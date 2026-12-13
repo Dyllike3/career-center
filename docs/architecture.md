@@ -57,7 +57,7 @@ flowchart LR
 | Server services | `src/server/services/` | Orchestrate domain + repository + LLM for one user. Always receive `userId` from the auth provider, never from request input. **[built]** |
 | Auth provider | `src/server/auth/` | `getCurrentUser()` → `{ id, email } \| null`. Supabase implementation uses `@supabase/ssr` + `auth.getClaims()`. **[built, supabase path unverified]** |
 | Repositories | `src/server/db/` | `ProfileRepository` with `memory` and `supabase` implementations. **[built, supabase path unverified]** |
-| LLM client | `src/server/llm/` | `LlmClient.completeJson()`; `anthropic` (HTTP via `fetch`, server-only key) and `fake` implementations. **[built, anthropic path unverified]** |
+| LLM client | `src/server/llm/` | `LlmClient.completeJson()`; `fake` implementation (deterministic, dev/test only). The `anthropic` provider is a **stub that fails closed** (`LlmUnavailableError` → `503`) until the `@anthropic-ai/sdk` dependency is approved. **[built; anthropic not enabled]** |
 | Route handlers | `src/app/api/**/route.ts` | Thin: authenticate → parse/validate → call service → JSON envelope (see `api-contracts.md`). **[built]** |
 | UI | `src/app/**` | Client components where state is interactive; accessible markup for tests and Playwright MCP. **[built]** |
 
@@ -110,8 +110,8 @@ A production deployment without Supabase configuration fails closed.
 | App shell + navigation | A | layout | built |
 | Auth (sign up / sign in / sign out) | A | `/login`, `/signup` | built (supabase unverified) |
 | Career Profile + Evidence | A | `/profile` | built (server persistence) |
-| AI Resume Import | A | `/resume-import` | built (anthropic unverified) |
-| Adaptive Career Interview | A | `/interview` | planned (T6) |
+| AI Resume Import | A | `/resume-import` | built with fake LLM (anthropic provider not enabled) |
+| Adaptive Career Interview | A | `/interview` | planned (T6; spec on `p3/4-adaptive-interview`) |
 | Job Center + JD parsing | B | `/jobs` | planned |
 | Production Gap Analysis | B | `/gap-analysis` | homework version (localStorage target role) |
 | Portfolio recommendations | B | `/portfolio` | planned |
@@ -126,6 +126,6 @@ A production deployment without Supabase configuration fails closed.
 | D2 | Supabase Postgres + Auth, accessed with `@supabase/ssr` | Kickoff preference; free tier; RLS gives DB-level isolation. |
 | D3 | Repository + auth interfaces with in-memory implementations | No credentials on the dev machine; deterministic tests and E2E without network. |
 | D4 | Profile is saved as a whole document per user (`replace_profile` RPC) | Reuses the tested homework domain functions unchanged; atomic in one transaction. Trade-off: last write wins (no optimistic locking yet). |
-| D5 | LLM via plain `fetch` behind `LlmClient`; no SDK dependency | Small surface, easy to fake, provider-swappable. |
+| D5 | LLM behind `LlmClient`; the real provider will use the official `@anthropic-ai/sdk` (structured JSON output), **pending the user's dependency approval**. Until then the `anthropic` provider fails closed. | Small surface, easy to fake, provider-swappable. Supersedes the earlier "plain fetch, no SDK" plan: the project's API guidance is to use the official SDK rather than hand-rolled HTTP. |
 | D6 | Hand-written validators instead of a schema library | Matches existing code style; avoids another dependency. Revisit if validators grow. |
 | D7 | Gap Analysis computed on demand, not stored | Always consistent with the current profile; no sync problem. |

@@ -16,12 +16,25 @@ Closes #<issue>
 - [ ] SA1 · [ ] SA2 · [ ] SA3 · [ ] SA4 · [ ] SA5 · [ ] SA6 · [ ] SA7 · [ ] SA8
 
 ## AI disclosure
-- **Estimated AI contribution:** __ %
-- **Tools used:** Claude Code (model: __), skills: __, sub-agents: __, MCP: __
-- **Human review performed by the author:** <!-- what you actually read/ran -->
+- **% AI-generated (estimate):** __ %
+- **AI tools:** Claude Code (model: __), skills: __, sub-agents: __, MCP: __
+- **Human review by the author:** <!-- what you actually read and ran -->
+- **Security check:** <!-- e.g. input validated, user id from session only, no raw SQL, no secrets -->
 
-## Independent AI review
-<!-- Separate context (fresh session or reviewer sub-agent). Paste findings and how each was resolved. -->
+## Writer/Reviewer workflow (docs/conventions.md)
+- [ ] WRITE: implemented by: __
+- [ ] REVIEW: independent AI review (separate context) using C.L.E.A.R., saved in `evidence/p3/reviews/`: __
+- [ ] REVISE: each finding fixed / accepted / deferred (table below)
+- [ ] HUMAN REVIEW: by the other partner (required; an AI review never replaces it)
+
+### AI review findings and resolutions
+<!-- Paste the C.L.E.A.R. review or link it, then one row per finding. -->
 
 ## Human review (other partner)
-<!-- Reviewer: use the C.L.E.A.R. structure from docs/conventions.md in your review comment. -->
+<!-- Reviewer: post a review comment with these headings (docs/conventions.md#clear-reviews):
+**C — Context:** fits the architecture and conventions?
+**L — Logic:** business logic correct? edge cases handled?
+**E — Evidence:** are there tests? do they actually verify the behavior?
+**A — Architecture:** established patterns? any new dependencies?
+**R — Risk:** security, performance, data exposure?
+Verdict: approve / request changes -->

@@ -6,34 +6,50 @@ assuming that a resume (or the lack of a line on it) tells the whole story.
 
 > Core principle: **missing evidence does not imply missing ability.**
 
-This repository is also the submission for the AI Coding course *Project 3 —
-Custom Skill and MCP Integration*. See
-[docs/assignment-checklist.md](docs/assignment-checklist.md) for status.
+It began as a single-person homework project (*Project 3 — Custom Skill and MCP
+Integration*) and is now the **P3 production project, built by two partners**.
+Partner A's solo stage is done locally; P3 is **not finished**. Status per
+rubric item: [docs/p3-checklist.md](docs/p3-checklist.md). Partner B starts
+from [docs/partner-b-handoff.md](docs/partner-b-handoff.md).
 
-## Status
+## Status (P3)
 
 | Area | State |
 | --- | --- |
-| App foundation (Next.js 16, tests) | Done |
-| T1 — Career Profile & skills | Done ([spec](docs/tasks/T1-career-profile.md), built with Skill V1) |
-| T2 — Gap Analysis | Done ([spec](docs/tasks/T2-gap-analysis.md), built with Skill V2) |
-| `/implement-feature` skill | V2 live; V1 and V2 archived in [docs/skill-versions/](docs/skill-versions/) |
-| Playwright MCP | Configured in `.mcp.json`; end-to-end demo recorded in [evidence/mcp/](evidence/mcp/README.md) |
+| Auth, user isolation, server-persisted profile | Built and tested with the in-memory backend; Supabase + RLS code written, **not yet run against a real project** |
+| AI Resume Import (`/resume-import`) | Built and tested with a deterministic fake LLM; the real Anthropic provider awaits dependency approval |
+| Career Profile (`/profile`) | Built (homework T1, now saved on the server per user) |
+| Gap Analysis (`/gap-analysis`) | Homework T2 version; production version is Partner B's |
+| Adaptive Interview | Planned (spec: `docs/tasks/T6-adaptive-interview.md` on `p3/4-adaptive-interview`) |
+| Job Center, Portfolio, Planner, Applications, CI/CD | Partner B (planned) |
+| Deployment | Not deployed yet (needs Supabase + Vercel accounts) |
+| Tests | 222 unit/integration/component (87 % lines) + 9 Playwright E2E, at `c465d7a` |
+
+Architecture (with Mermaid diagram): [docs/architecture.md](docs/architecture.md).
+Security model: [docs/security.md](docs/security.md). Evidence index:
+[evidence/p3/README.md](evidence/p3/README.md).
 
 ## Using the app
 
-1. **Career Profile** (`/profile`): add skills and set each one's status:
+1. **Sign in** (`/login`). Locally (memory backend) any email and an 8+
+   character password create a dev session; in production Supabase Auth is used.
+2. **Career Profile** (`/profile`): add skills and set each one's status:
    *Demonstrated* (needs at least one evidence item), *Self-reported*,
    *Confirmed gap* (only when you say so), or *Unknown*. Attach evidence (text
    plus an optional link). Removing a skill's last evidence item turns
    Demonstrated into Self-reported, never into a gap.
-2. **Gap Analysis** (`/gap-analysis`): enter a target role and its required
-   skills. Each requirement is matched to your profile by name (trimmed,
-   case-insensitive) and shown as Demonstrated, Self-reported, Confirmed gap
-   or Unknown, with counts and a "Needs clarification" list. A skill missing
-   from your profile is **Unknown**, never a gap.
+3. **Resume Import** (`/resume-import`): paste resume text or load a `.txt`/`.md`
+   file. The AI proposes skills; *Demonstrated* is proposed only with a quote
+   copied word for word from your resume. Review, edit, untick, then add only
+   what you choose. Existing skills are never overwritten; nothing is saved
+   until you confirm.
+4. **Gap Analysis** (`/gap-analysis`): enter a target role and its required
+   skills. Each requirement is matched to your profile by name and shown as
+   Demonstrated, Self-reported, Confirmed gap or Unknown. A skill missing from
+   your profile is **Unknown**, never a gap.
 
-Data stays in your browser's `localStorage`.
+Profiles are stored on the server per signed-in user. The Gap Analysis target
+role is still kept in the browser's `localStorage` (homework version).
 
 ## Requirements
 
@@ -45,11 +61,16 @@ Data stays in your browser's `localStorage`.
 ## Getting started
 
 ```bash
-npm install
+npm ci
 npx playwright install chromium   # browser for e2e tests
 npx next typegen                  # generate route types (needed once before typecheck on a fresh clone)
+cp .env.example .env.local       # leave empty locally: memory backend + fake LLM
 npm run dev                       # http://localhost:3000
 ```
+
+Environment variable names and production setup steps (Supabase, Vercel) are in
+[docs/partner-b-handoff.md](docs/partner-b-handoff.md) §7–8. Never commit
+real values.
 
 On a fresh clone, `npm run typecheck` fails with
 `Cannot find name 'LayoutProps'` until Next.js has generated its route types.
@@ -66,15 +87,22 @@ tests, 4 e2e tests and `node scripts/mcp-handshake.mjs` all pass.
 | `npm run build` / `npm start` | Production build / serve |
 | `npm run typecheck` | TypeScript check |
 | `npm run lint` | ESLint |
-| `npm test` | Vitest unit/component tests |
+| `npm test` | Vitest unit/integration/component tests |
+| `npm run test:coverage` | Same, with a v8 coverage report |
+| `node .claude/hooks/test-hooks.mjs` | Self-test the Claude Code hooks |
 | `npm run test:e2e` | Playwright e2e tests (auto-starts a dev server on port 3100) |
 | `node scripts/mcp-handshake.mjs` | Check the Playwright MCP server starts and lists its tools |
 | `node scripts/render-transcript.mjs …` | Render a Claude Code session log (JSONL) to Markdown evidence, with redaction |
 
 ## Claude Code integration
 
+- **Project memory:** [`CLAUDE.md`](CLAUDE.md) imports the architecture,
+  conventions, testing, security, and workflow modules from `docs/`.
+- **Hooks:** [`.claude/settings.json`](.claude/settings.json): file protection
+  and git guard (PreToolUse), ESLint on every edit (PostToolUse). See
+  [docs/claude-workflow.md](docs/claude-workflow.md).
 - **Custom skill:** [`.claude/skills/implement-feature/SKILL.md`](.claude/skills/implement-feature/SKILL.md)
-  (V2). In Claude Code, type `/implement-feature <task-id>`, e.g.
+  (V3 for P3; the homework demo below used V2). In Claude Code, type `/implement-feature <task-id>`, e.g.
   `/implement-feature T2`. It only runs when you type it
   (`disable-model-invocation: true`). Version history and the evidence-based
   V1 → V2 changes: [docs/skill-iteration.md](docs/skill-iteration.md).
@@ -107,18 +135,22 @@ tests, 4 e2e tests and `node scripts/mcp-handshake.mjs` all pass.
 ## Project layout
 
 ```
-src/app/            Next.js routes (App Router)
-src/lib/            Pure domain logic (profile.ts, gapAnalysis.ts)
+src/app/            Next.js routes (App Router) and route handlers (src/app/api)
+src/proxy.ts        Session refresh + route guard
+src/lib/            Pure domain logic and validators (profile, gap analysis, resume import, contracts)
+src/server/         Server-only: auth, repositories (memory/supabase), LLM client, services, HTTP helpers
+supabase/           SQL migrations and RLS tests
 e2e/                Playwright e2e tests
-docs/               Vision, task specs, assignment docs
-evidence/           Real execution evidence (skill V1/V2, MCP)
-scripts/            Dev utilities
-.claude/skills/     Custom Claude Code skills
+docs/               Architecture, contracts, plans, sprints, task specs
+evidence/           Real execution evidence (homework + evidence/p3)
+.claude/            Skills, hooks, shared settings
 ```
 
 ## Limitations
 
-- Data is stored only in the browser's `localStorage` (single device, no sync).
-- Analysis is deterministic (exact, case-insensitive name matching); no LLM,
-  so "JS" and "JavaScript" are different skills.
-- One target role at a time.
+- Supabase, RLS, and the Anthropic provider have not yet been exercised against
+  real services; deployment is pending.
+- Profile saves are last-write-wins (no optimistic locking yet).
+- Resume import takes plain text only (no PDF/DOCX).
+- Gap Analysis uses exact, case-insensitive name matching ("JS" and
+  "JavaScript" differ) and one target role at a time (homework version).

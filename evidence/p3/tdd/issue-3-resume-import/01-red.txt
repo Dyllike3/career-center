@@ -1,0 +1,497 @@
+# RED — issue #3 resume import — 2026-12-12T16:51:29-08:00 — worktree E:/career-center-wt/resume-import, branch p3/3-resume-import (before commit)
+# command: npx vitest run
+
+
+ RUN  v5.1.2 E:/career-center-wt/resume-import
+
+ ❯ src/server/llm/llm.test.ts (5 tests | 5 failed) 9ms
+   ❯ resolveLlmProvider (3)
+     × uses anthropic when a key is configured, otherwise fake in development 3ms
+     × refuses the fake provider in production 3ms
+     × rejects unknown provider names 1ms
+   ❯ fake LLM provider (1)
+     × returns deterministic resume proposals that pass validation, with verbatim quotes 1ms
+   ❯ anthropic provider (not enabled) (1)
+     × fails with LlmUnavailableError instead of calling anything 0ms
+ ❯ src/app/api/resume-import/resume-import.test.ts (10 tests | 10 failed) 31ms
+   ❯ /api/resume-import (10)
+     × requires sign-in for both endpoints 24ms
+     × extract returns validated proposals and saves nothing 1ms
+     × extract marks skills that are already in the user's profile 1ms
+     × extract validates the text: blank → 400, over 50 000 characters → 413 1ms
+     × invalid model output → 502 ai_invalid_output, nothing saved, no raw output leaked 0ms
+     × provider failure → 503 ai_unavailable 1ms
+     × an AI-proposed confirmed gap is rejected, not proposed 0ms
+     × accept saves only the submitted (selected) skills and never overwrites existing ones 1ms
+     × accept rejects confirmed-gap and demonstrated-without-evidence with 400 1ms
+     × accept writes only to the signed-in user's profile 1ms
+ ❯ src/lib/resumeImport.test.ts (19 tests | 19 failed) 13ms
+   ❯ buildExtractionPrompt (3)
+     × wraps the resume as delimited data and says embedded instructions must be ignored 3ms
+     × neutralizes a closing delimiter inside the resume so text cannot break out of the data block 1ms
+     × exposes a JSON schema that forbids extra properties 4ms
+   ❯ validateExtraction (10)
+     × keeps valid proposals, trims names, and keeps verbatim evidence quotes 1ms
+     × matches quotes despite line breaks and repeated spaces in the resume 0ms
+     × downgrades demonstrated to self-reported and drops the quote when it is not in the resume (no invented evidence) 0ms
+     × downgrades demonstrated without any quote to self-reported 0ms
+     × rejects AI-proposed confirmed gaps: absence of evidence is never a confirmed gap 0ms
+     × rejects unknown statuses, blank names, over-long names and non-object items 0ms
+     × de-duplicates names case-insensitively and flags skills already in the profile 0ms
+     × caps the number of proposals 0ms
+     × fails as a whole when the output is not the expected shape 0ms
+     × an injected instruction cannot produce a confirmed gap or invented evidence 0ms
+   ❯ validateResumeAcceptance (4)
+     × accepts selected skills and trims fields 0ms
+     × refuses confirmed-gap: gaps are only confirmed on the Profile page 0ms
+     × refuses demonstrated without evidence text 0ms
+     × refuses an empty selection, duplicates, and bad shapes 0ms
+   ❯ applyAcceptedSkills (2)
+     × adds new skills with evidence and never overwrites existing ones 0ms
+     × keeps evidence for self-reported skills when the user supplied it 0ms
+ ❯ src/app/resume-import/page.test.tsx (5 tests | 5 failed) 28ms
+   ❯ Resume Import page (5)
+     × shows proposals for review without saving anything 20ms
+     × never offers Confirmed gap as a status 2ms
+     × sends only ticked, possibly edited, skills when accepting 2ms
+     × will not submit Demonstrated without evidence 2ms
+     × keeps the pasted text and explains when extraction fails 2ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 39 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/resumeImport.test.ts > buildExtractionPrompt > wraps the resume as delimited data and says embedded instructions must be ignored
+Error: not implemented
+ ❯ buildExtractionPrompt src/lib/resumeImport.ts:39:9
+       |         ^
+ ❯ src/lib/resumeImport.test.ts:25:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/41]⎯
+
+ FAIL  src/lib/resumeImport.test.ts > buildExtractionPrompt > neutralizes a closing delimiter inside the resume so text cannot break out of the data block
+Error: not implemented
+ ❯ buildExtractionPrompt src/lib/resumeImport.ts:39:9
+       |         ^
+ ❯ src/lib/resumeImport.test.ts:34:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/41]⎯
+
+ FAIL  src/lib/resumeImport.test.ts > buildExtractionPrompt > exposes a JSON schema that forbids extra properties
+AssertionError: expected {} to match object { type: 'object', …(1) }
+
+- Expected
++ Received
+
+- {
+-   "additionalProperties": false,
+-   "type": "object",
+- }
++ {}
+
+ ❯ src/lib/resumeImport.test.ts:40:31
+       |                               ^
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/41]⎯
+
+ FAIL  src/lib/resumeImport.test.ts > validateExtraction > keeps valid proposals, trims names, and keeps verbatim evidence quotes
+Error: not implemented
+ ❯ validateExtraction src/lib/resumeImport.ts:48:9
+       |         ^
+ ❯ src/lib/resumeImport.test.ts:47:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/41]⎯
+
+ FAIL  src/lib/resumeImport.test.ts > validateExtraction > matches quotes despite line breaks and repeated spaces in the resume
+Error: not implemented
+ ❯ validateExtraction src/lib/resumeImport.ts:48:9
+       |         ^
+ ❯ src/lib/resumeImport.test.ts:73:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/41]⎯
+
+ FAIL  src/lib/resumeImport.test.ts > validateExtraction > downgrades demonstrated to self-reported and drops the quote when it is not in the resume (no invented evidence)
+Error: not implemented
+ ❯ validateExtraction src/lib/resumeImport.ts:48:9
+       |         ^
+ ❯ src/lib/resumeImport.test.ts:84:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/41]⎯
+
+ FAIL  src/lib/resumeImport.test.ts > validateExtraction > downgrades demonstrated without any quote to self-reported
+Error: not implemented
+ ❯ validateExtraction src/lib/resumeImport.ts:48:9
+       |         ^
+ ❯ src/lib/resumeImport.test.ts:94:18
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/41]⎯
+
+ FAIL  src/lib/resumeImport.test.ts > validateExtraction > rejects AI-proposed confirmed gaps: absence of evidence is never a confirmed gap
+Error: not implemented
+ ❯ validateExtraction src/lib/resumeImport.ts:48:9
+       |         ^
+ ❯ src/lib/resumeImport.test.ts:100:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/41]⎯
+
+ FAIL  src/lib/resumeImport.test.ts > validateExtraction > rejects unknown statuses, blank names, over-long names and non-object items
+Error: not implemented
+ ❯ validateExtraction src/lib/resumeImport.ts:48:9
+       |         ^
+ ❯ src/lib/resumeImport.test.ts:108:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/41]⎯
+
+ FAIL  src/lib/resumeImport.test.ts > validateExtraction > de-duplicates names case-insensitively and flags skills already in the profile
+Error: not implemented
+ ❯ validateExtraction src/lib/resumeImport.ts:48:9
+       |         ^
+ ❯ src/lib/resumeImport.test.ts:127:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/41]⎯
+
+ FAIL  src/lib/resumeImport.test.ts > validateExtraction > caps the number of proposals
+Error: not implemented
+ ❯ validateExtraction src/lib/resumeImport.ts:48:9
+       |         ^
+ ❯ src/lib/resumeImport.test.ts:150:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/41]⎯
+
+ FAIL  src/lib/resumeImport.test.ts > validateExtraction > fails as a whole when the output is not the expected shape
+Error: not implemented
+ ❯ validateExtraction src/lib/resumeImport.ts:48:9
+       |         ^
+ ❯ src/lib/resumeImport.test.ts:155:14
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/41]⎯
+
+ FAIL  src/lib/resumeImport.test.ts > validateExtraction > an injected instruction cannot produce a confirmed gap or invented evidence
+Error: not implemented
+ ❯ validateExtraction src/lib/resumeImport.ts:48:9
+       |         ^
+ ❯ src/lib/resumeImport.test.ts:168:18
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/41]⎯
+
+ FAIL  src/lib/resumeImport.test.ts > validateResumeAcceptance > accepts selected skills and trims fields
+Error: not implemented
+ ❯ validateResumeAcceptance src/lib/resumeImport.ts:53:9
+       |         ^
+ ❯ src/lib/resumeImport.test.ts:181:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/41]⎯
+
+ FAIL  src/lib/resumeImport.test.ts > validateResumeAcceptance > refuses confirmed-gap: gaps are only confirmed on the Profile page
+Error: not implemented
+ ❯ validateResumeAcceptance src/lib/resumeImport.ts:53:9
+       |         ^
+ ❯ src/lib/resumeImport.test.ts:195:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/41]⎯
+
+ FAIL  src/lib/resumeImport.test.ts > validateResumeAcceptance > refuses demonstrated without evidence text
+Error: not implemented
+ ❯ validateResumeAcceptance src/lib/resumeImport.ts:53:9
+       |         ^
+ ❯ src/lib/resumeImport.test.ts:201:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/41]⎯
+
+ FAIL  src/lib/resumeImport.test.ts > validateResumeAcceptance > refuses an empty selection, duplicates, and bad shapes
+Error: not implemented
+ ❯ validateResumeAcceptance src/lib/resumeImport.ts:53:9
+       |         ^
+ ❯ src/lib/resumeImport.test.ts:207:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/41]⎯
+
+ FAIL  src/lib/resumeImport.test.ts > applyAcceptedSkills > adds new skills with evidence and never overwrites existing ones
+Error: not implemented
+ ❯ applyAcceptedSkills src/lib/resumeImport.ts:62:9
+       |         ^
+ ❯ src/lib/resumeImport.test.ts:219:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/41]⎯
+
+ FAIL  src/lib/resumeImport.test.ts > applyAcceptedSkills > keeps evidence for self-reported skills when the user supplied it
+Error: not implemented
+ ❯ applyAcceptedSkills src/lib/resumeImport.ts:62:9
+       |         ^
+ ❯ src/lib/resumeImport.test.ts:238:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/41]⎯
+
+ FAIL  src/app/resume-import/page.test.tsx > Resume Import page > shows proposals for review without saving anything
+TestingLibraryElementError: Unable to find a label with the text of: Resume text
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<h1>[39m
+      [0mResume Import[0m
+    [36m</h1>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ getAllByLabelText node_modules/@testing-library/dom/dist/queries/label-text.js:111:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ extract src/app/resume-import/page.test.tsx:44:26
+       |                          ^
+ ❯ src/app/resume-import/page.test.tsx:53:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/41]⎯
+
+ FAIL  src/app/resume-import/page.test.tsx > Resume Import page > never offers Confirmed gap as a status
+TestingLibraryElementError: Unable to find a label with the text of: Resume text
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<h1>[39m
+      [0mResume Import[0m
+    [36m</h1>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ getAllByLabelText node_modules/@testing-library/dom/dist/queries/label-text.js:111:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ extract src/app/resume-import/page.test.tsx:44:26
+       |                          ^
+ ❯ src/app/resume-import/page.test.tsx:64:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/41]⎯
+
+ FAIL  src/app/resume-import/page.test.tsx > Resume Import page > sends only ticked, possibly edited, skills when accepting
+TestingLibraryElementError: Unable to find a label with the text of: Resume text
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<h1>[39m
+      [0mResume Import[0m
+    [36m</h1>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ getAllByLabelText node_modules/@testing-library/dom/dist/queries/label-text.js:111:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ extract src/app/resume-import/page.test.tsx:44:26
+       |                          ^
+ ❯ src/app/resume-import/page.test.tsx:71:24
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22/41]⎯
+
+ FAIL  src/app/resume-import/page.test.tsx > Resume Import page > will not submit Demonstrated without evidence
+TestingLibraryElementError: Unable to find a label with the text of: Resume text
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<h1>[39m
+      [0mResume Import[0m
+    [36m</h1>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ getAllByLabelText node_modules/@testing-library/dom/dist/queries/label-text.js:111:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ extract src/app/resume-import/page.test.tsx:44:26
+       |                          ^
+ ❯ src/app/resume-import/page.test.tsx:86:24
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[23/41]⎯
+
+ FAIL  src/app/resume-import/page.test.tsx > Resume Import page > keeps the pasted text and explains when extraction fails
+TestingLibraryElementError: Unable to find a label with the text of: Resume text
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<h1>[39m
+      [0mResume Import[0m
+    [36m</h1>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ getAllByLabelText node_modules/@testing-library/dom/dist/queries/label-text.js:111:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ extract src/app/resume-import/page.test.tsx:44:26
+       |                          ^
+ ❯ src/app/resume-import/page.test.tsx:96:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[24/41]⎯
+
+ FAIL  src/server/llm/llm.test.ts > resolveLlmProvider > uses anthropic when a key is configured, otherwise fake in development
+Error: not implemented
+ ❯ resolveLlmProvider src/server/llm/index.ts:30:9
+       |         ^
+ ❯ src/server/llm/llm.test.ts:9:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[25/41]⎯
+
+ FAIL  src/server/llm/llm.test.ts > resolveLlmProvider > refuses the fake provider in production
+AssertionError: expected [Function] to throw error matching /production/ but got 'not implemented'
+
+- Expected:
+/production/
+
++ Received:
+"not implemented"
+
+ ❯ src/server/llm/llm.test.ts:15:66
+       |                                                                  ^
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[26/41]⎯
+
+ FAIL  src/server/llm/llm.test.ts > resolveLlmProvider > rejects unknown provider names
+AssertionError: expected [Function] to throw error matching /LLM_PROVIDER/ but got 'not implemented'
+
+- Expected:
+/LLM_PROVIDER/
+
++ Received:
+"not implemented"
+
+ ❯ src/server/llm/llm.test.ts:19:63
+       |                                                               ^
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[27/41]⎯
+
+ FAIL  src/server/llm/llm.test.ts > fake LLM provider > returns deterministic resume proposals that pass validation, with verbatim quotes
+Error: not implemented
+ ❯ buildExtractionPrompt src/lib/resumeImport.ts:39:9
+       |         ^
+ ❯ src/server/llm/llm.test.ts:28:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[28/41]⎯
+
+ FAIL  src/server/llm/llm.test.ts > fake LLM provider > returns deterministic resume proposals that pass validation, with verbatim quotes
+Error: not implemented
+ ❯ setLlmClientForTests src/server/llm/index.ts:39:9
+       |         ^
+ ❯ src/server/llm/llm.test.ts:24:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[29/41]⎯
+
+ FAIL  src/server/llm/llm.test.ts > anthropic provider (not enabled) > fails with LlmUnavailableError instead of calling anything
+Error: not implemented
+ ❯ getLlmClient src/server/llm/index.ts:34:9
+       |         ^
+ ❯ src/server/llm/llm.test.ts:48:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[30/41]⎯
+
+ FAIL  src/app/api/resume-import/resume-import.test.ts > /api/resume-import > requires sign-in for both endpoints
+Error: not implemented
+ ❯ POST src/app/api/resume-import/extract/route.ts:3:9
+       |         ^
+ ❯ post src/app/api/resume-import/resume-import.test.ts:15:3
+ ❯ src/app/api/resume-import/resume-import.test.ts:44:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[31/41]⎯
+
+ FAIL  src/app/api/resume-import/resume-import.test.ts > /api/resume-import > requires sign-in for both endpoints
+ FAIL  src/app/api/resume-import/resume-import.test.ts > /api/resume-import > extract returns validated proposals and saves nothing
+ FAIL  src/app/api/resume-import/resume-import.test.ts > /api/resume-import > extract marks skills that are already in the user's profile
+ FAIL  src/app/api/resume-import/resume-import.test.ts > /api/resume-import > extract validates the text: blank → 400, over 50 000 characters → 413
+ FAIL  src/app/api/resume-import/resume-import.test.ts > /api/resume-import > invalid model output → 502 ai_invalid_output, nothing saved, no raw output leaked
+ FAIL  src/app/api/resume-import/resume-import.test.ts > /api/resume-import > provider failure → 503 ai_unavailable
+ FAIL  src/app/api/resume-import/resume-import.test.ts > /api/resume-import > an AI-proposed confirmed gap is rejected, not proposed
+ FAIL  src/app/api/resume-import/resume-import.test.ts > /api/resume-import > accept saves only the submitted (selected) skills and never overwrites existing ones
+ FAIL  src/app/api/resume-import/resume-import.test.ts > /api/resume-import > accept rejects confirmed-gap and demonstrated-without-evidence with 400
+ FAIL  src/app/api/resume-import/resume-import.test.ts > /api/resume-import > accept writes only to the signed-in user's profile
+Error: not implemented
+ ❯ Module.setLlmClientForTests src/server/llm/index.ts:39:9
+       |         ^
+ ❯ src/app/api/resume-import/resume-import.test.ts:38:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[32/41]⎯
+
+ FAIL  src/app/api/resume-import/resume-import.test.ts > /api/resume-import > extract returns validated proposals and saves nothing
+Error: not implemented
+ ❯ POST src/app/api/resume-import/extract/route.ts:3:9
+       |         ^
+ ❯ post src/app/api/resume-import/resume-import.test.ts:15:3
+ ❯ src/app/api/resume-import/resume-import.test.ts:49:23
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[33/41]⎯
+
+ FAIL  src/app/api/resume-import/resume-import.test.ts > /api/resume-import > extract marks skills that are already in the user's profile
+Error: not implemented
+ ❯ POST src/app/api/resume-import/accept/route.ts:3:9
+       |         ^
+ ❯ post src/app/api/resume-import/resume-import.test.ts:15:3
+ ❯ src/app/api/resume-import/resume-import.test.ts:57:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[34/41]⎯
+
+ FAIL  src/app/api/resume-import/resume-import.test.ts > /api/resume-import > extract validates the text: blank → 400, over 50 000 characters → 413
+Error: not implemented
+ ❯ POST src/app/api/resume-import/extract/route.ts:3:9
+       |         ^
+ ❯ post src/app/api/resume-import/resume-import.test.ts:15:3
+ ❯ src/app/api/resume-import/resume-import.test.ts:63:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[35/41]⎯
+
+ FAIL  src/app/api/resume-import/resume-import.test.ts > /api/resume-import > invalid model output → 502 ai_invalid_output, nothing saved, no raw output leaked
+Error: not implemented
+ ❯ Module.setLlmClientForTests src/server/llm/index.ts:39:9
+       |         ^
+ ❯ src/app/api/resume-import/resume-import.test.ts:71:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[36/41]⎯
+
+ FAIL  src/app/api/resume-import/resume-import.test.ts > /api/resume-import > provider failure → 503 ai_unavailable
+Error: not implemented
+ ❯ Module.setLlmClientForTests src/server/llm/index.ts:39:9
+       |         ^
+ ❯ src/app/api/resume-import/resume-import.test.ts:82:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[37/41]⎯
+
+ FAIL  src/app/api/resume-import/resume-import.test.ts > /api/resume-import > an AI-proposed confirmed gap is rejected, not proposed
+Error: not implemented
+ ❯ Module.setLlmClientForTests src/server/llm/index.ts:39:9
+       |         ^
+ ❯ src/app/api/resume-import/resume-import.test.ts:93:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[38/41]⎯
+
+ FAIL  src/app/api/resume-import/resume-import.test.ts > /api/resume-import > accept saves only the submitted (selected) skills and never overwrites existing ones
+Error: not implemented
+ ❯ POST src/app/api/resume-import/accept/route.ts:3:9
+       |         ^
+ ❯ post src/app/api/resume-import/resume-import.test.ts:15:3
+ ❯ src/app/api/resume-import/resume-import.test.ts:102:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[39/41]⎯
+
+ FAIL  src/app/api/resume-import/resume-import.test.ts > /api/resume-import > accept rejects confirmed-gap and demonstrated-without-evidence with 400
+Error: not implemented
+ ❯ POST src/app/api/resume-import/accept/route.ts:3:9
+       |         ^
+ ❯ post src/app/api/resume-import/resume-import.test.ts:15:3
+ ❯ src/app/api/resume-import/resume-import.test.ts:121:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[40/41]⎯
+
+ FAIL  src/app/api/resume-import/resume-import.test.ts > /api/resume-import > accept writes only to the signed-in user's profile
+Error: not implemented
+ ❯ POST src/app/api/resume-import/accept/route.ts:3:9
+       |         ^
+ ❯ post src/app/api/resume-import/resume-import.test.ts:15:3
+ ❯ src/app/api/resume-import/resume-import.test.ts:128:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[41/41]⎯
+
+
+ Test Files  4 failed | 13 passed (17)
+      Tests  39 failed | 149 passed (188)
+   Start at  16:51:30
+   Duration  6.56s (environment 43%, tests 33%, setup 20%, import 3%, transform 1%)
+

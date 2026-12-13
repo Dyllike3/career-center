@@ -153,3 +153,12 @@ has to be validated on a real task (T6) before it counts as iterated from use.
 V3 is archived at `docs/skill-versions/v3/SKILL.md` (identical to the active
 skill at the time of writing). First planned real use: `/implement-feature T6`
 (Adaptive Interview) in its own worktree, invoked by the user.
+
+## Pending observations for a possible V4 (not applied)
+
+Recorded 2026-12-12, before the first V3 run. The skill is **not** changed
+before that run, so the T6 evidence reflects V3 as archived.
+
+| # | Observation | Source | Candidate change |
+| --- | --- | --- | --- |
+| P1 | The course defines C.L.E.A.R. (Context, Logic, Evidence, Architecture, Risk) and the workflow WRITE → REVIEW → REVISE → HUMAN REVIEW. V3 Phase 9 asks for an independent review "for correctness, tests, and security" without naming C.L.E.A.R. `conventions.md` (imported by `CLAUDE.md`) now requires the headings, so a V3 run should still see the rule. | Course lecture 11 slides; Q2 resolved | Phase 9: require C.L.E.A.R. headings in the reviewer prompt and in `evidence/p3/reviews/`. Decide after checking whether the T6 run followed the rule from `conventions.md` alone. |
