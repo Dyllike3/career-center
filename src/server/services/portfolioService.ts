@@ -1,3 +1,6 @@
+import { createHash } from "node:crypto";
+import { isRecord } from "@/lib/jobAnalysisResponse";
+import { isUuid } from "@/lib/profileInput";
 import type { AuthUser } from "@/lib/contracts";
 import { proposePortfolio, validatePortfolioSelection } from "@/lib/portfolio";
 import { getPortfolioRepository, type PortfolioRepository } from "../db/portfolio";
@@ -6,11 +9,16 @@ export function createPortfolioService(repo: PortfolioRepository, gaps: JobGapAn
   async function proposals(id: string) {
     const gap = await gaps.analyze(id);
     if (!gap.ok) return gap;
-    return { ok: true, value: proposePortfolio(gap.value, await repo.projects(user.id)) } as const;
+    return { ok: true, value: proposePortfolio(gap.value, await repo.projects(user.id)).map(proposal => {
+      const hash = createHash("sha256").update(JSON.stringify({ jobId: gap.value.targetJobId, proposal })).digest("hex");
+      const id = `${hash.slice(0,8)}-${hash.slice(8,12)}-8${hash.slice(13,16)}-a${hash.slice(17,20)}-${hash.slice(20,32)}`;
+      return { ...proposal, id };
+    }) } as const;
   }
   return {
     list: () => repo.list(user.id), proposals,
     async accept(raw: unknown) {
+      if (isRecord(raw) && "targetJobId" in raw && !isUuid(raw.targetJobId)) return { ok: false, kind: "not_found" } as const;
       const parsed = validatePortfolioSelection(raw);
       if (!parsed.ok) return { ...parsed, kind: "validation" } as const;
       const current = await proposals(parsed.value.targetJobId);

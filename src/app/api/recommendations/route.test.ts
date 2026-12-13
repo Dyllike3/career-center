@@ -26,7 +26,7 @@ describe("portfolio API", () => {
   const proposals = (await (await get(`?targetJobId=${id}`)).json()).data;
   expect(proposals).toHaveLength(1); expect(proposals[0].kind).toBe("add-evidence");
   expect((await (await get()).json()).data).toEqual([]);
-  const body = { targetJobId: id, proposalIds: [reqId], userId: "forged" };
+  const body = { targetJobId: id, proposalIds: [proposals[0].id], userId: "forged" };
   expect((await post(body)).status).toBe(200); expect((await post(body)).status).toBe(200);
   expect((await (await get()).json()).data).toHaveLength(1);
   signIn("bob.portfolio@example.com");
@@ -46,6 +46,22 @@ describe("portfolio API", () => {
   expect((await post({ targetJobId: id, proposalIds: [id] })).status).toBe(400);
   expect((await post({ targetJobId: id, proposalIds: [] })).status).toBe(400);
   expect((await (await get()).json()).data).toEqual([]);
+ });
+ it("rejects a genuinely stale suggestion after profile changes", async () => {
+  const user = await seed();
+  const before = (await (await get(`?targetJobId=${id}`)).json()).data[0];
+  await getMemoryProfileRepository().replace(user.id, { skills: [{ id, name: "SQL", status: "confirmed-gap", evidence: [] }] });
+  expect((await post({targetJobId:id,proposalIds:[before.id]})).status).toBe(400);
+  expect((await (await get()).json()).data).toEqual([]);
+  expect((await post({targetJobId:"bad",proposalIds:[before.id]})).status).toBe(404);
+ });
+ it("accepts only one of several proposals", async () => {
+  const user = await seed();
+  await getMemoryJobRepository().addRequirements(user.id,id,[{id:"bbbbbbbb-0000-4000-8000-000000000001",name:"Docker",importance:"preferred"}]);
+  const proposals=(await (await get(`?targetJobId=${id}`)).json()).data;
+  expect(proposals).toHaveLength(2);
+  const response=await post({targetJobId:id,proposalIds:[proposals[1].id]});
+  expect((await response.json()).data.map((p:{id:string})=>p.id)).toEqual([proposals[1].id]);
  });
  it("rejects malformed transport and oversized requests", async () => {
   await seed();

@@ -1,0 +1,37 @@
+
+> career-center@0.1.0 build
+> next build
+
+▲ Next.js 16.5.0 (Turbopack)
+✓ Running next.config.ts took 24ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 3.4s
+  Running TypeScript ...
+  Finished TypeScript in 5.7s ...
+  Collecting page data using 7 workers ...
+  Generating static pages using 7 workers (0/19) ...
+  Generating static pages using 7 workers (4/19) 
+[header] could not resolve user: The memory backend is for development and tests only and is refused in production. Configure the real service.
+  Generating static pages using 7 workers (9/19) 
+[header] could not resolve user: The memory backend is for development and tests only and is refused in production. Configure the real service.
+[header] could not resolve user: The memory backend is for development and tests only and is refused in production. Configure the real service.
+[header] could not resolve user: The memory backend is for development and tests only and is refused in production. Configure the real service.
+[header] could not resolve user: The memory backend is for development and tests only and is refused in production. Configure the real service.
+[header] could not resolve user: The memory backend is for development and tests only and is refused in production. Configure the real service.
+Error occurred prerendering page "/portfolio". Read more: https://nextjs.org/docs/messages/prerender-error
+Error: The memory backend is for development and tests only and is refused in production. Configure the real service.
+    at <unknown> (src/server/config.ts:17:11)
+    at <unknown> (src/server/config.ts:21:1)
+    at <unknown> (src/server/auth/index.ts:20:21)
+    at <unknown> (src/app/portfolio/page.tsx:5:28)
+  15 |   }
+  16 |   if (env.NODE_ENV === "production" && env.CAREER_CENTER_ALLOW_TEST_BACKENDS !== "1") {
+> 17 |     throw new Error(
+     |           ^
+  18 |       `${what} is for development and tests only and is refused in production. Configure the real service.`,
+  19 |     );
+  20 |   } {
+  digest: '1736238787'
+}
+Export encountered an error on /portfolio/page: /portfolio, exiting the build.
