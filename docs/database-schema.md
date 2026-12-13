@@ -29,7 +29,7 @@ applied to a real Supabase project** (no credentials available on
 
 | File prefix | Owner | Contents |
 | --- | --- | --- |
-| `0001_profile` | A | `skills`, `evidence`, `experiences`, `projects`, `replace_profile()` |
+| `0001_profile` | A | `skills`, `evidence`, `experiences`, `projects` (used by T7 since 2026-12-13), `replace_profile()` |
 | `0002_interview` | A | `interview_answers` (T6) |
 | `0010_jobs` … | B | `target_jobs`, `job_requirements` |
 | `0020_planning` … | B | `recommendations`, `action_plans`, `action_items` |

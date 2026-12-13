@@ -418,7 +418,9 @@ Use fictional data only.
   `localStorage`). B replaces it (#12).
 - **Adaptive Interview** (#4) is built on `p3/4-adaptive-interview` (not merged yet).
   It extends the shared `InterviewAnswer` type: please review that change in its PR.
-- **Experiences & Projects UI** (#6, P1) is not built. The schema exists.
+- **Experiences & Projects** (#6) is built on `p3/6-experiences-projects` (not merged yet):
+  `/experience`, `/api/experiences`, `/api/projects`. For Portfolio recommendations (F10),
+  read projects server-side with `projectService.list(user)`; the `Project` type is unchanged.
 - **Open items:**
   - Q1 (roles vs feature areas).
   - H1 (Slack `#projects` approval evidence, not claimed).

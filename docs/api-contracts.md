@@ -153,6 +153,33 @@ Types: `InterviewQuestion`, `InterviewAnswer`, `InterviewChoice` in
 - Accept applies the proposal through `ProfileService.update` (re-validated).
   "used"/"little" never lower a status; "none" sets `confirmed-gap`.
 
+## Partner A endpoints [built — T7 Experiences & Projects, #6]
+
+Types `Experience` and `Project` from `contracts.ts`, **unchanged**. Bodies
+are the type without `id` (the server assigns ids; an `id` or `userId` in
+the body is ignored).
+
+| Method | Path | Body → Data |
+| --- | --- | --- |
+| `GET` | `/api/experiences` | → `{ experiences: Experience[] }` (oldest first) · `401` |
+| `POST` | `/api/experiences` | `{ title, organization, startDate?, endDate?, description? }` → `Experience` · `400` · `401` |
+| `PUT` | `/api/experiences/:id` | same body → `Experience` · `400` · `401` · `404` |
+| `DELETE` | `/api/experiences/:id` | → `{ id }` · `401` · `404` |
+| `GET` | `/api/projects` | → `{ projects: Project[] }` · `401` |
+| `POST` | `/api/projects` | `{ name, description?, url?, skillNames? }` → `Project` · `400` · `401` |
+| `PUT` | `/api/projects/:id` | same body → `Project` · `400` · `401` · `404` |
+| `DELETE` | `/api/projects/:id` | → `{ id }` · `401` · `404` |
+
+- Validation (`validateExperienceInput`, `validateProjectInput`): title,
+  organization, name 1–200 chars; description ≤ 4000; dates are real
+  `YYYY-MM-DD` dates, end ≥ start, empty end = current; `url` is http(s),
+  ≤ 2000; `skillNames` ≤ 50, each 1–100 chars, de-duplicated
+  case-insensitively. At most 100 experiences and 100 projects per user.
+- `skillNames` must name skills in the user's own profile (`400` with
+  `fields.skillNames` otherwise) and are stored with the profile's spelling.
+  Linking never changes a skill's status or evidence.
+- Another user's id, or a malformed id → `404`.
+
 ## Partner B endpoints [proposed — Partner B to confirm]
 
 | Method | Path | Data |
@@ -177,3 +204,4 @@ Partner B features read the profile server-side through
 | `readJson(request, maxBytes)` | `src/server/http` | Parse a JSON body with a size limit → `Result`. |
 | `withUser(handler)` | `src/server/http` | Wraps a handler: 401 if no user, 500 envelope on unexpected errors. |
 | `getLlmClient()` | `src/server/llm` | `LlmClient` for the configured provider. |
+| `projectService.list(user)`, `experienceService.list(user)` | `src/server/services/careerHistoryService` | The user's projects / experiences, e.g. for Portfolio recommendations (F10: prefer improving existing projects). |

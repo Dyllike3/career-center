@@ -111,6 +111,7 @@ A production deployment without Supabase configuration fails closed.
 | Auth (sign up / sign in / sign out) | A | `/login`, `/signup` | built (supabase unverified) |
 | Career Profile + Evidence | A | `/profile` | built (server persistence) |
 | AI Resume Import | A | `/resume-import` | built with fake LLM (anthropic provider not enabled) |
+| Experiences & Projects | A | `/experience` | built (T7, #6; supabase path unverified) |
 | Adaptive Career Interview | A | `/interview` | built (T6; deterministic questions, no LLM; supabase path unverified) |
 | Job Center + JD parsing | B | `/jobs` | planned |
 | Production Gap Analysis | B | `/gap-analysis` | homework version (localStorage target role) |
