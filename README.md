@@ -24,7 +24,7 @@ from [docs/partner-b-handoff.md](docs/partner-b-handoff.md).
 | Experiences & Projects (`/experience`) | Built on `p3/6-experiences-projects` (spec: `docs/tasks/T7-experiences-projects.md`; Supabase path unverified) |
 | Job Center, Portfolio, Planner, Applications, CI/CD | Partner B (planned) |
 | Deployment | Not deployed yet (needs Supabase + Vercel accounts) |
-| Tests | 294 unit/integration/component (89 % lines) + 10 Playwright E2E, at `44b79fb` (`p3/4-adaptive-interview`) |
+| Tests | 338 unit/integration/component (90.7 % lines) + 11 Playwright E2E, at `bdce511` (`p3/6-experiences-projects`) |
 
 Architecture (with Mermaid diagram): [docs/architecture.md](docs/architecture.md).
 Security model: [docs/security.md](docs/security.md). Evidence index:

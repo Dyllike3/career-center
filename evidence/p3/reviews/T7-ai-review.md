@@ -111,4 +111,18 @@ The Supabase path is tested only with a mocked client. RLS has not been run agai
 
 ## Resolution (writer)
 
-_To be filled in after the fixes below are made._
+Fix commit `bdce511`. Before/after test runs: `evidence/p3/tdd/T7/04-after-review-fixes.txt` (3 new tests failing before the fix for the intended reason, 338 passing after). Full validation after the fixes: `evidence/p3/tdd/T7/05-validation.txt`.
+
+| # | Severity | Resolution |
+| --- | --- | --- |
+| L1 | Minor | **Fixed** with option (a) plus the documentation in (b). On `PUT`, links the project already has are kept with their stored spelling even if the skill left the profile; only new links are checked (`resolveSkillLinks(names, profile, alreadyLinked)`). `api-contracts.md` and `partner-b-handoff.md` now say that `Project.skillNames` may contain names no longer in the profile. Unit and route tests added; also checked in the browser (`browser-check.md`). |
+| L2 | Minor | **Accepted** and documented as a soft limit in `api-contracts.md`. One user's browser is the only caller. Enforce it in the database if that changes. |
+| L3 | Minor | **Fixed.** The project form shows "Could not load your skills. Reload the page to link skills." instead of the misleading "add skills" hint. Component test added. |
+| L4 | Nit | **Accepted.** The UI always sends ids back as received. |
+| L5 | Nit | **Fixed.** `ctx.params` is awaited inside the `withUser` wrapper. |
+| E1 | Minor | **Fixed.** Test for the 100-project cap. |
+| E2 | Minor | **Fixed** (tests for project edit, experience delete, and the non-field error alert). The stale-link checkbox is covered indirectly: the route test covers the server side, and the browser check covers the UI. |
+| E3 | Nit | **Fixed.** Route test: the profile is unchanged after a `PUT` that changes links. |
+| E4 | Nit | **Accepted.** The PR draft says plainly that the third commit `a18a259` added tests and did not refactor production code. History is not rewritten. |
+| A1 | Nit | **Accepted** for consistency with the existing Supabase repositories. The DB CHECK constraints match the validators. |
+
