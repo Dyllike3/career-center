@@ -20,10 +20,16 @@ export function parseDeployUrl(raw) {
 
 export async function runSmoke(origin, fetchImpl = fetch) {
   const failures = [];
-  const home = await fetchImpl(`${origin}/`, { redirect: "manual" });
+  const home = await fetchImpl(`${origin}/`, {
+    redirect: "manual",
+    signal: AbortSignal.timeout(15_000),
+  });
   if (home.status !== 200) failures.push(`GET / returned ${home.status}, expected 200`);
 
-  const me = await fetchImpl(`${origin}/api/me`, { redirect: "manual" });
+  const me = await fetchImpl(`${origin}/api/me`, {
+    redirect: "manual",
+    signal: AbortSignal.timeout(15_000),
+  });
   if (me.status !== 401) {
     failures.push(`GET /api/me returned ${me.status}, expected 401`);
   } else {

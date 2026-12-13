@@ -61,6 +61,10 @@ Verbatim: `evidence/p3/reviews/pr-16-clear-review.md`. Verdict: approve with cha
 Resolutions: `evidence/p3/reviews/pr-16-resolutions.md` — **12 fixed, 3 accepted, 1 deferred**
 (deploy-check host filter, until #5 gives the production URL).
 
+Follow-ups from a later blind `/review-pr` V1 test run (not a replacement for the review above):
+`evidence/p3/reviews/pr-16-followups-from-review-pr-v1.md`. Rubric items 7 and 8 (Vercel preview/production deploy)
+are **deferred to #5**, not implemented here.
+
 ## Limitations and unverified items
 
 - No workflow, CodeQL, dependency review, Dependabot, or AI review has run on GitHub.

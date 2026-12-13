@@ -42,4 +42,15 @@ describe("runSmoke", () => {
     );
     expect(wrong[0]).toMatch(/unauthorized envelope/);
   });
+
+  it("gives every request an abort signal so a hanging host cannot hold the job", async () => {
+    const signals = [];
+    const spy = async (url, options) => {
+      signals.push(options.signal);
+      return url.endsWith("/api/me") ? new Response(null, { status: 401 }) : new Response("ok");
+    };
+    await runSmoke("https://x.test", spy);
+    expect(signals).toHaveLength(2);
+    for (const signal of signals) expect(signal).toBeInstanceOf(AbortSignal);
+  });
 });

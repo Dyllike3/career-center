@@ -91,7 +91,6 @@ jobs:
           name: playwright-traces
           path: |
             test-results/
-            playwright-report/
           retention-days: 14
 
   build:

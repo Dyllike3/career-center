@@ -23,7 +23,7 @@ try {
   base = "HEAD~1";
   out = diff(`${base}...HEAD`);
 }
-const exts = /\.(?:ts|tsx|js|jsx|mjs|cjs|json|yml|yaml|css)$/;
+const exts = /\.(?:ts|tsx|mts|cts|js|jsx|mjs|cjs|json|yml|yaml|css)$/;
 const files = out
   .split("\0")
   .filter(Boolean)

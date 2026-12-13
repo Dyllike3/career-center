@@ -83,9 +83,19 @@ GitHub UI only:
 The job is skipped for fork PRs and Dependabot PRs. The reviewer has read-only file tools and no shell, because the diff is untrusted input and a shell could be steered to read and post files from outside the repository. How much of the diff it can see without a shell is untested and must be checked on a throwaway PR before it is relied on. After #17, replace the
 inline prompt with the project's reviewer sub-agent.
 
+## Approvals and deferrals
+
+- **New dependency `prettier` (devDependency):** approved by the user in the D1–D8 decision message
+  (recorded here at the independent review's request; the approval was originally given in conversation only).
+  SA8: `npm audit` clean locally.
+- **Dependabot weekly updates, AI review kept disabled until credentials and costs are approved:** same message.
+- **Rubric items 7 and 8 (Vercel preview and production deployment):** not implemented as Actions jobs.
+  They depend on the Vercel Git integration set up in #5 (Partner A). `deploy-check.yml` only smoke-tests a
+  deployment once one exists; it has never run. Do not count items 7 and 8 as done.
+
 ## Settings the owner must apply in GitHub (not done)
 
-- Branch protection on `main`: require the checks `CI required checks` and `CodeQL`, require
+- Branch protection on `main`: require the checks `CI required checks` and `Analyze (javascript-typescript)` (the CodeQL job name; the workflow name `CodeQL` is not a check), require
   a review from the other partner, block force pushes.
 - Confirm that Actions is enabled and that the dependency graph is on (default for public repos).
 - Dependabot security updates (optional).
