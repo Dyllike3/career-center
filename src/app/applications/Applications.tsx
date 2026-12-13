@@ -97,8 +97,7 @@ export function Applications() {
       <h1>Application Tracker</h1>
       <p>Track your own applications and update stages, dates and notes.</p>
       <p>
-        <Link href="/jobs">Job Center</Link> ·{" "}
-        <Link href="/planner">Career Planner</Link>
+        <Link href="/jobs">Job Center</Link> · <Link href="/planner">Career Planner</Link>
       </p>
       {error && (
         <p role="alert">
@@ -130,9 +129,7 @@ export function Applications() {
               required
               maxLength={150}
               value={draft.company}
-              onChange={(e) =>
-                setDraft((d) => ({ ...d, company: e.target.value }))
-              }
+              onChange={(e) => setDraft((d) => ({ ...d, company: e.target.value }))}
             />
           </label>
           <label>
@@ -141,9 +138,7 @@ export function Applications() {
               required
               maxLength={150}
               value={draft.role}
-              onChange={(e) =>
-                setDraft((d) => ({ ...d, role: e.target.value }))
-              }
+              onChange={(e) => setDraft((d) => ({ ...d, role: e.target.value }))}
             />
           </label>
           <label>
@@ -151,9 +146,7 @@ export function Applications() {
             <select
               aria-label="Application stage"
               value={draft.stage}
-              onChange={(e) =>
-                setDraft((d) => ({ ...d, stage: e.target.value }))
-              }
+              onChange={(e) => setDraft((d) => ({ ...d, stage: e.target.value }))}
             >
               {APPLICATION_STAGES.map((s) => (
                 <option key={s} value={s}>
@@ -167,9 +160,7 @@ export function Applications() {
             <input
               type="date"
               value={draft.appliedOn}
-              onChange={(e) =>
-                setDraft((d) => ({ ...d, appliedOn: e.target.value }))
-              }
+              onChange={(e) => setDraft((d) => ({ ...d, appliedOn: e.target.value }))}
             />
           </label>
           <label>
@@ -177,9 +168,7 @@ export function Applications() {
             <textarea
               maxLength={4000}
               value={draft.notes}
-              onChange={(e) =>
-                setDraft((d) => ({ ...d, notes: e.target.value }))
-              }
+              onChange={(e) => setDraft((d) => ({ ...d, notes: e.target.value }))}
             />
           </label>
           <label>
@@ -187,9 +176,7 @@ export function Applications() {
             <select
               aria-label="Linked target job"
               value={draft.targetJobId}
-              onChange={(e) =>
-                setDraft((d) => ({ ...d, targetJobId: e.target.value }))
-              }
+              onChange={(e) => setDraft((d) => ({ ...d, targetJobId: e.target.value }))}
             >
               <option value="">No linked job</option>
               {jobs.map((j) => (
@@ -199,9 +186,7 @@ export function Applications() {
               ))}
             </select>
           </label>
-          <button type="submit">
-            {editing ? "Save application changes" : "Add application"}
-          </button>
+          <button type="submit">{editing ? "Save application changes" : "Add application"}</button>
           {editing && (
             <button
               type="button"
@@ -233,10 +218,9 @@ export function Applications() {
       </label>
       <h2>Your applications</h2>
       {loaded && !records.length && !busy && <p>No applications yet.</p>}
-      {records.length > 0 &&
-        !records.some((r) => !filter || r.stage === filter) && (
-          <p>No applications match this stage.</p>
-        )}
+      {records.length > 0 && !records.some((r) => !filter || r.stage === filter) && (
+        <p>No applications match this stage.</p>
+      )}
       <ul aria-label="Applications">
         {records
           .filter((r) => !filter || r.stage === filter)
@@ -251,8 +235,7 @@ export function Applications() {
               {r.targetJobId && (
                 <p>
                   Linked job:{" "}
-                  {jobs.find((j) => j.id === r.targetJobId)?.title ??
-                    "Previously linked job"}
+                  {jobs.find((j) => j.id === r.targetJobId)?.title ?? "Previously linked job"}
                 </p>
               )}
               <button disabled={busy} onClick={() => edit(r)}>

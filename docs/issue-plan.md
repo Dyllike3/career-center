@@ -15,13 +15,13 @@ mapping in the table.
 | 6 | — | Experiences & Projects UI | A | 2 | `p3/6-experiences-projects` | backlog (P1) |
 | 7 | — | Partner B handoff, P3 checklist, README | A | 1 | `p3/7-partner-b-handoff` | done (local) |
 | 10 | — | Job Center (target jobs CRUD) | B | 1 | `p3/10-job-center` | done locally; mock/memory verified; Supabase + RLS unverified; not pushed |
-| 11 | — | JD requirement extraction (AI, confirmed by user) | B | 1 | | open |
-| 12 | — | Production Gap Analysis per target job | B | 1–2 | `p3/12-gap-analysis` | local implementation verified; human review pending |
-| 13 | — | Portfolio recommendations | B | 2 | | open |
-| 14 | — | Time-budgeted Career Planner | B | 2 | | open |
-| 15 | — | Application Tracker | B | 2 | | open |
-| 16 | — | GitHub Actions CI/CD + security gates + coverage | B | 1 | `p3/16-ci-cd` | done locally, not pushed; Actions runs pending (see `docs/ci-cd.md`) |
-| 17 | — | `/review-pr` skill + reviewer/security sub-agent | B | 1–2 | | open |
+| 11 | — | JD requirement extraction (AI, confirmed by user) | B | 1 | `p3/11-jd-extraction` | implemented locally; combined validation; live Supabase/AI unverified |
+| 12 | — | Production Gap Analysis per target job | B | 1–2 | `p3/12-gap-analysis` | locally verified; human review pending |
+| 13 | — | Portfolio recommendations | B | 2 | `p3/13-portfolio` | locally verified; live SQL/human review pending |
+| 14 | — | Time-budgeted Career Planner | B | 2 | `p3/14-planner` | locally verified; live SQL/human review pending |
+| 15 | — | Application Tracker | B | 2 | `p3/15-applications` | locally verified; live SQL/human review pending |
+| 16 | — | GitHub Actions CI/CD + security gates + coverage | B | 1 | `p3/16-ci-cd` | local gates verified; Actions/deployment unverified |
+| 17 | — | `/review-pr` skill + reviewer/security sub-agent | B | 1–2 | `p3/17-review-pr` | definitions/iterations/simulated reviews preserved; actual invocation pending |
 
 Statuses in this table are updated as work lands; "done (local)" means
 committed on a local branch, not yet pushed or reviewed.

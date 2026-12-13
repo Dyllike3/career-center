@@ -235,11 +235,16 @@ describe("JobGapAnalysis (AC10)", () => {
   });
 });
 
-
 describe("review regression cases", () => {
   it("clears loading when the selection is cleared during a request", async () => {
     let release!: (r: Response) => void;
-    stubApi((p) => p.includes("gap-analysis") ? new Promise<Response>((r) => { release = r; }) : undefined);
+    stubApi((p) =>
+      p.includes("gap-analysis")
+        ? new Promise<Response>((r) => {
+            release = r;
+          })
+        : undefined,
+    );
     render(<JobGapAnalysis />);
     const user = await choose("Frontend Engineer — Example Corp");
     expect(screen.getByText("Analyzing…")).toBeInTheDocument();
@@ -251,7 +256,13 @@ describe("review regression cases", () => {
 
   it("ignores the first A response after A → B → A", async () => {
     const pending: ((r: Response) => void)[] = [];
-    stubApi((p) => p.includes("gap-analysis") ? new Promise<Response>((r) => { pending.push(r); }) : undefined);
+    stubApi((p) =>
+      p.includes("gap-analysis")
+        ? new Promise<Response>((r) => {
+            pending.push(r);
+          })
+        : undefined,
+    );
     render(<JobGapAnalysis />);
     const user = await choose("Frontend Engineer — Example Corp");
     await user.selectOptions(screen.getByLabelText("Saved job"), JOB_B);
@@ -265,15 +276,18 @@ describe("review regression cases", () => {
     expect(screen.getByText("Docker")).toBeInTheDocument();
   });
 
-  it.each([{}, null, { items: [], counts: {} }])("rejects malformed successful analysis %j", async (data) => {
-    stubApi((p) => p.includes("gap-analysis") ? json(200, { data }) : undefined);
-    render(<JobGapAnalysis />);
-    await choose("Frontend Engineer — Example Corp");
-    expect(await screen.findByText(/Could not analyze this job/)).toBeInTheDocument();
-  });
+  it.each([{}, null, { items: [], counts: {} }])(
+    "rejects malformed successful analysis %j",
+    async (data) => {
+      stubApi((p) => (p.includes("gap-analysis") ? json(200, { data }) : undefined));
+      render(<JobGapAnalysis />);
+      await choose("Frontend Engineer — Example Corp");
+      expect(await screen.findByText(/Could not analyze this job/)).toBeInTheDocument();
+    },
+  );
 
   it("rejects a malformed successful job list", async () => {
-    stubApi((p) => p === "/api/jobs" ? json(200, { data: [{ id: JOB_A }] }) : undefined);
+    stubApi((p) => (p === "/api/jobs" ? json(200, { data: [{ id: JOB_A }] }) : undefined));
     render(<JobGapAnalysis />);
     expect(await screen.findByText(/Could not load your saved jobs/)).toBeInTheDocument();
   });

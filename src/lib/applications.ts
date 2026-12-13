@@ -27,10 +27,7 @@ export interface ApplicationPatch {
   notes?: string | null;
 }
 const optional = ["targetJobId", "appliedOn", "notes"] as const;
-function validate(
-  raw: unknown,
-  partial: boolean,
-): ValidationResult<ApplicationPatch> {
+function validate(raw: unknown, partial: boolean): ValidationResult<ApplicationPatch> {
   if (!isRecord(raw))
     return {
       ok: false,
@@ -82,15 +79,12 @@ function validate(
       fields.targetJobId = "Choose a valid target job.";
     else value[key] = key === "targetJobId" ? cleaned.toLowerCase() : cleaned;
   }
-  if (partial && !touched)
-    fields.body = "Provide at least one field to update.";
+  if (partial && !touched) fields.body = "Provide at least one field to update.";
   return Object.keys(fields).length
     ? { ok: false, error: "Some fields are invalid.", fields }
     : { ok: true, value };
 }
-export function validateApplicationInput(
-  raw: unknown,
-): ValidationResult<ApplicationInput> {
+export function validateApplicationInput(raw: unknown): ValidationResult<ApplicationInput> {
   const checked = validate(raw, false);
   if (!checked.ok) return checked;
   const p = checked.value;
@@ -106,9 +100,7 @@ export function validateApplicationInput(
     },
   };
 }
-export function validateApplicationPatch(
-  raw: unknown,
-): ValidationResult<ApplicationPatch> {
+export function validateApplicationPatch(raw: unknown): ValidationResult<ApplicationPatch> {
   return validate(raw, true);
 }
 export function applyApplicationPatch(
@@ -149,7 +141,6 @@ export function isApplication(raw: unknown): raw is ApplicationRecord {
   );
 }
 export function readApplications(raw: unknown): ApplicationRecord[] {
-  if (!Array.isArray(raw) || !raw.every(isApplication))
-    throw Error("Invalid application data.");
+  if (!Array.isArray(raw) || !raw.every(isApplication)) throw Error("Invalid application data.");
   return raw;
 }

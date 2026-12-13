@@ -1,10 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import {
-  MemoryApplicationRepository,
-  SupabaseApplicationRepository,
-} from "./index";
+import { MemoryApplicationRepository, SupabaseApplicationRepository } from "./index";
 const id = "aaaaaaaa-0000-4000-8000-000000000001",
   record = {
     id,
@@ -22,8 +19,7 @@ function fake(data: unknown, error: unknown = null) {
     {},
     {
       get(_, p: string) {
-        if (p === "then")
-          return (resolve: (v: unknown) => unknown) => resolve({ data, error });
+        if (p === "then") return (resolve: (v: unknown) => unknown) => resolve({ data, error });
         return (...args: unknown[]) => {
           calls.push([p, ...args]);
           return b;
@@ -73,27 +69,18 @@ describe("application repositories", () => {
         updated_at: record.updatedAt,
       },
     ]);
-    expect(
-      await repo.update(id, id, { stage: "offer" }, record.updatedAt),
-    ).toBeTruthy();
+    expect(await repo.update(id, id, { stage: "offer" }, record.updatedAt)).toBeTruthy();
     expect(f.calls).toContainEqual(["eq", "id", id]);
-    expect(f.calls).toContainEqual([
-      "update",
-      { stage: "offer", updated_at: record.updatedAt },
-    ]);
+    expect(f.calls).toContainEqual(["update", { stage: "offer", updated_at: record.updatedAt }]);
   });
   it("rejects session mismatch/storage errors/corrupt rows", async () => {
     const repo = new SupabaseApplicationRepository(fake(null, {}).client, id);
     await expect(repo.list("other")).rejects.toThrow();
     await expect(repo.create("other", record)).rejects.toThrow();
-    await expect(
-      repo.update("other", id, { stage: "offer" }, record.updatedAt),
-    ).rejects.toThrow();
+    await expect(repo.update("other", id, { stage: "offer" }, record.updatedAt)).rejects.toThrow();
     await expect(repo.list(id)).rejects.toThrow();
     await expect(repo.create(id, record)).rejects.toThrow();
-    await expect(
-      repo.update(id, id, { stage: "offer" }, record.updatedAt),
-    ).rejects.toThrow();
+    await expect(repo.update(id, id, { stage: "offer" }, record.updatedAt)).rejects.toThrow();
     for (const data of [[{}], [null], {}])
       await expect(
         new SupabaseApplicationRepository(fake(data).client, id).list(id),
@@ -117,12 +104,8 @@ describe("application repositories", () => {
     });
     expect((await repo.list(id))[0].updatedAt).toBe("2026-12-14T00:00:00Z");
     expect(await repo.list("other")).toEqual([]);
-    expect(
-      await repo.update("other", id, { stage: "offer" }, record.updatedAt),
-    ).toBeNull();
-    expect(
-      await repo.update(id, id, { stage: "offer" }, record.updatedAt),
-    ).toBeTruthy();
+    expect(await repo.update("other", id, { stage: "offer" }, record.updatedAt)).toBeNull();
+    expect(await repo.update(id, id, { stage: "offer" }, record.updatedAt)).toBeTruthy();
     const copy = await repo.list(id);
     copy[0].company = "Changed";
     expect((await repo.list(id))[0].company).toBe("Example");

@@ -54,3 +54,6 @@ git worktree add ../career-center-wt/review-pr -b p3/17-review-pr p3/7-partner-b
 - Branches are local only; nothing pushed.
 - `git worktree add ../career-center-wt/jd-extraction -b p3/11-jd-extraction p3/10-job-center` then `npm ci` (2026-12-13, via `/implement-feature #11`).
 - `git worktree add ../career-center-wt/gap-analysis -b p3/12-gap-analysis p3/11-jd-extraction` then `npm ci` (2026-12-13, #12).
+
+## OpenAI Codex takeover (2026-12-13)
+Recovered existing gap-analysis worktree in place; preserved original changes and Claude evidence. Created git worktrees under `/Users/fiona/.codex/worktrees/{portfolio,planner,applications,delivery-audit}/career-center` on branches#13,#14,#15 and audit respectively, each based on its preceding completed issue branch. All attached to this chat. Ran `npm ci --offline` using existing lockfiles; no feature dependencies added. Implementation was sequential across these worktrees; their existence is not claimed as simultaneous human/Claude development. Audit branch merges existingCI and review-skill siblings. No worktree removed,main modified,push or remotePR created. Exact snapshots in `evidence/p3/delivery-audit/`.

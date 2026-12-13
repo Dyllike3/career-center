@@ -1,0 +1,8 @@
+p3/16-ci-cd 70c986e | base p3/7-partner-b-handoff | left/right 0	7
+p3/10-job-center 58195b7 | base p3/7-partner-b-handoff | left/right 0	6
+p3/11-jd-extraction 9ba0202 | base p3/10-job-center | left/right 0	7
+p3/17-review-pr 4b2aa29 | base p3/7-partner-b-handoff | left/right 0	4
+p3/12-gap-analysis 0f70272 | base p3/11-jd-extraction | left/right 0	5
+p3/13-portfolio 831fdee | base p3/12-gap-analysis | left/right 0	3
+p3/14-planner abf1e93 | base p3/13-portfolio | left/right 0	3
+p3/15-applications dc4dd50 | base p3/14-planner | left/right 0	3

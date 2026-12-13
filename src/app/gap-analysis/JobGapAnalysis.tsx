@@ -165,9 +165,7 @@ function Group({ status, items }: { status: SkillStatus; items: GapAnalysisItem[
   const headingId = `job-analysis-${status}`;
   return (
     <section className={styles.group} aria-labelledby={headingId}>
-      <h3 id={headingId}>
-        Job requirements: {STATUS_LABELS[status]}
-      </h3>
+      <h3 id={headingId}>Job requirements: {STATUS_LABELS[status]}</h3>
       <ul className={styles.items}>
         {items.map((item) => (
           <li key={item.requirementId}>

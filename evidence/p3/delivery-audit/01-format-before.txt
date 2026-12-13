@@ -1,0 +1,50 @@
+
+> career-center@0.1.0 format:check:changed
+> node scripts/format-check-changed.mjs
+
+format-check: 99 changed file(s) against p3/7-partner-b-handoff
+Checking formatting...
+[warn] e2e/applications.spec.ts
+[warn] e2e/planner.spec.ts
+[warn] e2e/portfolio.spec.ts
+[warn] e2e/profile.spec.ts
+[warn] src/app/api/applications/route.test.ts
+[warn] src/app/api/applications/route.ts
+[warn] src/app/api/jobs/gap-analysis.test.ts
+[warn] src/app/api/plans/[id]/items/route.ts
+[warn] src/app/api/plans/route.test.ts
+[warn] src/app/api/plans/route.ts
+[warn] src/app/api/recommendations/route.test.ts
+[warn] src/app/applications/Applications.test.tsx
+[warn] src/app/applications/Applications.tsx
+[warn] src/app/gap-analysis/JobGapAnalysis.test.tsx
+[warn] src/app/gap-analysis/JobGapAnalysis.tsx
+[warn] src/app/gap-analysis/page.tsx
+[warn] src/app/planner/Planner.test.tsx
+[warn] src/app/planner/Planner.tsx
+[warn] src/app/planner/page.tsx
+[warn] src/app/portfolio/Portfolio.test.tsx
+[warn] src/app/portfolio/Portfolio.tsx
+[warn] src/app/portfolio/page.tsx
+[warn] src/lib/applications.ts
+[warn] src/lib/jobAnalysisResponse.test.ts
+[warn] src/lib/jobAnalysisResponse.ts
+[warn] src/lib/planner.test.ts
+[warn] src/lib/planner.ts
+[warn] src/lib/portfolio.test.ts
+[warn] src/lib/portfolio.ts
+[warn] src/lib/resumeImport.ts
+[warn] src/proxy.ts
+[warn] src/server/db/applications/applications.test.ts
+[warn] src/server/db/applications/index.ts
+[warn] src/server/db/plans/index.ts
+[warn] src/server/db/plans/plans.test.ts
+[warn] src/server/db/portfolio/index.ts
+[warn] src/server/db/portfolio/portfolio.test.ts
+[warn] src/server/llm/fake.ts
+[warn] src/server/llm/index.ts
+[warn] src/server/llm/llm.test.ts
+[warn] src/server/services/applicationService.ts
+[warn] src/server/services/planService.ts
+[warn] src/server/services/portfolioService.ts
+[warn] Code style issues found in 43 files. Run Prettier with --write to fix.

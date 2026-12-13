@@ -181,14 +181,15 @@ describe("GET /api/jobs/:id/gap-analysis", () => {
     spy.mockRestore();
   });
 
-it("returns a generic 500 when profile storage fails", async () => {
-  signInAs("profile-failure@example.com");
-  const id = await createJobWithRequirements([["React", "required"]]);
-  vi.spyOn(getMemoryProfileRepository(), "load").mockRejectedValue(new Error("private storage detail"));
-  vi.spyOn(console, "error").mockImplementation(() => {});
-  const res = await analyze(id);
-  expect(res.status).toBe(500);
-  expect(JSON.stringify(await res.json())).not.toContain("private storage detail");
-});
-
+  it("returns a generic 500 when profile storage fails", async () => {
+    signInAs("profile-failure@example.com");
+    const id = await createJobWithRequirements([["React", "required"]]);
+    vi.spyOn(getMemoryProfileRepository(), "load").mockRejectedValue(
+      new Error("private storage detail"),
+    );
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const res = await analyze(id);
+    expect(res.status).toBe(500);
+    expect(JSON.stringify(await res.json())).not.toContain("private storage detail");
+  });
 });

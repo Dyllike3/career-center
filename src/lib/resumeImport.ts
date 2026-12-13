@@ -98,8 +98,7 @@ missing information is not missing ability. Do not invent skills, experience,
 or quotes that are not in the resume.`;
 
 export type ResumeTextResult =
-  | { ok: true; value: string }
-  | { ok: false; reason: "missing" | "too_long"; error: string };
+  { ok: true; value: string } | { ok: false; reason: "missing" | "too_long"; error: string };
 
 /** Validate the pasted resume text from an untrusted request body. */
 export function validateResumeText(raw: unknown): ResumeTextResult {
@@ -162,7 +161,10 @@ export function findVerbatimQuote(
 ): string | null {
   const q = collapseSpace(quote).value;
   if (q.length < RESUME_LIMITS.minQuoteChars || q.length > RESUME_LIMITS.maxQuoteChars) return null;
-  const mentionsSkill = new RegExp(`(^|[^A-Za-z0-9])${escapeRegExp(skillName)}(?![A-Za-z0-9])`, "i");
+  const mentionsSkill = new RegExp(
+    `(^|[^A-Za-z0-9])${escapeRegExp(skillName)}(?![A-Za-z0-9])`,
+    "i",
+  );
   if (!mentionsSkill.test(q)) return null;
   const at = resume.value.indexOf(q);
   if (at < 0) return null;
@@ -188,7 +190,8 @@ export function validateExtraction(
   const rejected: { name: string; reason: string }[] = [];
 
   const reject = (name: string, reason: string) => {
-    if (rejected.length < RESUME_LIMITS.maxRejected) rejected.push({ name: name.slice(0, 100), reason });
+    if (rejected.length < RESUME_LIMITS.maxRejected)
+      rejected.push({ name: name.slice(0, 100), reason });
   };
 
   for (const item of raw.skills) {
@@ -218,7 +221,9 @@ export function validateExtraction(
 
     let status = item.suggestedStatus as ProposedStatus;
     const quote =
-      typeof item.evidenceQuote === "string" ? findVerbatimQuote(item.evidenceQuote, name, resume) : null;
+      typeof item.evidenceQuote === "string"
+        ? findVerbatimQuote(item.evidenceQuote, name, resume)
+        : null;
     if (status === "demonstrated" && !quote) status = "self-reported";
 
     skills.push({
@@ -233,10 +238,18 @@ export function validateExtraction(
 
 export function validateResumeAcceptance(raw: unknown): ValidationResult<AcceptedSkill[]> {
   if (!isRecord(raw) || !Array.isArray(raw.skills) || raw.skills.length === 0) {
-    return { ok: false, error: "Select at least one skill.", fields: { skills: "Select at least one skill." } };
+    return {
+      ok: false,
+      error: "Select at least one skill.",
+      fields: { skills: "Select at least one skill." },
+    };
   }
   if (raw.skills.length > RESUME_LIMITS.maxProposals) {
-    return { ok: false, error: "Too many skills.", fields: { skills: `At most ${RESUME_LIMITS.maxProposals} skills.` } };
+    return {
+      ok: false,
+      error: "Too many skills.",
+      fields: { skills: `At most ${RESUME_LIMITS.maxProposals} skills.` },
+    };
   }
   const fields: Record<string, string> = {};
   const seen = new Set<string>();
@@ -263,7 +276,8 @@ export function validateResumeAcceptance(raw: unknown): ValidationResult<Accepte
     }
     const evidenceText = typeof item.evidenceText === "string" ? item.evidenceText.trim() : "";
     if (evidenceText.length > PROFILE_LIMITS.maxEvidenceTextLength) {
-      fields[`${path}.evidenceText`] = `Evidence must be at most ${PROFILE_LIMITS.maxEvidenceTextLength} characters.`;
+      fields[`${path}.evidenceText`] =
+        `Evidence must be at most ${PROFILE_LIMITS.maxEvidenceTextLength} characters.`;
     } else if (item.status === "demonstrated" && evidenceText === "") {
       fields[`${path}.evidenceText`] = "Demonstrated needs evidence.";
     }
@@ -273,7 +287,8 @@ export function validateResumeAcceptance(raw: unknown): ValidationResult<Accepte
       ...(evidenceText ? { evidenceText } : {}),
     });
   });
-  if (Object.keys(fields).length > 0) return { ok: false, error: "Some selections are invalid.", fields };
+  if (Object.keys(fields).length > 0)
+    return { ok: false, error: "Some selections are invalid.", fields };
   return { ok: true, value: accepted };
 }
 

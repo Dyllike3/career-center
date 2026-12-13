@@ -41,21 +41,12 @@ it("adds, edits and filters applications", async () => {
   expect(await screen.findByText("Application saved.")).toBeInTheDocument();
   await user.click(screen.getByRole("button", { name: "Edit Example: Dev" }));
   await user.selectOptions(screen.getByLabelText("Application stage"), "offer");
-  await user.click(
-    screen.getByRole("button", { name: "Save application changes" }),
-  );
+  await user.click(screen.getByRole("button", { name: "Save application changes" }));
   expect(await screen.findByText("Stage: offer")).toBeInTheDocument();
-  await user.selectOptions(
-    screen.getByLabelText("Filter by stage"),
-    "rejected",
-  );
+  await user.selectOptions(screen.getByLabelText("Filter by stage"), "rejected");
+  expect(await screen.findByText("No applications match this stage.")).toBeInTheDocument();
   expect(
-    await screen.findByText("No applications match this stage."),
-  ).toBeInTheDocument();
-  expect(
-    within(screen.getByRole("list", { name: "Applications" })).queryByRole(
-      "listitem",
-    ),
+    within(screen.getByRole("list", { name: "Applications" })).queryByRole("listitem"),
   ).not.toBeInTheDocument();
 });
 it("retains entered data when save fails", async () => {
@@ -71,9 +62,7 @@ it("retains entered data when save fails", async () => {
   await user.type(screen.getByLabelText("Company"), "Keep");
   await user.type(screen.getByLabelText("Role"), "Dev");
   await user.click(screen.getByRole("button", { name: "Add application" }));
-  expect(await screen.findByRole("alert")).toHaveTextContent(
-    "input is retained",
-  );
+  expect(await screen.findByRole("alert")).toHaveTextContent("input is retained");
   expect(screen.getByLabelText("Company")).toHaveValue("Keep");
 });
 it("shows recoverable load failures", async () => {
@@ -82,13 +71,9 @@ it("shows recoverable load failures", async () => {
     vi.fn(async () => Response.json({}, { status: 500 })),
   );
   render(<Applications />);
-  expect(await screen.findByRole("alert")).toHaveTextContent(
-    "Could not load applications",
-  );
+  expect(await screen.findByRole("alert")).toHaveTextContent("Could not load applications");
   expect(screen.queryByText("No applications yet.")).not.toBeInTheDocument();
-  expect(
-    screen.getByRole("button", { name: "Add application" }),
-  ).toBeDisabled();
+  expect(screen.getByRole("button", { name: "Add application" })).toBeDisabled();
 });
 
 it("disables mutations during a delayed retry and loads before enabling", async () => {
@@ -107,12 +92,8 @@ it("disables mutations during a delayed retry and loads before enabling", async 
   render(<Applications />);
   await screen.findByRole("alert");
   retry = true;
-  await userEvent
-    .setup()
-    .click(screen.getByRole("button", { name: "Retry loading" }));
-  expect(
-    screen.getByRole("button", { name: "Add application" }),
-  ).toBeDisabled();
+  await userEvent.setup().click(screen.getByRole("button", { name: "Retry loading" }));
+  expect(screen.getByRole("button", { name: "Add application" })).toBeDisabled();
   expect(screen.getByRole("button", { name: "Retry loading" })).toBeDisabled();
   release(Response.json({ data: [record] }));
   expect(await screen.findByText("Dev at Example")).toBeInTheDocument();

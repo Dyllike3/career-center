@@ -19,11 +19,12 @@ from [docs/partner-b-handoff.md](docs/partner-b-handoff.md).
 | Auth, user isolation, server-persisted profile | Built and tested with the in-memory backend; Supabase + RLS code written, **not yet run against a real project** |
 | AI Resume Import (`/resume-import`) | Built and tested with a deterministic fake LLM; the real Anthropic provider awaits dependency approval |
 | Career Profile (`/profile`) | Built (homework T1, now saved on the server per user) |
-| Gap Analysis (`/gap-analysis`) | Homework T2 version; production version is Partner B's |
+| Gap Analysis (`/gap-analysis`) | Saved-job production analysis plus preserved manual quick check; locally verified |
 | Adaptive Interview | Planned (spec: `docs/tasks/T6-adaptive-interview.md` on `p3/4-adaptive-interview`) |
-| Job Center, Portfolio, Planner, Applications, CI/CD | Partner B (planned) |
+| Job Center, Portfolio, Planner, Applications | Built with memory and mocked Supabase backends; live database verification pending |
+| CI/CD | Local combined gates pass; GitHub Actions and deployments unverified |
 | Deployment | Not deployed yet (needs Supabase + Vercel accounts) |
-| Tests | 222 unit/integration/component (87 % lines) + 9 Playwright E2E, at `c465d7a` |
+| Tests | 508 combined tests,92.31% line coverage,19 parallel Playwright E2E on local integration branch |
 
 Architecture (with Mermaid diagram): [docs/architecture.md](docs/architecture.md).
 Security model: [docs/security.md](docs/security.md). Evidence index:
@@ -48,8 +49,14 @@ Security model: [docs/security.md](docs/security.md). Evidence index:
    Demonstrated, Self-reported, Confirmed gap or Unknown. A skill missing from
    your profile is **Unknown**, never a gap.
 
-Profiles are stored on the server per signed-in user. The Gap Analysis target
-role is still kept in the browser's `localStorage` (homework version).
+5. **Job Center** (`/jobs`): save target jobs, request proposed requirements, and explicitly select which requirements to save.
+6. **Portfolio** (`/portfolio`): generate grounded suggestions from a saved job and confirm selected recommendations. Unknown skills prompt clarification; only confirmed gaps prompt practice work.
+7. **Planner** (`/planner`): select saved recommendations, hours/week and weeks. Plans retain all effort, reject excess capacity and persist task progress.
+8. **Applications** (`/applications`): add/edit applications, stages, dates and notes; optionally link an owned target job and filter by stage.
+
+Profiles and new feature data are stored server-side per user. Saved-job analysis is computed on demand. Only the preserved manual quick check uses localStorage for its target role.
+
+The combined local delivery, branch mapping, evidence and remaining human/production work are documented in [Partner B delivery report](docs/partner-b-delivery-report.md). Claude Code implemented earlier work; OpenAI Codex took over after the reported usage limit. Codex execution is not Claude Code skill usage.
 
 ## Requirements
 

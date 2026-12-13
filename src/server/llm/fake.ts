@@ -6,8 +6,24 @@
 import type { JsonCompletionRequest, LlmClient } from "./index";
 
 const VOCABULARY = [
-  "TypeScript", "JavaScript", "React", "Next.js", "Node.js", "Python", "Java", "Go", "Rust",
-  "SQL", "PostgreSQL", "Docker", "Kubernetes", "AWS", "Git", "HTML", "CSS", "GraphQL",
+  "TypeScript",
+  "JavaScript",
+  "React",
+  "Next.js",
+  "Node.js",
+  "Python",
+  "Java",
+  "Go",
+  "Rust",
+  "SQL",
+  "PostgreSQL",
+  "Docker",
+  "Kubernetes",
+  "AWS",
+  "Git",
+  "HTML",
+  "CSS",
+  "GraphQL",
 ];
 
 const ACTION = /\b(built|developed|wrote|implemented|designed|created|led|shipped|deployed)\b/i;
@@ -37,7 +53,10 @@ export class FakeLlmClient implements LlmClient {
         requirements: findSkillLines(request.document).map(({ name, line }) => ({
           name,
           importance: REQUIRED_WORDS.test(line) ? "required" : "preferred",
-          sourceQuote: line.replace(/^\s*[-•*]\s*/, "").trim().slice(0, 300),
+          sourceQuote: line
+            .replace(/^\s*[-•*]\s*/, "")
+            .trim()
+            .slice(0, 300),
         })),
       };
     }
@@ -45,7 +64,10 @@ export class FakeLlmClient implements LlmClient {
     const found = findSkillLines(request.document);
     return {
       skills: found.map(({ name, line }) => {
-        const quote = line.replace(/^\s*[-•*]\s*/, "").trim().slice(0, 300);
+        const quote = line
+          .replace(/^\s*[-•*]\s*/, "")
+          .trim()
+          .slice(0, 300);
         return ACTION.test(line)
           ? { name, suggestedStatus: "demonstrated", evidenceQuote: quote }
           : { name, suggestedStatus: "self-reported" };
