@@ -10,6 +10,7 @@ export const NAV_LINKS = [
   { href: "/jobs", label: "Job Center" },
   { href: "/gap-analysis", label: "Gap Analysis" },
   { href: "/portfolio", label: "Portfolio" },
+  { href: "/planner", label: "Planner" },
 ] as const;
 
 export async function AppHeader() {
