@@ -1,0 +1,132 @@
+// @vitest-environment node
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { cookieJar, cookiesMock } from "@/test/cookies";
+
+vi.mock("next/headers", () => cookiesMock);
+
+import { ALEX_RIVERA_RESUME } from "@/lib/fixtures/resumes";
+import { DEV_SESSION_COOKIE } from "@/server/auth";
+import { getMemoryProfileRepository, resetMemoryBackend } from "@/server/db/memory";
+import { LlmUnavailableError, setLlmClientForTests } from "@/server/llm";
+import { POST as accept } from "./accept/route";
+import { POST as extract } from "./extract/route";
+
+const post = (handler: (r: Request) => Promise<Response>, body: unknown, raw?: string) =>
+  handler(
+    new Request("http://localhost/api/resume-import", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: raw ?? JSON.stringify(body),
+    }),
+  );
+
+function signInAs(email: string | null) {
+  cookieJar.clear();
+  if (email) cookieJar.set(DEV_SESSION_COOKIE, email);
+}
+
+const aliceId = "dev:alice@example.com";
+
+describe("/api/resume-import", () => {
+  beforeEach(() => {
+    vi.stubEnv("CAREER_CENTER_BACKEND", "memory");
+    vi.stubEnv("LLM_PROVIDER", "fake");
+    resetMemoryBackend();
+    signInAs("alice@example.com");
+  });
+  afterEach(() => {
+    setLlmClientForTests(null);
+    vi.restoreAllMocks();
+  });
+
+  it("requires sign-in for both endpoints", async () => {
+    signInAs(null);
+    expect((await post(extract, { text: ALEX_RIVERA_RESUME })).status).toBe(401);
+    expect((await post(accept, { skills: [{ name: "Go", status: "unknown" }] })).status).toBe(401);
+  });
+
+  it("extract returns validated proposals and saves nothing", async () => {
+    const res = await post(extract, { text: ALEX_RIVERA_RESUME });
+    expect(res.status).toBe(200);
+    const { data } = await res.json();
+    expect(data.skills.map((s: { name: string }) => s.name)).toContain("TypeScript");
+    expect(await getMemoryProfileRepository().load(aliceId)).toEqual({ skills: [] });
+  });
+
+  it("extract marks skills that are already in the user's profile", async () => {
+    await post(accept, { skills: [{ name: "TypeScript", status: "self-reported" }] });
+    const { data } = await (await post(extract, { text: ALEX_RIVERA_RESUME })).json();
+    expect(data.skills.find((s: { name: string }) => s.name === "TypeScript").alreadyInProfile).toBe(true);
+  });
+
+  it("extract validates the text: blank → 400, over 50 000 characters → 413", async () => {
+    expect((await post(extract, { text: "   " })).status).toBe(400);
+    expect((await post(extract, {})).status).toBe(400);
+    const res = await post(extract, { text: "x".repeat(50_001) });
+    expect(res.status).toBe(413);
+    expect((await res.json()).error.code).toBe("payload_too_large");
+  });
+
+  it("invalid model output → 502 ai_invalid_output, nothing saved, no raw output leaked", async () => {
+    setLlmClientForTests({ completeJson: async () => ({ secretRawOutput: true }) });
+    const res = await post(extract, { text: ALEX_RIVERA_RESUME });
+    expect(res.status).toBe(502);
+    const body = await res.json();
+    expect(body.error.code).toBe("ai_invalid_output");
+    expect(JSON.stringify(body)).not.toMatch(/secretRawOutput/);
+    expect(await getMemoryProfileRepository().load(aliceId)).toEqual({ skills: [] });
+  });
+
+  it("provider failure → 503 ai_unavailable", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    setLlmClientForTests({
+      completeJson: async () => {
+        throw new LlmUnavailableError("timeout");
+      },
+    });
+    const res = await post(extract, { text: ALEX_RIVERA_RESUME });
+    expect(res.status).toBe(503);
+    expect((await res.json()).error.code).toBe("ai_unavailable");
+  });
+
+  it("an AI-proposed confirmed gap is rejected, not proposed", async () => {
+    setLlmClientForTests({
+      completeJson: async () => ({ skills: [{ name: "Kubernetes", suggestedStatus: "confirmed-gap" }] }),
+    });
+    const { data } = await (await post(extract, { text: ALEX_RIVERA_RESUME })).json();
+    expect(data.skills).toEqual([]);
+    expect(data.rejected[0].name).toBe("Kubernetes");
+  });
+
+  it("accept saves only the submitted (selected) skills and never overwrites existing ones", async () => {
+    await post(accept, { skills: [{ name: "TypeScript", status: "unknown" }] });
+    const res = await post(accept, {
+      skills: [
+        { name: "typescript", status: "demonstrated", evidenceText: "Built a dashboard" },
+        { name: "SQL", status: "demonstrated", evidenceText: "Wrote SQL reports" },
+      ],
+    });
+    expect(res.status).toBe(200);
+    const { data } = await res.json();
+    expect(data.added).toEqual(["SQL"]);
+    expect(data.skipped).toEqual(["typescript"]);
+    const stored = await getMemoryProfileRepository().load(aliceId);
+    expect(stored.skills.map((s) => [s.name, s.status])).toEqual([
+      ["TypeScript", "unknown"],
+      ["SQL", "demonstrated"],
+    ]);
+  });
+
+  it("accept rejects confirmed-gap and demonstrated-without-evidence with 400", async () => {
+    expect((await post(accept, { skills: [{ name: "Go", status: "confirmed-gap" }] })).status).toBe(400);
+    expect((await post(accept, { skills: [{ name: "Go", status: "demonstrated" }] })).status).toBe(400);
+    expect(await getMemoryProfileRepository().load(aliceId)).toEqual({ skills: [] });
+  });
+
+  it("accept writes only to the signed-in user's profile", async () => {
+    signInAs("bob@example.com");
+    await post(accept, { userId: aliceId, skills: [{ name: "Go", status: "self-reported" }] });
+    expect(await getMemoryProfileRepository().load(aliceId)).toEqual({ skills: [] });
+    expect((await getMemoryProfileRepository().load("dev:bob@example.com")).skills).toHaveLength(1);
+  });
+});
