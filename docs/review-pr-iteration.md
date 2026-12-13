@@ -155,9 +155,34 @@ Files: `.claude/skills/review-pr/SKILL.md` (now V3), `docs/review-pr-versions/v3
 (UI-state and mutation prompts, quote-the-line rule), `security-reviewer.md` (quote-the-line rule). V1 and V2
 snapshots are untouched. V3 has **not** been run yet; it is a proposal derived from the two runs above.
 
+## V3 test run 3 (target: issue #11 at `c1fe884`; first V3 run)
+
+Same method (sub-agents given the V3 agent definitions, blind to `evidence/` and later commits). The two reports are the
+reviews used for #11 itself; the verbatim originals are `evidence/p3/reviews/issue-11-pr-reviewer.md` and
+`issue-11-security-reviewer.md` on `p3/11-jd-extraction`, and are preserved here unchanged as
+`review-pr-v3-test3-pr-reviewer.md` (9 findings) and `review-pr-v3-test3-security-reviewer.md` (8 findings). Both: approve with changes.
+There is no earlier ground truth for #11, so this run cannot give a recall figure. What I could check:
+
+| Check | Result |
+| --- | --- |
+| "Probe the key tests" (new in V3): the reviewer reported two surviving mutations | **Both reproduced by me** before fixing (word-boundary drop: 27 of 27 tests still passed; `find` guard drop: 30 of 30). Both fixed; mutations now caught (`04-mutation-checks.txt` on `p3/11-jd-extraction`). |
+| "UI-state checklist" (new in V3) | Produced three real findings on the new panel (stale `alreadySaved` after Remove, no focus management, no double-Save/401/404 tests). V2 on #10 found none of this class. All three fixed with tests. |
+| "Quote the line" (new in V3) | No finding was a cosmetic misreading like the V2 false positive on #10. |
+| Wrong claims | pr-reviewer said there was no 401 test for *find*; the `it.each` already covered it (the Save-401 gap was real). It also guessed the `profile.spec.ts` edit was needed because of new `aria-live` regions; the cause was Next's dev "Compiling..." indicator. Security-reviewer's tests-are-vacuous point (fake LLM ignores instructions) was correct and led to a hostile-model route test. |
+| Run "what you can" | Both ran the suites (122 and 370 tests) and the pr-reviewer ran six mutations in a scratch copy. Neither could run E2E or typecheck from a `git archive` (no generated Next types); the pr-reviewer said so. |
+
+What this does and does not show: V3's two new probes found issues V2 had not found on #10, and every one of those I checked
+was real. That is a different diff, a different feature, and one run each, so it is **not** evidence that V3 is better in
+general. Remaining misses are unknown by construction.
+
+### Observation for a possible V4 (not applied)
+1. `git archive` extracts lack Next's generated types, so reviewers cannot typecheck. A reviewer instruction to run
+   `npx next typegen` in the scratch copy would fix that (needs the worktree's `node_modules` symlink, which they had).
+2. The same finding (no rate limit) came back from both reviewers; the consolidation rule from V2 handled it.
+
 ## Still to do (not claimed)
 
-- Run V3 on a third diff (for example #11, once built) and compare recall again; only then say whether V3 helped.
+- Run V3 on a diff with a known ground truth (for example `p3/10-job-center` pre-fix, `bfa93b7`) so recall can be compared with V2's 5-of-20.
 - A human types `/review-pr p3/7-partner-b-handoff...p3/10-job-center` in a fresh Claude Code session
   so the skill itself is exercised; save that transcript's review and note what differs from the
   sub-agent simulation.
