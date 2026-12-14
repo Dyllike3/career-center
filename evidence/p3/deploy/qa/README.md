@@ -205,6 +205,51 @@ testing by Partner A.
    rate limit). Check whether Supabase rejects `example.com` addresses or can't send mail.
 7. P3 polish: AUTH-2 redirect, A11Y-1/2/3, UI-1 nav wrap, UI-2 collapsible evidence forms, INT-1.
 
+## Fix status on `p3/20-qa-fixes` (added 2026-12-14, after the QA run)
+
+The results tables above are unchanged and describe the staging deployment
+`04ab7e2` as tested. Everything in this section concerns the follow-up branch
+`p3/20-qa-fixes` (based on `p3/ab-integration` `7caa918`, the PR #24 head). It
+is **committed locally, not pushed and not deployed**, so none of these fixes
+has been verified on Vercel yet.
+
+| Bug | Status on the branch | Regression evidence | Commits |
+| --- | --- | --- | --- |
+| QA-1 | **Open, infra.** Vercel Deployment Protection and the Supabase Site URL are project settings; not changed here | none possible in code | — |
+| PROF-1 (P1) | Fixed. Browser uses the server's rules (`http(s)://`, ≤ 2000 chars); inline error on the item; server field errors name the skill and evidence item; warns before leaving while unsaved | `src/lib/profile.test.ts`, `src/app/profile/page.test.tsx`, `e2e/profile.spec.ts` (fails on the pre-fix code, passes after); `evidence/p3/tdd/issue-20-evidence-link-validation/` | `063b7bf` RED, `d69c883` GREEN, `9aefb8f` refactor, `18bbb7c` E2E; count limits (review R3) `1cc1bd3`/`69938b8` |
+| PRIV-1 | Fixed. Target role stored per signed-in user id; the old shared key is discarded, not migrated; on account-load failure no role is shown | `src/app/gap-analysis/page.test.tsx` (two accounts), `e2e/target-role-isolation.spec.ts` (reproduced the leak in RED); `evidence/p3/tdd/issue-20-priv1-target-role/` | `e02cce4` RED, `40f6cae` GREEN |
+| AUTH-1 | Fixed. Weak password, unusable email, rate limit, provider/signup disabled get specific messages; "already registered" gets the same status and body as a new unconfirmed signup (no enumeration); provider text never returned. Keep Supabase "Confirm email" on, or new and existing addresses become distinguishable | `src/app/api/auth/signup-errors.test.ts`; `evidence/p3/tdd/issue-20-auth1-signup-errors/` | `10f81e7` RED, `ceea91f` GREEN, review fix `e7bb47c`/`b2bf4c7` |
+| AUTH-2 + login redirect | Fixed by merging T9 (`p3/19-login-redirect`): full-document redirect after sign-in, safe `next`, signed-in visitors leave `/login` and `/signup` | T9 tests and production-build repro `evidence/p3/tdd/issue-19-login-redirect/` | `a687729` merge (`02684a7`, `b28332c`, `28b8638`) |
+| PROF-2 | Fixed. Confirmation dialog naming the item (and, for skills, how many evidence items go with it) before removing a skill, experience, or project | `src/app/profile/page.test.tsx`, `src/app/experience/page.test.tsx`, `e2e/profile.spec.ts`; `evidence/p3/tdd/issue-20-prof2-delete-confirmation/` | `93eac52` RED, `fbcb9f5` GREEN |
+| PROF-3 | Fixed without a schema change. Saving the profile renames matching project links (by skill id before/after) for the signed-in user only | `src/lib/careerHistory.test.ts`, `src/app/api/experiences/careerHistory.test.ts` (incl. other-user isolation); `evidence/p3/tdd/issue-20-prof3-skill-rename-links/` | `438c877` RED, `bfb127e` GREEN |
+| A11Y-1 | Fixed for experience/project forms (`aria-invalid`, `aria-describedby`); profile evidence form done with PROF-1; login/signup already had it | `src/app/experience/page.test.tsx` | `55c6bea` RED, `2e4e931` GREEN |
+| A11Y-2 | Fixed. Buttons are "Accept {skill}" / "Reject {skill}" | `src/app/interview/page.test.tsx`, `e2e/interview.spec.ts` | same |
+| A11Y-3 | Fixed for `/profile`, `/gap-analysis`, `/login`, `/signup`. **Not changed:** Partner B pages `/jobs`, `/portfolio`, `/planner`, `/applications` also lack `<main>` (flagged for Partner B) | `src/app/profile/page.test.tsx`, `src/app/gap-analysis/page.test.tsx`, `src/app/login/LoginForm.test.tsx` | same |
+| UI-1 | Fixed. Header nav wraps; no horizontal overflow at 375 px | `e2e/mobile-nav.spec.ts` (failed at 74.6 % visible before) | same |
+| INT-1 | Fixed. A proposal that changes nothing says "X is already Self-reported, so accepting changes nothing" | `src/app/interview/page.test.tsx` | same |
+| UI-2 | **Open** (optional improvement; collapsible evidence forms not done) | — | — |
+
+Independent AI reviews (C.L.E.A.R. and security, separate contexts) found no
+blocking issue; two should-fix findings were fixed test-first
+(`evidence/p3/reviews/issue-20-*.md`). PRIV-1 note: each account's role still
+lives in that browser's storage after sign-out (not shown to other accounts);
+server-side storage is the recommended follow-up.
+
+Validation on the branch after the review fixes (`evidence/p3/qa-fixes/validation/`):
+lint and typecheck pass; 727 of 731 tests pass in `npm test`, and coverage
+(without `scripts/cli.test.mjs`) is 722/722 with 92.9 % statements / 95.0 % lines. The 4 failures in `scripts/cli.test.mjs`
+are Windows symlink `EPERM` errors, which also occur on the base. `npm run build` passes.
+Full E2E: 29 passed, 1 failed (`e2e/job-gap-analysis.spec.ts`, Partner B). That
+spec also fails twice in a row on the untouched base `7caa918` under the full
+suite, and passes 8/8 when run alone. It navigates away right after adding a
+skill without waiting for the save. This is a pre-existing test race, noted for
+Partner B and not changed here.
+
+Still to do outside this branch: QA-1 and the Supabase Site URL (the
+confirmation link went to localhost); a live re-test of the auth redirect and
+signup errors on Vercel; production AI provider credentials for Resume Import /
+Job Center; and the Partner B items above.
+
 ## Cleanup
 
 Through the UI: deleted the experience and 3 projects, removed all 7 skills,

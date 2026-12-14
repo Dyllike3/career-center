@@ -1,4 +1,4 @@
-# Prettier check of files changed on p3/20-qa-fixes vs 7caa918 (scripts/format-check-changed.mjs cannot spawn npx on Windows; run by hand)
+# Prettier check of files changed on p3/20-qa-fixes vs 7caa918 at 21732a1 (scripts/format-check-changed.mjs cannot spawn npx on Windows; run by hand)
 formatted        e2e/interview.spec.ts
 formatted        e2e/login-redirect.spec.ts
 formatted        e2e/mobile-nav.spec.ts
@@ -31,9 +31,9 @@ formatted        src/app/useStoredString.ts
 formatted        src/lib/careerHistory.test.ts
 formatted        src/lib/careerHistory.ts
 UNFORMATTED (already unformatted at 7caa918) src/lib/gapAnalysis.test.ts
-formatted        src/lib/gapAnalysis.ts
+UNFORMATTED (already unformatted at 7caa918) src/lib/gapAnalysis.ts
 formatted        src/lib/interview.ts
-UNFORMATTED (already unformatted at 7caa918) src/lib/profile.test.ts
+formatted        src/lib/profile.test.ts
 UNFORMATTED (already unformatted at 7caa918) src/lib/profile.ts
 UNFORMATTED (already unformatted at 7caa918) src/lib/profileInput.test.ts
 UNFORMATTED (already unformatted at 7caa918) src/lib/profileInput.ts
@@ -42,4 +42,5 @@ formatted        src/lib/safeRedirect.test.ts
 formatted        src/lib/safeRedirect.ts
 formatted        src/server/auth/signupErrors.ts
 formatted        src/server/services/careerHistoryService.ts
+UNFORMATTED (already unformatted at 7caa918) src/server/services/resumeImportService.ts
 UNFORMATTED (already unformatted at 7caa918) src/test/profileApi.ts

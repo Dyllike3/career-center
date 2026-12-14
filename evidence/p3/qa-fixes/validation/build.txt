@@ -3,28 +3,28 @@
 > next build
 
 ▲ Next.js 16.5.0 (Turbopack)
-✓ Running next.config.ts took 21ms
+✓ Running next.config.ts took 22ms
 
   Creating an optimized production build ...
-✓ Compiled successfully in 1224ms
+✓ Compiled successfully in 455ms
   Running TypeScript ...
-  Finished TypeScript in 2.4s ...
+  Finished TypeScript in 2.3s ...
   Collecting page data using 23 workers ...
   Generating static pages using 23 workers (0/27) ...
   Generating static pages using 23 workers (6/27) 
 [header] could not resolve user: The memory backend is for development and tests only and is refused in production. Configure the real service.
-[header] could not resolve user: The memory backend is for development and tests only and is refused in production. Configure the real service.
-[header] could not resolve user: The memory backend is for development and tests only and is refused in production. Configure the real service.
-[header] could not resolve user: The memory backend is for development and tests only and is refused in production. Configure the real service.
-[header] could not resolve user: The memory backend is for development and tests only and is refused in production. Configure the real service.
   Generating static pages using 23 workers (13/27) 
+[header] could not resolve user: The memory backend is for development and tests only and is refused in production. Configure the real service.
+[header] could not resolve user: The memory backend is for development and tests only and is refused in production. Configure the real service.
+[header] could not resolve user: The memory backend is for development and tests only and is refused in production. Configure the real service.
+[header] could not resolve user: The memory backend is for development and tests only and is refused in production. Configure the real service.
   Generating static pages using 23 workers (20/27) 
 [header] could not resolve user: The memory backend is for development and tests only and is refused in production. Configure the real service.
 [header] could not resolve user: The memory backend is for development and tests only and is refused in production. Configure the real service.
 [header] could not resolve user: The memory backend is for development and tests only and is refused in production. Configure the real service.
 [header] could not resolve user: The memory backend is for development and tests only and is refused in production. Configure the real service.
 [header] could not resolve user: The memory backend is for development and tests only and is refused in production. Configure the real service.
-✓ Generating static pages using 23 workers (27/27) in 147ms
+✓ Generating static pages using 23 workers (27/27) in 361ms
   Finalizing page optimization ...
 
 Route (app)

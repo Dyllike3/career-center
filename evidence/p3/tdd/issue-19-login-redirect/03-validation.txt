@@ -18,7 +18,7 @@ exit=0
 
 ## npm test
  FAIL  scripts/cli.test.mjs > format-check-changed.mjs > treats an all-zero base (new branch push) as HEAD~1
-Error: EPERM: operation not permitted, symlink 'E:\career-center-wt\login-redirect\node_modules' -> 'C:\Users\xiaow\AppData\Local\Temp\cc-cli-9SuVRV\node_modules'
+Error: EPERM: operation not permitted, symlink 'E:\career-center-wt\login-redirect\node_modules' -> 'C:\Users\[REDACTED_USER]\AppData\Local\Temp\cc-cli-9SuVRV\node_modules'
  ❯ scripts/cli.test.mjs:92:5
      90| describe("format-check-changed.mjs", () => {
      91|   beforeEach(() => {
@@ -43,7 +43,7 @@ exit=1
 
 ## npm run test:coverage
  FAIL  scripts/cli.test.mjs > format-check-changed.mjs > treats an all-zero base (new branch push) as HEAD~1
-Error: EPERM: operation not permitted, symlink 'E:\career-center-wt\login-redirect\node_modules' -> 'C:\Users\xiaow\AppData\Local\Temp\cc-cli-VEoepT\node_modules'
+Error: EPERM: operation not permitted, symlink 'E:\career-center-wt\login-redirect\node_modules' -> 'C:\Users\[REDACTED_USER]\AppData\Local\Temp\cc-cli-VEoepT\node_modules'
  ❯ scripts/cli.test.mjs:92:5
      90| describe("format-check-changed.mjs", () => {
      91|   beforeEach(() => {
