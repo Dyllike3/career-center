@@ -46,17 +46,17 @@ by `router.refresh()`.
 
 ## Acceptance criteria
 
-- [ ] Successful sign-in lands on `/profile` by default.
-- [ ] A valid return destination in `next` is preserved (including query).
-- [ ] Signed-in visitors to `/login` and `/signup` are redirected (to `next`
+- [x] Successful sign-in lands on `/profile` by default.
+- [x] A valid return destination in `next` is preserved (including query).
+- [x] Signed-in visitors to `/login` and `/signup` are redirected (to `next`
       when valid, else `/profile`); no redirect loop.
-- [ ] Open-redirect protection unchanged or stronger (off-site, `//`, `/\`,
+- [x] Open-redirect protection unchanged or stronger (off-site, `//`, `/\`,
       control characters, `javascript:` all fall back to `/profile`).
-- [ ] Failed sign-in, network error, and unconfirmed signup show their message
+- [x] Failed sign-in, network error, and unconfirmed signup show their message
       and never redirect.
-- [ ] Regression tests written first (RED committed before the fix): unit,
+- [x] Regression tests written first (RED committed before the fix): unit,
       component, and an E2E spec that fails against a production build.
-- [ ] Verified on the deployed Vercel + Supabase environment (needs the user;
+- [ ] **Open:** verified on the deployed Vercel + Supabase environment (needs the user;
       no credentials on this machine).
 
 ## Out of scope (noted, not changed)
@@ -64,3 +64,37 @@ by `router.refresh()`.
 - `SignOutButton` uses the same `router.replace("/login")` + `router.refresh()`
   pair. After sign-out, prefetched private pages may stay in the client router
   cache until a full reload. Worth a separate fix.
+- `scripts/format-check-changed.mjs` exits 1 on Windows before Prettier runs
+  (`execFileSync("npx")` needs a shell there); CI on Linux is unaffected.
+- `scripts/cli.test.mjs` (format-check tests) fails on this machine with
+  `EPERM` creating a symlink (Windows privilege).
+
+## Evidence (`evidence/p3/tdd/issue-19-login-redirect/`)
+
+| File                                                                      | What                                                         |
+| ------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| `00-repro.cjs`, `00-repro-before.txt`                                     | Diagnosis repro on a production build, before the fix        |
+| `01-red.txt`, `01-red-e2e-production-build.txt`                           | RED: unit/component, and E2E against a production build      |
+| `02-green.txt`, `02-green-e2e-production-build.txt`, `02-repro-after.txt` | GREEN, same commands                                         |
+| `03-validation.txt`, `04-validation-rerun.txt`                            | typecheck, lint, tests, coverage, E2E (dev); see notes in 04 |
+| `05-e2e-full-production-build.txt`                                        | Whole E2E suite against the fixed production build           |
+
+No refactor commit: nothing worth restructuring after GREEN.
+
+## Live verification on Vercel + Supabase (to be done by a partner)
+
+Use a fictional test account. After deploying this branch (preview) or main:
+
+1. Signed out, open `/`, then click **Sign in** in the header. Sign in.
+   Expect: lands on `/profile` (heading "Career Profile"), header signed in.
+2. Signed out, click **Career Interview** on the home page (lands on
+   `/login?next=%2Finterview`). Sign in. Expect: `/interview`.
+3. Signed in, open `/login`, `/signup`, `/login?next=%2Fjobs`, and
+   `/login?next=%2F%2Fevil.example`. Expect: `/profile`, `/profile`, `/jobs`,
+   `/profile`.
+4. Wrong password. Expect: "Email or password is incorrect.", stays on `/login`.
+5. Sign up with a new address (email confirmation on). Expect: "Check your
+   email…", no redirect.
+
+Record results (and sanitized screenshots, no emails or keys) under
+`evidence/p3/production/`.

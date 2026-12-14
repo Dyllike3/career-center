@@ -1,5 +1,8 @@
 // Reproduce the post-login redirect against a running server.
 // Usage: node repro.cjs <baseURL>
+// Kept as run for the 00/02 evidence (CommonJS, worktree-absolute path); only
+// this lint directive was added afterwards.
+// eslint-disable-next-line @typescript-eslint/no-require-imports
 const { chromium } = require("E:/career-center-wt/login-redirect/node_modules/@playwright/test");
 const base = process.argv[2] ?? "http://localhost:3200";
 

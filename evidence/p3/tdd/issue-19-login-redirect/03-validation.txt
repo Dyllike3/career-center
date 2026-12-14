@@ -1,0 +1,91 @@
+# Issue 19 — validation at b28332c + lint directive in 00-repro.cjs (uncommitted at run time)
+
+## npm run typecheck
+
+> career-center@0.1.0 typecheck
+> next typegen && tsc --noEmit
+
+Generating route types...
+✓ Types generated successfully
+exit=0
+
+## npm run lint
+
+> career-center@0.1.0 lint
+> eslint
+
+exit=0
+
+## npm test
+ FAIL  scripts/cli.test.mjs > format-check-changed.mjs > treats an all-zero base (new branch push) as HEAD~1
+Error: EPERM: operation not permitted, symlink 'E:\career-center-wt\login-redirect\node_modules' -> 'C:\Users\xiaow\AppData\Local\Temp\cc-cli-9SuVRV\node_modules'
+ ❯ scripts/cli.test.mjs:92:5
+     90| describe("format-check-changed.mjs", () => {
+     91|   beforeEach(() => {
+     92|     symlinkSync(join(ROOT, "node_modules"), join(dir, "node_modules"));
+       |     ^
+     93|     copyFileSync(join(ROOT, ".prettierrc.json"), join(dir, ".prettierr…
+     94|     git("add", ".prettierrc.json");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed | 59 passed (60)
+      Tests  4 failed | 677 passed (681)
+   Start at  05:39:20
+   Duration  7.58s (environment 42%, tests 29%, setup 21%, import 5%, transform 3%)
+
+Environment  jsdom was created 60 times · 43.08s total, 42% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+
+exit=1
+
+## npm run test:coverage
+ FAIL  scripts/cli.test.mjs > format-check-changed.mjs > treats an all-zero base (new branch push) as HEAD~1
+Error: EPERM: operation not permitted, symlink 'E:\career-center-wt\login-redirect\node_modules' -> 'C:\Users\xiaow\AppData\Local\Temp\cc-cli-VEoepT\node_modules'
+ ❯ scripts/cli.test.mjs:92:5
+     90| describe("format-check-changed.mjs", () => {
+     91|   beforeEach(() => {
+     92|     symlinkSync(join(ROOT, "node_modules"), join(dir, "node_modules"));
+       |     ^
+     93|     copyFileSync(join(ROOT, ".prettierrc.json"), join(dir, ".prettierr…
+     94|     git("add", ".prettierrc.json");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed | 59 passed (60)
+      Tests  4 failed | 677 passed (681)
+   Start at  05:39:29
+   Duration  8.39s (environment 40%, tests 31%, setup 21%, import 4%, worker 2%, transform 2%)
+
+Environment  jsdom was created 60 times · 44.95s total, 40% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+
+exit=1
+
+## BASE_REF=7caa918 npm run format:check:changed
+> node scripts/format-check-changed.mjs
+
+format-check: 12 changed file(s) against 7caa918
+exit=1
+
+## npm run test:e2e   (next dev on :3100, memory backend, fake LLM)
+        at E:\career-center-wt\login-redirect\e2e\job-gap-analysis.spec.ts:48:82
+
+    Error Context: test-results\job-gap-analysis-analyze-a-0413a--is-not-a-gap-edits-show-up-chromium\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\job-gap-analysis-analyze-a-0413a--is-not-a-gap-edits-show-up-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\job-gap-analysis-analyze-a-0413a--is-not-a-gap-edits-show-up-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [chromium] › e2e\job-gap-analysis.spec.ts:11:1 › analyze a saved job against the profile: every category, Unknown is not a gap, edits show up 
+  25 passed (18.1s)
+exit=1
