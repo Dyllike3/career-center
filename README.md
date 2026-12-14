@@ -163,3 +163,5 @@ evidence/           Real execution evidence (homework + evidence/p3)
 Current publication and A/B validation: [A/B integration report](docs/ab-integration-report.md). Eight B feature draft PRs #16–#23 and integration draft #24 are published. Partner B manually submitted C.L.E.A.R. comments and current-head approvals on A PRs #1–#7; Partner A review of B #16–#24 remains pending. [Verified results](evidence/p3/submission-readiness/README.md).
 
 Submission drafts: [demo](docs/demo-outline.md), [paired technical blog](docs/technical-blog-draft.md), [showcase template](docs/showcase-submission-template.md), [factual retrospective](docs/retrospective-evidence-summary.md). Drafts are not published deliverables or individual reflections.
+
+Security remediation: [exact CodeQL finding, RED/GREEN and full local validation](evidence/p3/security-codeql/README.md). Current local fix: 653 tests, 22 E2E; published PR security check remains failed until the new head is pushed and remotely cleared.

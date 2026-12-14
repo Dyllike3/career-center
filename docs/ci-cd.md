@@ -15,6 +15,7 @@ Owner B; human reviewer A. Updated 2026-12-14 Pacific. [Exact runs, jobs and att
 | CI secrets | Repository scanner plus full-history pinned Gitleaks | Passed #22/#24 |
 | CI required checks | Fail-closed summary of required jobs | Passed #22/#24 |
 | CodeQL Analyze (javascript-typescript) | Advanced security-extended analysis workflow | Passed #22/#24; inspect Security alerts separately |
+| CodeQL security check (separate) | Reports newly introduced security alerts | Failed high severity on #24; locally fixed, remote rerun pending |
 | AI PR Review | Disabled unless approved repository variable/provider setup | Skipped, not passed; rubric execution still open |
 | deploy-check smoke | Successful external deployment → home 200 and signed-out /api/me 401 | No live deployment/smoke evidence |
 | Dependabot | Weekly dependency/action update configuration | Configuration exists; no execution inferred from CI |
@@ -38,7 +39,7 @@ PR #24 head `7caa91851f64ceeda48b951a4345bd965f2cbec9`: [CI attempt 1](https://g
 
 ## Owner verification (not performed here)
 
-Require a PR, genuine cross-partner review, stale/latest-push review handling, conversation resolution and up-to-date checks on main. Required contexts include `CI required checks` and `Analyze (javascript-typescript)`. Preserve merge commits/TDD history; do not force push, squash or require linear history. Apply equivalent discipline to stacked bases. Classic branch protection could not be read by the integration account; no setting is inferred from a green run.
+Require a PR, genuine cross-partner review, stale/latest-push review handling, conversation resolution and up-to-date checks on main. Required contexts must include the relevant `CI required checks`, analysis and separate `CodeQL` security check; a successful `Analyze (javascript-typescript)` does not imply the separate security check passed. Owner verification is pending; no setting change is made. Preserve merge commits/TDD history; do not force push, squash or require linear history. Apply equivalent discipline to stacked bases. Classic branch protection could not be read by the integration account; no setting is inferred from a green run.
 
 Keep Dependency Graph, available secret scanning/push protection and Dependabot alerts/security updates enabled as appropriate for this public repository. Retain advanced CodeQL rather than accidentally replacing it with default setup. No repository setting is changed here.
 

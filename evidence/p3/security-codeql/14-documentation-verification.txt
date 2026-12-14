@@ -1,0 +1,8 @@
+Relative links in changed Markdown: PASS
+All 20 original documentation update paths retained in separate documentation commit c8ec752: PASS
+Original pre-correction patch/archive/hash snapshot preserved outside repository: PASS
+No changes to production src, migrations, workflows, hooks or settings: PASS
+Staged source/documentation whitespace check excluding raw evidence: PASS
+Raw command logs retain original terminal trailing whitespace/blank lines; whole-diff whitespace warnings are evidence formatting, not edited away or reported as a clean whole-diff check.
+Six regressions exercise the actual helper; dynamic regex construction removed from both navigation checks.
+Remote CodeQL CLI/check rerun: NOT RUN locally; separate remote security check clearance pending user push.

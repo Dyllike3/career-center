@@ -42,3 +42,7 @@ Note on #6: the third commit added tests (Supabase repository paths and the E2E)
 - Partner B implementation commits, AI review records and manually submitted human reviews now exist; see the current snapshot. Historical standup templates remain unfilled and are not fabricated evidence.
 - Supabase, RLS, the Anthropic provider, and Vercel have **not** been run
   against real services (no credentials on this machine).
+
+## CodeQL security correction and remediation
+
+The analysis workflow succeeded but separate security check failed. [Alert metadata, genuine RED/GREEN regression and full local validation](security-codeql/README.md). Remote clearance remains pending after manual publication. Historical workflow-success snapshots are preserved and are not proof of a security-green PR.

@@ -1,0 +1,4 @@
+Gitleaks 8.30.1 darwin_arm64 archive SHA256 verified against published release checksums: b40ab0ae55c505963e365f271a8d3846efbc170aa17f2607f13df610a9aeb6a5
+4:25AM INF 105 commits scanned.
+4:25AM INF scanned ~3827777 bytes (3.83 MB) in 504ms
+4:25AM INF no leaks found

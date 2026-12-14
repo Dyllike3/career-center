@@ -66,3 +66,7 @@ security acceptance criteria every PR must meet.
 | Resume prompt-injection limitation: a planted sentence that the model quotes is verbatim in the user's own document and can pass the Demonstrated quote check. The user still has to tick it, and nothing is saved automatically. | **Open.** Needs a security review before the real AI provider is enabled. Details and options: `production-setup.md` §5. |
 | No rate limit on AI routes | Open. Required before paid AI is enabled (`production-setup.md` §4). |
 | Supabase RLS and auth not yet run against a real project | Open. Verification steps: `production-setup.md` §1–3. |
+
+## Local CodeQL remediation, remote clearance pending
+
+Both unsafe regex expressions in the E2E sign-in helper were replaced with exact full-URL verification. Six regression tests and full validation pass locally (653 tests, 22 E2E, 94.47% lines). The separate remote CodeQL security check must pass after publication; analysis workflow success is insufficient. [Exact alert, TDD and evidence](../evidence/p3/security-codeql/README.md).

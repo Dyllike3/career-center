@@ -62,7 +62,7 @@ Current candidate: [draft PR #24](https://github.com/Dyllike3/career-center/pull
 | Production on main | ⬜ | No authorized merge performed or verified production deployment. |
 | S4.1 Pre-commit secret detection | ✅ | Hook self-tests and repository scan; remote Gitleaks also passed. |
 | S4.2 npm audit | ✅ | Local zero findings and remote audit success. |
-| S4.3 SAST/security review | ✅ | CodeQL success and independent security evidence. Workflow success is not proof every alert was manually resolved. |
+| S4.3 SAST/security review | 🟡 | Analysis workflow succeeded but separate CodeQL security check failed high severity. Exact-URL fix passes local regression/full validation; remote clearance pending. [Remediation](../evidence/p3/security-codeql/README.md). |
 | S4.4 Security DoD | ✅ | SA1–SA8 in security/conventions and PR criteria. |
 | S4.5 OWASP awareness | ✅ | Imported security module maps Top 10. |
 
@@ -97,4 +97,4 @@ Current candidate: [draft PR #24](https://github.com/Dyllike3/career-center/pull
 4. Complete genuine sprint/process evidence, fresh Claude invocation/agent evidence where required, paired blog/video and personal reflections/showcase.
 5. H1: real Slack project approval link/date, at least a week before deadline, remains unverified. H2: exact Canvas deadline/timezone remains unconfirmed (working date Dec 15 evening Pacific is not a verified deadline). H3: roles vs feature areas Q1 remains open; C.L.E.A.R. Q2 was resolved.
 
-No numerical score is awarded. CI is no longer a blocker at `7caa918`; documentation changes after that SHA need their own review/checks. Historical local-only counts and failed attempts remain in evidence and the dated delivery reports, not current status.
+No numerical score is awarded. The separate CodeQL security check remains a release blocker at `7caa918`; documentation changes after that SHA need their own review/checks. Historical local-only counts and failed attempts remain in evidence and the dated delivery reports, not current status.
