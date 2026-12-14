@@ -50,8 +50,21 @@ function period(e: Experience): string | null {
   return `${e.startDate ?? "?"} – ${e.endDate ?? "present"}`;
 }
 
-function FieldError({ message }: { message?: string }) {
-  return message ? <p className={styles.error}>{message}</p> : null;
+function FieldError({ id, message }: { id: string; message?: string }) {
+  return message ? (
+    <p id={id} className={styles.error}>
+      {message}
+    </p>
+  ) : null;
+}
+
+/** aria-invalid + aria-describedby for an input whose error renders as FieldError (A11Y-1). */
+function describedBy(errorId: string, message?: string, hintId?: string) {
+  const ids = [hintId, message ? errorId : undefined].filter(Boolean).join(" ");
+  return {
+    "aria-invalid": message ? true : undefined,
+    "aria-describedby": ids || undefined,
+  } as const;
 }
 
 function ExperienceSection() {
@@ -177,27 +190,30 @@ function ExperienceSection() {
         <label htmlFor="exp-title">Job title</label>
         <input
           id="exp-title"
+          {...describedBy("exp-title-error", fields.title)}
           value={form.title}
           onChange={(e) => setForm({ ...form, title: e.target.value })}
         />
-        <FieldError message={fields.title} />
+        <FieldError id="exp-title-error" message={fields.title} />
         <label htmlFor="exp-org">Organization</label>
         <input
           id="exp-org"
+          {...describedBy("exp-org-error", fields.organization)}
           value={form.organization}
           onChange={(e) => setForm({ ...form, organization: e.target.value })}
         />
-        <FieldError message={fields.organization} />
+        <FieldError id="exp-org-error" message={fields.organization} />
         <div className={styles.row}>
           <div>
             <label htmlFor="exp-start">Start date</label>
             <input
               id="exp-start"
+              {...describedBy("exp-start-error", fields.startDate)}
               type="date"
               value={form.startDate}
               onChange={(e) => setForm({ ...form, startDate: e.target.value })}
             />
-            <FieldError message={fields.startDate} />
+            <FieldError id="exp-start-error" message={fields.startDate} />
           </div>
           <div>
             <label htmlFor="exp-end">End date</label>
@@ -206,22 +222,23 @@ function ExperienceSection() {
               type="date"
               value={form.endDate}
               onChange={(e) => setForm({ ...form, endDate: e.target.value })}
-              aria-describedby="exp-end-hint"
+              {...describedBy("exp-end-error", fields.endDate, "exp-end-hint")}
             />
             <p id="exp-end-hint" className={styles.muted}>
               Leave empty if you are still there.
             </p>
-            <FieldError message={fields.endDate} />
+            <FieldError id="exp-end-error" message={fields.endDate} />
           </div>
         </div>
         <label htmlFor="exp-desc">Experience description</label>
         <textarea
           id="exp-desc"
+          {...describedBy("exp-desc-error", fields.description)}
           rows={3}
           value={form.description}
           onChange={(e) => setForm({ ...form, description: e.target.value })}
         />
-        <FieldError message={fields.description} />
+        <FieldError id="exp-desc-error" message={fields.description} />
         <div className={styles.actions}>
           <button type="submit" disabled={busy}>
             {editingId ? "Save experience" : "Add experience"}
@@ -375,28 +392,34 @@ function ProjectSection() {
         <label htmlFor="proj-name">Project name</label>
         <input
           id="proj-name"
+          {...describedBy("proj-name-error", fields.name)}
           value={form.name}
           onChange={(e) => setForm({ ...form, name: e.target.value })}
         />
-        <FieldError message={fields.name} />
+        <FieldError id="proj-name-error" message={fields.name} />
         <label htmlFor="proj-desc">Project description</label>
         <textarea
           id="proj-desc"
+          {...describedBy("proj-desc-error", fields.description)}
           rows={3}
           value={form.description}
           onChange={(e) => setForm({ ...form, description: e.target.value })}
         />
-        <FieldError message={fields.description} />
+        <FieldError id="proj-desc-error" message={fields.description} />
         <label htmlFor="proj-url">Project link</label>
         <input
           id="proj-url"
+          {...describedBy("proj-url-error", fields.url)}
           type="url"
           placeholder="https://…"
           value={form.url}
           onChange={(e) => setForm({ ...form, url: e.target.value })}
         />
-        <FieldError message={fields.url} />
-        <fieldset className={styles.skills}>
+        <FieldError id="proj-url-error" message={fields.url} />
+        <fieldset
+          className={styles.skills}
+          aria-describedby={fields.skillNames ? "proj-skills-error" : undefined}
+        >
           <legend>Skills this project shows</legend>
           <p className={styles.muted}>
             Linking a skill records where you used it; it does not change its status. Add evidence
@@ -420,7 +443,7 @@ function ProjectSection() {
               {name}
             </label>
           ))}
-          <FieldError message={fields.skillNames} />
+          <FieldError id="proj-skills-error" message={fields.skillNames} />
         </fieldset>
         <div className={styles.actions}>
           <button type="submit" disabled={busy}>

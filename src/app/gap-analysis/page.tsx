@@ -94,7 +94,7 @@ export default function GapAnalysisPage() {
   }
 
   return (
-    <div className={shared.page}>
+    <main className={shared.page}>
       <header>
         <p>
           <Link href="/">← Career Center</Link>
@@ -238,6 +238,6 @@ export default function GapAnalysisPage() {
           </>
         )}
       </section>
-    </div>
+    </main>
   );
 }

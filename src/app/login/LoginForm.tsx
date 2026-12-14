@@ -62,7 +62,7 @@ export function LoginForm({ mode, next, devMode, notice }: Props) {
   }
 
   return (
-    <div className={styles.page}>
+    <main className={styles.page}>
       <h1>{title}</h1>
       {devMode && (
         <p className={styles.dev}>
@@ -124,6 +124,6 @@ export function LoginForm({ mode, next, devMode, notice }: Props) {
           </>
         )}
       </p>
-    </div>
+    </main>
   );
 }

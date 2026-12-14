@@ -70,7 +70,7 @@ export default function ProfilePage() {
   }
 
   return (
-    <div className={styles.page}>
+    <main className={styles.page}>
       <header>
         <p>
           <Link href="/">← Career Center</Link>
@@ -175,6 +175,6 @@ export default function ProfilePage() {
           </ul>
         )}
       </section>
-    </div>
+    </main>
   );
 }

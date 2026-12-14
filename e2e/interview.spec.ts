@@ -45,7 +45,7 @@ test("interview: answer with an example, accept it, and the profile shows the ev
   await page.reload();
   await expect(proposal).toBeVisible();
 
-  await proposal.getByRole("button", { name: "Accept", exact: true }).click();
+  await proposal.getByRole("button", { name: "Accept Docker", exact: true }).click();
   await expect(
     page.getByRole("status").filter({ hasText: "Docker updated in your profile." }),
   ).toBeVisible();

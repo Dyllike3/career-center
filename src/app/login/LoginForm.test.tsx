@@ -45,9 +45,7 @@ async function submitForm(mode: "signin" | "signup", next: string, response: () 
 describe("LoginForm landmarks", () => {
   it("is the page's main landmark on /login and /signup (A11Y-3)", () => {
     render(<LoginForm mode="signup" next="/profile" devMode={false} />);
-    expect(screen.getByRole("main")).toContainElement(
-      screen.getByRole("heading", { level: 1 }),
-    );
+    expect(screen.getByRole("main")).toContainElement(screen.getByRole("heading", { level: 1 }));
   });
 });
 

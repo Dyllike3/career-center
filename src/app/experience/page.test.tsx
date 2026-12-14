@@ -245,7 +245,9 @@ describe("Experience & Projects page", () => {
     const user = userEvent.setup();
     render(<ExperiencePage />);
     const project = await screen.findByRole("listitem", { name: "Project: Career Center" });
-    await user.click(within(project).getByRole("button", { name: "Delete project: Career Center" }));
+    await user.click(
+      within(project).getByRole("button", { name: "Delete project: Career Center" }),
+    );
     expect(confirm).toHaveBeenCalledWith(expect.stringContaining('"Career Center"'));
     const exp = screen.getByRole("listitem", {
       name: "Experience: Software Engineering Intern, Example Corp",
@@ -259,7 +261,10 @@ describe("Experience & Projects page", () => {
   });
 
   it("deletes a project", async () => {
-    vi.stubGlobal("confirm", vi.fn(() => true));
+    vi.stubGlobal(
+      "confirm",
+      vi.fn(() => true),
+    );
     const user = userEvent.setup();
     render(<ExperiencePage />);
     const item = await screen.findByRole("listitem", { name: "Project: Career Center" });
@@ -279,7 +284,10 @@ describe("Experience & Projects page", () => {
   });
 
   it("deletes an experience (review E2)", async () => {
-    vi.stubGlobal("confirm", vi.fn(() => true));
+    vi.stubGlobal(
+      "confirm",
+      vi.fn(() => true),
+    );
     const user = userEvent.setup();
     render(<ExperiencePage />);
     const name = "Experience: Software Engineering Intern, Example Corp";
