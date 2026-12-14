@@ -54,6 +54,21 @@ describe("sign-in destination verification", () => {
     await signIn(pageAt(destination), "test@example.com", next);
   });
 
+  it("accepts a literal backslash query without interpreting a regex escape", async () => {
+    const next = "/profile?literal=\\d";
+    await signIn(pageAt(new URL(next, "http://localhost:3100").href), "test@example.com", next);
+  });
+
+  it("rejects a different query even when regex alternation would match", async () => {
+    await expect(
+      signIn(
+        pageAt("http://localhost:3100/profile?view=attacker"),
+        "test@example.com",
+        "/profile?view=expected|attacker",
+      ),
+    ).rejects.toThrow("Unexpected navigation URL");
+  });
+
   it("rejects a different path with the expected suffix", async () => {
     await expect(
       signIn(pageAt("http://localhost:3100/other/profile"), "test@example.com"),
