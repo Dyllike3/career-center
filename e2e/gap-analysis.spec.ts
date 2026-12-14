@@ -4,8 +4,19 @@ import { signIn, testEmail } from "./helpers";
 async function addSkill(page: Page, name: string, status: string) {
   await page.getByLabel("Skill name", { exact: true }).fill(name);
   await page.getByLabel("Status", { exact: true }).selectOption(status);
+  // The list updates optimistically; wait for the save itself, or a navigation
+  // right after the last add can abort the PUT (seen under parallel load).
+  const saved = page.waitForResponse(
+    (r) =>
+      r.url().endsWith("/api/profile") &&
+      r.request().method() === "PUT" &&
+      r.ok() &&
+      // Saves are queued and send the whole profile: wait for the one that includes this skill.
+      (r.request().postData() ?? "").includes(JSON.stringify(name)),
+  );
   await page.getByRole("button", { name: "Add skill", exact: true }).click();
   await expect(page.getByRole("listitem", { name, exact: true })).toBeVisible();
+  await saved;
 }
 
 test("profile → requirements → results, persisted across refresh", async ({ page }, info) => {

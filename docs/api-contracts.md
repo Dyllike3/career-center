@@ -117,13 +117,41 @@ are reported in `skipped`. If adding the skills would take the profile past
 
 → `200 { data: { profile: Profile; added: string[]; skipped: string[] } }` · `400` · `401`
 
-## Partner A endpoints [planned — T6 Adaptive Interview]
+## Partner A endpoints [built — T6 Adaptive Interview]
+
+Types: `InterviewQuestion`, `InterviewAnswer`, `InterviewChoice` in
+`contracts.ts`. **Contract refinement in T6 (needs Partner B's review):**
+`InterviewAnswer` gained `id`, `skillId`, `skillName`, `question`,
+`choice`, `createdAt`, `decidedAt?`; the answer request gained `choice`;
+`GET /api/interview/answers` was added so pending answers survive a refresh.
 
 | Method | Path | Body → Data |
 | --- | --- | --- |
-| `POST` | `/api/interview/questions` | `{ targetJobId?: string }` → `{ questions: InterviewQuestion[] }` |
-| `POST` | `/api/interview/answers` | `{ questionId, answer }` → `InterviewAnswer` (proposal, `decision: "pending"`) |
-| `POST` | `/api/interview/answers/:id/decision` | `{ decision: "accepted" \| "rejected" }` → `{ profile: Profile }` |
+| `POST` | `/api/interview/questions` | `{}` (a future `targetJobId` is ignored today) → `{ questions: InterviewQuestion[] }` · `401` |
+| `GET` | `/api/interview/answers` | → `{ answers: InterviewAnswer[] }` (the user's pending answers, oldest first) · `401` |
+| `POST` | `/api/interview/answers` | `{ questionId, choice: "used" \| "little" \| "none", answer? }` → `InterviewAnswer` (`decision: "pending"`) · `400` · `401` · `404` · `409` |
+| `POST` | `/api/interview/answers/:id/decision` | `{ decision: "accepted" \| "rejected" }` → `{ profile: Profile; answer: InterviewAnswer }` · `400` · `401` · `404` · `409` |
+
+- Questions come only from the session user's profile: `unknown` skills, then
+  `self-reported` skills without evidence, profile order, at most 10. Skills
+  with a pending answer are left out. `questionId` is `skill:<skillId>`.
+- `answer` is required for `used` and is at most 1000 characters (the
+  evidence limit, so an accepted example always fits). `skip` is handled in
+  the browser and never sent; the server rejects it with `400`.
+- Proposals: `used` → evidence + `self-reported`; `little` →
+  `self-reported`; `none` → `confirmed-gap` (only by this explicit user
+  choice). Nothing proposes `demonstrated`. The profile does not change.
+- `404`: the question's skill is not in the profile or no longer askable;
+  the answer id is unknown **for this user** (another user's id looks the same).
+- `409`: the skill already has a pending answer (one per skill); the answer
+  was already decided; or accepting it no longer applies (the skill was
+  removed). The answer then stays pending.
+- Accept claims the answer first (pending → accepted), then saves the
+  profile; if the save fails the answer is set back to pending. An
+  overlapping second accept therefore gets `409` and never applies twice.
+- `answer` text is stored only for `used`; it is dropped for other choices.
+- Accept applies the proposal through `ProfileService.update` (re-validated).
+  "used"/"little" never lower a status; "none" sets `confirmed-gap`.
 
 ## Partner B endpoints [proposed — Partner B to confirm]
 

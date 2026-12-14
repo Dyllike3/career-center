@@ -15,6 +15,12 @@ const modules = [
       "Paste your resume; review AI-suggested skills and choose which to add. Nothing is saved without your confirmation.",
   },
   {
+    name: "Career Interview",
+    href: "/interview",
+    summary:
+      "Answer short questions about skills your profile cannot show yet. Answers become proposals you accept or reject.",
+  },
+  {
     name: "Gap Analysis",
     href: "/gap-analysis",
     summary:
