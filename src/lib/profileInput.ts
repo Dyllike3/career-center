@@ -10,7 +10,7 @@ import {
   type Profile,
   type Skill,
 } from "./profile";
-import { isHttpUrl, PROFILE_LIMITS } from "./profileRules";
+import { evidenceTextError, evidenceUrlError, PROFILE_LIMITS, skillNameError } from "./profileRules";
 
 // Shared with the browser-side domain functions so both apply the same rules.
 export { PROFILE_LIMITS, isHttpUrl } from "./profileRules";
@@ -43,7 +43,6 @@ function validateEvidence(
     fields[path] = "Evidence must be an object.";
     return null;
   }
-  const { maxEvidenceTextLength, maxUrlLength } = PROFILE_LIMITS;
   let valid = true;
   if (!isUuid(raw.id)) {
     fields[`${path}.id`] = "Evidence id must be a UUID.";
@@ -53,11 +52,9 @@ function validateEvidence(
     valid = false;
   }
   const text = typeof raw.text === "string" ? raw.text.trim() : "";
-  if (text === "") {
-    fields[`${path}.text`] = "Evidence description is required.";
-    valid = false;
-  } else if (text.length > maxEvidenceTextLength) {
-    fields[`${path}.text`] = `Evidence description must be at most ${maxEvidenceTextLength} characters.`;
+  const textError = evidenceTextError(text);
+  if (textError) {
+    fields[`${path}.text`] = textError;
     valid = false;
   }
   let url: string | undefined;
@@ -66,14 +63,12 @@ function validateEvidence(
     if (trimmed === null) {
       fields[`${path}.url`] = "Link must be text.";
       valid = false;
-    } else if (trimmed !== "") {
-      if (trimmed.length > maxUrlLength) {
-        fields[`${path}.url`] = `Link must be at most ${maxUrlLength} characters.`;
+    } else {
+      const urlError = evidenceUrlError(trimmed);
+      if (urlError) {
+        fields[`${path}.url`] = urlError;
         valid = false;
-      } else if (!isHttpUrl(trimmed)) {
-        fields[`${path}.url`] = "Link must start with http:// or https://.";
-        valid = false;
-      } else {
+      } else if (trimmed !== "") {
         url = trimmed;
       }
     }
@@ -93,7 +88,7 @@ function validateSkill(
     fields[path] = "Skill must be an object.";
     return null;
   }
-  const { maxNameLength, maxEvidencePerSkill } = PROFILE_LIMITS;
+  const { maxEvidencePerSkill } = PROFILE_LIMITS;
   let valid = true;
 
   if (!isUuid(raw.id)) {
@@ -107,11 +102,9 @@ function validateSkill(
   }
 
   const name = typeof raw.name === "string" ? raw.name.trim() : "";
-  if (name === "") {
-    fields[`${path}.name`] = "Skill name is required.";
-    valid = false;
-  } else if (name.length > maxNameLength) {
-    fields[`${path}.name`] = `Skill name must be at most ${maxNameLength} characters.`;
+  const nameError = skillNameError(name);
+  if (nameError) {
+    fields[`${path}.name`] = nameError;
     valid = false;
   } else {
     const key = normalizeSkillName(name);
