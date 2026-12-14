@@ -20,7 +20,7 @@ mapping in the table.
 | 13 | — | Portfolio recommendations | B | 2 | | open |
 | 14 | — | Time-budgeted Career Planner | B | 2 | | open |
 | 15 | — | Application Tracker | B | 2 | | open |
-| 16 | — | GitHub Actions CI/CD + security gates + coverage | B | 1 | | open |
+| 16 | — | GitHub Actions CI/CD + security gates + coverage | B | 1 | `p3/16-ci-cd` | done locally, not pushed; Actions runs pending (see `docs/ci-cd.md`) |
 | 17 | — | `/review-pr` skill + reviewer/security sub-agent | B | 1–2 | | open |
 
 Statuses in this table are updated as work lands; "done (local)" means

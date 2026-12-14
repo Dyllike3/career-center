@@ -1,0 +1,23 @@
+## after commit ab6c3fd: BASE_REF=p3/7-partner-b-handoff npm run format:check:changed
+> career-center@0.1.0 format:check:changed
+> node scripts/format-check-changed.mjs
+
+format-check: 14 changed file(s) against p3/7-partner-b-handoff
+Checking formatting...
+All matched files use Prettier code style!
+exit=0
+
+## npm run scan:secrets (tracked files)
+secret-scan: 205 file(s) clean
+exit=0
+
+## NEGATIVE 10: format gate through the real script, on a throwaway local branch with an unformatted committed file (expected: exit 1)
+secret-scan: 1 file(s) clean
+> node scripts/format-check-changed.mjs
+
+format-check: 1 changed file(s) against ab6c3fd
+Checking formatting...
+[warn] src/lib/__neg_fmt.ts
+[warn] Code style issues found in the above file. Run Prettier with --write to fix.
+exit=1
+throwaway branch deleted; branches:        0 tmp, current p3/16-ci-cd

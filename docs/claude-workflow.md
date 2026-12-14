@@ -40,7 +40,8 @@ accidents. They are not a security boundary.
   edits (pending the user's decision).
 
 Pushes, merges, and secrets stay controlled by human approval and by the
-permission prompts.
+permission prompts. A git-level secrets scan (`.githooks/pre-commit`, enabled with
+`git config core.hooksPath .githooks`) and CI jobs add a second layer; see `docs/ci-cd.md`.
 
 Hooks are plain Node scripts with no dependencies, read the hook JSON from
 stdin, and finish in a few seconds. Blocking hooks exit with code 2 and a
