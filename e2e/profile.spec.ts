@@ -59,3 +59,44 @@ test("removing the last evidence never turns a skill into a confirmed gap", asyn
     page.getByRole("status").filter({ hasText: "no longer Demonstrated" }),
   ).toBeVisible();
 });
+
+// PROF-1 (live QA 2026-12-14): an invalid evidence link was accepted on
+// screen, then made every later save fail, and the edits were lost on reload.
+test("an invalid evidence link is refused inline and later edits still persist", async ({
+  page,
+}, info) => {
+  await signIn(page, testEmail(info));
+  const saved = (name: string) =>
+    page.waitForResponse(
+      (r) =>
+        r.url().endsWith("/api/profile") &&
+        r.request().method() === "PUT" &&
+        r.ok() &&
+        (r.request().postData() ?? "").includes(JSON.stringify(name)),
+    );
+
+  await page.getByLabel("Skill name", { exact: true }).fill("Python");
+  let save = saved("Python");
+  await page.getByRole("button", { name: "Add skill", exact: true }).click();
+  await save;
+
+  const python = page.getByRole("listitem", { name: "Python", exact: true });
+  for (const link of ["not a url", "javascript:alert(1)"]) {
+    await python.getByLabel("Evidence description", { exact: true }).fill("Course project");
+    await python.getByLabel("Link (optional)", { exact: true }).fill(link);
+    await python.getByRole("button", { name: "Add evidence", exact: true }).click();
+    await expect(python.getByRole("alert")).toHaveText("Link must start with http:// or https://.");
+    await expect(python.getByLabel("Link (optional)", { exact: true })).toHaveValue(link);
+    await expect(python.getByText("No evidence yet.")).toBeVisible();
+  }
+
+  // An unrelated edit afterwards still saves and survives a reload.
+  await page.getByLabel("Skill name", { exact: true }).fill("SQL");
+  save = saved("SQL");
+  await page.getByRole("button", { name: "Add skill", exact: true }).click();
+  await save;
+  await expect(page.getByText(/not saved/)).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByRole("listitem", { name: "SQL", exact: true })).toBeVisible();
+  await expect(python.getByText("No evidence yet.")).toBeVisible();
+});
