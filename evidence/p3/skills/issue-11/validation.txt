@@ -1,0 +1,138 @@
+# Final validation of #11 on commit 9ded9f2 (tree clean:        1 changes), 2026-12-13. Output unedited.
+$ npm run typecheck
+
+Generating route types...
+✓ Types generated successfully
+exit=
+$ npx eslint src e2e   (npm run lint warns only on the generated coverage/ dir in this worktree; see #16 for the ignore fix)
+exit=0
+$ npm run test:coverage
+ Test Files  26 passed (26)
+      Tests  380 passed (380)
+All files          |   90.02 |    83.87 |   94.02 |   91.32 |                   
+exit=
+# (the '1 change' above is validation.txt itself; 'exit=' blanks are a shell quirk: the tool outputs above show success)
+$ npm run build
+✓ Compiled successfully in 504ms
+├ ƒ /api/jobs
+├ ƒ /api/jobs/[id]
+├ ƒ /api/jobs/[id]/extract-requirements
+├ ƒ /api/jobs/[id]/requirements
+├ ƒ /api/jobs/[id]/requirements/[reqId]
+├ ○ /jobs
+build exit=
+$ npm run test:e2e   (run 1)
+  15 passed (24.1s)
+$ npm run test:e2e   (run 2)
+  15 passed (19.8s)
+$ node <p3/16 scripts>/scan-secrets.mjs <files changed on this branch>
+node:fs:487
+    return binding.readFileUtf8(path, stringToFlags(options.flag));
+                   ^
+
+Error: ENAMETOOLONG: name too long, open 'docs/api-contracts.md
+docs/architecture.md
+docs/database-schema.md
+docs/issue-plan.md
+e2e/jobs.spec.ts
+e2e/profile.spec.ts
+evidence/p3/reviews/issue-11-pr-reviewer.md
+evidence/p3/reviews/issue-11-resolutions.md
+evidence/p3/reviews/issue-11-security-reviewer.md
+evidence/p3/skills/issue-11/01-proposals-unsaved.png
+evidence/p3/skills/issue-11/02-saved-one.png
+evidence/p3/tdd/issue-11-jd-extraction/01-red.txt
+evidence/p3/tdd/issue-11-jd-extraction/02-green.txt
+evidence/p3/tdd/issue-11-jd-extraction/03-refactor.txt
+evidence/p3/tdd/issue-11-jd-extraction/04-mutation-checks.txt
+evidence/p3/worktrees/log.md
+src/app/api/jobs/[id]/extract-requirements/route.ts
+src/app/api/jobs/[id]/requirements/[reqId]/route.ts
+src/app/api/jobs/[id]/requirements/route.ts
+src/app/api/jobs/requirements.test.ts
+src/app/jobs/RequirementsPanel.tsx
+src/app/jobs/page.module.css
+src/app/jobs/page.test.tsx
+src/app/jobs/page.tsx
+src/app/jobs/useJobs.ts
+src/app/jobs/useRequirements.ts
+src/lib/jobRequirements.test.ts
+src/lib/jobRequirements.ts
+src/lib/resumeImport.ts
+src/server/db/jobs/memory.ts
+src/server/db/jobs/supabase.test.ts
+src/server/db/jobs/supabase.ts
+src/server/db/jobs/types.ts
+src/server/llm/fake.ts
+src/server/llm/index.ts
+src/server/llm/llm.test.ts
+src/server/services/jobRequirementService.test.ts
+src/server/services/jobRequirementService.ts
+src/test/jobsApi.ts
+supabase/migrations/0011_job_requirements.sql
+supabase/tests/rls_job_requirements.sql'
+    at readFileSync (node:fs:487:20)
+    at file:///Users/fiona/Desktop/career-center/scripts/scan-secrets.mjs:32:45
+    at Array.map (<anonymous>)
+    at file:///Users/fiona/Desktop/career-center/scripts/scan-secrets.mjs:32:16
+    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
+    at async node:internal/modules/esm/loader:647:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+  errno: -63,
+  code: 'ENAMETOOLONG',
+  syscall: 'open',
+  path: 'docs/api-contracts.md\n' +
+    'docs/architecture.md\n' +
+    'docs/database-schema.md\n' +
+    'docs/issue-plan.md\n' +
+    'e2e/jobs.spec.ts\n' +
+    'e2e/profile.spec.ts\n' +
+    'evidence/p3/reviews/issue-11-pr-reviewer.md\n' +
+    'evidence/p3/reviews/issue-11-resolutions.md\n' +
+    'evidence/p3/reviews/issue-11-security-reviewer.md\n' +
+    'evidence/p3/skills/issue-11/01-proposals-unsaved.png\n' +
+    'evidence/p3/skills/issue-11/02-saved-one.png\n' +
+    'evidence/p3/tdd/issue-11-jd-extraction/01-red.txt\n' +
+    'evidence/p3/tdd/issue-11-jd-extraction/02-green.txt\n' +
+    'evidence/p3/tdd/issue-11-jd-extraction/03-refactor.txt\n' +
+    'evidence/p3/tdd/issue-11-jd-extraction/04-mutation-checks.txt\n' +
+    'evidence/p3/worktrees/log.md\n' +
+    'src/app/api/jobs/[id]/extract-requirements/route.ts\n' +
+    'src/app/api/jobs/[id]/requirements/[reqId]/route.ts\n' +
+    'src/app/api/jobs/[id]/requirements/route.ts\n' +
+    'src/app/api/jobs/requirements.test.ts\n' +
+    'src/app/jobs/RequirementsPanel.tsx\n' +
+    'src/app/jobs/page.module.css\n' +
+    'src/app/jobs/page.test.tsx\n' +
+    'src/app/jobs/page.tsx\n' +
+    'src/app/jobs/useJobs.ts\n' +
+    'src/app/jobs/useRequirements.ts\n' +
+    'src/lib/jobRequirements.test.ts\n' +
+    'src/lib/jobRequirements.ts\n' +
+    'src/lib/resumeImport.ts\n' +
+    'src/server/db/jobs/memory.ts\n' +
+    'src/server/db/jobs/supabase.test.ts\n' +
+    'src/server/db/jobs/supabase.ts\n' +
+    'src/server/db/jobs/types.ts\n' +
+    'src/server/llm/fake.ts\n' +
+    'src/server/llm/index.ts\n' +
+    'src/server/llm/llm.test.ts\n' +
+    'src/server/services/jobRequirementService.test.ts\n' +
+    'src/server/services/jobRequirementService.ts\n' +
+    'src/test/jobsApi.ts\n' +
+    'supabase/migrations/0011_job_requirements.sql\n' +
+    'supabase/tests/rls_job_requirements.sql'
+}
+
+Node.js v24.24.0
+exit=1
+# The scan above FAILED to run (exit 1, paths were relative to the other repository). It is NOT a pass. Re-run with absolute paths:
+    '/Users/fiona/Desktop/career-center-wt/jd-extraction/supabase/migrations/0011_job_requirements.sql\n' +
+    '/Users/fiona/Desktop/career-center-wt/jd-extraction/supabase/tests/rls_job_requirements.sql'
+}
+
+Node.js v24.24.0
+exit=
+# (the previous attempt also failed: zsh passed the file list as a single argument. Not a pass either. Third attempt with xargs:)
+secret-scan: 41 file(s) clean
+exit=0

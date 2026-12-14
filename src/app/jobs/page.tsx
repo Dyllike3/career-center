@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { TargetJob } from "@/lib/contracts";
 import { JOB_LIMITS } from "@/lib/jobs";
+import { RequirementsPanel } from "./RequirementsPanel";
 import { useJobs, type JobFields } from "./useJobs";
 import styles from "./page.module.css";
 
@@ -19,7 +20,7 @@ function toFields(job: TargetJob): JobFields {
 }
 
 export default function JobsPage() {
-  const { jobs, loaded, loadError, retryLoad, add, update, remove } = useJobs();
+  const { jobs, loaded, loadError, retryLoad, add, update, remove, replaceJob } = useJobs();
   const [form, setForm] = useState<JobFields>(EMPTY);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
@@ -215,6 +216,7 @@ export default function JobsPage() {
                   <pre className={styles.description}>{job.description}</pre>
                 </details>
               )}
+              <RequirementsPanel job={job} onJobChange={replaceJob} />
               {confirmingId === job.id ? (
                 <div className={styles.actions}>
                   <span>Delete this job?</span>

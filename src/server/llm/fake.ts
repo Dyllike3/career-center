@@ -16,17 +16,33 @@ function escapeRegExp(s: string): string {
   return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
+const REQUIRED_WORDS = /\b(required|must|need|needs|minimum|essential)\b/i;
+
+/** Finds the first line mentioning each known skill, in document order. */
+function findSkillLines(document: string): { name: string; index: number; line: string }[] {
+  const lines = document.split(/\r?\n/);
+  const found: { name: string; index: number; line: string }[] = [];
+  for (const name of VOCABULARY) {
+    const re = new RegExp(`(^|[^A-Za-z0-9])${escapeRegExp(name)}(?![A-Za-z0-9])`);
+    const lineIndex = lines.findIndex((l) => re.test(l));
+    if (lineIndex >= 0) found.push({ name, index: lineIndex, line: lines[lineIndex] });
+  }
+  return found.sort((a, b) => a.index - b.index || a.name.localeCompare(b.name));
+}
+
 export class FakeLlmClient implements LlmClient {
   async completeJson(request: JsonCompletionRequest): Promise<unknown> {
-    if (request.task !== "resume-extraction") return { skills: [] };
-    const lines = request.document.split(/\r?\n/);
-    const found: { name: string; index: number; line: string }[] = [];
-    for (const name of VOCABULARY) {
-      const re = new RegExp(`(^|[^A-Za-z0-9])${escapeRegExp(name)}(?![A-Za-z0-9])`);
-      const lineIndex = lines.findIndex((l) => re.test(l));
-      if (lineIndex >= 0) found.push({ name, index: lineIndex, line: lines[lineIndex] });
+    if (request.task === "jd-extraction") {
+      return {
+        requirements: findSkillLines(request.document).map(({ name, line }) => ({
+          name,
+          importance: REQUIRED_WORDS.test(line) ? "required" : "preferred",
+          sourceQuote: line.replace(/^\s*[-•*]\s*/, "").trim().slice(0, 300),
+        })),
+      };
     }
-    found.sort((a, b) => a.index - b.index || a.name.localeCompare(b.name));
+    if (request.task !== "resume-extraction") return { skills: [] };
+    const found = findSkillLines(request.document);
     return {
       skills: found.map(({ name, line }) => {
         const quote = line.replace(/^\s*[-•*]\s*/, "").trim().slice(0, 300);

@@ -14,7 +14,7 @@ export type LlmProvider = "anthropic" | "fake";
 
 export interface JsonCompletionRequest {
   /** Identifies the task so the fake provider can answer deterministically. */
-  task: "resume-extraction";
+  task: "resume-extraction" | "jd-extraction";
   system: string;
   user: string;
   /** JSON Schema the output must follow. */

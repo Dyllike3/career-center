@@ -117,6 +117,33 @@ Contract: `TargetJob` in `src/lib/contracts.ts` is **unchanged**; jobs are creat
 
 **Security:** SA1 (session only), SA2 (isolation tests + RLS), SA3 (validator with limits), SA6, SA7. SA4/SA5 do not apply (no AI in #10; the JD text becomes AI input only in #11).
 
+## #11 JD Requirement Extraction (B, TDD)
+
+Branch `p3/11-jd-extraction` (worktree `../career-center-wt/jd-extraction`, base `p3/10-job-center`, which
+this depends on). Goal: from a saved job's description, the AI **proposes** requirements; the user selects
+which to keep; only selected ones are saved. `JobRequirement` and `TargetJob` in `src/lib/contracts.ts` are
+**unchanged**. Migration `0011_job_requirements.sql`. No real LLM: the `anthropic` provider still fails closed.
+
+- [x] AC1 `POST /api/jobs/:id/extract-requirements`, `POST /api/jobs/:id/requirements`, and `DELETE /api/jobs/:id/requirements/:reqId` return `401` JSON when signed out.
+- [x] AC2 Extract returns `200 { data: { requirements: [{ name, importance, sourceQuote?, alreadySaved }], rejected: [{ name, reason }] } }` for the user's own job and **saves nothing** (the job's saved `requirements` are unchanged afterwards).
+- [x] AC3 Extract returns `404 not_found` for a missing, non-UUID, or other user's job, and `400 validation_failed` (`fields.description`) when the job has no description.
+- [x] AC4 The description is untrusted data: the prompt wraps it in `<job_description>…</job_description>`, a closing tag inside it is neutralized, and a prompt-injection fixture (a description that gives the model orders) is covered by tests.
+- [x] AC5 Model output is validated, never trusted: not an object or no `requirements` array → `502 ai_invalid_output` (the raw output is never returned or logged); each item needs a name of 1–100 characters and `importance` `required` or `preferred`, otherwise it is listed in `rejected`; a name that does not appear in the description (case-insensitive, whole word) is rejected as not found; `sourceQuote` is kept only if it appears verbatim in the description (whitespace may differ; 15–300 characters) and is returned in the description's own wording, otherwise it is dropped and the requirement stays; duplicates collapse; at most 50 proposals; names already saved on the job are flagged `alreadySaved`.
+- [x] AC6 If the LLM is unavailable → `503 ai_unavailable`, nothing saved.
+- [x] AC7 `POST /api/jobs/:id/requirements` body `{ requirements: [{ name, importance, sourceQuote? }] }` saves **only** what is sent: 1–50 items; name 1–100; importance `required|preferred`; a `sourceQuote` must appear verbatim in the job's current description (otherwise a per-field `400`); same name (any case) already saved is skipped, never overwritten; a job may hold at most 50 requirements (`409 conflict` beyond that, nothing saved); a `userId`/`id` in the body is ignored; `415`/`413`/`400` transport rules as for jobs. Returns `200 { data: { job, added, skipped } }`.
+- [x] AC8 `DELETE /api/jobs/:id/requirements/:reqId` removes one requirement of the user's own job → `200 { data: { id } }`; unknown or other user's → `404`.
+- [x] AC9 Saved requirements persist and are returned in `requirements` by `GET /api/jobs` and `GET /api/jobs/:id`; editing a job keeps them; deleting a job deletes them.
+- [ ] AC10 (implemented and mock-tested; **not verified against a real project**) `JobRepository` gains requirement methods in the memory and Supabase implementations; every query filters on the session user.
+- [ ] AC11 (written; **never applied or run**) Migration `0011_job_requirements.sql`: table with composite FK `(target_job_id, user_id)` → `target_jobs (id, user_id)` on delete cascade, check constraints mirroring AC7, unique name per job, hard cap of 50 per job by trigger, RLS with the four `(select auth.uid()) = user_id` policies, `anon` revoked; `supabase/tests/rls_job_requirements.sql`.
+- [x] AC12 LLM task `jd-extraction` is added to `JsonCompletionRequest` and answered by the fake provider deterministically; the `anthropic` provider is unchanged (fails closed); no paid call is made.
+- [x] AC13 `/jobs` page: per job a "Find requirements" button (disabled with a hint when there is no description); proposals are listed **unchecked**, labelled as AI suggestions that are not saved until selected, with importance and quote; "Save selected requirements" sends only the ticked ones; saved requirements are listed with a Remove button; loading, error (401/502/503/500), and empty states; labels, status region.
+- [x] AC14 E2E: add job with description → find → select one → save → reload → still there → remove; before saving, a reload shows no requirements.
+- [x] AC15 Coverage for new code ≥ 80 %; overall stays ≥ 70 %; typecheck, lint, tests, E2E pass.
+
+**Security:** SA1 (session only), SA2 (isolation tests + RLS), SA3 (validators with limits), SA4 (AI output validated and confirmed before saving), SA5 (JD wrapped as data, injection fixture), SA6, SA7. SA8: no new dependency.
+
+Assumptions: A1 requirement names are matched against the description by whole word, so a paraphrase such as "collaboration" for "collaborate" is rejected (safe over clever). A2 the user may rename a requirement when saving; only the quote must come from the description. A3 `collapseSpace` and `findVerbatimQuote` are exported from Partner A's `src/lib/resumeImport.ts` (two `export` keywords, no behavior change) instead of copied. A4 the fake LLM calls a line "required" when it contains must/required/need/minimum/essential, else "preferred". A5 a prompt-injected sentence that the description itself contains can still be proposed (documented limitation, same as resume import); the user must tick it.
+
 ## #10–#17 Partner B issues
 
 Partner B writes the detailed acceptance criteria for their issues (they own

@@ -1,4 +1,4 @@
-import type { TargetJob } from "@/lib/contracts";
+import type { JobRequirement, TargetJob } from "@/lib/contracts";
 
 /**
  * Persistence for one user's target jobs. `userId` always comes from the session.
@@ -16,4 +16,8 @@ export interface JobRepository {
   update(userId: string, job: TargetJob): Promise<boolean>;
   /** Returns false when the user has no such job. */
   delete(userId: string, id: string): Promise<boolean>;
+  /** Append requirements to the user's job. Returns false when the user has no such job. */
+  addRequirements(userId: string, jobId: string, requirements: JobRequirement[]): Promise<boolean>;
+  /** Returns false when the user's job has no such requirement. */
+  removeRequirement(userId: string, jobId: string, requirementId: string): Promise<boolean>;
 }

@@ -194,3 +194,141 @@ describe("SupabaseJobRepository (mocked client)", () => {
     expect((err as Error).message).not.toContain("secret row detail");
   });
 });
+
+describe("SupabaseJobRepository requirements (mocked client, issue #11)", () => {
+  const REQ = "44444444-4444-4444-8444-444444444444";
+  const requirement = {
+    id: REQ,
+    name: "React",
+    importance: "required" as const,
+    sourceQuote: "Required: React.",
+  };
+
+  it("reads requirements with the job, oldest first, and maps source_quote", async () => {
+    const { client, queries } = fakeClient({
+      data: {
+        id: ID,
+        title: "T",
+        company: null,
+        url: null,
+        description: null,
+        created_at: NOW,
+        job_requirements: [
+          {
+            id: "b",
+            name: "Go",
+            importance: "preferred",
+            source_quote: null,
+            created_at: "2026-12-13T10:00:02.000Z",
+          },
+          {
+            id: REQ,
+            name: "React",
+            importance: "required",
+            source_quote: "Required: React.",
+            created_at: "2026-12-13T10:00:01.000Z",
+          },
+        ],
+      },
+    });
+    const got = await new SupabaseJobRepository(client, ALICE).get(ALICE, ID);
+    expect(got?.requirements).toEqual([
+      requirement,
+      { id: "b", name: "Go", importance: "preferred" },
+    ]);
+    const select = queries[0].find((c) => c[0] === "select");
+    expect(String(select![1])).toContain("job_requirements(");
+    expect(filters(queries[0])).toEqual([
+      ["user_id", ALICE],
+      ["id", ID],
+    ]);
+  });
+
+  it("checks the job belongs to the user before inserting, then inserts with the session user", async () => {
+    const { client, queries } = fakeClient({ data: { id: ID } });
+    expect(
+      await new SupabaseJobRepository(client, ALICE).addRequirements(ALICE, ID, [requirement]),
+    ).toBe(true);
+    expect(queries).toHaveLength(2);
+    expect(queries[0]).toContainEqual(["from", "target_jobs"]);
+    expect(filters(queries[0])).toEqual([
+      ["id", ID],
+      ["user_id", ALICE],
+    ]);
+    expect(queries[1]).toContainEqual(["from", "job_requirements"]);
+    expect(queries[1]).toContainEqual([
+      "insert",
+      [
+        {
+          id: REQ,
+          user_id: ALICE,
+          target_job_id: ID,
+          name: "React",
+          importance: "required",
+          source_quote: "Required: React.",
+        },
+      ],
+    ]);
+  });
+
+  it("returns false and inserts nothing when the user has no such job", async () => {
+    const { client, queries } = fakeClient({ data: null });
+    expect(
+      await new SupabaseJobRepository(client, ALICE).addRequirements(ALICE, ID, [requirement]),
+    ).toBe(false);
+    expect(queries).toHaveLength(1);
+  });
+
+  it("removes one requirement filtered by id, job, and user, and reports whether a row matched", async () => {
+    const hit = fakeClient({ data: [{ id: REQ }] });
+    expect(
+      await new SupabaseJobRepository(hit.client, ALICE).removeRequirement(ALICE, ID, REQ),
+    ).toBe(true);
+    expect(hit.queries[0]).toContainEqual(["from", "job_requirements"]);
+    expect(hit.queries[0].map((c) => c[0])).toContain("delete");
+    expect(filters(hit.queries[0])).toEqual([
+      ["id", REQ],
+      ["target_job_id", ID],
+      ["user_id", ALICE],
+    ]);
+    const miss = fakeClient({ data: [] });
+    expect(
+      await new SupabaseJobRepository(miss.client, ALICE).removeRequirement(ALICE, ID, REQ),
+    ).toBe(false);
+  });
+
+  it("refuses a different user and leaks only the Postgres code on errors", async () => {
+    const { client, queries } = fakeClient({ error: { code: "23514", message: "row detail" } });
+    const repo = new SupabaseJobRepository(client, ALICE);
+    await expect(repo.addRequirements("other", ID, [requirement])).rejects.toThrow(
+      /different user/,
+    );
+    await expect(repo.removeRequirement("other", ID, REQ)).rejects.toThrow(/different user/);
+    expect(queries).toHaveLength(0);
+    const err = await repo.removeRequirement(ALICE, ID, REQ).catch((e: Error) => e);
+    expect((err as Error).message).toContain("23514");
+    expect((err as Error).message).not.toContain("row detail");
+  });
+
+  it("treats a foreign-key failure on insert (job deleted meanwhile) as not found", async () => {
+    const answers: Record<string, unknown> = {
+      target_jobs: { data: { id: ID }, error: null },
+      job_requirements: { data: null, error: { code: "23503", message: "row detail" } },
+    };
+    const client = {
+      from: (table: string) =>
+        new Proxy(
+          {},
+          {
+            get: (_t, prop: string) =>
+              prop === "then"
+                ? (resolve: (v: unknown) => unknown) => resolve(answers[table])
+                : () => client.from(table),
+          },
+        ),
+    } as unknown as SupabaseClient;
+    expect(
+      await new SupabaseJobRepository(client, ALICE).addRequirements(ALICE, ID, [requirement]),
+    ).toBe(false);
+  });
+});

@@ -127,7 +127,7 @@ export function buildExtractionPrompt(resumeText: string): ExtractionPrompt {
 }
 
 /** Collapse whitespace; map each output character to its index in `text`. */
-function collapseSpace(text: string): { value: string; map: number[] } {
+export function collapseSpace(text: string): { value: string; map: number[] } {
   let value = "";
   const map: number[] = [];
   for (let i = 0; i < text.length; i++) {
@@ -155,7 +155,7 @@ function escapeRegExp(text: string): string {
  * may differ) and return the resume's own wording, or null. The quote must be
  * long enough to describe something and must mention the skill.
  */
-function findVerbatimQuote(
+export function findVerbatimQuote(
   quote: string,
   skillName: string,
   resume: { text: string; value: string; map: number[] },

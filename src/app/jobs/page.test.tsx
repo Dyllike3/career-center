@@ -1,4 +1,4 @@
-import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { TargetJob } from "@/lib/contracts";
@@ -272,5 +272,241 @@ describe("Job Center page: failure and race handling (independent review finding
     expect(items).toHaveLength(2); // duplicate titles are allowed
     expect(items[0].getAttribute("aria-label")).toBeNull();
     expect(items[0].getAttribute("aria-labelledby")).toMatch(/^job-.*-title$/);
+  });
+});
+
+describe("Job Center requirements (issue #11)", () => {
+  const DESCRIPTION = "Required: TypeScript, React.\nNice to have: GraphQL.";
+  const withDescription = (n = 1, extra: Partial<TargetJob> = {}) =>
+    job(n, { description: DESCRIPTION, ...extra });
+  const MODEL = {
+    requirements: [
+      { name: "TypeScript", importance: "required", sourceQuote: "Required: TypeScript, React." },
+      { name: "React", importance: "required" },
+      { name: "GraphQL", importance: "preferred" },
+      { name: "Haskell", importance: "required" },
+    ],
+  };
+  const postsTo = (api: ReturnType<typeof installJobsApi>, suffix: string) =>
+    api.requests().filter((r) => r.startsWith("POST") && r.endsWith(suffix));
+
+  async function openProposals(api: ReturnType<typeof installJobsApi>, user = userEvent.setup()) {
+    api.setModelOutput(MODEL);
+    render(<JobsPage />);
+    const item = await screen.findByRole("listitem", { name: "Job 1" });
+    await user.click(within(item).getByRole("button", { name: "Find requirements" }));
+    await within(item).findByText(/suggested by ai/i);
+    return { item, user };
+  }
+
+  it("disables Find requirements with a hint when the job has no description (AC13)", async () => {
+    installJobsApi([job(1)]);
+    render(<JobsPage />);
+    const item = await screen.findByRole("listitem", { name: "Job 1" });
+    expect(within(item).getByRole("button", { name: "Find requirements" })).toBeDisabled();
+    expect(within(item).getByText(/add a job description/i)).toBeInTheDocument();
+  });
+
+  it("lists AI proposals unchecked, labelled as not saved, and saves nothing yet (AC13, SA4)", async () => {
+    const api = installJobsApi([withDescription()]);
+    const { item } = await openProposals(api);
+    for (const name of ["TypeScript", "React", "GraphQL"]) {
+      expect(within(item).getByRole("checkbox", { name })).not.toBeChecked();
+    }
+    expect(within(item).queryByRole("checkbox", { name: "Haskell" })).not.toBeInTheDocument();
+    expect(within(item).getByText(/not saved until you select/i)).toBeInTheDocument();
+    expect(within(item).getByText("Required: TypeScript, React.")).toBeInTheDocument();
+    expect(within(item).getByText(/1 suggestion was ignored/i)).toBeInTheDocument();
+    expect(postsTo(api, "/requirements")).toEqual([]);
+    expect(api.stored()[0].requirements).toEqual([]);
+  });
+
+  it("keeps Save disabled until something is ticked, then sends only the ticked items (AC13, SA4)", async () => {
+    const api = installJobsApi([withDescription()]);
+    const { item, user } = await openProposals(api);
+    const save = within(item).getByRole("button", { name: "Save selected requirements" });
+    expect(save).toBeDisabled();
+    await user.click(within(item).getByRole("checkbox", { name: "GraphQL" }));
+    await user.selectOptions(within(item).getByLabelText("Importance for GraphQL"), "required");
+    expect(save).toBeEnabled();
+    await user.click(save);
+
+    await waitFor(() => expect(api.stored()[0].requirements).toHaveLength(1));
+    expect(api.stored()[0].requirements[0]).toMatchObject({
+      name: "GraphQL",
+      importance: "required",
+    });
+    const saved = within(item).getByRole("list", { name: "Saved requirements" });
+    expect(within(saved).getByText("GraphQL")).toBeInTheDocument();
+    expect(within(item).queryByRole("checkbox", { name: "TypeScript" })).not.toBeInTheDocument();
+  });
+
+  it("marks proposals that are already saved and does not offer them again (AC5)", async () => {
+    const api = installJobsApi([
+      withDescription(1, { requirements: [{ id: "r1", name: "React", importance: "required" }] }),
+    ]);
+    const { item } = await openProposals(api);
+    expect(within(item).getByRole("checkbox", { name: "React" })).toBeDisabled();
+    expect(within(item).getByText(/already saved/i)).toBeInTheDocument();
+  });
+
+  it.each([
+    [503, /unavailable/i],
+    [502, /could not use/i],
+    [401, /session has expired/i],
+    [500, /something went wrong|could not find requirements/i],
+  ] as const)(
+    "shows an error for a %s and saves nothing, then allows retry (AC13)",
+    async (status, message) => {
+      const api = installJobsApi([withDescription()]);
+      api.setModelOutput(MODEL);
+      const user = userEvent.setup();
+      render(<JobsPage />);
+      const item = await screen.findByRole("listitem", { name: "Job 1" });
+      api.failNext(status);
+      await user.click(within(item).getByRole("button", { name: "Find requirements" }));
+      expect(await within(item).findByText(message)).toBeInTheDocument();
+      expect(api.stored()[0].requirements).toEqual([]);
+      expect(within(item).getByRole("button", { name: "Find requirements" })).toBeEnabled();
+    },
+  );
+
+  it("does not send a second request while the first is in flight (AC13)", async () => {
+    const api = installJobsApi([withDescription()]);
+    api.setModelOutput(MODEL);
+    const user = userEvent.setup();
+    render(<JobsPage />);
+    const item = await screen.findByRole("listitem", { name: "Job 1" });
+    const release = api.holdNext();
+    const button = within(item).getByRole("button", { name: "Find requirements" });
+    await user.click(button);
+    await waitFor(() => expect(button).toBeDisabled());
+    await user.click(button);
+    release();
+    await within(item).findByText(/suggested by ai/i);
+    expect(postsTo(api, "/extract-requirements")).toHaveLength(1);
+  });
+
+  it("keeps the selections and shows an error when saving fails (AC13)", async () => {
+    const api = installJobsApi([withDescription()]);
+    const { item, user } = await openProposals(api);
+    await user.click(within(item).getByRole("checkbox", { name: "TypeScript" }));
+    api.failNext(500);
+    await user.click(within(item).getByRole("button", { name: "Save selected requirements" }));
+    expect(await within(item).findByText(/could not save/i)).toBeInTheDocument();
+    expect(within(item).getByRole("checkbox", { name: "TypeScript" })).toBeChecked();
+    expect(api.stored()[0].requirements).toEqual([]);
+  });
+
+  it("dismisses suggestions without saving (AC13)", async () => {
+    const api = installJobsApi([withDescription()]);
+    const { item, user } = await openProposals(api);
+    await user.click(within(item).getByRole("button", { name: "Dismiss suggestions" }));
+    expect(within(item).queryByRole("checkbox", { name: "TypeScript" })).not.toBeInTheDocument();
+    expect(postsTo(api, "/requirements")).toEqual([]);
+  });
+
+  it("removes a saved requirement, and treats one already gone as removed (AC8, AC13)", async () => {
+    const api = installJobsApi([
+      withDescription(1, {
+        requirements: [
+          { id: "00000000-0000-4000-9000-000000000001", name: "React", importance: "required" },
+          { id: "00000000-0000-4000-9000-000000000002", name: "Go", importance: "preferred" },
+        ],
+      }),
+    ]);
+    const user = userEvent.setup();
+    render(<JobsPage />);
+    const item = await screen.findByRole("listitem", { name: "Job 1" });
+    await user.click(within(item).getByRole("button", { name: "Remove React" }));
+    await waitFor(() => expect(api.stored()[0].requirements.map((r) => r.name)).toEqual(["Go"]));
+    expect(within(item).queryByText("React")).not.toBeInTheDocument();
+
+    api.stored()[0].requirements.length = 0; // gone on the server behind the page's back
+    await user.click(within(item).getByRole("button", { name: "Remove Go" }));
+    await waitFor(() => expect(within(item).queryByText("Go")).not.toBeInTheDocument());
+  });
+
+  it("ignores a second click that arrives before the first re-render (ref guard, not just a disabled button)", async () => {
+    const api = installJobsApi([withDescription()]);
+    api.setModelOutput(MODEL);
+    render(<JobsPage />);
+    const item = await screen.findByRole("listitem", { name: "Job 1" });
+    const button = within(item).getByRole("button", { name: "Find requirements" });
+    act(() => {
+      fireEvent.click(button);
+      fireEvent.click(button);
+    });
+    await within(item).findByText(/suggested by ai/i);
+    expect(postsTo(api, "/extract-requirements")).toHaveLength(1);
+  });
+
+  it("sends one save request when Save is activated twice at once", async () => {
+    const api = installJobsApi([withDescription()]);
+    const { item, user } = await openProposals(api);
+    await user.click(within(item).getByRole("checkbox", { name: "GraphQL" }));
+    const save = within(item).getByRole("button", { name: "Save selected requirements" });
+    act(() => {
+      fireEvent.click(save);
+      fireEvent.click(save);
+    });
+    await waitFor(() => expect(api.stored()[0].requirements).toHaveLength(1));
+    expect(postsTo(api, "/requirements")).toHaveLength(1);
+  });
+
+  it("shows the session-expired message when saving gets a 401, and keeps the selections", async () => {
+    const api = installJobsApi([withDescription()]);
+    const { item, user } = await openProposals(api);
+    await user.click(within(item).getByRole("checkbox", { name: "React" }));
+    api.failNext(401);
+    await user.click(within(item).getByRole("button", { name: "Save selected requirements" }));
+    expect(await within(item).findByText(/session has expired/i)).toBeInTheDocument();
+    expect(within(item).getByRole("checkbox", { name: "React" })).toBeChecked();
+  });
+
+  it("explains a job deleted in another tab when finding requirements (404)", async () => {
+    const api = installJobsApi([withDescription()]);
+    api.setModelOutput(MODEL);
+    const user = userEvent.setup();
+    render(<JobsPage />);
+    const item = await screen.findByRole("listitem", { name: "Job 1" });
+    api.removeOnServer(withDescription().id);
+    await user.click(within(item).getByRole("button", { name: "Find requirements" }));
+    expect(await within(item).findByText(/job not found/i)).toBeInTheDocument();
+  });
+
+  it("offers a suggestion again after its saved requirement is removed, without asking the AI again", async () => {
+    const api = installJobsApi([
+      withDescription(1, {
+        requirements: [
+          { id: "00000000-0000-4000-9000-000000000001", name: "React", importance: "required" },
+        ],
+      }),
+    ]);
+    const { item, user } = await openProposals(api);
+    expect(within(item).getByRole("checkbox", { name: "React" })).toBeDisabled();
+    await user.click(within(item).getByRole("button", { name: "Remove React" }));
+    await waitFor(() =>
+      expect(within(item).getByRole("checkbox", { name: "React" })).toBeEnabled(),
+    );
+    expect(postsTo(api, "/extract-requirements")).toHaveLength(1);
+  });
+
+  it("moves keyboard focus to the Requirements heading after a save or a removal", async () => {
+    const api = installJobsApi([
+      withDescription(1, {
+        requirements: [
+          { id: "00000000-0000-4000-9000-000000000099", name: "Go", importance: "preferred" },
+        ],
+      }),
+    ]);
+    const { item, user } = await openProposals(api);
+    const heading = within(item).getByRole("heading", { name: "Requirements" });
+    await user.click(within(item).getByRole("checkbox", { name: "GraphQL" }));
+    await user.click(within(item).getByRole("button", { name: "Save selected requirements" }));
+    await waitFor(() => expect(heading).toHaveFocus());
+    (document.activeElement as HTMLElement).blur();
+    await user.click(within(item).getByRole("button", { name: "Remove Go" }));
+    await waitFor(() => expect(heading).toHaveFocus());
   });
 });
