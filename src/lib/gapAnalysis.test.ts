@@ -173,3 +173,15 @@ describe("parseTargetRole / serializeTargetRole", () => {
     expect(parseTargetRole(raw)).toEqual({ name: "", requirements: [{ id: "a", name: "Docker" }] });
   });
 });
+
+describe("target role storage key (PRIV-1)", () => {
+  it("is specific to the signed-in user and differs from the old shared key", async () => {
+    const { targetRoleStorageKey, LEGACY_TARGET_ROLE_STORAGE_KEY } = await import("./gapAnalysis");
+    const a = targetRoleStorageKey("aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa");
+    const b = targetRoleStorageKey("bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb");
+    expect(a).not.toBe(b);
+    expect(a).toContain("aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa");
+    expect([a, b]).not.toContain(LEGACY_TARGET_ROLE_STORAGE_KEY);
+    expect(LEGACY_TARGET_ROLE_STORAGE_KEY).toBe("career-center:target-role:v1");
+  });
+});

@@ -17,9 +17,12 @@ export interface ProfileApiMock {
   saves(): number;
 }
 
+/** The signed-in user that GET /api/me reports in component tests. */
+export const TEST_USER = { id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", email: "alex@example.com" };
+
 export function installProfileApi(
   initial: Profile = { skills: [] },
-  options: { failLoad?: boolean } = {},
+  options: { failLoad?: boolean; user?: { id: string; email: string } | null } = {},
 ): ProfileApiMock {
   let stored: Profile = structuredClone(initial);
   let failSave = false;
@@ -34,6 +37,12 @@ export function installProfileApi(
     vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
       const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
       const method = (init?.method ?? "GET").toUpperCase();
+      if (url.endsWith("/api/me")) {
+        const user = options.user === undefined ? TEST_USER : options.user;
+        return user
+          ? json(200, { data: user })
+          : json(401, { error: { code: "unauthorized", message: "Please sign in." } });
+      }
       if (!url.endsWith("/api/profile")) return json(404, { error: { code: "not_found", message: "Not found." } });
       if (method === "GET") {
         if (options.failLoad) return json(500, { error: { code: "internal", message: "Something went wrong." } });
