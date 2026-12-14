@@ -10,14 +10,10 @@ import {
   type Profile,
   type Skill,
 } from "./profile";
+import { isHttpUrl, PROFILE_LIMITS } from "./profileRules";
 
-export const PROFILE_LIMITS = {
-  maxSkills: 200,
-  maxEvidencePerSkill: 50,
-  maxNameLength: 100,
-  maxEvidenceTextLength: 1000,
-  maxUrlLength: 2000,
-} as const;
+// Shared with the browser-side domain functions so both apply the same rules.
+export { PROFILE_LIMITS, isHttpUrl } from "./profileRules";
 
 export type ValidationResult<T> =
   | { ok: true; value: T }
@@ -27,18 +23,6 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export function isUuid(value: unknown): value is string {
   return typeof value === "string" && UUID.test(value);
-}
-
-export function isHttpUrl(value: string): boolean {
-  // new URL() alone accepts "http:evil.com"; require "//" so the app and the
-  // database check (url ~* '^https?://') agree.
-  if (!/^https?:\/\//i.test(value)) return false;
-  try {
-    const url = new URL(value);
-    return url.protocol === "http:" || url.protocol === "https:";
-  } catch {
-    return false;
-  }
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -182,4 +166,38 @@ export function validateProfileInput(raw: unknown): ValidationResult<Profile> {
   const skills = raw.skills.map((s, i) => validateSkill(s, `skills.${i}`, fields, seen));
   if (Object.keys(fields).length > 0) return invalid(fields);
   return { ok: true, value: { skills: skills as Skill[] } };
+}
+
+const EVIDENCE_PATH = /^skills\.(\d+)\.evidence\.(\d+)(?:\.[a-z]+)?$/i;
+const SKILL_PATH = /^skills\.(\d+)(?:\.[a-z]+)?$/i;
+
+function shorten(text: string, max = 40): string {
+  return text.length > max ? `${text.slice(0, max - 1)}…` : text;
+}
+
+/**
+ * Turn the per-field messages of a rejected save (keys such as
+ * "skills.0.evidence.1.url") into sentences that name the skill and evidence
+ * item, using the profile that was sent. Unknown paths keep the raw message.
+ */
+export function describeProfileFieldErrors(
+  profile: Profile,
+  fields: Record<string, string>,
+): string[] {
+  return Object.entries(fields).map(([path, message]) => {
+    const ev = EVIDENCE_PATH.exec(path);
+    if (ev) {
+      const skill = profile.skills[Number(ev[1])];
+      const item = skill?.evidence[Number(ev[2])];
+      if (skill && item) {
+        return `${skill.name}, evidence ${Number(ev[2]) + 1} ("${shorten(item.text)}"): ${message}`;
+      }
+    }
+    const sk = SKILL_PATH.exec(path);
+    if (sk) {
+      const skill = profile.skills[Number(sk[1])];
+      if (skill) return `${skill.name}: ${message}`;
+    }
+    return message;
+  });
 }

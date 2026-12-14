@@ -5,6 +5,8 @@
  * infers `confirmed-gap`; only an explicit user choice sets it.
  */
 
+import { evidenceTextError, evidenceUrlError, skillNameError } from "./profileRules";
+
 export const SKILL_STATUSES = [
   "demonstrated",
   "self-reported",
@@ -78,7 +80,8 @@ function validateSkill(
   evidenceCount: number,
   excludeId?: string,
 ): string | null {
-  if (name.trim() === "") return "Skill name is required.";
+  const nameError = skillNameError(name.trim());
+  if (nameError) return nameError;
   if (!isSkillStatus(status)) return "Choose a valid status.";
   const dup = findDuplicate(profile, name, excludeId);
   if (dup) return `"${dup.name}" is already in your profile.`;
@@ -144,8 +147,9 @@ export function addEvidence(
   const skill = profile.skills.find((s) => s.id === skillId);
   if (!skill) return { ok: false, error: "Skill not found." };
   const text = input.text.trim();
-  if (text === "") return { ok: false, error: "Evidence description is required." };
-  const url = input.url?.trim();
+  const url = input.url?.trim() ?? "";
+  const error = evidenceTextError(text) ?? evidenceUrlError(url);
+  if (error) return { ok: false, error };
   const evidence: Evidence = url ? { id, text, url } : { id, text };
   return {
     ok: true,

@@ -2,15 +2,21 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { emptyProfile, type Profile } from "@/lib/profile";
+import { describeProfileFieldErrors } from "@/lib/profileInput";
 
 const LOAD_FAILED = "Could not load your profile. Please refresh the page to try again.";
 const SAVE_FAILED = "Your latest changes are not saved yet.";
 const SESSION_EXPIRED = "Your session has expired. Sign in again in another tab, then press Retry.";
 
-async function readError(res: Response, fallback: string): Promise<string> {
+async function readError(res: Response, fallback: string, sent?: Profile): Promise<string> {
   if (res.status === 401) return SESSION_EXPIRED;
   try {
     const body = await res.json();
+    const fields = body?.error?.fields;
+    if (sent && fields && typeof fields === "object" && Object.keys(fields).length > 0) {
+      // Name the skill and evidence item the server rejected (PROF-1).
+      return `${fallback} (${describeProfileFieldErrors(sent, fields as Record<string, string>).join("; ")})`;
+    }
     return typeof body?.error?.message === "string" ? `${fallback} (${body.error.message})` : fallback;
   } catch {
     return fallback;
@@ -23,11 +29,13 @@ async function readError(res: Response, fallback: string): Promise<string> {
  * user's edit stays on screen, `error` explains that it is not saved, and
  * `retry()` sends the current profile again. Any later successful save also
  * stores the earlier unsaved change, because each save sends the whole profile.
+ * While a change is not yet stored, leaving the page asks for confirmation.
  */
 export function useProfile() {
   const [profile, setProfile] = useState<Profile>(emptyProfile);
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [unsaved, setUnsaved] = useState(false);
   const latest = useRef<Profile>(emptyProfile());
   const queue = useRef<Promise<void>>(Promise.resolve());
 
@@ -59,9 +67,12 @@ export function useProfile() {
           headers: { "content-type": "application/json" },
           body: JSON.stringify({ profile: next }),
         });
-        if (!res.ok) throw new Error(await readError(res, SAVE_FAILED));
+        if (!res.ok) throw new Error(await readError(res, SAVE_FAILED, next));
         // Only clear the error if nothing newer has been queued since.
-        if (latest.current === next) setError(null);
+        if (latest.current === next) {
+          setError(null);
+          setUnsaved(false);
+        }
       } catch (e) {
         setError(e instanceof Error && e.message ? e.message : SAVE_FAILED);
       }
@@ -72,12 +83,24 @@ export function useProfile() {
     (next: Profile): void => {
       latest.current = next;
       setProfile(next);
+      setUnsaved(true);
       send(next);
     },
     [send],
   );
 
   const retry = useCallback((): void => send(latest.current), [send]);
+
+  useEffect(() => {
+    if (!unsaved) return;
+    const warn = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      // Older browsers need returnValue set to show the prompt.
+      event.returnValue = "";
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [unsaved]);
 
   return { profile, loaded, error, save, retry };
 }

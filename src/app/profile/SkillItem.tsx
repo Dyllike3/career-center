@@ -2,6 +2,7 @@
 
 import { useId, useState, type FormEvent } from "react";
 import { STATUS_LABELS, type Skill, type SkillStatus } from "@/lib/profile";
+import { evidenceTextError, evidenceUrlError } from "@/lib/profileRules";
 import { StatusSelect } from "./StatusSelect";
 import styles from "./page.module.css";
 
@@ -31,6 +32,10 @@ export function SkillItem({
   const [evText, setEvText] = useState("");
   const [evUrl, setEvUrl] = useState("");
   const [evError, setEvError] = useState<string | null>(null);
+  const evErrorId = `${uid}-ev-error`;
+  // Mark the field the error is about, so assistive tech can announce it.
+  const evTextInvalid = evError !== null && evidenceTextError(evText.trim()) !== null;
+  const evUrlInvalid = evError !== null && evidenceUrlError(evUrl.trim()) !== null;
 
   function startEdit() {
     setEditName(skill.name);
@@ -149,6 +154,8 @@ export function SkillItem({
               value={evText}
               onChange={(e) => setEvText(e.target.value)}
               placeholder="e.g. Built Career Center in TypeScript"
+              aria-invalid={evTextInvalid || undefined}
+              aria-describedby={evTextInvalid ? evErrorId : undefined}
             />
           </div>
           <div className={styles.field}>
@@ -159,10 +166,12 @@ export function SkillItem({
               value={evUrl}
               onChange={(e) => setEvUrl(e.target.value)}
               placeholder="https://…"
+              aria-invalid={evUrlInvalid || undefined}
+              aria-describedby={evUrlInvalid ? evErrorId : undefined}
             />
           </div>
           {evError && (
-            <p role="alert" className={styles.error}>
+            <p id={evErrorId} role="alert" className={styles.error}>
               {evError}
             </p>
           )}
