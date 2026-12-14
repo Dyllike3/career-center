@@ -1,4 +1,5 @@
 import { fail, ok, readJson, withUser } from "@/server/http";
+import { projectService } from "@/server/services/careerHistoryService";
 import { getProfileService } from "@/server/services/profileService";
 
 /** 200 skills × 50 evidence items is far below this; anything larger is abuse. */
@@ -17,7 +18,15 @@ export const PUT = withUser(async (user, request) => {
     return fail(400, "validation_failed", "Body must be { profile }.", { profile: "Required." });
   }
   // Only `profile` is read; any userId in the body is ignored by design.
-  const result = await (await getProfileService(user)).replace(input.profile);
+  const service = await getProfileService(user);
+  const before = await service.load();
+  const result = await service.replace(input.profile);
   if (!result.ok) return fail(400, "validation_failed", result.error, result.fields);
+  try {
+    await projectService.followSkillRenames(user, before, result.value);
+  } catch (error) {
+    // The profile itself was saved; stale links are visible and editable (PROF-3).
+    console.error("project link update after skill rename failed:", error);
+  }
   return ok(result.value);
 });
