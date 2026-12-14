@@ -47,8 +47,11 @@ export const POST = withErrors(async (request) => {
     const message = mode === "signup" ? GENERIC_SIGNUP_FAILURE : "Email or password is incorrect.";
     return fail(401, "unauthorized", message);
   }
+  // Until the email is confirmed, answer exactly as for an already-registered
+  // address, so the body never reveals which one it was (review S1).
+  if (!data.session) return ok({ user: null, needsConfirmation: true });
   return ok({
     user: { id: data.user.id, email: data.user.email ?? null },
-    needsConfirmation: !data.session,
+    needsConfirmation: false,
   });
 });
