@@ -211,7 +211,27 @@ describe("Experience & Projects page", () => {
     expect(within(form).getByText(/does not change its status/i)).toBeInTheDocument();
   });
 
+  it("does not delete a project or an experience when the user cancels (PROF-2)", async () => {
+    const confirm = vi.fn(() => false);
+    vi.stubGlobal("confirm", confirm);
+    const user = userEvent.setup();
+    render(<ExperiencePage />);
+    const project = await screen.findByRole("listitem", { name: "Project: Career Center" });
+    await user.click(within(project).getByRole("button", { name: "Delete project: Career Center" }));
+    expect(confirm).toHaveBeenCalledWith(expect.stringContaining('"Career Center"'));
+    const exp = screen.getByRole("listitem", {
+      name: "Experience: Software Engineering Intern, Example Corp",
+    });
+    await user.click(
+      within(exp).getByRole("button", { name: "Delete experience: Software Engineering Intern" }),
+    );
+    expect(confirm).toHaveBeenCalledWith(expect.stringContaining('"Software Engineering Intern"'));
+    expect(writes()).toEqual([]);
+    expect(screen.getByRole("listitem", { name: "Project: Career Center" })).toBeInTheDocument();
+  });
+
   it("deletes a project", async () => {
+    vi.stubGlobal("confirm", vi.fn(() => true));
     const user = userEvent.setup();
     render(<ExperiencePage />);
     const item = await screen.findByRole("listitem", { name: "Project: Career Center" });
@@ -231,6 +251,7 @@ describe("Experience & Projects page", () => {
   });
 
   it("deletes an experience (review E2)", async () => {
+    vi.stubGlobal("confirm", vi.fn(() => true));
     const user = userEvent.setup();
     render(<ExperiencePage />);
     const name = "Experience: Software Engineering Intern, Example Corp";

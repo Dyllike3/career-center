@@ -83,12 +83,32 @@ describe("Career Profile page", () => {
     expect(within(skillItem("TypeScript")).getByText("Confirmed gap")).toBeInTheDocument();
   });
 
-  it("removes a skill", async () => {
+  it("removes a skill after the user confirms (PROF-2)", async () => {
+    const confirm = vi.fn(() => true);
+    vi.stubGlobal("confirm", confirm);
     await renderPage();
     const user = await addSkill("Docker");
     await user.click(within(skillItem("Docker")).getByRole("button", { name: /Remove Docker/ }));
+    expect(confirm).toHaveBeenCalledWith(expect.stringContaining('"Docker"'));
     expect(screen.queryByRole("listitem", { name: "Docker" })).not.toBeInTheDocument();
     await waitFor(() => expect(storedProfile().skills).toEqual([]));
+  });
+
+  it("keeps the skill and its evidence when the user cancels removal (PROF-2)", async () => {
+    const confirm = vi.fn(() => false);
+    vi.stubGlobal("confirm", confirm);
+    await renderPage();
+    const user = await addSkill("Docker");
+    const item = skillItem("Docker");
+    await user.type(within(item).getByLabelText("Evidence description"), "Containerized a side project");
+    await user.click(within(item).getByRole("button", { name: "Add evidence" }));
+    await waitFor(() => expect(storedProfile().skills[0].evidence).toHaveLength(1));
+
+    await user.click(within(skillItem("Docker")).getByRole("button", { name: /Remove Docker/ }));
+    expect(confirm).toHaveBeenCalledWith(expect.stringMatching(/1 evidence item/));
+    expect(skillItem("Docker")).toBeInTheDocument();
+    expect(storedProfile().skills).toHaveLength(1);
+    expect(storedProfile().skills[0].evidence).toHaveLength(1);
   });
 
   it("downgrades to Self-reported with an explanation when the last evidence is removed", async () => {
