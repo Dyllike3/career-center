@@ -4,12 +4,15 @@
  */
 import { vi } from "vitest";
 import type { Profile } from "@/lib/profile";
+import { validateProfileInput } from "@/lib/profileInput";
 
 export interface ProfileApiMock {
   /** What the "server" currently stores. */
   stored(): Profile;
   /** Make the next PUT fail with a 500 envelope. */
   failNextSave(): void;
+  /** Make the next PUT fail with a 400 validation envelope carrying these fields. */
+  rejectNextSave(fields: Record<string, string>): void;
   /** Number of PUT requests received. */
   saves(): number;
 }
@@ -20,6 +23,7 @@ export function installProfileApi(
 ): ProfileApiMock {
   let stored: Profile = structuredClone(initial);
   let failSave = false;
+  let rejectFields: Record<string, string> | null = null;
   let saves = 0;
 
   const json = (status: number, body: unknown) =>
@@ -41,7 +45,17 @@ export function installProfileApi(
           failSave = false;
           return json(500, { error: { code: "internal", message: "Something went wrong." } });
         }
-        stored = JSON.parse(String(init?.body)).profile;
+        if (rejectFields) {
+          const fields = rejectFields;
+          rejectFields = null;
+          return json(400, { error: { code: "validation_failed", message: "Some fields are invalid.", fields } });
+        }
+        // Validate like the real route handler, so tests catch client/server drift (PROF-1).
+        const checked = validateProfileInput(JSON.parse(String(init?.body)).profile);
+        if (!checked.ok) {
+          return json(400, { error: { code: "validation_failed", message: checked.error, fields: checked.fields } });
+        }
+        stored = checked.value;
         return json(200, { data: stored });
       }
       return json(405, { error: { code: "validation_failed", message: "Method not allowed." } });
@@ -52,6 +66,9 @@ export function installProfileApi(
     stored: () => stored,
     failNextSave: () => {
       failSave = true;
+    },
+    rejectNextSave: (fields) => {
+      rejectFields = fields;
     },
     saves: () => saves,
   };

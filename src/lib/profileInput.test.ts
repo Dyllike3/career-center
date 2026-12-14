@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isUuid, PROFILE_LIMITS, validateProfileInput } from "./profileInput";
+import { describeProfileFieldErrors, isUuid, PROFILE_LIMITS, validateProfileInput } from "./profileInput";
 
 const U1 = "11111111-1111-4111-8111-111111111111";
 const U2 = "22222222-2222-4222-8222-222222222222";
@@ -143,5 +143,34 @@ describe("validateProfileInput", () => {
       expect(r.value).not.toHaveProperty("userId");
       expect(r.value.skills[0]).not.toHaveProperty("userId");
     }
+  });
+});
+
+// PROF-1: turn the server's field paths into messages a user can act on.
+describe("describeProfileFieldErrors", () => {
+  const profile = {
+    skills: [
+      { id: U1, name: "Python", status: "self-reported", evidence: [{ id: E1, text: "API" }, { id: E1, text: "Repo", url: "x" }] },
+      { id: U2, name: "SQL", status: "unknown", evidence: [] },
+    ],
+  } as unknown as Parameters<typeof describeProfileFieldErrors>[0];
+
+  it("names the skill and the evidence item", () => {
+    expect(
+      describeProfileFieldErrors(profile, {
+        "skills.0.evidence.1.url": "Link must start with http:// or https://.",
+        "skills.1.name": "Skill name must be at most 100 characters.",
+      }),
+    ).toEqual([
+      'Python, evidence 2 ("Repo"): Link must start with http:// or https://.',
+      "SQL: Skill name must be at most 100 characters.",
+    ]);
+  });
+
+  it("falls back to the raw message for paths it cannot map", () => {
+    expect(describeProfileFieldErrors(profile, { skills: "Too many.", "skills.9.name": "Bad." })).toEqual([
+      "Too many.",
+      "Bad.",
+    ]);
   });
 });

@@ -170,4 +170,52 @@ describe("Career Profile page", () => {
     await waitFor(() => expect(storedProfile().skills.map((s) => s.name)).toEqual(["A", "B", "C"]));
     expect(api.saves()).toBe(3);
   });
+  // PROF-1 (live QA 2026-12-14): an invalid link used to be accepted on screen,
+  // then rejected by the server on every later save, and lost on reload.
+  it("rejects an invalid evidence link inline, saves nothing, and later edits still save", async () => {
+    await renderPage();
+    const user = await addSkill("TypeScript");
+    await waitFor(() => expect(api.saves()).toBe(1));
+    const item = skillItem("TypeScript");
+    await user.type(within(item).getByLabelText("Evidence description"), "Repo");
+    await user.type(within(item).getByLabelText("Link (optional)"), "javascript:alert(1)");
+    await user.click(within(item).getByRole("button", { name: "Add evidence" }));
+
+    expect(within(item).getByRole("alert")).toHaveTextContent("Link must start with http:// or https://.");
+    expect(within(item).getByLabelText("Link (optional)")).toHaveValue("javascript:alert(1)");
+    expect(within(item).getByLabelText("Link (optional)")).toHaveAttribute("aria-invalid", "true");
+    expect(within(item).getByText("No evidence yet.")).toBeInTheDocument();
+    expect(api.saves()).toBe(1);
+
+    await addSkill("Docker");
+    await waitFor(() => expect(storedProfile().skills.map((s) => s.name)).toEqual(["TypeScript", "Docker"]));
+    expect(screen.queryByText(/not saved/)).not.toBeInTheDocument();
+  });
+
+  it("names the skill and the problem when the server rejects a save", async () => {
+    await renderPage();
+    api.rejectNextSave({ "skills.0.name": "Skill name must be at most 100 characters." });
+    await addSkill("Docker");
+    const banner = await screen.findByText(/not saved/);
+    expect(banner).toHaveTextContent("Docker: Skill name must be at most 100 characters.");
+  });
+
+  it("warns before leaving the page only while changes are unsaved", async () => {
+    await renderPage();
+    const leave = () => {
+      const event = new Event("beforeunload", { cancelable: true });
+      window.dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+    expect(leave()).toBe(false);
+
+    api.failNextSave();
+    const user = await addSkill("Docker");
+    await screen.findByText(/not saved/);
+    expect(leave()).toBe(true);
+
+    await user.click(screen.getByRole("button", { name: "Retry saving" }));
+    await waitFor(() => expect(screen.queryByText(/not saved/)).not.toBeInTheDocument());
+    expect(leave()).toBe(false);
+  });
 });

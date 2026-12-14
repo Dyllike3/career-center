@@ -12,6 +12,7 @@ import {
   type Profile,
   type Result,
 } from "./profile";
+import { PROFILE_LIMITS, validateProfileInput } from "./profileInput";
 
 function unwrap(r: Result<Profile>): Profile {
   if (!r.ok) throw new Error(`expected ok, got: ${r.error}`);
@@ -196,5 +197,71 @@ describe("parseProfile / serializeProfile", () => {
       ],
     });
     expect(parseProfile(raw).skills.map((s) => s.name)).toEqual(["React"]);
+  });
+});
+
+// PROF-1 (live QA 2026-12-14): the client must reject what the server's
+// validateProfileInput rejects, or one bad item blocks every later save.
+describe("client rules match the server (PROF-1)", () => {
+  const LINK_MESSAGE = "Link must start with http:// or https://.";
+
+  it.each(["not a url", "javascript:alert(1)", "ftp://example.com/x", "http:example.com", "www.example.com"])(
+    "rejects the evidence link %j with the server's message",
+    (url) => {
+      expect(addEvidence(withSkill(), "s1", { text: "Repo", url }, "e1")).toEqual({
+        ok: false,
+        error: LINK_MESSAGE,
+      });
+    },
+  );
+
+  it("accepts http and https links", () => {
+    let p = unwrap(addEvidence(withSkill(), "s1", { text: "A", url: "http://example.com" }, "e1"));
+    p = unwrap(addEvidence(p, "s1", { text: "B", url: "HTTPS://Example.com/path?q=1" }, "e2"));
+    expect(p.skills[0].evidence.map((e) => e.url)).toEqual([
+      "http://example.com",
+      "HTTPS://Example.com/path?q=1",
+    ]);
+  });
+
+  it("rejects a link longer than the server allows", () => {
+    const url = "https://example.com/" + "a".repeat(PROFILE_LIMITS.maxUrlLength);
+    expect(addEvidence(withSkill(), "s1", { text: "Repo", url }, "e1")).toEqual({
+      ok: false,
+      error: `Link must be at most ${PROFILE_LIMITS.maxUrlLength} characters.`,
+    });
+  });
+
+  it("rejects an evidence description longer than the server allows", () => {
+    const text = "x".repeat(PROFILE_LIMITS.maxEvidenceTextLength + 1);
+    expect(addEvidence(withSkill(), "s1", { text }, "e1")).toEqual({
+      ok: false,
+      error: `Evidence description must be at most ${PROFILE_LIMITS.maxEvidenceTextLength} characters.`,
+    });
+  });
+
+  it("rejects skill names longer than the server allows, on add and on rename", () => {
+    const name = "x".repeat(PROFILE_LIMITS.maxNameLength + 1);
+    const message = `Skill name must be at most ${PROFILE_LIMITS.maxNameLength} characters.`;
+    expect(addSkill(emptyProfile(), { name, status: "unknown" }, "s9")).toEqual({ ok: false, error: message });
+    expect(updateSkill(withSkill(), "s1", { name, status: "unknown" })).toEqual({ ok: false, error: message });
+  });
+
+  it("every profile the domain functions accept also passes the server validator", () => {
+    const S = "11111111-1111-4111-8111-111111111111";
+    const tries: Array<{ text: string; url?: string }> = [
+      { text: "Course project", url: "https://example.com/a" },
+      { text: "Bad link", url: "not a url" },
+      { text: "Script link", url: "javascript:alert(1)" },
+      { text: "x".repeat(PROFILE_LIMITS.maxEvidenceTextLength + 1) },
+      { text: "Plain" },
+    ];
+    let p = unwrap(addSkill(emptyProfile(), { name: "Python", status: "self-reported" }, S));
+    tries.forEach((input, i) => {
+      const r = addEvidence(p, S, input, `2222222${i}-2222-4222-8222-222222222222`);
+      if (r.ok) p = r.value;
+    });
+    expect(validateProfileInput({ skills: p.skills })).toMatchObject({ ok: true });
+    expect(p.skills[0].evidence.map((e) => e.text)).toEqual(["Course project", "Plain"]);
   });
 });
