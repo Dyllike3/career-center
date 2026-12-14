@@ -1,0 +1,22 @@
+# Issue 19 — validation, second pass at b28332c + lint directive (uncommitted at run time)
+# Notes for 03-validation.txt: (1) scripts/cli.test.mjs fails with EPERM creating a symlink (Windows privilege; unrelated, untouched).
+# (2) format-check-changed.mjs exits 1 on Windows because execFileSync('npx') needs a shell; prettier run directly below.
+
+## npx prettier --check <files changed since 7caa918>
+Checking formatting...
+All matched files use Prettier code style!
+exit=0
+
+## npx vitest run --exclude scripts/cli.test.mjs
+ Test Files  59 passed (59)
+      Tests  672 passed (672)
+exit=0
+
+## npm run test:e2e (rerun of the full suite)
+  ok 23 [chromium] › e2e\portfolio.spec.ts:36:1 › portfolio improves the project created in Experience & Projects (3.4s)
+  ok 22 [chromium] › e2e\portfolio.spec.ts:3:1 › portfolio suggestions require confirmation and survive reload (3.5s)
+  ok 12 [chromium] › e2e\job-gap-analysis.spec.ts:11:1 › analyze a saved job against the profile: every category, Unknown is not a gap, edits show up (7.5s)
+  ok 21 [chromium] › e2e\planner.spec.ts:3:1 › budgeted plan persists task progress (3.9s)
+
+  26 passed (11.0s)
+exit=0

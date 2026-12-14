@@ -1,0 +1,12 @@
+# Issue 19 — full E2E suite against the PRODUCTION build of b28332c on :3200 (memory backend, fake LLM)
+# Command: E2E_PORT=3200 npx playwright test
+
+  ok 25 [chromium] › e2e\profile.spec.ts:38:1 › removing the last evidence never turns a skill into a confirmed gap (956ms)
+  ok 21 [chromium] › e2e\planner.spec.ts:3:1 › budgeted plan persists task progress (1.3s)
+  ok 24 [chromium] › e2e\profile.spec.ts:4:1 › add a skill from the home page, refresh, and it is still there (1.1s)
+  ok 26 [chromium] › e2e\resume-import.spec.ts:5:1 › resume import: review AI suggestions, add only the chosen ones (1.1s)
+  ok 22 [chromium] › e2e\portfolio.spec.ts:3:1 › portfolio suggestions require confirmation and survive reload (1.3s)
+  ok 23 [chromium] › e2e\portfolio.spec.ts:36:1 › portfolio improves the project created in Experience & Projects (1.3s)
+
+  26 passed (4.3s)
+exit=0

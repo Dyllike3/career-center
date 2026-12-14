@@ -1,0 +1,611 @@
+# Issue 19 login redirect — RED at 7caa918 + new tests (uncommitted at run time)
+# Command: npx vitest run src/lib/safeRedirect.test.ts src/app/login src/app/signup
+
+
+ RUN  v5.1.2 E:/career-center-wt/login-redirect
+
+ ❯ src/lib/safeRedirect.test.ts (23 tests | 14 failed) 5ms
+   ❯ postLoginPath (issue 19: where a successful sign-in lands) (14)
+     × defaults to /profile 2ms
+     × keeps protected-page return destinations, with their query 0ms
+     × keeps open-redirect protection for "https://evil.example" 0ms
+     × keeps open-redirect protection for "//evil.example" 0ms
+     × keeps open-redirect protection for "/\\evil.example" 0ms
+     × keeps open-redirect protection for "javascript:alert(1)" 0ms
+     × keeps open-redirect protection for "/a\nb" 0ms
+     × never sends a signed-in user back to an auth page or API ("/login"), which would loop 0ms
+     × never sends a signed-in user back to an auth page or API ("/login?next=%2Fjobs"), which would loop 0ms
+     × never sends a signed-in user back to an auth page or API ("/signup"), which would loop 0ms
+     × never sends a signed-in user back to an auth page or API ("/signup#x"), which would loop 0ms
+     × never sends a signed-in user back to an auth page or API ("/auth/confirm?token_hash=x"), which would loop 0ms
+     × never sends a signed-in user back to an auth page or API ("/api/profile"), which would loop 0ms
+     × never sends a signed-in user back to an auth page or API ("/LOGIN"), which would loop 0ms
+ ❯ src/app/signup/page.test.tsx (4 tests | 3 failed) 82ms
+   ❯ Signup page for a signed-in visitor (issue 19) (4)
+     × redirects to /profile by default 20ms
+     × redirects to a valid protected return destination 3ms
+     × never redirects off-site or back to an auth page 3ms
+ ❯ src/app/login/page.test.tsx (10 tests | 6 failed) 95ms
+   ❯ Login page for a signed-in visitor (issue 19) (8)
+     × redirects to /profile by default 5ms
+     × redirects to a valid protected return destination 2ms
+     × falls back to /profile for next="//evil.example" (open redirect, redirect loop) 2ms
+     × falls back to /profile for next="https://evil.example" (open redirect, redirect loop) 2ms
+     × falls back to /profile for next="/login" (open redirect, redirect loop) 2ms
+     × falls back to /profile for next="/signup?next=%2Fjobs" (open redirect, redirect loop) 1ms
+ ❯ src/app/login/LoginForm.test.tsx (9 tests | 5 failed) 8623ms
+   ❯ LoginForm redirect after sign-in (issue 19) (8)
+     × loads /profile as a new document by default, not via the client router cache 1197ms
+     × returns to the protected page the user asked for 1427ms
+     × re-checks the destination itself, so an unsafe next can never leave the site 1427ms
+     × keeps the button disabled while the new page loads (no double submit) 1487ms
+     × a signup that signs in immediately also redirects 1601ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 28 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/safeRedirect.test.ts > postLoginPath (issue 19: where a successful sign-in lands) > defaults to /profile
+TypeError: postLoginPath is not a function
+ ❯ src/lib/safeRedirect.test.ts:20:12
+     18| describe("postLoginPath (issue 19: where a successful sign-in lands)",…
+     19|   it("defaults to /profile", () => {
+     20|     expect(postLoginPath(undefined)).toBe("/profile");
+       |            ^
+     21|   });
+     22|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/15]⎯
+
+ FAIL  src/lib/safeRedirect.test.ts > postLoginPath (issue 19: where a successful sign-in lands) > keeps protected-page return destinations, with their query
+TypeError: postLoginPath is not a function
+ ❯ src/lib/safeRedirect.test.ts:24:12
+     22|
+     23|   it("keeps protected-page return destinations, with their query", () …
+     24|     expect(postLoginPath("/jobs")).toBe("/jobs");
+       |            ^
+     25|     expect(postLoginPath("/gap-analysis?job=j1")).toBe("/gap-analysis?…
+     26|     expect(postLoginPath("/profile")).toBe("/profile");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/15]⎯
+
+ FAIL  src/lib/safeRedirect.test.ts > postLoginPath (issue 19: where a successful sign-in lands) > keeps open-redirect protection for "https://evil.example"
+ FAIL  src/lib/safeRedirect.test.ts > postLoginPath (issue 19: where a successful sign-in lands) > keeps open-redirect protection for "//evil.example"
+ FAIL  src/lib/safeRedirect.test.ts > postLoginPath (issue 19: where a successful sign-in lands) > keeps open-redirect protection for "/\\evil.example"
+ FAIL  src/lib/safeRedirect.test.ts > postLoginPath (issue 19: where a successful sign-in lands) > keeps open-redirect protection for "javascript:alert(1)"
+ FAIL  src/lib/safeRedirect.test.ts > postLoginPath (issue 19: where a successful sign-in lands) > keeps open-redirect protection for "/a\nb"
+TypeError: postLoginPath is not a function
+ ❯ src/lib/safeRedirect.test.ts:32:14
+     30|     "keeps open-redirect protection for %j",
+     31|     (raw) => {
+     32|       expect(postLoginPath(raw)).toBe("/profile");
+       |              ^
+     33|     },
+     34|   );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/15]⎯
+
+ FAIL  src/lib/safeRedirect.test.ts > postLoginPath (issue 19: where a successful sign-in lands) > never sends a signed-in user back to an auth page or API ("/login"), which would loop
+ FAIL  src/lib/safeRedirect.test.ts > postLoginPath (issue 19: where a successful sign-in lands) > never sends a signed-in user back to an auth page or API ("/login?next=%2Fjobs"), which would loop
+ FAIL  src/lib/safeRedirect.test.ts > postLoginPath (issue 19: where a successful sign-in lands) > never sends a signed-in user back to an auth page or API ("/signup"), which would loop
+ FAIL  src/lib/safeRedirect.test.ts > postLoginPath (issue 19: where a successful sign-in lands) > never sends a signed-in user back to an auth page or API ("/signup#x"), which would loop
+ FAIL  src/lib/safeRedirect.test.ts > postLoginPath (issue 19: where a successful sign-in lands) > never sends a signed-in user back to an auth page or API ("/auth/confirm?token_hash=x"), which would loop
+ FAIL  src/lib/safeRedirect.test.ts > postLoginPath (issue 19: where a successful sign-in lands) > never sends a signed-in user back to an auth page or API ("/api/profile"), which would loop
+ FAIL  src/lib/safeRedirect.test.ts > postLoginPath (issue 19: where a successful sign-in lands) > never sends a signed-in user back to an auth page or API ("/LOGIN"), which would loop
+TypeError: postLoginPath is not a function
+ ❯ src/lib/safeRedirect.test.ts:45:12
+     43|     "/LOGIN",
+     44|   ])("never sends a signed-in user back to an auth page or API (%j), w…
+     45|     expect(postLoginPath(raw)).toBe("/profile");
+       |            ^
+     46|   });
+     47| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/15]⎯
+
+ FAIL  src/app/login/LoginForm.test.tsx > LoginForm redirect after sign-in (issue 19) > loads /profile as a new document by default, not via the client router cache
+AssertionError: expected "vi.fn()" to be called with arguments: [ '/profile' ]
+
+Number of calls: 0
+
+
+Ignored nodes: comments, script, style
+[36m<html>[39m
+  [36m<head />[39m
+  [36m<body>[39m
+    [36m<div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"page"[39m
+      [36m>[39m
+        [36m<h1>[39m
+          [0mSign in[0m
+        [36m</h1>[39m
+        [36m<form[39m
+          [33mclass[39m=[32m"form"[39m
+          [33mnovalidate[39m=[32m""[39m
+        [36m>[39m
+          [36m<label[39m
+            [33mfor[39m=[32m"email"[39m
+          [36m>[39m
+            [0mEmail[0m
+          [36m</label>[39m
+          [36m<input[39m
+            [33mautocomplete[39m=[32m"email"[39m
+            [33mid[39m=[32m"email"[39m
+            [33mtype[39m=[32m"email"[39m
+            [33mvalue[39m=[32m"alex.rivera@example.com"[39m
+          [36m/>[39m
+          [36m<label[39m
+            [33mfor[39m=[32m"password"[39m
+          [36m>[39m
+            [0mPassword[0m
+          [36m</label>[39m
+          [36m<input[39m
+            [33mautocomplete[39m=[32m"current-password"[39m
+            [33mid[39m=[32m"password"[39m
+            [33mtype[39m=[32m"password"[39m
+            [33mvalue[39m=[32m"example-pass-123"[39m
+          [36m/>[39m
+          [36m<button[39m
+            [33mtype[39m=[32m"submit"[39m
+          [36m>[39m
+            [0mSign in[0m
+          [36m</button>[39m
+        [36m</form>[39m
+        [36m<p>[39m
+          [0mNew here?[0m
+          [0m [0m
+          [36m<a[39m
+            [33mhref[39m=[32m"/signup?next=%2Fprofile"[39m
+          [36m>[39m
+            [0mCreate an account[0m
+          [36m</a>[39m
+        [36m</p>[39m
+      [36m</div>[39m
+    [36m</div>[39m
+  [36m</body>[39m
+[36m</html>[39m
+ ❯ src/app/login/LoginForm.test.tsx:82:53
+     80|   it("loads /profile as a new document by default, not via the client …
+     81|     await submitForm("signin", "/profile", signedIn);
+     82|     await waitFor(() => expect(nav.replaceDocument).toHaveBeenCalledWi…
+       |                                                     ^
+     83|     expect(nav.replaceDocument).toHaveBeenCalledTimes(1);
+     84|     // The client-side replace + refresh pair is what left the user on…
+ ❯ runWithExpensiveErrorDiagnosticsDisabled node_modules/@testing-library/dom/dist/config.js:47:12
+ ❯ checkCallback node_modules/@testing-library/dom/dist/wait-for.js:124:77
+ ❯ Timeout.checkRealTimersCallback node_modules/@testing-library/dom/dist/wait-for.js:118:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/15]⎯
+
+ FAIL  src/app/login/LoginForm.test.tsx > LoginForm redirect after sign-in (issue 19) > returns to the protected page the user asked for
+AssertionError: expected "vi.fn()" to be called with arguments: [ '/gap-analysis?job=j1' ]
+
+Number of calls: 0
+
+
+Ignored nodes: comments, script, style
+[36m<html>[39m
+  [36m<head />[39m
+  [36m<body>[39m
+    [36m<div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"page"[39m
+      [36m>[39m
+        [36m<h1>[39m
+          [0mSign in[0m
+        [36m</h1>[39m
+        [36m<form[39m
+          [33mclass[39m=[32m"form"[39m
+          [33mnovalidate[39m=[32m""[39m
+        [36m>[39m
+          [36m<label[39m
+            [33mfor[39m=[32m"email"[39m
+          [36m>[39m
+            [0mEmail[0m
+          [36m</label>[39m
+          [36m<input[39m
+            [33mautocomplete[39m=[32m"email"[39m
+            [33mid[39m=[32m"email"[39m
+            [33mtype[39m=[32m"email"[39m
+            [33mvalue[39m=[32m"alex.rivera@example.com"[39m
+          [36m/>[39m
+          [36m<label[39m
+            [33mfor[39m=[32m"password"[39m
+          [36m>[39m
+            [0mPassword[0m
+          [36m</label>[39m
+          [36m<input[39m
+            [33mautocomplete[39m=[32m"current-password"[39m
+            [33mid[39m=[32m"password"[39m
+            [33mtype[39m=[32m"password"[39m
+            [33mvalue[39m=[32m"example-pass-123"[39m
+          [36m/>[39m
+          [36m<button[39m
+            [33mtype[39m=[32m"submit"[39m
+          [36m>[39m
+            [0mSign in[0m
+          [36m</button>[39m
+        [36m</form>[39m
+        [36m<p>[39m
+          [0mNew here?[0m
+          [0m [0m
+          [36m<a[39m
+            [33mhref[39m=[32m"/signup?next=%2Fgap-analysis%3Fjob%3Dj1"[39m
+          [36m>[39m
+            [0mCreate an account[0m
+          [36m</a>[39m
+        [36m</p>[39m
+      [36m</div>[39m
+    [36m</div>[39m
+  [36m</body>[39m
+[36m</html>[39m
+ ❯ src/app/login/LoginForm.test.tsx:92:53
+     90|   it("returns to the protected page the user asked for", async () => {
+     91|     await submitForm("signin", "/gap-analysis?job=j1", signedIn);
+     92|     await waitFor(() => expect(nav.replaceDocument).toHaveBeenCalledWi…
+       |                                                     ^
+     93|   });
+     94|
+ ❯ runWithExpensiveErrorDiagnosticsDisabled node_modules/@testing-library/dom/dist/config.js:47:12
+ ❯ checkCallback node_modules/@testing-library/dom/dist/wait-for.js:124:77
+ ❯ Timeout.checkRealTimersCallback node_modules/@testing-library/dom/dist/wait-for.js:118:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/15]⎯
+
+ FAIL  src/app/login/LoginForm.test.tsx > LoginForm redirect after sign-in (issue 19) > re-checks the destination itself, so an unsafe next can never leave the site
+AssertionError: expected "vi.fn()" to be called with arguments: [ '/profile' ]
+
+Number of calls: 0
+
+
+Ignored nodes: comments, script, style
+[36m<html>[39m
+  [36m<head />[39m
+  [36m<body>[39m
+    [36m<div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"page"[39m
+      [36m>[39m
+        [36m<h1>[39m
+          [0mSign in[0m
+        [36m</h1>[39m
+        [36m<form[39m
+          [33mclass[39m=[32m"form"[39m
+          [33mnovalidate[39m=[32m""[39m
+        [36m>[39m
+          [36m<label[39m
+            [33mfor[39m=[32m"email"[39m
+          [36m>[39m
+            [0mEmail[0m
+          [36m</label>[39m
+          [36m<input[39m
+            [33mautocomplete[39m=[32m"email"[39m
+            [33mid[39m=[32m"email"[39m
+            [33mtype[39m=[32m"email"[39m
+            [33mvalue[39m=[32m"alex.rivera@example.com"[39m
+          [36m/>[39m
+          [36m<label[39m
+            [33mfor[39m=[32m"password"[39m
+          [36m>[39m
+            [0mPassword[0m
+          [36m</label>[39m
+          [36m<input[39m
+            [33mautocomplete[39m=[32m"current-password"[39m
+            [33mid[39m=[32m"password"[39m
+            [33mtype[39m=[32m"password"[39m
+            [33mvalue[39m=[32m"example-pass-123"[39m
+          [36m/>[39m
+          [36m<button[39m
+            [33mtype[39m=[32m"submit"[39m
+          [36m>[39m
+            [0mSign in[0m
+          [36m</button>[39m
+        [36m</form>[39m
+        [36m<p>[39m
+          [0mNew here?[0m
+          [0m [0m
+          [36m<a[39m
+            [33mhref[39m=[32m"/signup?next=%2F%2Fevil.example"[39m
+          [36m>[39m
+            [0mCreate an account[0m
+          [36m</a>[39m
+        [36m</p>[39m
+      [36m</div>[39m
+    [36m</div>[39m
+  [36m</body>[39m
+[36m</html>[39m
+ ❯ src/app/login/LoginForm.test.tsx:97:53
+     95|   it("re-checks the destination itself, so an unsafe next can never le…
+     96|     await submitForm("signin", "//evil.example", signedIn);
+     97|     await waitFor(() => expect(nav.replaceDocument).toHaveBeenCalledWi…
+       |                                                     ^
+     98|   });
+     99|
+ ❯ runWithExpensiveErrorDiagnosticsDisabled node_modules/@testing-library/dom/dist/config.js:47:12
+ ❯ checkCallback node_modules/@testing-library/dom/dist/wait-for.js:124:77
+ ❯ Timeout.checkRealTimersCallback node_modules/@testing-library/dom/dist/wait-for.js:118:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/15]⎯
+
+ FAIL  src/app/login/LoginForm.test.tsx > LoginForm redirect after sign-in (issue 19) > keeps the button disabled while the new page loads (no double submit)
+AssertionError: expected "vi.fn()" to be called at least once
+
+Ignored nodes: comments, script, style
+[36m<html>[39m
+  [36m<head />[39m
+  [36m<body>[39m
+    [36m<div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"page"[39m
+      [36m>[39m
+        [36m<h1>[39m
+          [0mSign in[0m
+        [36m</h1>[39m
+        [36m<form[39m
+          [33mclass[39m=[32m"form"[39m
+          [33mnovalidate[39m=[32m""[39m
+        [36m>[39m
+          [36m<label[39m
+            [33mfor[39m=[32m"email"[39m
+          [36m>[39m
+            [0mEmail[0m
+          [36m</label>[39m
+          [36m<input[39m
+            [33mautocomplete[39m=[32m"email"[39m
+            [33mid[39m=[32m"email"[39m
+            [33mtype[39m=[32m"email"[39m
+            [33mvalue[39m=[32m"alex.rivera@example.com"[39m
+          [36m/>[39m
+          [36m<label[39m
+            [33mfor[39m=[32m"password"[39m
+          [36m>[39m
+            [0mPassword[0m
+          [36m</label>[39m
+          [36m<input[39m
+            [33mautocomplete[39m=[32m"current-password"[39m
+            [33mid[39m=[32m"password"[39m
+            [33mtype[39m=[32m"password"[39m
+            [33mvalue[39m=[32m"example-pass-123"[39m
+          [36m/>[39m
+          [36m<button[39m
+            [33mtype[39m=[32m"submit"[39m
+          [36m>[39m
+            [0mSign in[0m
+          [36m</button>[39m
+        [36m</form>[39m
+        [36m<p>[39m
+          [0mNew here?[0m
+          [0m [0m
+          [36m<a[39m
+            [33mhref[39m=[32m"/signup?next=%2Fprofile"[39m
+          [36m>[39m
+            [0mCreate an account[0m
+          [36m</a>[39m
+        [36m</p>[39m
+      [36m</div>[39m
+    [36m</div>[39m
+  [36m</body>[39m
+[36m</html>[39m
+ ❯ src/app/login/LoginForm.test.tsx:102:53
+    100|   it("keeps the button disabled while the new page loads (no double su…
+    101|     await submitForm("signin", "/profile", signedIn);
+    102|     await waitFor(() => expect(nav.replaceDocument).toHaveBeenCalled()…
+       |                                                     ^
+    103|     expect(screen.getByRole("button", { name: /please wait/i })).toBeD…
+    104|   });
+ ❯ runWithExpensiveErrorDiagnosticsDisabled node_modules/@testing-library/dom/dist/config.js:47:12
+ ❯ checkCallback node_modules/@testing-library/dom/dist/wait-for.js:124:77
+ ❯ Timeout.checkRealTimersCallback node_modules/@testing-library/dom/dist/wait-for.js:118:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/15]⎯
+
+ FAIL  src/app/login/LoginForm.test.tsx > LoginForm redirect after sign-in (issue 19) > a signup that signs in immediately also redirects
+AssertionError: expected "vi.fn()" to be called with arguments: [ '/jobs' ]
+
+Number of calls: 0
+
+
+Ignored nodes: comments, script, style
+[36m<html>[39m
+  [36m<head />[39m
+  [36m<body>[39m
+    [36m<div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"page"[39m
+      [36m>[39m
+        [36m<h1>[39m
+          [0mCreate account[0m
+        [36m</h1>[39m
+        [36m<form[39m
+          [33mclass[39m=[32m"form"[39m
+          [33mnovalidate[39m=[32m""[39m
+        [36m>[39m
+          [36m<label[39m
+            [33mfor[39m=[32m"email"[39m
+          [36m>[39m
+            [0mEmail[0m
+          [36m</label>[39m
+          [36m<input[39m
+            [33mautocomplete[39m=[32m"email"[39m
+            [33mid[39m=[32m"email"[39m
+            [33mtype[39m=[32m"email"[39m
+            [33mvalue[39m=[32m"alex.rivera@example.com"[39m
+          [36m/>[39m
+          [36m<label[39m
+            [33mfor[39m=[32m"password"[39m
+          [36m>[39m
+            [0mPassword[0m
+          [36m</label>[39m
+          [36m<input[39m
+            [33mautocomplete[39m=[32m"new-password"[39m
+            [33mid[39m=[32m"password"[39m
+            [33mtype[39m=[32m"password"[39m
+            [33mvalue[39m=[32m"example-pass-123"[39m
+          [36m/>[39m
+          [36m<button[39m
+            [33mtype[39m=[32m"submit"[39m
+          [36m>[39m
+            [0mCreate account[0m
+          [36m</button>[39m
+        [36m</form>[39m
+        [36m<p>[39m
+          [0mAlready have an account?[0m
+          [0m [0m
+          [36m<a[39m
+            [33mhref[39m=[32m"/login?next=%2Fjobs"[39m
+          [36m>[39m
+            [0mSign in[0m
+          [36m</a>[39m
+        [36m</p>[39m
+      [36m</div>[39m
+    [36m</div>[39m
+  [36m</body>[39m
+[36m</html>[39m
+ ❯ src/app/login/LoginForm.test.tsx:108:53
+    106|   it("a signup that signs in immediately also redirects", async () => {
+    107|     await submitForm("signup", "/jobs", signedIn);
+    108|     await waitFor(() => expect(nav.replaceDocument).toHaveBeenCalledWi…
+       |                                                     ^
+    109|   });
+    110|
+ ❯ runWithExpensiveErrorDiagnosticsDisabled node_modules/@testing-library/dom/dist/config.js:47:12
+ ❯ checkCallback node_modules/@testing-library/dom/dist/wait-for.js:124:77
+ ❯ Timeout.checkRealTimersCallback node_modules/@testing-library/dom/dist/wait-for.js:118:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/15]⎯
+
+ FAIL  src/app/login/page.test.tsx > Login page for a signed-in visitor (issue 19) > redirects to /profile by default
+AssertionError: promise resolved "undefined" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+undefined
+
+ ❯ src/app/login/page.test.tsx:51:34
+     49|   it("redirects to /profile by default", async () => {
+     50|     auth.getCurrentUser.mockResolvedValue(ALEX);
+     51|     await expect(renderLogin({})).rejects.toThrow("NEXT_REDIRECT /prof…
+       |                                  ^
+     52|   });
+     53|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/15]⎯
+
+ FAIL  src/app/login/page.test.tsx > Login page for a signed-in visitor (issue 19) > redirects to a valid protected return destination
+AssertionError: promise resolved "undefined" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+undefined
+
+ ❯ src/app/login/page.test.tsx:56:59
+     54|   it("redirects to a valid protected return destination", async () => {
+     55|     auth.getCurrentUser.mockResolvedValue(ALEX);
+     56|     await expect(renderLogin({ next: "/jobs?tab=saved" })).rejects.toT…
+       |                                                           ^
+     57|       "NEXT_REDIRECT /jobs?tab=saved",
+     58|     );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/15]⎯
+
+ FAIL  src/app/login/page.test.tsx > Login page for a signed-in visitor (issue 19) > falls back to /profile for next="//evil.example" (open redirect, redirect loop)
+ FAIL  src/app/login/page.test.tsx > Login page for a signed-in visitor (issue 19) > falls back to /profile for next="https://evil.example" (open redirect, redirect loop)
+ FAIL  src/app/login/page.test.tsx > Login page for a signed-in visitor (issue 19) > falls back to /profile for next="/login" (open redirect, redirect loop)
+ FAIL  src/app/login/page.test.tsx > Login page for a signed-in visitor (issue 19) > falls back to /profile for next="/signup?next=%2Fjobs" (open redirect, redirect loop)
+AssertionError: promise resolved "undefined" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+undefined
+
+ ❯ src/app/login/page.test.tsx:65:42
+     63|     async (next) => {
+     64|       auth.getCurrentUser.mockResolvedValue(ALEX);
+     65|       await expect(renderLogin({ next })).rejects.toThrow("NEXT_REDIRE…
+       |                                          ^
+     66|     },
+     67|   );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/15]⎯
+
+ FAIL  src/app/signup/page.test.tsx > Signup page for a signed-in visitor (issue 19) > redirects to /profile by default
+AssertionError: promise resolved "undefined" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+undefined
+
+ ❯ src/app/signup/page.test.tsx:35:35
+     33|   it("redirects to /profile by default", async () => {
+     34|     auth.getCurrentUser.mockResolvedValue(ALEX);
+     35|     await expect(renderSignup({})).rejects.toThrow("NEXT_REDIRECT /pro…
+       |                                   ^
+     36|   });
+     37|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/15]⎯
+
+ FAIL  src/app/signup/page.test.tsx > Signup page for a signed-in visitor (issue 19) > redirects to a valid protected return destination
+AssertionError: promise resolved "undefined" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+undefined
+
+ ❯ src/app/signup/page.test.tsx:40:58
+     38|   it("redirects to a valid protected return destination", async () => {
+     39|     auth.getCurrentUser.mockResolvedValue(ALEX);
+     40|     await expect(renderSignup({ next: "/applications" })).rejects.toTh…
+       |                                                          ^
+     41|       "NEXT_REDIRECT /applications",
+     42|     );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/15]⎯
+
+ FAIL  src/app/signup/page.test.tsx > Signup page for a signed-in visitor (issue 19) > never redirects off-site or back to an auth page
+AssertionError: promise resolved "undefined" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+undefined
+
+ ❯ src/app/signup/page.test.tsx:47:65
+     45|   it("never redirects off-site or back to an auth page", async () => {
+     46|     auth.getCurrentUser.mockResolvedValue(ALEX);
+     47|     await expect(renderSignup({ next: "https://evil.example" })).rejec…
+       |                                                                 ^
+     48|       "NEXT_REDIRECT /profile",
+     49|     );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/15]⎯
+
+
+ Test Files  4 failed (4)
+      Tests  28 failed | 18 passed (46)
+   Start at  05:35:30
+   Duration  9.66s (tests 73%, environment 19%, setup 5%, transform 2%, import 1%)
+
+exit=1

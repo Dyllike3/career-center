@@ -1,0 +1,6 @@
+# Issue 19 — diagnosis repro against a PRODUCTION build of 7caa918 on :3200 (memory backend, unfixed code)
+# Command: node 00-repro.cjs http://localhost:3200   (output captured verbatim below)
+
+{"name":"home-then-header-link","before":"http://localhost:3200/login","after":"http://localhost:3200/login?next=%2Fprofile","h1":"Sign in","headerSignedIn":true}
+{"name":"direct-login","before":"http://localhost:3200/login","after":"http://localhost:3200/profile","h1":"Career Profile","headerSignedIn":true}
+{"name":"protected-next","before":"http://localhost:3200/login?next=%2Fjobs","after":"http://localhost:3200/jobs","h1":"Job Center","headerSignedIn":true}
