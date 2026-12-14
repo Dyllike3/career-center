@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   HISTORY_LIMITS,
+  hasSkillRenames,
   isIsoDate,
   renameSkillLinks,
   resolveSkillLinks,
@@ -231,6 +232,14 @@ describe("renameSkillLinks (PROF-3)", () => {
   it("does not duplicate a link when the new name was already linked", () => {
     const after: Profile = { skills: [skill("a", "Python")] };
     expect(renameSkillLinks(["Docker", "Python"], before, after)).toEqual(["Python"]);
+  });
+
+  it("hasSkillRenames is true only when an id keeps its place under a new name", () => {
+    const renamed: Profile = { skills: [skill("a", "Docker Engine"), skill("b", "Python")] };
+    expect(hasSkillRenames(before, renamed)).toBe(true);
+    expect(hasSkillRenames(before, before)).toBe(false);
+    expect(hasSkillRenames(before, { skills: [skill("b", "Python")] })).toBe(false);
+    expect(hasSkillRenames(before, { skills: [...before.skills, skill("c", "Go")] })).toBe(false);
   });
 
   it("handles two skills swapping names", () => {

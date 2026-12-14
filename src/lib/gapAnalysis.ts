@@ -73,7 +73,11 @@ export function setRoleName(role: TargetRole, name: string): TargetRole {
   return { ...role, name };
 }
 
-export function addRequirement(role: TargetRole, name: string, id: string): Result<TargetRole> {
+export function addRequirement(
+  role: TargetRole,
+  name: string,
+  id: string,
+): Result<TargetRole> {
   const trimmed = name.trim();
   if (trimmed === "") return { ok: false, error: "Enter a required skill." };
   const key = normalizeSkillName(trimmed);

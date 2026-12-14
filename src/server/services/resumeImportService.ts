@@ -7,7 +7,7 @@ import {
   type AcceptedSkill,
   type ResumeExtraction,
 } from "@/lib/resumeImport";
-import type { Profile } from "@/lib/profile";
+import { normalizeSkillName, type Profile } from "@/lib/profile";
 import { PROFILE_LIMITS } from "@/lib/profileInput";
 import { getLlmClient } from "../llm";
 import { getProfileService } from "./profileService";
@@ -40,13 +40,18 @@ export async function acceptResumeSkills(
 ): Promise<{ profile: Profile; added: string[]; skipped: string[] }> {
   let applied: ReturnType<typeof applyAcceptedSkills> | undefined;
   const result = await (await getProfileService(user)).update((current) => {
-    applied = applyAcceptedSkills(current, accepted, () => crypto.randomUUID());
-    if (applied.profile.skills.length > PROFILE_LIMITS.maxSkills) {
+    // Check before applying: addSkill itself now refuses the 201st skill (review R3).
+    const existing = new Set(current.skills.map((s) => normalizeSkillName(s.name)));
+    const added = new Set(
+      accepted.map((a) => normalizeSkillName(a.name)).filter((k) => !existing.has(k)),
+    );
+    if (current.skills.length + added.size > PROFILE_LIMITS.maxSkills) {
       return {
         ok: false,
         error: `Your profile can hold at most ${PROFILE_LIMITS.maxSkills} skills. Select fewer skills or remove some first.`,
       };
     }
+    applied = applyAcceptedSkills(current, accepted, () => crypto.randomUUID());
     return { ok: true, value: applied.profile };
   });
   if (!result.ok) throw new AcceptRejectedError(result.error);

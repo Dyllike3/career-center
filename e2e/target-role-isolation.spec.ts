@@ -20,6 +20,13 @@ test("a target role stays with its own account in a shared browser", async ({ pa
   await expect(page.getByRole("list", { name: "Requirements" })).toContainText("Python");
   await signOut();
 
+  // A role left under the old shared key (before PRIV-1) must not reach Blake either.
+  await page.evaluate(() =>
+    localStorage.setItem(
+      "career-center:target-role:v1",
+      JSON.stringify({ name: "Shared legacy role", requirements: [] }),
+    ),
+  );
   await signIn(page, blake, "/gap-analysis");
   await expect(page.getByLabel("Required skill")).toBeEnabled();
   await expect(page.getByLabel("Role name", { exact: true })).toHaveValue("");

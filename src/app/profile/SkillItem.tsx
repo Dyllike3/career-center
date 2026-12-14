@@ -32,10 +32,12 @@ export function SkillItem({
   const [evText, setEvText] = useState("");
   const [evUrl, setEvUrl] = useState("");
   const [evError, setEvError] = useState<string | null>(null);
+  // Which field the shown error is about, fixed at submit time so the marking
+  // stays while the message is on screen (review R7).
+  const [evInvalid, setEvInvalid] = useState({ text: false, url: false });
   const evErrorId = `${uid}-ev-error`;
-  // Mark the field the error is about, so assistive tech can announce it.
-  const evTextInvalid = evError !== null && evidenceTextError(evText.trim()) !== null;
-  const evUrlInvalid = evError !== null && evidenceUrlError(evUrl.trim()) !== null;
+  const evTextInvalid = evError !== null && evInvalid.text;
+  const evUrlInvalid = evError !== null && evInvalid.url;
 
   function startEdit() {
     setEditName(skill.name);
@@ -55,6 +57,10 @@ export function SkillItem({
     e.preventDefault();
     const error = onAddEvidence({ text: evText, url: evUrl });
     setEvError(error);
+    setEvInvalid({
+      text: error !== null && evidenceTextError(evText.trim()) !== null,
+      url: error !== null && evidenceUrlError(evUrl.trim()) !== null,
+    });
     if (!error) {
       setEvText("");
       setEvUrl("");
