@@ -1,0 +1,9 @@
+# #15 Application Tracker — criteria before implementation
+Base p3/14-planner; branch p3/15-applications. Existing ApplicationRecord and GET/POST/PATCH /api/applications preserved.
+
+- AC1 API routes return401 without session; page redirects to login. User ID only from session. List newest updated first, only caller's records. Foreign/missing/malformed record IDs404. Optional target job must belong to session user.
+- AC2 POST accepts company/role required1–150 trimmed, stage saved(default)/applied/interviewing/offer/rejected/withdrawn, optional real appliedOn YYYY-MM-DD (1900–2201), notes<=4000, targetJobId UUID. IDs/timestamps/session owner generated server-side. PATCH collection body {id,...partial fields}; rejects no-known-field/invalid fields, preserves omitted fields, null/empty clears optional date/notes/job reference, ignores client owner/timestamps. Returns ApplicationRecord; POST201.
+- AC3 JSON128KiB/415/413/400 rules; per-field validation; generic500; no URL fetching/AI/automatic applications. Notes rendered as text. Date is explicitly editable, never fabricated.
+- AC4 Memory and Supabase adapters; migration0030_applications with validation/RLS/authenticated-only grants, composite target-job owner FK, index(user_id,updated_at). SQL isolation script provided, not claimed executed.
+- AC5 /applications provides list/empty/loading/error states, add/edit/cancel form retaining input on failure, stage/date/notes editing, optional target job selector and stage filter; data and edits survive reload; accessible controls and navigation.
+- AC6 Meaningful validators/API isolation/partial-update/transport/persistence/component tests, E2E create→reload→stage/date/notes edit→reload→filter; separate C.L.E.A.R. review; typecheck/lint/coverage/E2E/build/security evidence. Overall>=70%,new code>=80% where practical. No human or live-service verification claimed.
