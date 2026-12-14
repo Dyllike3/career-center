@@ -1,7 +1,8 @@
-# Local PR drafts (Partner A and B)
+> **Security correction (2026-12-14):** CodeQL analysis completed successfully, but the separate [CodeQL security check 151541399257](https://github.com/Dyllike3/career-center/runs/151541399257) failed with a high-severity `js/incomplete-sanitization` finding in `e2e/helpers.ts`. PR #24 is **not security-green**. The finding must be fixed and the separate security check rerun successfully; workflow success alone is insufficient. Historical success snapshots below describe workflow execution, not absence of security alerts.
 
-PR descriptions drafted by Claude Code, ready to paste when opening the PRs on
-GitHub. **Historical drafts; actual Partner B Issues and draft PRs are listed below.** Before opening, the author fills in the
+# PR draft archive and actual publication (Partner A and B)
+
+Historical descriptions were drafted with Claude Code and later OpenAI Codex; actual published PR bodies are authoritative. **Historical drafts; actual Partner B Issues and draft PRs are listed below.** Before opening, the author fills in the
 "% AI-generated" estimate and what they personally reviewed. Claude cannot know
 either.
 
@@ -45,4 +46,8 @@ Additional drafts: [#17 review skill](pr-17-review-pr.md), [combined delivery au
 | 16 | [#14](https://github.com/Dyllike3/career-center/issues/14) | [#22](https://github.com/Dyllike3/career-center/pull/22) | `p3/16-ci-cd` → `p3/7-partner-b-handoff` |
 | 17 | [#15](https://github.com/Dyllike3/career-center/issues/15) | [#23](https://github.com/Dyllike3/career-center/pull/23) | `p3/17-review-pr` → `p3/7-partner-b-handoff` |
 
-AI percentages and human C.L.E.A.R. reviews remain pending author confirmation. Local planning task numbers are not GitHub issue numbers.
+AI percentages remain pending author confirmation; Partner A review of B PRs is pending. B human comments and approvals on A PRs are verified in the current snapshot. Local planning task numbers are not GitHub issue numbers.
+
+## Current integration and human reviews — 2026-12-14
+
+[Draft integration PR #24](https://github.com/Dyllike3/career-center/pull/24): `p3/ab-integration` → `p3/8-release-readiness`, tested head `7caa918`. CI/CodeQL passed; AI review skipped. B manually commented and approved A PRs #1–#7 at current heads. A review of #16–#24 is pending. [Verified evidence](../../evidence/p3/submission-readiness/README.md). Historical draft percentages are not author-confirmed estimates.

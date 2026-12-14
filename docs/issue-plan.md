@@ -1,20 +1,17 @@
 # Issue Plan
 
-Local issue specs, ready to publish as GitHub Issues (not yet created —
-publishing needs the user's approval). Branch names follow
-`p3/<n>-<slug>`. When published, GitHub will assign its own numbers; record the
-mapping in the table.
+Local planning identifiers differ from GitHub numbers. B Issues #8–#15 and draft PRs #16–#23 are published; integration draft #24 is published and CI-green. A PRs #1–#7 have current-head manual approvals from B. A's review of B remains pending. The original sprint labels below are plans, not proof of meetings or standups.
 
 | Local # | GitHub # | Title | Owner | Sprint | Branch | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | — | Planning docs, shared contracts, Claude Code foundation | A | 1 | `p3/1-planning-contracts` | done (local) |
-| 2 | — | Auth, user isolation, server-persisted Career Profile | A | 1 | `p3/2-auth-profile-db` | done (local) |
-| 3 | — | AI Resume Import with human review | A | 1 | `p3/3-resume-import` (worktree) | done (local; fake LLM, anthropic provider awaiting SDK approval) |
-| 4 | — | Adaptive Career Interview (T6) | A | 2 | `p3/4-adaptive-interview` (worktree) | done (local; `/implement-feature T6` run 2026-12-13) |
+| 1 | — | Planning docs, shared contracts, Claude Code foundation | A | 1 | `p3/1-planning-contracts` | published; B human approval verified |
+| 2 | — | Auth, user isolation, server-persisted Career Profile | A | 1 | `p3/2-auth-profile-db` | published; B human approval verified |
+| 3 | — | AI Resume Import with human review | A | 1 | `p3/3-resume-import` (worktree) | published ( fake LLM, anthropic provider awaiting SDK approval) |
+| 4 | — | Adaptive Career Interview (T6) | A | 2 | `p3/4-adaptive-interview` (worktree) | published ( `/implement-feature T6` run 2026-12-13) |
 | 5 | — | Vercel + Supabase production setup | A | 1 | — | blocked on credentials |
-| 6 | — | Experiences & Projects UI (T7) | A | 2 | `p3/6-experiences-projects` (worktree) | done (local; spec `docs/tasks/T7-experiences-projects.md`) |
-| 7 | — | Partner B handoff, P3 checklist, README | A | 1 | `p3/7-partner-b-handoff` | done (local) |
-| 8 | — | Release readiness: `/auth/confirm`, production setup docs, security review, demo outline (T8) | A | 1 | `p3/8-release-readiness` (worktree) | done (local; spec `docs/tasks/T8-release-readiness.md`) |
+| 6 | — | Experiences & Projects UI (T7) | A | 2 | `p3/6-experiences-projects` (worktree) | published ( spec `docs/tasks/T7-experiences-projects.md`) |
+| 7 | — | Partner B handoff, P3 checklist, README | A | 1 | `p3/7-partner-b-handoff` | published; B human approval verified |
+| 8 | — | Release readiness: `/auth/confirm`, production setup docs, security review, demo outline (T8) | A | 1 | `p3/8-release-readiness` (worktree) | published ( spec `docs/tasks/T8-release-readiness.md`) |
 | 10 | 8 | Job Center (target jobs CRUD) | B | 1 | `p3/10-job-center` | Published; draft PR #16; human/live verification pending |
 | 11 | 9 | JD requirement extraction (AI, confirmed by user) | B | 1 | `p3/11-jd-extraction` | Published; draft PR #17; human/live verification pending |
 | 12 | 10 | Production Gap Analysis per target job | B | 1–2 | `p3/12-gap-analysis` | Published; draft PR #18; human/live verification pending |
@@ -24,7 +21,7 @@ mapping in the table.
 | 16 | 14 | GitHub Actions CI/CD + security gates + coverage | B | 1 | `p3/16-ci-cd` | Published; draft PR #22; human/live verification pending |
 | 17 | 15 | `/review-pr` skill + reviewer/security sub-agent | B | 1–2 | `p3/17-review-pr` | Published; draft PR #23; human/live verification pending |
 
-Statuses in this table are updated as work lands; "done (local)" means
+Statuses in this table are updated as work lands; "published; B human approval verified" means
 committed on a local branch, not yet pushed or reviewed.
 
 ---

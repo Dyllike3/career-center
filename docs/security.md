@@ -1,3 +1,5 @@
+> **Security correction (2026-12-14):** CodeQL analysis completed successfully, but the separate [CodeQL security check 151541399257](https://github.com/Dyllike3/career-center/runs/151541399257) failed with a high-severity `js/incomplete-sanitization` finding in `e2e/helpers.ts`. PR #24 is **not security-green**. The finding must be fixed and the separate security check rerun successfully; workflow success alone is insufficient. Historical success snapshots below describe workflow execution, not absence of security alerts.
+
 # Security
 
 Career Center stores sensitive career information (skills, history, resume
@@ -43,9 +45,9 @@ security acceptance criteria every PR must meet.
 
 | Gate | Owner | Status |
 | --- | --- | --- |
-| Pre-commit secrets detection | A (local hook) / B (CI) | Claude Code PreToolUse hook blocks writes to `.env*` and staged-secret patterns in `git commit` (built); a git pre-commit scanner (`.githooks/pre-commit`, verified locally) and gitleaks in CI (written, not yet run on GitHub) are Partner B's (`ci-cd.md`). **Limit:** Claude Code hooks are accident guards. Shell commands can bypass the file protection, and the hooks do not protect their own config (see `claude-workflow.md`). |
-| `npm audit` | B | job written (`ci.yml`); local run clean; not yet run on GitHub |
-| SAST or security sub-agent | B | CodeQL workflow written, not yet run; sub-agent is #17 |
+| Pre-commit secrets detection | A (local hook) / B (CI) | Claude Code PreToolUse hook blocks writes to `.env*` and staged-secret patterns in `git commit` (built); a git pre-commit scanner (`.githooks/pre-commit`, verified locally) and gitleaks in CI (passed on PR #22/#24) are Partner B's (`ci-cd.md`). **Limit:** Claude Code hooks are accident guards. Shell commands can bypass the file protection, and the hooks do not protect their own config (see `claude-workflow.md`). |
+| `npm audit` | B | local audit clean; remote audit passed on PR #22/#24 |
+| SAST or security sub-agent | B | CodeQL analysis workflow succeeded, but separate security check failed high-severity `js/incomplete-sanitization`; remediation and remote clearance required. Independent reviewer/security evidence exists on local task #17 |
 | Security acceptance criteria in DoD | A | built (this file + `conventions.md`) |
 | OWASP awareness in CLAUDE.md | A | built (`CLAUDE.md` imports this file) |
 

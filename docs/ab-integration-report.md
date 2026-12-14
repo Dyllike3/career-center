@@ -1,3 +1,21 @@
+> **Security correction (2026-12-14):** CodeQL analysis completed successfully, but the separate [CodeQL security check 151541399257](https://github.com/Dyllike3/career-center/runs/151541399257) failed with a high-severity `js/incomplete-sanitization` finding in `e2e/helpers.ts`. PR #24 is **not security-green**. The finding must be fixed and the separate security check rerun successfully; workflow success alone is insufficient. Historical success snapshots below describe workflow execution, not absence of security alerts.
+
+# Current integration/publication status — 2026-12-14 Pacific
+
+[Draft PR #24](https://github.com/Dyllike3/career-center/pull/24) is published: head `p3/ab-integration` at `7caa91851f64ceeda48b951a4345bd965f2cbec9`, base `p3/8-release-readiness` at `04ab7e2bbf09fc2a19ec7a39bccbb8985b6143d3`.
+
+PR #24 CI and CodeQL succeeded; PR #22 CI succeeded on attempt 2 and CodeQL succeeded. Both passed Dependency Review, npm audit, full-history Gitleaks, coverage, E2E, production build and quality. AI PR Review was skipped, not passed. The original Dependency Review 403 failure below is historical, no longer a current CI blocker; the administrative configuration change was not observed.
+
+Partner B manually submitted C.L.E.A.R. comments and formal approvals on A PRs #1–#7. Every approval matches its current head. Partner A human review of B PRs #16–#24 remains pending. No merge is claimed. [Exact run/job/review links](../evidence/p3/submission-readiness/README.md) and [machine-readable snapshot](../evidence/p3/submission-readiness/2026-12-14-github-results.json).
+
+Local results remain 647 tests, 22 E2E and 94.47% lines. No live Supabase/RLS/real-AI/Vercel/production success is established. New documentation edits are not included in the tested `7caa918` snapshot. [Current rubric audit](p3-checklist.md) and [complete production runbook](production-setup.md).
+
+## Historical integration report, preserved from tested commit 7caa918
+
+The following text records the state before publication and successful CI rerun. Its “pending”, “not published” and failed-CI statements describe that earlier point in time; use the dated update above for current status.
+
+---
+
 # Partner A/B integration and GitHub publication
 
 ## Publication

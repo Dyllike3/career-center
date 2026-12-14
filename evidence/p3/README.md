@@ -1,4 +1,8 @@
-# P3 evidence index (Partner A)
+> **Security correction (2026-12-14):** CodeQL analysis completed successfully, but the separate [CodeQL security check 151541399257](https://github.com/Dyllike3/career-center/runs/151541399257) failed with a high-severity `js/incomplete-sanitization` finding in `e2e/helpers.ts`. PR #24 is **not security-green**. The finding must be fixed and the separate security check rerun successfully; workflow success alone is insufficient. Historical success snapshots below describe workflow execution, not absence of security alerts.
+
+# P3 evidence index (Partner A and B)
+
+Current status: [2026-12-14 remote CI and genuine human reviews](submission-readiness/README.md). Earlier counts and failed runs below are historical snapshots. [A/B integration evidence](ab-integration/) and [publication mapping](publication/) preserve both histories. B TDD/recovery/review folders and original Claude skill run `skills/issue-11/` are retained. Codex takeover is not Claude skill use.
 
 Everything here was produced by real commands in real sessions. Files are not
 edited after the fact except to append. Homework evidence (`evidence/skill-v1/`,
@@ -35,6 +39,6 @@ Note on #6: the third commit added tests (Supabase repository paths and the E2E)
 
 ## Not evidence (yet)
 
-- No Partner B commits, reviews, or standups exist. Nothing here claims them.
+- Partner B implementation commits, AI review records and manually submitted human reviews now exist; see the current snapshot. Historical standup templates remain unfilled and are not fabricated evidence.
 - Supabase, RLS, the Anthropic provider, and Vercel have **not** been run
   against real services (no credentials on this machine).

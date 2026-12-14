@@ -8,7 +8,7 @@ How this project uses Claude Code. Evidence for each item is under
 | Skill | Owner | Use |
 | --- | --- | --- |
 | `/implement-feature <task-id>` | A | End-to-end feature workflow: spec → branch/worktree → TDD (RED/GREEN/REFACTOR commits) → validation → security check → acceptance report → evidence. V1/V2 archived in `docs/skill-versions/`; current is **V3**. User-invoked only (`disable-model-invocation: true`). |
-| `/review-pr` (planned) | B | Independent PR review. |
+| `/review-pr` V3 (defined; fresh invocation unverified) | B | Independent PR review. |
 
 Skill changes follow the homework process: record real observations in
 `docs/skill-iteration.md`, archive the previous version under
@@ -83,8 +83,7 @@ of UI features; keep only curated screenshots in `evidence/p3/`.
   (Context, Logic, Evidence, Architecture, Risk), are kept verbatim in
   `evidence/p3/reviews/`, and are pasted into the PR. The other partner's
   human review is always the last step.
-- Custom reviewer/security sub-agent definitions (`.claude/agents/`) are
-  Partner B's deliverable.
+- Custom reviewer/security definitions in `.claude/agents/` are delivered on B's review-skill branch and integrated. Original Claude simulations are preserved; fresh registration/invocation remains unverified. Codex separate reviewer contexts are not Claude custom-agent use.
 
 ## Worktrees
 

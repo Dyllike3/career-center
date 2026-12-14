@@ -1,4 +1,8 @@
+> **Security correction (2026-12-14):** CodeQL analysis completed successfully, but the separate [CodeQL security check 151541399257](https://github.com/Dyllike3/career-center/runs/151541399257) failed with a high-severity `js/incomplete-sanitization` finding in `e2e/helpers.ts`. PR #24 is **not security-green**. The finding must be fixed and the separate security check rerun successfully; workflow success alone is insufficient. Historical success snapshots below describe workflow execution, not absence of security alerts.
+
 # Architecture
+
+Current integrated candidate: PR #24 at `7caa918` passed CI and CodeQL; live database/deployment remains unverified. [Current evidence](../evidence/p3/submission-readiness/README.md).
 
 Status key: **[built]** exists and is tested in this repo · **[planned]** agreed
 design, not built yet · **[unverified]** built, but not yet exercised against
