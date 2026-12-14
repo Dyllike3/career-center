@@ -1,0 +1,1 @@
+[{"path":"e2e/helpers.ts","blob_href":"https://github.com/Dyllike3/career-center/blob/7caa91851f64ceeda48b951a4345bd965f2cbec9/e2e/helpers.ts","start_line":24,"start_column":39,"end_line":24,"end_column":51,"annotation_level":"failure","title":"Incomplete string escaping or encoding","message":"This does not escape backslash characters in the input.","raw_details":null}]
