@@ -5,7 +5,13 @@
  * infers `confirmed-gap`; only an explicit user choice sets it.
  */
 
-import { evidenceTextError, evidenceUrlError, skillNameError } from "./profileRules";
+import {
+  evidenceCountError,
+  evidenceTextError,
+  evidenceUrlError,
+  skillCountError,
+  skillNameError,
+} from "./profileRules";
 
 export const SKILL_STATUSES = [
   "demonstrated",
@@ -96,7 +102,9 @@ export function addSkill(
   input: { name: string; status: SkillStatus },
   id: string,
 ): Result<Profile> {
-  const error = validateSkill(profile, input.name, input.status, 0);
+  const error =
+    skillCountError(profile.skills.length + 1) ??
+    validateSkill(profile, input.name, input.status, 0);
   if (error) return { ok: false, error };
   const skill: Skill = {
     id,
@@ -148,7 +156,10 @@ export function addEvidence(
   if (!skill) return { ok: false, error: "Skill not found." };
   const text = input.text.trim();
   const url = input.url?.trim() ?? "";
-  const error = evidenceTextError(text) ?? evidenceUrlError(url);
+  const error =
+    evidenceCountError(skill.evidence.length + 1) ??
+    evidenceTextError(text) ??
+    evidenceUrlError(url);
   if (error) return { ok: false, error };
   const evidence: Evidence = url ? { id, text, url } : { id, text };
   return {

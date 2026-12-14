@@ -52,3 +52,17 @@ export function evidenceUrlError(url: string): string | null {
   if (!isHttpUrl(url)) return "Link must start with http:// or https://.";
   return null;
 }
+
+/** Error when a profile already holding `count` skills would get one more, or null. */
+export function skillCountError(count: number): string | null {
+  return count > PROFILE_LIMITS.maxSkills
+    ? `A profile can have at most ${PROFILE_LIMITS.maxSkills} skills.`
+    : null;
+}
+
+/** Error when a skill would hold `count` evidence items, or null. */
+export function evidenceCountError(count: number): string | null {
+  return count > PROFILE_LIMITS.maxEvidencePerSkill
+    ? `A skill can have at most ${PROFILE_LIMITS.maxEvidencePerSkill} evidence items.`
+    : null;
+}

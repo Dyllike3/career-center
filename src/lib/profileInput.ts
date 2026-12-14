@@ -10,7 +10,13 @@ import {
   type Profile,
   type Skill,
 } from "./profile";
-import { evidenceTextError, evidenceUrlError, PROFILE_LIMITS, skillNameError } from "./profileRules";
+import {
+  evidenceCountError,
+  evidenceTextError,
+  evidenceUrlError,
+  skillCountError,
+  skillNameError,
+} from "./profileRules";
 
 // Shared with the browser-side domain functions so both apply the same rules.
 export { PROFILE_LIMITS, isHttpUrl } from "./profileRules";
@@ -88,7 +94,6 @@ function validateSkill(
     fields[path] = "Skill must be an object.";
     return null;
   }
-  const { maxEvidencePerSkill } = PROFILE_LIMITS;
   let valid = true;
 
   if (!isUuid(raw.id)) {
@@ -122,8 +127,8 @@ function validateSkill(
     if (!Array.isArray(raw.evidence)) {
       fields[`${path}.evidence`] = "Evidence must be a list.";
       valid = false;
-    } else if (raw.evidence.length > maxEvidencePerSkill) {
-      fields[`${path}.evidence`] = `A skill can have at most ${maxEvidencePerSkill} evidence items.`;
+    } else if (evidenceCountError(raw.evidence.length)) {
+      fields[`${path}.evidence`] = evidenceCountError(raw.evidence.length)!;
       valid = false;
     } else {
       const parsed = raw.evidence.map((e, i) =>
@@ -151,9 +156,8 @@ export function validateProfileInput(raw: unknown): ValidationResult<Profile> {
   if (!isRecord(raw) || !Array.isArray(raw.skills)) {
     return invalid({ skills: "Profile must have a list of skills." });
   }
-  if (raw.skills.length > PROFILE_LIMITS.maxSkills) {
-    return invalid({ skills: `A profile can have at most ${PROFILE_LIMITS.maxSkills} skills.` });
-  }
+  const tooMany = skillCountError(raw.skills.length);
+  if (tooMany) return invalid({ skills: tooMany });
   const fields: Record<string, string> = {};
   const seen = { skillIds: new Set<string>(), names: new Map<string, string>(), evidenceIds: new Set<string>() };
   const skills = raw.skills.map((s, i) => validateSkill(s, `skills.${i}`, fields, seen));
