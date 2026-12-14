@@ -42,6 +42,7 @@ function answerFrom(
 let calls: Call[];
 let serverQuestions: InterviewQuestion[];
 let serverPending: InterviewAnswer[];
+let serverSkills: { id: string; name: string; status: string; evidence: unknown[] }[] | null;
 
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
@@ -50,12 +51,15 @@ beforeEach(() => {
   calls = [];
   serverQuestions = [DOCKER_Q, GO_Q];
   serverPending = [];
+  serverSkills = null;
   vi.stubGlobal(
     "fetch",
     vi.fn(async (url: string, init?: RequestInit) => {
       const method = (init?.method ?? "GET").toUpperCase();
       const body = init?.body ? JSON.parse(String(init.body)) : undefined;
       calls.push({ url, method, body });
+      if (url === "/api/profile" && serverSkills)
+        return json(200, { data: { skills: serverSkills } });
       if (url === "/api/interview/questions")
         return json(200, { data: { questions: serverQuestions } });
       if (url === "/api/interview/answers" && method === "GET")
@@ -188,7 +192,7 @@ describe("Interview page", () => {
     expect(answerPosts()[0].body).toMatchObject({ questionId: DOCKER_Q.id, choice: "none" });
     const proposal = await screen.findByRole("listitem", { name: "Proposal: Docker" });
     expect(within(proposal).getByText(/Confirmed gap/)).toBeInTheDocument();
-    expect(within(proposal).getByRole("button", { name: "Accept" })).toBeInTheDocument();
+    expect(within(proposal).getByRole("button", { name: "Accept Docker" })).toBeInTheDocument();
   });
 
   it("shows pending proposals saved earlier and accepts one", async () => {
@@ -197,7 +201,7 @@ describe("Interview page", () => {
     const user = userEvent.setup();
     render(<InterviewPage />);
     const proposal = await screen.findByRole("listitem", { name: "Proposal: Docker" });
-    await user.click(within(proposal).getByRole("button", { name: "Accept" }));
+    await user.click(within(proposal).getByRole("button", { name: "Accept Docker" }));
     await waitFor(() =>
       expect(calls.some((c) => c.url === "/api/interview/answers/answer-Docker/decision")).toBe(
         true,
@@ -261,12 +265,37 @@ describe("Interview page", () => {
     const user = userEvent.setup();
     render(<InterviewPage />);
     const proposal = await screen.findByRole("listitem", { name: "Proposal: Docker" });
-    await user.click(within(proposal).getByRole("button", { name: "Reject" }));
+    await user.click(within(proposal).getByRole("button", { name: "Reject Docker" }));
     await waitFor(() =>
       expect(calls.find((c) => c.url.endsWith("/decision"))?.body).toEqual({
         decision: "rejected",
       }),
     );
     expect(await screen.findByRole("status")).toHaveTextContent(/rejected/i);
+  });
+
+  it("names the skill on every Accept and Reject button (A11Y-2)", async () => {
+    serverPending = [answerFrom(DOCKER_Q, "little", ""), answerFrom(GO_Q, "none", "")];
+    render(<InterviewPage />);
+    await screen.findByRole("listitem", { name: "Proposal: Docker" });
+    for (const name of ["Accept Docker", "Reject Docker", "Accept Go", "Reject Go"]) {
+      expect(screen.getByRole("button", { name })).toBeInTheDocument();
+    }
+  });
+
+  it("says when accepting a proposal would not change the skill (INT-1)", async () => {
+    serverSkills = [
+      { id: DOCKER_Q.id.slice("skill:".length), name: "Docker", status: "unknown", evidence: [] },
+      { id: GO_Q.id.slice("skill:".length), name: "Go", status: "self-reported", evidence: [] },
+    ];
+    serverPending = [answerFrom(DOCKER_Q, "little", ""), answerFrom(GO_Q, "little", "")];
+    render(<InterviewPage />);
+    const go = await screen.findByRole("listitem", { name: "Proposal: Go" });
+    expect(
+      await within(go).findByText(/Go is already Self-reported, so accepting changes nothing/),
+    ).toBeInTheDocument();
+    const docker = screen.getByRole("listitem", { name: "Proposal: Docker" });
+    expect(within(docker).getByText(/Status: Self-reported/)).toBeInTheDocument();
+    expect(within(docker).queryByText(/changes nothing/)).not.toBeInTheDocument();
   });
 });

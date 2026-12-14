@@ -42,6 +42,15 @@ async function submitForm(mode: "signin" | "signup", next: string, response: () 
   );
 }
 
+describe("LoginForm landmarks", () => {
+  it("is the page's main landmark on /login and /signup (A11Y-3)", () => {
+    render(<LoginForm mode="signup" next="/profile" devMode={false} />);
+    expect(screen.getByRole("main")).toContainElement(
+      screen.getByRole("heading", { level: 1 }),
+    );
+  });
+});
+
 describe("LoginForm notice", () => {
   it("shows the page's notice until the first submit, then never again (review L1)", async () => {
     const responses = [

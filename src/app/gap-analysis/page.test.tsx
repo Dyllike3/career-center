@@ -46,6 +46,11 @@ describe("Gap Analysis page", () => {
     vi.unstubAllGlobals();
   });
 
+  it("has a main landmark (A11Y-3)", async () => {
+    render(<GapAnalysisPage />);
+    expect(await screen.findByRole("main")).toBeInTheDocument();
+  });
+
   it("classifies requirements against the stored Career Profile", async () => {
     seedProfile();
     await renderPage();

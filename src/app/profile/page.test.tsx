@@ -38,6 +38,11 @@ describe("Career Profile page", () => {
     vi.unstubAllGlobals();
   });
 
+  it("has a main landmark (A11Y-3)", async () => {
+    await renderPage();
+    expect(screen.getByRole("main")).toBeInTheDocument();
+  });
+
   it("adds a skill and persists it", async () => {
     await renderPage();
     await addSkill("TypeScript", "self-reported");
