@@ -47,7 +47,21 @@ export interface GapAnalysis {
   needsClarification: ClassifiedRequirement[];
 }
 
-export const TARGET_ROLE_STORAGE_KEY = "career-center:target-role:v1";
+/**
+ * The old key shared by every account in a browser (PRIV-1). Its value cannot
+ * be attributed to a user, so it is deleted, never read.
+ */
+export const LEGACY_TARGET_ROLE_STORAGE_KEY = "career-center:target-role:v1";
+
+/**
+ * Browser storage key for one signed-in user's target role. The id comes from
+ * the server session (GET /api/me), so accounts sharing a browser never read
+ * each other's role. This is still browser-only storage: it does not follow the
+ * user to another device.
+ */
+export function targetRoleStorageKey(userId: string): string {
+  return `career-center:target-role:v2:${userId}`;
+}
 
 export function emptyTargetRole(): TargetRole {
   return { name: "", requirements: [] };
@@ -59,11 +73,7 @@ export function setRoleName(role: TargetRole, name: string): TargetRole {
   return { ...role, name };
 }
 
-export function addRequirement(
-  role: TargetRole,
-  name: string,
-  id: string,
-): Result<TargetRole> {
+export function addRequirement(role: TargetRole, name: string, id: string): Result<TargetRole> {
   const trimmed = name.trim();
   if (trimmed === "") return { ok: false, error: "Enter a required skill." };
   const key = normalizeSkillName(trimmed);

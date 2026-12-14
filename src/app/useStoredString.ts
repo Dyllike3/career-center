@@ -17,11 +17,13 @@ function getServerSnapshot(): string | null | undefined {
  * Raw string stored under `key` in localStorage, kept in sync across hook
  * instances and tabs. Storage is never read during the server render, so
  * hydration is consistent. Blocked storage reads as `null`; `save` returns
- * false if the write fails.
+ * false if the write fails. A `null` key (e.g. while the signed-in user is
+ * still loading) reads as not loaded and cannot be saved.
  */
-export function useStoredString(key: string) {
+export function useStoredString(key: string | null) {
   const subscribe = useCallback(
     (listener: () => void) => {
+      if (key === null) return () => {};
       let set = listeners.get(key);
       if (!set) listeners.set(key, (set = new Set()));
       set.add(listener);
@@ -37,7 +39,8 @@ export function useStoredString(key: string) {
     [key],
   );
 
-  const getSnapshot = useCallback((): string | null => {
+  const getSnapshot = useCallback((): string | null | undefined => {
+    if (key === null) return undefined;
     try {
       return window.localStorage.getItem(key);
     } catch {
@@ -49,6 +52,7 @@ export function useStoredString(key: string) {
 
   const save = useCallback(
     (value: string): boolean => {
+      if (key === null) return false;
       try {
         window.localStorage.setItem(key, value);
       } catch {
