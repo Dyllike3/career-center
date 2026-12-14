@@ -1,0 +1,90 @@
+
+> career-center@0.1.0 test:e2e
+> playwright test --workers=1
+
+[WebServer] (node:86507) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:86509) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 18 tests using 1 worker
+
+(node:86539) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 [chromium] › e2e/auth.spec.ts:4:1 › signed-out visitors are sent to sign in, then back to the page they wanted (1.4s)
+  ✓   2 [chromium] › e2e/auth.spec.ts:20:1 › each user only sees their own profile (1.1s)
+  ✓   3 [chromium] › e2e/auth.spec.ts:49:1 › sign out ends the session (549ms)
+  ✓   4 [chromium] › e2e/auth.spec.ts:57:1 › the API rejects signed-out requests with a JSON 401 (18ms)
+  ✓   5 [chromium] › e2e/gap-analysis.spec.ts:11:1 › profile → requirements → results, persisted across refresh (1.0s)
+  ✓   6 [chromium] › e2e/home.spec.ts:3:1 › home page loads with the Career Center title (234ms)
+[WebServer] (node:86568) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:86569) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:86570) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   7 [chromium] › e2e/job-gap-analysis.spec.ts:11:1 › analyze a saved job against the profile: every category, Unknown is not a gap, edits show up (3.8s)
+[WebServer] (node:86571) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   8 [chromium] › e2e/jobs.spec.ts:4:1 › signed-out visitors are sent to sign in before the Job Center (239ms)
+[WebServer] (node:86574) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   9 [chromium] › e2e/jobs.spec.ts:9:1 › add, reload, edit, and delete a target job (1.6s)
+[WebServer] (node:86575) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  10 [chromium] › e2e/jobs.spec.ts:45:1 › a rejected job keeps what the user typed (454ms)
+  ✓  11 [chromium] › e2e/jobs.spec.ts:55:1 › each user only sees their own jobs (843ms)
+[WebServer] (node:86580) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  12 [chromium] › e2e/jobs.spec.ts:75:1 › job description markup is shown as text, never executed (466ms)
+[WebServer] (node:86583) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:86584) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:86585) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  13 [chromium] › e2e/jobs.spec.ts:90:1 › find, select, save, reload, and remove requirements (AI proposes, user confirms) (1.6s)
+[WebServer] (node:86587) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  14 [chromium] › e2e/planner.spec.ts:3:1 › budgeted plan persists task progress (30.1s)
+(node:86600) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:86605) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  15 [chromium] › e2e/portfolio.spec.ts:3:1 › portfolio suggestions require confirmation and survive reload (1.2s)
+  ✓  16 [chromium] › e2e/profile.spec.ts:4:1 › add a skill from the home page, refresh, and it is still there (648ms)
+  ✓  17 [chromium] › e2e/profile.spec.ts:28:1 › removing the last evidence never turns a skill into a confirmed gap (544ms)
+  ✓  18 [chromium] › e2e/resume-import.spec.ts:5:1 › resume import: review AI suggestions, add only the chosen ones (983ms)
+
+
+  1) [chromium] › e2e/planner.spec.ts:3:1 › budgeted plan persists task progress ───────────────────
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.selectOption: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByLabel('Task status: Clarify evidence for SQL — part 1', { exact: true })
+
+
+      14 |  await page.reload();
+      15 |  const status=page.getByLabel("Task status: Clarify evidence for SQL — part 1",{exact:true});
+    > 16 |  await status.selectOption("done");await expect(page.getByRole("status").filter({hasText:"Task updated."})).toBeVisible();
+         |               ^
+      17 |  await page.reload();await expect(status).toHaveValue("done");
+      18 | });
+      19 |
+        at /Users/fiona/.codex/worktrees/planner/career-center/e2e/planner.spec.ts:16:15
+
+    Error Context: test-results/planner-budgeted-plan-persists-task-progress-chromium/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/planner-budgeted-plan-persists-task-progress-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/planner-budgeted-plan-persists-task-progress-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [chromium] › e2e/planner.spec.ts:3:1 › budgeted plan persists task progress ────────────────────
+  17 passed (51.2s)
