@@ -1,0 +1,44 @@
+
+ RUN  v5.1.2 E:/career-center-wt/qa-fixes
+
+ ❯ src/app/api/auth/signup-errors.test.ts (12 tests | 2 failed) 24ms
+   ❯ signup error messages (AUTH-1) (12)
+     × answers an already-registered address exactly like a new signup (user_already_exists) 4ms
+     × answers an already-registered address exactly like a new signup (email_exists) 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/app/api/auth/signup-errors.test.ts > signup error messages (AUTH-1) > answers an already-registered address exactly like a new signup (user_already_exists)
+ FAIL  src/app/api/auth/signup-errors.test.ts > signup error messages (AUTH-1) > answers an already-registered address exactly like a new signup (email_exists)
+AssertionError: expected { data: { user: { …(2) }, …(1) } } to deeply equal { data: { user: null, …(1) } }
+
+- Expected
++ Received
+
+  {
+    "data": {
+      "needsConfirmation": true,
+-     "user": null,
++     "user": {
++       "email": "new.person@example.org",
++       "id": "u-new",
++     },
+    },
+  }
+
+ ❯ src/app/api/auth/signup-errors.test.ts:107:25
+    105|       // Same body too, not only the same status (security review S1).
+    106|       const freshBody = await fresh.json();
+    107|       expect(freshBody).toEqual({ data: { user: null, needsConfirmatio…
+       |                         ^
+    108|       expect(await existing.json()).toEqual(freshBody);
+    109|     },
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 10 passed (12)
+   Start at  06:36:55
+   Duration  360ms (setup 69%, transform 16%, tests 10%, import 4%, worker 1%)
+

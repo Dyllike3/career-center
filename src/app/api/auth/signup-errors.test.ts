@@ -102,7 +102,10 @@ describe("signup error messages (AUTH-1)", () => {
       failWith(code);
       const existing = await signup("taken@example.org");
       expect(existing.status).toBe(fresh.status);
-      expect(await existing.json()).toEqual({ data: { user: null, needsConfirmation: true } });
+      // Same body too, not only the same status (security review S1).
+      const freshBody = await fresh.json();
+      expect(freshBody).toEqual({ data: { user: null, needsConfirmation: true } });
+      expect(await existing.json()).toEqual(freshBody);
     },
   );
 
