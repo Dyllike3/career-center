@@ -16,7 +16,7 @@ by `router.refresh()`.
 
 - **Not a navigation race in the router queue.** In the installed Next 16.5
   (`next/dist/client/components/app-router-instance.js`, `dispatchAction`), a
-  refresh dispatched while a navigation is pending is *queued behind* it; only
+  refresh dispatched while a navigation is pending is _queued behind_ it; only
   a newer navigation discards a pending one. So `refresh()` does not cancel
   `replace()`.
 - **Actual cause: a stale prefetched redirect.** In a production build,

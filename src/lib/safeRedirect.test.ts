@@ -7,12 +7,18 @@ describe("safeNextPath", () => {
     expect(safeNextPath("/profile?x=1")).toBe("/profile?x=1");
   });
 
-  it.each([undefined, 42, "", "https://evil.example", "//evil.example", "/\\evil.example", "profile", "/a\nb"])(
-    "falls back for unsafe value %#",
-    (raw) => {
-      expect(safeNextPath(raw)).toBe("/profile");
-    },
-  );
+  it.each([
+    undefined,
+    42,
+    "",
+    "https://evil.example",
+    "//evil.example",
+    "/\\evil.example",
+    "profile",
+    "/a\nb",
+  ])("falls back for unsafe value %#", (raw) => {
+    expect(safeNextPath(raw)).toBe("/profile");
+  });
 });
 
 describe("postLoginPath (issue 19: where a successful sign-in lands)", () => {
@@ -26,12 +32,15 @@ describe("postLoginPath (issue 19: where a successful sign-in lands)", () => {
     expect(postLoginPath("/profile")).toBe("/profile");
   });
 
-  it.each(["https://evil.example", "//evil.example", "/\\evil.example", "javascript:alert(1)", "/a\nb"])(
-    "keeps open-redirect protection for %j",
-    (raw) => {
-      expect(postLoginPath(raw)).toBe("/profile");
-    },
-  );
+  it.each([
+    "https://evil.example",
+    "//evil.example",
+    "/\\evil.example",
+    "javascript:alert(1)",
+    "/a\nb",
+  ])("keeps open-redirect protection for %j", (raw) => {
+    expect(postLoginPath(raw)).toBe("/profile");
+  });
 
   it.each([
     "/login",

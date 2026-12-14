@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
+import { postLoginPath } from "@/lib/safeRedirect";
+import { replaceDocument } from "./browserNavigation";
 import styles from "./login.module.css";
 
 interface Props {
@@ -14,7 +15,6 @@ interface Props {
 }
 
 export function LoginForm({ mode, next, devMode, notice }: Props) {
-  const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -32,6 +32,7 @@ export function LoginForm({ mode, next, devMode, notice }: Props) {
     setError(null);
     setFields({});
     setMessage(null);
+    let leaving = false;
     try {
       const res = await fetch("/api/auth/login", {
         method: "POST",
@@ -48,12 +49,15 @@ export function LoginForm({ mode, next, devMode, notice }: Props) {
         setMessage("Check your email to confirm your account, then sign in.");
         return;
       }
-      router.replace(next);
-      router.refresh();
+      // A new document, not router.replace(): the client router cache may hold
+      // a prefetched signed-out redirect back to /login (issue 19).
+      leaving = true;
+      replaceDocument(postLoginPath(next));
     } catch {
       setError("Could not reach the server. Please try again.");
     } finally {
-      setBusy(false);
+      // Stay disabled while the next page loads, so the form cannot be resubmitted.
+      if (!leaving) setBusy(false);
     }
   }
 
