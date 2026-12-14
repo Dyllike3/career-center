@@ -1,0 +1,174 @@
+# T8 /auth/confirm — RED at df2d0fb + new tests (uncommitted at run time)
+# Command: npx vitest run src/lib/emailConfirm.test.ts src/app/auth src/app/login src/proxy.test.ts
+
+ RUN  v5.1.2 E:/career-center-wt/release-readiness
+
+ ❯ src/app/auth/confirm/confirm.test.ts (0 test)
+ ❯ src/lib/emailConfirm.test.ts (0 test)
+ ❯ src/app/login/page.test.tsx (2 tests | 1 failed) 84ms
+   ❯ Login page notices (2)
+     × explains a failed email confirmation with fixed text 79ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/emailConfirm.test.ts [ src/lib/emailConfirm.test.ts ]
+Error: Failed to resolve import "./emailConfirm" from "src/lib/emailConfirm.test.ts". Does the file exist?
+  Plugin: vite:import-analysis
+  File: E:/career-center-wt/release-readiness/src/lib/emailConfirm.test.ts:2:50
+  1  |  import { describe, expect, it } from "vitest";
+  2  |  import { CONFIRM_TYPES, parseConfirmParams } from "./emailConfirm";
+     |                                                     ^
+  3  |  const params = (q) => new URLSearchParams(q);
+  4  |  const HASH = "pkce_0123456789abcdef0123456789abcdef0123456789abcdef01234567";
+ ❯ TransformPluginContext._formatLog node_modules/vite/dist/node/chunks/node.js:8811:39
+ ❯ TransformPluginContext.error node_modules/vite/dist/node/chunks/node.js:8808:14
+ ❯ resolveId node_modules/vite/dist/node/chunks/node.js:27769:18
+ ❯ node_modules/vite/dist/node/chunks/node.js:27868:23
+ ❯ TransformPluginContext.transform node_modules/vite/dist/node/chunks/node.js:27841:4
+ ❯ EnvironmentPluginContainer.transform node_modules/vite/dist/node/chunks/node.js:8581:14
+ ❯ loadAndTransform node_modules/vite/dist/node/chunks/node.js:19126:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/app/auth/confirm/confirm.test.ts [ src/app/auth/confirm/confirm.test.ts ]
+Error: Cannot find module '/src/app/auth/confirm/route' imported from E:/career-center-wt/release-readiness/src/app/auth/confirm/confirm.test.ts
+ ❯ src/app/auth/confirm/confirm.test.ts:17:1
+     15| }));
+     16|
+     17| import { GET } from "./route";
+       | ^
+     18|
+     19| const HASH = "0123456789abcdef0123456789abcdef0123456789abcdef01234567…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/app/login/page.test.tsx > Login page notices > explains a failed email confirmation with fixed text
+TestingLibraryElementError: Unable to find an accessible element with the role "alert"
+
+Here are the accessible roles:
+
+  heading:
+
+  Name "Sign in":
+  [36m<h1 />[39m
+
+  --------------------------------------------------
+  paragraph:
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"dev"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<p />[39m
+
+  --------------------------------------------------
+  textbox:
+
+  Name "Email":
+  [36m<input[39m
+    [33mautocomplete[39m=[32m"email"[39m
+    [33mid[39m=[32m"email"[39m
+    [33mtype[39m=[32m"email"[39m
+    [33mvalue[39m=[32m""[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  button:
+
+  Name "Sign in":
+  [36m<button[39m
+    [33mtype[39m=[32m"submit"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  link:
+
+  Name "Create an account":
+  [36m<a[39m
+    [33mhref[39m=[32m"/signup?next=%2Fprofile"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"page"[39m
+    [36m>[39m
+      [36m<h1>[39m
+        [0mSign in[0m
+      [36m</h1>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"dev"[39m
+      [36m>[39m
+        [0mDevelopment mode: no real accounts. Any email and a password of 8+ characters signs you in; data is kept in server memory only.[0m
+      [36m</p>[39m
+      [36m<form[39m
+        [33mclass[39m=[32m"form"[39m
+        [33mnovalidate[39m=[32m""[39m
+      [36m>[39m
+        [36m<label[39m
+          [33mfor[39m=[32m"email"[39m
+        [36m>[39m
+          [0mEmail[0m
+        [36m</label>[39m
+        [36m<input[39m
+          [33mautocomplete[39m=[32m"email"[39m
+          [33mid[39m=[32m"email"[39m
+          [33mtype[39m=[32m"email"[39m
+          [33mvalue[39m=[32m""[39m
+        [36m/>[39m
+        [36m<label[39m
+          [33mfor[39m=[32m"password"[39m
+        [36m>[39m
+          [0mPassword[0m
+        [36m</label>[39m
+        [36m<input[39m
+          [33mautocomplete[39m=[32m"current-password"[39m
+          [33mid[39m=[32m"password"[39m
+          [33mtype[39m=[32m"password"[39m
+          [33mvalue[39m=[32m""[39m
+        [36m/>[39m
+        [36m<button[39m
+          [33mtype[39m=[32m"submit"[39m
+        [36m>[39m
+          [0mSign in[0m
+        [36m</button>[39m
+      [36m</form>[39m
+      [36m<p>[39m
+        [0mNew here? [0m
+        [36m<a[39m
+          [33mhref[39m=[32m"/signup?next=%2Fprofile"[39m
+        [36m>[39m
+          [0mCreate an account[0m
+        [36m</a>[39m
+      [36m</p>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/app/login/page.test.tsx:20:19
+     18|   it("explains a failed email confirmation with fixed text", async () …
+     19|     await renderLogin({ error: "confirm" });
+     20|     expect(screen.getByRole("alert")).toHaveTextContent(/confirmation …
+       |                   ^
+     21|   });
+     22|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  3 failed | 1 passed (4)
+      Tests  1 failed | 12 passed (13)
+   Start at  15:37:38
+   Duration  1.13s (environment 55%, setup 30%, import 5%, transform 5%, tests 4%, worker 1%)
+

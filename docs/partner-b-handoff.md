@@ -423,15 +423,34 @@ Use fictional data only.
   read projects server-side with `projectService.list(user)`; the `Project` type is unchanged.
   `Project.skillNames` can contain names that are no longer in the profile (a skill
   renamed or removed after linking). Match them with `normalizeSkillName` and ignore misses.
+- **Release readiness** (#8) is on `p3/8-release-readiness` (not merged yet). It adds
+  `/auth/confirm`, the email-confirmation callback. It also brings `production-setup.md`
+  up to date (both migrations, three RLS scripts, manual steps) and adds `security-review.md`,
+  `demo-outline.md` and `release-checklist.md`. It is the top of Partner A's stack: **start
+  B's branches from `p3/8-release-readiness`** (or from `main` once the stack is merged).
+- **Integration points and possible conflicts with B's work:**
+  - `src/lib/contracts.ts`: `InterviewAnswer` changed in PR 5. Review it there.
+    It is the only shared-contract change A made after PR 1.
+  - `src/app/AppHeader.tsx` `NAV_LINKS` and `src/proxy.ts` `PRIVATE_PREFIXES`: A added
+    `/interview` and `/experience`. B adds `/jobs`, `/portfolio`, `/planner` and `/applications`
+    to the same two lists. Expect small merge conflicts there. Keep both sides.
+  - `src/server/db/memory.ts` `resetMemoryBackend()` and `src/server/db/index.ts`: add B's
+    repositories next to A's (the same pattern as `getProjectRepository`).
+  - Migrations: A uses `0001` and `0002`. B's tables start at `0003_…`.
+  - F9 (interview questions from job requirements): the T6 interview currently asks only
+    about skills already in the profile. B's job requirements can feed it later through a new
+    selection reason. No contract for that exists yet; agree on it first.
+  - F10 (portfolio): read `projectService.list(user)`. See the `skillNames` note above.
+  - E2E flake pattern: an optimistic UI plus `page.reload()` can abort the save. Wait for the
+    matching `PUT` before reloading (see `e2e/profile.spec.ts`, `gap-analysis.spec.ts`).
 - **Open items:**
   - Q1 (roles vs feature areas).
   - H1 (Slack `#projects` approval evidence, not claimed).
   - H2 (Canvas deadline; working deadline Tue 2026-12-15 PT).
 - **Profile saves are last-write-wins** (no optimistic locking; decision D4).
 - **Small known issues:**
-  - The ESLint config doesn't ignore `coverage/`, so lint shows 2 warnings
-    right after a coverage run.
   - Prettier is not configured yet (decide in #16).
+  - (Fixed in #8: ESLint now ignores `coverage/`, `playwright-report/` and `test-results/`.)
 
 ## 15. Initialization prompt for Partner B's Claude Code session
 

@@ -9,9 +9,11 @@ interface Props {
   mode: "signin" | "signup";
   next: string;
   devMode: boolean;
+  /** Fixed notice chosen by the page (e.g. a failed email confirmation). */
+  notice?: string;
 }
 
-export function LoginForm({ mode, next, devMode }: Props) {
+export function LoginForm({ mode, next, devMode, notice }: Props) {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -19,11 +21,14 @@ export function LoginForm({ mode, next, devMode }: Props) {
   const [fields, setFields] = useState<Record<string, string>>({});
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // The page's notice is shown until the first submit (review L1).
+  const [showNotice, setShowNotice] = useState(Boolean(notice));
   const title = mode === "signin" ? "Sign in" : "Create account";
 
   async function submit(e: FormEvent) {
     e.preventDefault();
     setBusy(true);
+    setShowNotice(false);
     setError(null);
     setFields({});
     setMessage(null);
@@ -86,9 +91,9 @@ export function LoginForm({ mode, next, devMode }: Props) {
         {fields.password && (
           <span id="password-error" className={styles.fieldError}>{fields.password}</span>
         )}
-        {error && (
+        {(error ?? (showNotice ? notice : null)) && (
           <p role="alert" className={styles.error}>
-            {error}
+            {error ?? notice}
           </p>
         )}
         {message && <p role="status">{message}</p>}

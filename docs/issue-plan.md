@@ -14,6 +14,7 @@ mapping in the table.
 | 5 | — | Vercel + Supabase production setup | A | 1 | — | blocked on credentials |
 | 6 | — | Experiences & Projects UI (T7) | A | 2 | `p3/6-experiences-projects` (worktree) | done (local; spec `docs/tasks/T7-experiences-projects.md`) |
 | 7 | — | Partner B handoff, P3 checklist, README | A | 1 | `p3/7-partner-b-handoff` | done (local) |
+| 8 | — | Release readiness: `/auth/confirm`, production setup docs, security review, demo outline (T8) | A | 1 | `p3/8-release-readiness` (worktree) | done (local; spec `docs/tasks/T8-release-readiness.md`) |
 | 10 | — | Job Center (target jobs CRUD) | B | 1 | B decides | open |
 | 11 | — | JD requirement extraction (AI, confirmed by user) | B | 1 | | open |
 | 12 | — | Production Gap Analysis per target job | B | 1–2 | | open |

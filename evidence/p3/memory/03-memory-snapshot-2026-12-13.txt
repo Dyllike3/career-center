@@ -1,0 +1,93 @@
+# Auto-memory snapshot, 2026-12-13 (end of the T6/T7/T8 session 7015c6de-85e1-472e-abc1-5ae7388c3b08)
+# Copied with ls/cat by the agent in the same session. Home path shortened to ~.
+
+$ ls ~/.claude/projects/E--career-center/memory/
+MEMORY.md
+p3-branch-stack.md
+p3-deadline-and-approvals.md
+p3-environment-limits.md
+p3-partner-split.md
+
+===== MEMORY.md =====
+- [P3 partner split](p3-partner-split.md) — user is Partner A; list of Partner B-reserved features not to implement
+- [Deadline and approvals](p3-deadline-and-approvals.md) — deadline Tue 2026-12-15 PT; local commits OK, no push/PR/merge without asking
+- [Environment limits](p3-environment-limits.md) — no gh/vercel/supabase CLI, Docker, or service credentials on this machine
+- [Branch stack](p3-branch-stack.md) — stacked p3/* branch order and worktrees; start new work from the newest tip
+
+===== p3-branch-stack.md =====
+---
+name: p3-branch-stack
+description: Order of the stacked Partner A p3/* branches and worktrees (which branch builds on which) as of 2026-12-13
+metadata:
+  node_type: memory
+  type: project
+  originSessionId: 7015c6de-85e1-472e-abc1-5ae7388c3b08
+  modified: 2026-12-13T23:40:51.889Z
+---
+
+Partner A's P3 branches are stacked; each PR's base is the branch below it (see docs/prs/README.md in the repo):
+main ← p3/1-planning-contracts ← p3/2-auth-profile-db ← p3/3-resume-import ← p3/7-partner-b-handoff ← p3/4-adaptive-interview (T6, worktree E:/career-center-wt/adaptive-interview) ← p3/6-experiences-projects (T7, worktree E:/career-center-wt/experiences-projects, created 2026-12-13) ← p3/8-release-readiness (T8: /auth/confirm, production docs, audit docs; worktree E:/career-center-wt/release-readiness, created 2026-12-13). As of 2026-12-13 p3/6 and p3/8 are not on GitHub yet; p3/4 is 11 commits ahead of origin.
+
+**Why:** merging bottom-up with merge commits keeps the TDD commits; a new branch must start from the current tip so it gets earlier fixes (e.g. the E2E save waits added during T6).
+**How to apply:** start new Partner A work from the newest tip, never from main; never squash or rebase these branches. Related: [[p3-deadline-and-approvals]], [[p3-partner-split]].
+
+===== p3-deadline-and-approvals.md =====
+---
+name: p3-deadline-and-approvals
+description: P3 working deadline (Tue 2026-12-15 PT) and which git/external actions the user has and has not authorized
+metadata:
+  node_type: memory
+  type: feedback
+  originSessionId: 29dc10c1-4fb1-4e32-b770-2d84bd0ba252
+  modified: 2026-12-13T23:28:49.417Z
+---
+
+Working deadline: Tuesday 2026-12-15 evening Pacific (official window Finals Week Dec 14–20; Canvas date unconfirmed). Dec 15 is reserved for feature freeze, validation, docs, recording.
+
+Authorized (given 2026-12-12 kickoff): local branches, local worktrees, local commits for Partner A scope.
+NOT authorized without asking: `git push`, creating GitHub issues/PRs, repo settings, merging into `main`, paid services/API calls, new external resources.
+
+2026-12-12 (later): the user authorized pushing the existing p3/* branches after a secrets/personal-data scan. They chose to push as-is, accepting their local Windows username in two evidence files in history. Still not authorized: merge, force-push, history rewrite. The guard-bash hook blocks `git push` from Claude, so the user runs pushes in their own terminal.
+
+2026-12-13: the user approved autonomous execution of all remaining Partner A development and submission preparation (local branches/worktrees/commits, no waiting between routine phases). Same session confirmed: still no push, merge, history rewrite, paid AI calls, or real LLM provider without explicit approval; interrupt only for credentials, shared-architecture coordination, overwrite risk, or Partner B/human participation. Never fabricate partner reviews, standups, deployments, or test results.
+
+Pending as of 2026-12-12: adding `@anthropic-ai/sdk` was refused by the permission check (new-dependency rule) and is awaiting the user's explicit approval. Until then the anthropic LLM provider stays a fail-closed stub. Do not install it or hand-roll HTTP around it.
+
+**Why:** user wants to review before anything is published; course evidence must stay authentic.
+**How to apply:** prepare issue/PR text locally (docs/issue-plan.md, docs/prs/) and hand the user exact publish commands. Related: [[p3-partner-split]], [[p3-environment-limits]].
+
+===== p3-environment-limits.md =====
+---
+name: p3-environment-limits
+description: "Tools and credentials missing on this Windows machine as of 2026-12-12 (no gh, vercel, supabase CLI, docker, or service keys)"
+metadata:
+  node_type: memory
+  type: project
+  originSessionId: 29dc10c1-4fb1-4e32-b770-2d84bd0ba252
+  modified: 2026-12-13T00:27:17.744Z
+---
+
+As of 2026-12-12 on the user's Windows machine (E:\career-center): Node 24.13, npm 11.8. **Not installed / not available:** `gh`, `vercel`, `supabase` CLI, Docker, and no Supabase / Anthropic / Vercel credentials in the environment. `claude` is not on the Git Bash PATH (the desktop app runs its own).
+
+**Why:** live DB, auth, LLM, and deployment cannot be verified locally; work uses the in-memory backend + fake LLM and marks those integrations unverified.
+**How to apply:** re-check before claiming anything is deployed or verified against Supabase; ask the user for credentials rather than assuming. Related: [[p3-deadline-and-approvals]].
+
+===== p3-partner-split.md =====
+---
+name: p3-partner-split
+description: P3 is a two-person project; user is Partner A; which features are reserved for Partner B and must not be implemented by Claude
+metadata:
+  node_type: memory
+  type: project
+  originSessionId: 29dc10c1-4fb1-4e32-b770-2d84bd0ba252
+  modified: 2026-12-13T00:27:10.466Z
+---
+
+Career Center P3 (production version) is a pair project. The user is **Partner A**.
+
+- Partner A owns: architecture/shared contracts, auth + user isolation, DB foundation, Career Profile/Evidence migration, AI Resume Import, Adaptive Career Interview, app shell/nav, Vercel foundation, CLAUDE.md modularization, auto-memory, `/implement-feature` skill, hooks.
+- Partner B owns (do NOT implement on their behalf; contracts/fixtures/marked stubs only): Job Center, JD parsing, production Gap Analysis, Portfolio recommendations, time-budgeted Career Planner, Application Tracker, `/review-pr` skill, reviewer/security sub-agent, GitHub Actions CI/CD, AI PR review, security scanning, coverage enforcement.
+- Never fabricate Partner B's commits, reviews, standups or reflections.
+
+**Why:** rubric scores balanced contributions and each partner's own evidence.
+**How to apply:** before starting any feature, check it against this split; see `docs/team-ownership.md` once it exists. Related: [[p3-deadline-and-approvals]].
