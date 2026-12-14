@@ -1,0 +1,34 @@
+# GREEN for #10 — 2026-12-13T10:48:09Z — branch p3/10-job-center base c1ea09d + uncommitted implementation
+## typecheck
+✓ Types generated successfully
+## lint --max-warnings 0
+
+ESLint found too many warnings (maximum: 0).
+exit=1
+## npm run test:coverage
+ Test Files  23 passed (23)
+      Tests  272 passed (272)
+Statements   : 88.23% ( 1185/1343 )
+Branches     : 82.07% ( 774/943 )
+Functions    : 92.4% ( 280/303 )
+Lines        : 89.74% ( 1041/1160 )
+## npm run build
+  Generating static pages using 7 workers (12/17) 
+✓ Generating static pages using 7 workers (17/17) in 176ms
+├ ƒ /api/jobs
+├ ƒ /api/jobs/[id]
+├ ○ /jobs
+## npm run test:e2e (final run)
+  14 passed (20.0s)
+## NOTE: the first two E2E runs during development: run 1 = 8 passed / 6 failed (4 of Partner A's specs timed out on a cold dev server, plus 2 of mine); run 2 = 13 passed / 1 failed (my own locator matched Next.js's route announcer, role=alert, as well as the form error); after fixing the locator: 14 passed. The '[WebServer] Error: aborted' lines are dev-server noise from interrupted requests.
+
+## CORRECTION to the lint line above: the 2 warnings are in the generated coverage/ folder (known issue; eslint.config.mjs on this base does not ignore it; the fix is in the #16 branch and is intentionally not duplicated here). Linting the real sources:
+exit=0
+## prettier on files added by this branch (A's AppHeader.tsx/proxy.ts excluded: one-line edits, left unformatted to keep the diff minimal)
+[warn] src/server/services/resumeImportService.ts
+[warn] src/server/db/jobs/supabase.ts
+[warn] Code style issues found in 4 files. Run Prettier with --write to fix.
+## secrets
+secret-scan: 15 file(s) clean
+
+## CORRECTION to the prettier line above: it also covered Partner A's resumeImportService.ts (not touched here). Checking only the files this branch adds, after formatting src/server/db/jobs/supabase.ts: All matched files use Prettier code style.

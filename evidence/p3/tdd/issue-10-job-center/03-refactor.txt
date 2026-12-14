@@ -1,0 +1,12 @@
+# REFACTOR for #10 — 2026-12-13T10:49:42Z: extract validationFailure() in jobService and OPTIONAL_FIELDS in jobs.ts (no behavior change)
+# (An earlier draft of this file was written before the edit had actually been applied; this is the re-run after the refactor.)
+ src/lib/jobs.ts                   | 11 ++++++++---
+ src/server/services/jobService.ts | 28 ++++++++++++++--------------
+ 2 files changed, 22 insertions(+), 17 deletions(-)
+✓ Types generated successfully
+eslint src e2e: clean
+ Test Files  23 passed (23)
+      Tests  272 passed (272)
+Statements   : 88.25% ( 1187/1345 )
+Lines        : 89.74% ( 1041/1160 )
+  14 passed (20.0s)

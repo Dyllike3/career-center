@@ -7,6 +7,7 @@ import styles from "./AppHeader.module.css";
 export const NAV_LINKS = [
   { href: "/profile", label: "Profile" },
   { href: "/resume-import", label: "Resume Import" },
+  { href: "/jobs", label: "Job Center" },
   { href: "/gap-analysis", label: "Gap Analysis" },
 ] as const;
 
