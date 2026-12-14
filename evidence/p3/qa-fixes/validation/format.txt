@@ -1,0 +1,45 @@
+# Prettier check of files changed on p3/20-qa-fixes vs 7caa918 (scripts/format-check-changed.mjs cannot spawn npx on Windows; run by hand)
+formatted        e2e/interview.spec.ts
+formatted        e2e/login-redirect.spec.ts
+formatted        e2e/mobile-nav.spec.ts
+formatted        e2e/profile.spec.ts
+formatted        e2e/target-role-isolation.spec.ts
+formatted        src/app/AppHeader.module.css
+UNFORMATTED (already unformatted at 7caa918) src/app/api/auth/login/route.ts
+formatted        src/app/api/auth/signup-errors.test.ts
+formatted        src/app/api/experiences/careerHistory.test.ts
+formatted        src/app/api/profile/route.ts
+formatted        src/app/experience/page.test.tsx
+formatted        src/app/experience/page.tsx
+UNFORMATTED (already unformatted at 7caa918) src/app/gap-analysis/page.test.tsx
+formatted        src/app/gap-analysis/page.tsx
+formatted        src/app/interview/page.test.tsx
+formatted        src/app/interview/page.tsx
+formatted        src/app/login/LoginForm.test.tsx
+formatted        src/app/login/LoginForm.tsx
+formatted        src/app/login/browserNavigation.ts
+formatted        src/app/login/page.test.tsx
+formatted        src/app/login/page.tsx
+formatted        src/app/login/redirectIfSignedIn.ts
+UNFORMATTED (already unformatted at 7caa918) src/app/profile/SkillItem.tsx
+UNFORMATTED (already unformatted at 7caa918) src/app/profile/page.test.tsx
+UNFORMATTED (already unformatted at 7caa918) src/app/profile/page.tsx
+UNFORMATTED (already unformatted at 7caa918) src/app/profile/useProfile.ts
+formatted        src/app/signup/page.test.tsx
+formatted        src/app/signup/page.tsx
+formatted        src/app/useStoredString.ts
+formatted        src/lib/careerHistory.test.ts
+formatted        src/lib/careerHistory.ts
+UNFORMATTED (already unformatted at 7caa918) src/lib/gapAnalysis.test.ts
+formatted        src/lib/gapAnalysis.ts
+formatted        src/lib/interview.ts
+UNFORMATTED (already unformatted at 7caa918) src/lib/profile.test.ts
+UNFORMATTED (already unformatted at 7caa918) src/lib/profile.ts
+UNFORMATTED (already unformatted at 7caa918) src/lib/profileInput.test.ts
+UNFORMATTED (already unformatted at 7caa918) src/lib/profileInput.ts
+formatted        src/lib/profileRules.ts
+formatted        src/lib/safeRedirect.test.ts
+formatted        src/lib/safeRedirect.ts
+formatted        src/server/auth/signupErrors.ts
+formatted        src/server/services/careerHistoryService.ts
+UNFORMATTED (already unformatted at 7caa918) src/test/profileApi.ts
