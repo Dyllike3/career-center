@@ -115,6 +115,7 @@ function ExperienceSection() {
   }
 
   async function onDelete(e: Experience) {
+    if (!window.confirm(`Delete experience "${e.title}"? This cannot be undone.`)) return;
     setError(null);
     const result = await api<{ id: string }>(
       `/api/experiences/${encodeURIComponent(e.id)}`,
@@ -310,6 +311,7 @@ function ProjectSection() {
   }
 
   async function onDelete(p: Project) {
+    if (!window.confirm(`Delete project "${p.name}"? This cannot be undone.`)) return;
     setError(null);
     const result = await api<{ id: string }>(`/api/projects/${encodeURIComponent(p.id)}`, "DELETE");
     if (!result.ok) return setError(result.message);

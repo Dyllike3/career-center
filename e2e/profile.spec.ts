@@ -100,3 +100,33 @@ test("an invalid evidence link is refused inline and later edits still persist",
   await expect(page.getByRole("listitem", { name: "SQL", exact: true })).toBeVisible();
   await expect(python.getByText("No evidence yet.")).toBeVisible();
 });
+
+test("removing a skill asks first; Cancel keeps it, OK removes it (PROF-2)", async ({
+  page,
+}, info) => {
+  await signIn(page, testEmail(info));
+  await page.goto("/profile");
+  await page.getByLabel("Skill name").fill("Kubernetes");
+  await page.getByRole("button", { name: "Add skill" }).click();
+  const item = page.getByRole("listitem", { name: "Kubernetes" });
+  await expect(item).toBeVisible();
+
+  const prompts: string[] = [];
+  page.once("dialog", (d) => {
+    prompts.push(d.message());
+    void d.dismiss();
+  });
+  await item.getByRole("button", { name: "Remove Kubernetes" }).click();
+  await expect(item).toBeVisible();
+  expect(prompts[0]).toContain('"Kubernetes"');
+
+  page.once("dialog", (d) => void d.accept());
+  const saved = page.waitForResponse(
+    (r) => r.url().endsWith("/api/profile") && r.request().method() === "PUT" && r.ok(),
+  );
+  await item.getByRole("button", { name: "Remove Kubernetes" }).click();
+  await expect(item).toHaveCount(0);
+  await saved;
+  await page.reload();
+  await expect(page.getByRole("listitem", { name: "Kubernetes" })).toHaveCount(0);
+});

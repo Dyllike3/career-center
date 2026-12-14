@@ -52,6 +52,12 @@ export default function ProfilePage() {
     }
   }
 
+  function removeSkillPrompt(skill: { name: string; evidence: unknown[] }) {
+    const n = skill.evidence.length;
+    const evidence = n === 0 ? "" : ` and its ${n} evidence item${n === 1 ? "" : "s"}`;
+    return `Remove "${skill.name}"${evidence}? This cannot be undone.`;
+  }
+
   function handleRemoveEvidence(skillId: string, evidenceId: string) {
     const skill = profile.skills.find((s) => s.id === skillId);
     const result = removeEvidence(profile, skillId, evidenceId);
@@ -154,6 +160,7 @@ export default function ProfilePage() {
                 skill={skill}
                 onUpdate={(input) => apply(updateSkill(profile, skill.id, input))}
                 onRemove={() => {
+                  if (!window.confirm(removeSkillPrompt(skill))) return;
                   setNotice(null);
                   save(removeSkill(profile, skill.id));
                 }}
