@@ -9,10 +9,22 @@ const modules = [
       "Record skills and the evidence behind them, distinguishing demonstrated, self-reported, gap, and unknown.",
   },
   {
+    name: "Experience & Projects",
+    href: "/experience",
+    summary:
+      "Record where you worked and what you built, and link projects to the skills they show.",
+  },
+  {
     name: "Resume Import",
     href: "/resume-import",
     summary:
       "Paste your resume; review AI-suggested skills and choose which to add. Nothing is saved without your confirmation.",
+  },
+  {
+    name: "Career Interview",
+    href: "/interview",
+    summary:
+      "Answer short questions about skills your profile cannot show yet. Answers become proposals you accept or reject.",
   },
   {
     name: "Gap Analysis",
@@ -28,8 +40,7 @@ export default function Home() {
       <header className={styles.header}>
         <h1>Career Center</h1>
         <p className={styles.tagline}>
-          Evidence-based career planning: understand where you stand and what to
-          work on next.
+          Evidence-based career planning: understand where you stand and what to work on next.
         </p>
       </header>
 
@@ -46,9 +57,7 @@ export default function Home() {
         </ul>
       </main>
 
-      <p className={styles.principle}>
-        Missing evidence does not imply missing ability.
-      </p>
+      <p className={styles.principle}>Missing evidence does not imply missing ability.</p>
     </div>
   );
 }

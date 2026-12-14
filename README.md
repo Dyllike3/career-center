@@ -20,11 +20,12 @@ from [docs/partner-b-handoff.md](docs/partner-b-handoff.md).
 | AI Resume Import (`/resume-import`) | Built and tested with a deterministic fake LLM; the real Anthropic provider awaits dependency approval |
 | Career Profile (`/profile`) | Built (homework T1, now saved on the server per user) |
 | Gap Analysis (`/gap-analysis`) | Saved-job production analysis plus preserved manual quick check; locally verified |
-| Adaptive Interview | Planned (spec: `docs/tasks/T6-adaptive-interview.md` on `p3/4-adaptive-interview`) |
+| Adaptive Interview | Built with deterministic pending proposals; local A/B integration validation pending |
+| Experiences & Projects (`/experience`) | Built; Portfolio reads this same session-owned project source |
 | Job Center, Portfolio, Planner, Applications | Built with memory and mocked Supabase backends; live database verification pending |
 | CI/CD | Local combined gates pass; GitHub Actions and deployments unverified |
 | Deployment | Not deployed yet (needs Supabase + Vercel accounts) |
-| Tests | 508 combined tests,92.32% line coverage,19 parallel Playwright E2E on local integration branch |
+| Tests | 647 combined A/B tests,94.47% line coverage,22 parallel E2E; see local integration report |
 
 Architecture (with Mermaid diagram): [docs/architecture.md](docs/architecture.md).
 Security model: [docs/security.md](docs/security.md). Evidence index:
@@ -161,3 +162,5 @@ evidence/           Real execution evidence (homework + evidence/p3)
 - Resume import takes plain text only (no PDF/DOCX).
 - Gap Analysis uses exact, case-insensitive name matching ("JS" and
   "JavaScript" differ) and one target role at a time (homework version).
+
+Current publication and A/B validation: [A/B integration report](docs/ab-integration-report.md). Eight B draft PRs are published; combined integration remains local.

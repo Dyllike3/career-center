@@ -57,3 +57,47 @@ git worktree add ../career-center-wt/review-pr -b p3/17-review-pr p3/7-partner-b
 
 ## OpenAI Codex takeover (2026-12-13)
 Recovered existing gap-analysis worktree in place; preserved original changes and Claude evidence. Created git worktrees under `/Users/fiona/.codex/worktrees/{portfolio,planner,applications,delivery-audit}/career-center` on branches#13,#14,#15 and audit respectively, each based on its preceding completed issue branch. All attached to this chat. Ran `npm ci --offline` using existing lockfiles; no feature dependencies added. Implementation was sequential across these worktrees; their existence is not claimed as simultaneous human/Claude development. Audit branch merges existingCI and review-skill siblings. No worktree removed,main modified,push or remotePR created. Exact snapshots in `evidence/p3/delivery-audit/`.
+
+## 2026-12-12T17:30:17-08:00: prepare adaptive-interview for /implement-feature T6
+
+```
+$ git merge --no-ff --no-edit p3/7-partner-b-handoff   # in E:/career-center-wt/adaptive-interview
+-> e3815b9 (no conflicts; brings p3/3 Resume Import, p3/7 docs incl. C.L.E.A.R. conventions)
+$ npm ci                      # node_modules were missing in this worktree
+found 0 vulnerabilities
+$ npx vitest run  -> 18 files, 222 tests passed; npm run typecheck -> clean; npm run lint -> clean
+$ diff .claude/skills/implement-feature/SKILL.md docs/skill-versions/v3/SKILL.md  -> identical (skill V3)
+```
+
+T6 is not implemented. The worktree waits for the user to run `/implement-feature T6` in a new Claude Code session started in this folder.
+
+## 2026-12-13: /implement-feature T6 run (Phase 0)
+
+No new worktree commands: the branch `p3/4-adaptive-interview` and the worktree `E:/career-center-wt/adaptive-interview` already existed (see the entry above). `git status` was clean at 589e95a.
+The first session's PowerShell host crashed during Phase 2 (before any file was written); the run was resumed in the Claude desktop app in the same session.
+
+## 2026-12-13: experiences-projects worktree for #6 (T7)
+
+```
+$ git worktree add ../career-center-wt/experiences-projects -b p3/6-experiences-projects p3/4-adaptive-interview   # run in E:/career-center
+HEAD is now at 449f80e docs(evidence): rendered T6 session transcript (redacted) (#4)
+$ npm ci   # in the new worktree
+found 0 vulnerabilities
+```
+
+Started by the Partner A Claude Code session after the user approved autonomous completion of remaining Partner A work (2026-12-13). Stacked on p3/4 so it can reuse the T6 fixes (E2E save waits).
+
+## 2026-12-13: release-readiness worktree for #8 (T8)
+
+```
+$ git worktree add ../career-center-wt/release-readiness -b p3/8-release-readiness p3/6-experiences-projects   # run in E:/career-center
+HEAD is now at df2d0fb docs(experience): T7 review resolutions, validation, browser check, PR 6 draft (#6)
+$ npm ci   # in the new worktree
+found 0 vulnerabilities
+```
+
+The Partner A Claude Code session started it under the same approval. It is stacked on p3/6 and is now the top of Partner A's stack.
+During the T7 browser check, a leftover `next dev` from the T6 walkthrough (started by this session) was still holding port 3200. The T7 check used port 3201, and both servers were then stopped by PID.
+
+## A/B integration continuation
+Created `/Users/fiona/.codex/worktrees/ab-integration/career-center` on `p3/ab-integration` from B delivery `e9d1d92`; prepared merge of fetched A `04ab7e2`. User explicitly approved existing Interview contract import for local integration. Resolved10conflicts preserving both histories. Feature branch remote heads unchanged; no integration push/main merge/remote A edit. Publication and validation evidence in `evidence/p3/publication/` and `evidence/p3/ab-integration/`. No standup or human review claimed.

@@ -8,7 +8,17 @@ import { NextResponse, type NextRequest } from "next/server";
 import { devUserFromCookie, DEV_SESSION_COOKIE } from "@/server/auth/devSession";
 import { resolveBackend, supabaseEnv } from "@/server/config";
 
-const PRIVATE_PREFIXES = ["/profile", "/gap-analysis", "/resume-import", "/jobs", "/interview"];
+const PRIVATE_PREFIXES = [
+  "/profile",
+  "/experience",
+  "/gap-analysis",
+  "/resume-import",
+  "/jobs",
+  "/interview",
+  "/portfolio",
+  "/planner",
+  "/applications",
+];
 
 export function isPrivatePath(pathname: string): boolean {
   return PRIVATE_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));

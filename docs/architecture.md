@@ -108,10 +108,11 @@ A production deployment without Supabase configuration fails closed.
 | Feature area | Owner | Route | Status |
 | --- | --- | --- | --- |
 | App shell + navigation | A | layout | built |
-| Auth (sign up / sign in / sign out) | A | `/login`, `/signup` | built (supabase unverified) |
+| Auth (sign up / sign in / sign out, email confirmation) | A | `/login`, `/signup`, `/auth/confirm` | built (supabase unverified; `/auth/confirm` added in T8) |
 | Career Profile + Evidence | A | `/profile` | built (server persistence) |
 | AI Resume Import | A | `/resume-import` | built with fake LLM (anthropic provider not enabled) |
-| Adaptive Career Interview | A | `/interview` | planned (T6; spec on `p3/4-adaptive-interview`) |
+| Experiences & Projects | A | `/experience` | built locally; Supabase live verification pending |
+| Adaptive Career Interview | A | `/interview` | built with deterministic proposals; Supabase live verification pending |
 | Job Center + JD requirement extraction | B | `/jobs` | built with fake LLM (#10, #11; Supabase path unverified; anthropic provider not enabled) |
 | Production Gap Analysis | B | `/gap-analysis` | built: saved-job server analysis plus preserved manual quick check |
 | Portfolio recommendations | B | `/portfolio` | built locally; Supabase live verification pending |

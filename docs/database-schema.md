@@ -29,7 +29,7 @@ applied to a real Supabase project** (no credentials available on
 
 | File prefix | Owner | Contents |
 | --- | --- | --- |
-| `0001_profile` | A | `skills`, `evidence`, `experiences`, `projects`, `replace_profile()` |
+| `0001_profile` | A | `skills`, `evidence`, `experiences`, `projects` (used by T7 since 2026-12-13), `replace_profile()` |
 | `0002_interview` | A | `interview_answers` (T6) |
 | `0010_jobs` | B | `target_jobs` (written, unapplied) |
 | `0011_job_requirements` | B | `job_requirements` (written, unapplied) |
@@ -100,19 +100,29 @@ Database-level guarantees (in addition to app validation):
 cascades) and inserts the supplied ones in one transaction. It always uses
 `auth.uid()`; there is no user id parameter.
 
-## Partner A, planned (`0002_interview`) [planned]
+## Partner A (`0002_interview`) [written, unapplied]
+
+`supabase/migrations/0002_interview.sql`; isolation check
+`supabase/tests/rls_isolation_interview.sql` (to run in #5).
 
 | Column | Type | Notes |
 | --- | --- | --- |
 | `id` | uuid PK | |
-| `user_id` | uuid | standard owner column + RLS |
-| `skill_name` | text | |
-| `question` | text | |
-| `answer` | text | ≤ 4000 chars |
-| `proposed_status` | text null | never `demonstrated`; checked |
-| `proposed_evidence` | text null | |
+| `user_id` | uuid | standard owner column + RLS (four policies) |
+| `question_id` | text | `skill:<skillId>`, ≤ 100 chars |
+| `skill_id` | uuid | **no FK**: `replace_profile()` re-inserts skills on every save; the app re-checks the skill on accept |
+| `skill_name` | text | 1–100 chars |
+| `question` | text | ≤ 500 chars |
+| `choice` | text | `used`/`little`/`none` |
+| `answer` | text | ≤ 1000 chars (evidence limit) |
+| `proposed_status` | text null | never `demonstrated`; `confirmed-gap` only when `choice = 'none'` (check) |
+| `proposed_evidence` | text null | only for `choice = 'used'`, 1–1000 chars |
 | `decision` | text | `pending`/`accepted`/`rejected` |
-| `created_at`, `decided_at` | timestamptz | |
+| `created_at`, `decided_at` | timestamptz | `decided_at` set exactly when decided (check) |
+
+Partial index on `(user_id, created_at) where decision = 'pending'`, and a
+partial **unique** index on `(user_id, skill_id) where decision = 'pending'`
+(at most one pending answer per skill; the app maps `23505` to `409`).
 
 ## Partner B, proposed [Partner B to confirm]
 

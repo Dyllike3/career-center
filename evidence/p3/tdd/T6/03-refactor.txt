@@ -1,0 +1,14 @@
+# T6 REFACTOR — 2026-12-13T15:05:47-08:00
+# Changes: tidier load-error branch in the page; new edge-case tests (load failure, failed save keeps the question, end of session), mocked-client tests for SupabaseInterviewRepository, RLS check script for 0002, E2E e2e/interview.spec.ts.
+# Command: npx vitest run (whole suite). npm run typecheck: clean. npm run lint: clean.
+# Also run: npx playwright test e2e/interview.spec.ts -> 1 passed (full E2E suite is in the Phase 8 validation file).
+
+
+ RUN  v5.1.2 E:/career-center-wt/adaptive-interview
+
+
+ Test Files  22 passed (22)
+      Tests  284 passed (284)
+   Start at  15:05:40
+   Duration  7.17s (tests 40%, environment 38%, setup 18%, import 3%, transform 1%)
+

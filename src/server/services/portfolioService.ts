@@ -1,7 +1,8 @@
+import { projectService } from "./careerHistoryService";
 import { createHash } from "node:crypto";
 import { isRecord } from "@/lib/jobAnalysisResponse";
 import { isUuid } from "@/lib/profileInput";
-import type { AuthUser, CareerRecommendation } from "@/lib/contracts";
+import type { AuthUser, CareerRecommendation, Project } from "@/lib/contracts";
 import { proposePortfolio, validatePortfolioSelection } from "@/lib/portfolio";
 import { getPortfolioRepository, type PortfolioRepository } from "../db/portfolio";
 import { getJobGapAnalysisService, type JobGapAnalysisService } from "./jobGapAnalysisService";
@@ -19,13 +20,14 @@ export function createPortfolioService(
   repo: PortfolioRepository,
   gaps: JobGapAnalysisService,
   user: AuthUser,
+  projectSource: () => Promise<Project[]> = () => repo.projects(user.id),
 ) {
   async function proposals(id: string) {
     const gap = await gaps.analyze(id);
     if (!gap.ok) return gap;
     return {
       ok: true,
-      value: proposePortfolio(gap.value, await repo.projects(user.id)).map((proposal) => {
+      value: proposePortfolio(gap.value, await projectSource()).map((proposal) => {
         const id = proposalIdentity(gap.value.targetJobId, proposal);
         return { ...proposal, id };
       }),
@@ -59,5 +61,6 @@ export async function getPortfolioService(user: AuthUser) {
     await getPortfolioRepository(user),
     await getJobGapAnalysisService(user),
     user,
+    () => projectService.list(user),
   );
 }

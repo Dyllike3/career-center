@@ -14,6 +14,13 @@ export async function signIn(page: Page, email: string, next = "/profile") {
   await page.goto(`/login?next=${encodeURIComponent(next)}`);
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill("correct-horse-battery");
+  // Route compilation can exceed an assertion's five-second window. Await the
+  // actual login acknowledgement and navigation, not a delay or a retry.
+  const login = page.waitForResponse(
+    (r) => new URL(r.url()).pathname === "/api/auth/login" && r.request().method() === "POST",
+  );
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  expect((await login).ok()).toBe(true);
+  await page.waitForURL(new RegExp(`${next.replace(/[/]/g, "\\/")}$`));
   await expect(page).toHaveURL(new RegExp(`${next.replace(/[/]/g, "\\/")}$`));
 }

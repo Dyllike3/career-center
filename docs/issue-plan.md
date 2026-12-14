@@ -10,18 +10,19 @@ mapping in the table.
 | 1 | — | Planning docs, shared contracts, Claude Code foundation | A | 1 | `p3/1-planning-contracts` | done (local) |
 | 2 | — | Auth, user isolation, server-persisted Career Profile | A | 1 | `p3/2-auth-profile-db` | done (local) |
 | 3 | — | AI Resume Import with human review | A | 1 | `p3/3-resume-import` (worktree) | done (local; fake LLM, anthropic provider awaiting SDK approval) |
-| 4 | — | Adaptive Career Interview (T6) | A | 2 | `p3/4-adaptive-interview` (worktree) | ready — via `/implement-feature T6` |
+| 4 | — | Adaptive Career Interview (T6) | A | 2 | `p3/4-adaptive-interview` (worktree) | done (local; `/implement-feature T6` run 2026-12-13) |
 | 5 | — | Vercel + Supabase production setup | A | 1 | — | blocked on credentials |
-| 6 | — | Experiences & Projects UI | A | 2 | `p3/6-experiences-projects` | backlog (P1) |
+| 6 | — | Experiences & Projects UI (T7) | A | 2 | `p3/6-experiences-projects` (worktree) | done (local; spec `docs/tasks/T7-experiences-projects.md`) |
 | 7 | — | Partner B handoff, P3 checklist, README | A | 1 | `p3/7-partner-b-handoff` | done (local) |
-| 10 | — | Job Center (target jobs CRUD) | B | 1 | `p3/10-job-center` | done locally; mock/memory verified; Supabase + RLS unverified; not pushed |
-| 11 | — | JD requirement extraction (AI, confirmed by user) | B | 1 | `p3/11-jd-extraction` | implemented locally; combined validation; live Supabase/AI unverified |
-| 12 | — | Production Gap Analysis per target job | B | 1–2 | `p3/12-gap-analysis` | locally verified; human review pending |
-| 13 | — | Portfolio recommendations | B | 2 | `p3/13-portfolio` | locally verified; live SQL/human review pending |
-| 14 | — | Time-budgeted Career Planner | B | 2 | `p3/14-planner` | locally verified; live SQL/human review pending |
-| 15 | — | Application Tracker | B | 2 | `p3/15-applications` | locally verified; live SQL/human review pending |
-| 16 | — | GitHub Actions CI/CD + security gates + coverage | B | 1 | `p3/16-ci-cd` | local gates verified; Actions/deployment unverified |
-| 17 | — | `/review-pr` skill + reviewer/security sub-agent | B | 1–2 | `p3/17-review-pr` | definitions/iterations/simulated reviews preserved; actual invocation pending |
+| 8 | — | Release readiness: `/auth/confirm`, production setup docs, security review, demo outline (T8) | A | 1 | `p3/8-release-readiness` (worktree) | done (local; spec `docs/tasks/T8-release-readiness.md`) |
+| 10 | 8 | Job Center (target jobs CRUD) | B | 1 | `p3/10-job-center` | Published; draft PR #16; human/live verification pending |
+| 11 | 9 | JD requirement extraction (AI, confirmed by user) | B | 1 | `p3/11-jd-extraction` | Published; draft PR #17; human/live verification pending |
+| 12 | 10 | Production Gap Analysis per target job | B | 1–2 | `p3/12-gap-analysis` | Published; draft PR #18; human/live verification pending |
+| 13 | 11 | Portfolio recommendations | B | 2 | `p3/13-portfolio` | Published; draft PR #19; human/live verification pending |
+| 14 | 12 | Time-budgeted Career Planner | B | 2 | `p3/14-planner` | Published; draft PR #20; human/live verification pending |
+| 15 | 13 | Application Tracker | B | 2 | `p3/15-applications` | Published; draft PR #21; human/live verification pending |
+| 16 | 14 | GitHub Actions CI/CD + security gates + coverage | B | 1 | `p3/16-ci-cd` | Published; draft PR #22; human/live verification pending |
+| 17 | 15 | `/review-pr` skill + reviewer/security sub-agent | B | 1–2 | `p3/17-review-pr` | Published; draft PR #23; human/live verification pending |
 
 Statuses in this table are updated as work lands; "done (local)" means
 committed on a local branch, not yet pushed or reviewed.

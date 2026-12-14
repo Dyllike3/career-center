@@ -1,0 +1,71 @@
+
+> career-center@0.1.0 test:e2e
+> playwright test
+
+[WebServer] (node:3359) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:3360) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 22 tests using 4 workers
+
+(node:3364) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:3363) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:3362) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:3365) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   2 [chromium] › e2e/auth.spec.ts:4:1 › signed-out visitors are sent to sign in, then back to the page they wanted (7.7s)
+  ✓   5 [chromium] › e2e/auth.spec.ts:66:1 › the API rejects signed-out requests with a JSON 401 (898ms)
+  ✓   1 [chromium] › e2e/auth.spec.ts:58:1 › sign out ends the session (9.9s)
+  ✓   3 [chromium] › e2e/applications.spec.ts:3:1 › application stage, date and notes persist and filter (16.7s)
+  ✓   8 [chromium] › e2e/home.spec.ts:3:1 › home page loads with the Career Center title (1.4s)
+  ✓   4 [chromium] › e2e/auth.spec.ts:29:1 › each user only sees their own profile (18.8s)
+  ✓   6 [chromium] › e2e/experience.spec.ts:4:1 › experience & projects: add an experience and a linked project, still there after refresh (11.1s)
+  ✓   7 [chromium] › e2e/gap-analysis.spec.ts:22:1 › profile → requirements → results, persisted across refresh (9.8s)
+  ✓  11 [chromium] › e2e/jobs.spec.ts:4:1 › signed-out visitors are sent to sign in before the Job Center (1.5s)
+  ✓  13 [chromium] › e2e/jobs.spec.ts:45:1 › a rejected job keeps what the user typed (6.9s)
+[WebServer] (node:3410) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:3411) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:3412) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:3414) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:3415) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   9 [chromium] › e2e/interview.spec.ts:4:1 › interview: answer with an example, accept it, and the profile shows the evidence (13.5s)
+  ✓  12 [chromium] › e2e/jobs.spec.ts:9:1 › add, reload, edit, and delete a target job (12.4s)
+  ✓  14 [chromium] › e2e/jobs.spec.ts:55:1 › each user only sees their own jobs (4.3s)
+[WebServer] (node:3419) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  16 [chromium] › e2e/jobs.spec.ts:75:1 › job description markup is shown as text, never executed (4.2s)
+[WebServer] (node:3420) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:3421) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:3424) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  10 [chromium] › e2e/job-gap-analysis.spec.ts:11:1 › analyze a saved job against the profile: every category, Unknown is not a gap, edits show up (22.5s)
+[WebServer] (node:3429) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:3430) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:3432) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  15 [chromium] › e2e/jobs.spec.ts:90:1 › find, select, save, reload, and remove requirements (AI proposes, user confirms) (13.0s)
+[WebServer] (node:3433) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:3434) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  17 [chromium] › e2e/planner.spec.ts:3:1 › budgeted plan persists task progress (14.3s)
+  ✓  18 [chromium] › e2e/portfolio.spec.ts:3:1 › portfolio suggestions require confirmation and survive reload (10.3s)
+  ✓  19 [chromium] › e2e/portfolio.spec.ts:36:1 › portfolio improves the project created in Experience & Projects (6.3s)
+  ✓  20 [chromium] › e2e/profile.spec.ts:4:1 › add a skill from the home page, refresh, and it is still there (3.0s)
+  ✓  21 [chromium] › e2e/profile.spec.ts:38:1 › removing the last evidence never turns a skill into a confirmed gap (2.2s)
+  ✓  22 [chromium] › e2e/resume-import.spec.ts:5:1 › resume import: review AI suggestions, add only the chosen ones (3.1s)
+
+  22 passed (53.9s)

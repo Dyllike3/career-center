@@ -119,6 +119,10 @@ test("find, select, save, reload, and remove requirements (AI proposes, user con
     again.getByRole("list", { name: "Saved requirements" }).getByText("React", { exact: true }),
   ).toBeVisible();
 
+  const removed = page.waitForResponse(
+    (r) => r.url().includes("/requirements/") && r.request().method() === "DELETE",
+  );
   await again.getByRole("button", { name: "Remove React" }).click();
+  expect((await removed).ok()).toBe(true);
   await expect(again.getByRole("list", { name: "Saved requirements" })).toHaveCount(0);
 });

@@ -24,7 +24,11 @@ test("budgeted plan persists task progress", async ({ page }, info) => {
   );
   await page.reload();
   const status = page.getByLabel("Task status: Clarify evidence for SQL — part 1", { exact: true });
+  const updated = page.waitForResponse(
+    (r) => new URL(r.url()).pathname.endsWith("/items") && r.request().method() === "POST",
+  );
   await status.selectOption("done");
+  expect((await updated).ok()).toBe(true);
   await expect(page.getByRole("status").filter({ hasText: "Task updated." })).toBeVisible();
   await page.reload();
   await expect(status).toHaveValue("done");

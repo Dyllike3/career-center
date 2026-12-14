@@ -5,7 +5,11 @@ vi.mock("next/headers", () => cookiesMock);
 import { GET, POST } from "./route";
 import { DEV_SESSION_COOKIE } from "@/server/auth";
 import { getMemoryJobRepository, resetMemoryJobs } from "@/server/db/jobs/memory";
-import { getMemoryProfileRepository, resetMemoryBackend } from "@/server/db/memory";
+import {
+  getMemoryProfileRepository,
+  getMemoryProjectRepository,
+  resetMemoryBackend,
+} from "@/server/db/memory";
 import { memoryPortfolio, resetPortfolio } from "@/server/db/portfolio";
 import { getCurrentUser } from "@/server/auth";
 const id = "aaaaaaaa-0000-4000-8000-000000000001";
@@ -67,7 +71,7 @@ describe("portfolio API", () => {
     await getMemoryProfileRepository().replace(user.id, {
       skills: [{ id, name: "SQL", status: "confirmed-gap", evidence: [] }],
     });
-    memoryPortfolio().seedProjects(user.id, [{ id, name: "Demo", skillNames: [" sql "] }]);
+    await getMemoryProjectRepository().insert(user.id, { id, name: "Demo", skillNames: [" sql "] });
     const proposal = (await (await get(`?targetJobId=${id}`)).json()).data[0];
     expect(proposal.kind).toBe("improve-project");
     expect(proposal.projectId).toBe(id);
@@ -120,5 +124,68 @@ describe("portfolio API", () => {
     const res = await get();
     expect(res.status).toBe(500);
     expect(JSON.stringify(await res.json())).not.toContain("private detail");
+  });
+});
+
+describe("A/B project source integration", () => {
+  beforeEach(() => {
+    vi.restoreAllMocks();
+    vi.stubEnv("CAREER_CENTER_BACKEND", "memory");
+    cookieJar.clear();
+    resetPortfolio();
+    resetMemoryBackend();
+    resetMemoryJobs();
+  });
+  it("uses projects created through A's API, invalidates renamed proposals, and isolates the source", async () => {
+    const { POST: createProject } = await import("@/app/api/projects/route");
+    const { PUT: updateProject } = await import("@/app/api/projects/[id]/route");
+    const user = await seed();
+    await getMemoryProfileRepository().replace(user.id, {
+      skills: [{ id, name: "SQL", status: "confirmed-gap", evidence: [] }],
+    });
+    const request = (method: string, body: unknown) =>
+      new Request("http://localhost/api/projects", {
+        method,
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(body),
+      });
+    const created = await createProject(
+      request("POST", { name: "Shared source demo", skillNames: ["SQL"] }),
+    );
+    expect(created.status).toBe(200);
+    const project = (await created.json()).data;
+    const before = (await (await get(`?targetJobId=${id}`)).json()).data[0];
+    expect(before).toMatchObject({ kind: "improve-project", projectId: project.id });
+    expect(before.title).toContain("Shared source demo");
+    expect(
+      (
+        await updateProject(request("PUT", { name: "Renamed demo", skillNames: ["SQL"] }), {
+          params: Promise.resolve({ id: project.id }),
+        })
+      ).status,
+    ).toBe(200);
+    expect((await post({ targetJobId: id, proposalIds: [before.id] })).status).toBe(400);
+    const current = (await (await get(`?targetJobId=${id}`)).json()).data[0];
+    expect(current.title).toContain("Renamed demo");
+    expect((await post({ targetJobId: id, proposalIds: [current.id] })).status).toBe(200);
+    expect((await getMemoryProfileRepository().load(user.id)).skills[0]).toMatchObject({
+      status: "confirmed-gap",
+      evidence: [],
+    });
+    signIn("bob.source@example.com");
+    const bob = (await getCurrentUser())!;
+    await getMemoryProfileRepository().replace(bob.id, {
+      skills: [{ id, name: "SQL", status: "confirmed-gap", evidence: [] }],
+    });
+    const bobJob = "bbbbbbbb-0000-4000-8000-000000000001";
+    await getMemoryJobRepository().create(bob.id, {
+      id: bobJob,
+      title: "Own target",
+      createdAt: "2026-12-13T00:00:00Z",
+      requirements: [{ id: reqId, name: "SQL", importance: "required" }],
+    });
+    const bobSuggestion = (await (await get(`?targetJobId=${bobJob}`)).json()).data[0];
+    expect(bobSuggestion.kind).toBe("new-project");
+    expect(bobSuggestion.projectId).toBeUndefined();
   });
 });

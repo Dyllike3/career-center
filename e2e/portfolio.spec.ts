@@ -32,3 +32,63 @@ test("portfolio suggestions require confirmation and survive reload", async ({ p
     page.getByRole("list", { name: "Saved recommendations", exact: true }),
   ).toContainText("Clarify evidence for SQL");
 });
+
+test("portfolio improves the project created in Experience & Projects", async ({ page }, info) => {
+  await signIn(page, testEmail(info));
+  const skillId = "aaaaaaaa-1111-4111-8111-aaaaaaaaaaa1";
+  expect(
+    (
+      await page.request.put("/api/profile", {
+        data: {
+          profile: {
+            skills: [{ id: skillId, name: "SQL", status: "confirmed-gap", evidence: [] }],
+          },
+        },
+      })
+    ).ok(),
+  ).toBe(true);
+  const job = (
+    await (await page.request.post("/api/jobs", { data: { title: "Shared A/B target" } })).json()
+  ).data;
+  expect(
+    (
+      await page.request.post(`/api/jobs/${job.id}/requirements`, {
+        data: { requirements: [{ name: "SQL", importance: "required" }] },
+      })
+    ).ok(),
+  ).toBe(true);
+  await page.goto("/experience");
+  const form = page.getByRole("form", { name: "Add project" });
+  await form.getByLabel("Project name", { exact: true }).fill("Existing SQL demo");
+  await form.getByRole("checkbox", { name: "SQL", exact: true }).check();
+  const created = page.waitForResponse(
+    (r) => new URL(r.url()).pathname === "/api/projects" && r.request().method() === "POST",
+  );
+  await form.getByRole("button", { name: "Add project", exact: true }).click();
+  expect((await created).ok()).toBe(true);
+  await expect(
+    page.getByRole("listitem", { name: "Project: Existing SQL demo", exact: true }),
+  ).toBeVisible();
+  await page.goto("/portfolio");
+  await page.getByLabel("Target job", { exact: true }).selectOption(job.id);
+  const generated = page.waitForResponse(
+    (r) =>
+      new URL(r.url()).pathname === "/api/recommendations" &&
+      r.request().method() === "GET" &&
+      r.url().includes("targetJobId"),
+  );
+  await page.getByRole("button", { name: "Generate suggestions", exact: true }).click();
+  expect((await generated).ok()).toBe(true);
+  await page
+    .getByRole("checkbox", { name: "Improve Existing SQL demo with SQL", exact: true })
+    .check();
+  const saved = page.waitForResponse(
+    (r) => new URL(r.url()).pathname === "/api/recommendations" && r.request().method() === "POST",
+  );
+  await page.getByRole("button", { name: "Save selected recommendations", exact: true }).click();
+  expect((await saved).ok()).toBe(true);
+  await page.reload();
+  await expect(
+    page.getByRole("list", { name: "Saved recommendations", exact: true }),
+  ).toContainText("Improve Existing SQL demo with SQL");
+});

@@ -1,0 +1,40 @@
+PASS  protect-files.mjs  exit=2 (expected 2)  .env.local
+      stderr: Blocked by protect-files hook: .env.local — environment files hold secrets; edit them yourself, or update .env.example (names only).
+PASS  protect-files.mjs  exit=0 (expected 0)  .env.example
+PASS  protect-files.mjs  exit=2 (expected 2)  evidence/skill-v1/README.md
+      stderr: Blocked by protect-files hook: evidence/skill-v1/README.md — homework evidence is historical and must not be modified; put new evidence under evidence/p3/.
+PASS  protect-files.mjs  exit=2 (expected 2)  docs/skill-versions/v2/SKILL.md
+      stderr: Blocked by protect-files hook: docs/skill-versions/v2/SKILL.md — archived skill versions are preserved as-is; add a new version folder instead.
+PASS  protect-files.mjs  exit=2 (expected 2)  .claude/settings.local.json
+      stderr: Blocked by protect-files hook: .claude/settings.local.json — personal Claude Code settings are machine-specific and must not be edited by the agent.
+PASS  protect-files.mjs  exit=2 (expected 2)  package-lock.json
+      stderr: Blocked by protect-files hook: package-lock.json — change the lockfile through npm install/uninstall, not by editing it.
+PASS  protect-files.mjs  exit=0 (expected 0)  src/lib/profile.ts
+PASS  guard-bash.mjs     exit=2 (expected 2)  git push origin feature
+      stderr: Blocked by guard-bash hook: git push publishes to GitHub and needs the user's explicit approval — give the user the command instead.
+PASS  guard-bash.mjs     exit=2 (expected 2)  git commit --no-verify -m x
+      stderr: Blocked by guard-bash hook: skipping git hooks (--no-verify) is not allowed.
+PASS  guard-bash.mjs     exit=2 (expected 2)  git reset --hard HEAD~1
+      stderr: Blocked by guard-bash hook: history-rewriting git commands (reset --hard, rebase, --amend, filter-branch) can destroy work or TDD history; ask the user.
+PASS  guard-bash.mjs     exit=2 (expected 2)  cat .env.local
+      stderr: Blocked by guard-bash hook: printing .env files would expose secrets.
+PASS  guard-bash.mjs     exit=0 (expected 0)  cat .env.example
+PASS  guard-bash.mjs     exit=2 (expected 2)  head -5 config/.env.production
+      stderr: Blocked by guard-bash hook: printing .env files would expose secrets.
+PASS  guard-bash.mjs     exit=2 (expected 2)  cat .env.example .env
+      stderr: Blocked by guard-bash hook: printing .env files would expose secrets.
+PASS  guard-bash.mjs     exit=2 (expected 2)  gh pr create --fill
+      stderr: Blocked by guard-bash hook: creating or changing GitHub issues/PRs/repo settings needs the user's approval.
+PASS  guard-bash.mjs     exit=0 (expected 0)  npm test
+PASS  guard-bash.mjs     exit=0 (expected 0)  git status
+PASS  lint-changed.mjs   exit=2 (expected 2)  src/__hook_probe__/probe.ts
+      stderr: ESLint errors in src/__hook_probe__/probe.ts (lint-changed hook) — fix before continuing:
+              
+              /Users/fiona/.codex/worktrees/ab-integration/career-center/src/__hook_probe__/probe.ts
+                1:10  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+              
+              ✖ 1 problem (1 error, 0 warnings)
+PASS  lint-changed.mjs   exit=0 (expected 0)  src/lib/profile.ts
+PASS  lint-changed.mjs   exit=0 (expected 0)  docs/testing.md
+
+20/20 cases behaved as expected

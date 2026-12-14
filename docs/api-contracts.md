@@ -117,13 +117,75 @@ are reported in `skipped`. If adding the skills would take the profile past
 
 → `200 { data: { profile: Profile; added: string[]; skipped: string[] } }` · `400` · `401`
 
-## Partner A endpoints [planned — T6 Adaptive Interview]
+## Partner A endpoints [built — T6 Adaptive Interview]
+
+Types: `InterviewQuestion`, `InterviewAnswer`, `InterviewChoice` in
+`contracts.ts`. **Contract refinement in T6 (needs Partner B's review):**
+`InterviewAnswer` gained `id`, `skillId`, `skillName`, `question`,
+`choice`, `createdAt`, `decidedAt?`; the answer request gained `choice`;
+`GET /api/interview/answers` was added so pending answers survive a refresh.
 
 | Method | Path | Body → Data |
 | --- | --- | --- |
-| `POST` | `/api/interview/questions` | `{ targetJobId?: string }` → `{ questions: InterviewQuestion[] }` |
-| `POST` | `/api/interview/answers` | `{ questionId, answer }` → `InterviewAnswer` (proposal, `decision: "pending"`) |
-| `POST` | `/api/interview/answers/:id/decision` | `{ decision: "accepted" \| "rejected" }` → `{ profile: Profile }` |
+| `POST` | `/api/interview/questions` | `{}` (a future `targetJobId` is ignored today) → `{ questions: InterviewQuestion[] }` · `401` |
+| `GET` | `/api/interview/answers` | → `{ answers: InterviewAnswer[] }` (the user's pending answers, oldest first) · `401` |
+| `POST` | `/api/interview/answers` | `{ questionId, choice: "used" \| "little" \| "none", answer? }` → `InterviewAnswer` (`decision: "pending"`) · `400` · `401` · `404` · `409` |
+| `POST` | `/api/interview/answers/:id/decision` | `{ decision: "accepted" \| "rejected" }` → `{ profile: Profile; answer: InterviewAnswer }` · `400` · `401` · `404` · `409` |
+
+- Questions come only from the session user's profile: `unknown` skills, then
+  `self-reported` skills without evidence, profile order, at most 10. Skills
+  with a pending answer are left out. `questionId` is `skill:<skillId>`.
+- `answer` is required for `used` and is at most 1000 characters (the
+  evidence limit, so an accepted example always fits). `skip` is handled in
+  the browser and never sent; the server rejects it with `400`.
+- Proposals: `used` → evidence + `self-reported`; `little` →
+  `self-reported`; `none` → `confirmed-gap` (only by this explicit user
+  choice). Nothing proposes `demonstrated`. The profile does not change.
+- `404`: the question's skill is not in the profile or no longer askable;
+  the answer id is unknown **for this user** (another user's id looks the same).
+- `409`: the skill already has a pending answer (one per skill); the answer
+  was already decided; or accepting it no longer applies (the skill was
+  removed). The answer then stays pending.
+- Accept claims the answer first (pending → accepted), then saves the
+  profile; if the save fails the answer is set back to pending. An
+  overlapping second accept therefore gets `409` and never applies twice.
+- `answer` text is stored only for `used`; it is dropped for other choices.
+- Accept applies the proposal through `ProfileService.update` (re-validated).
+  "used"/"little" never lower a status; "none" sets `confirmed-gap`.
+
+## Partner A endpoints [built — T7 Experiences & Projects, #6]
+
+Types `Experience` and `Project` from `contracts.ts`, **unchanged**. Bodies
+are the type without `id` (the server assigns ids; an `id` or `userId` in
+the body is ignored).
+
+| Method | Path | Body → Data |
+| --- | --- | --- |
+| `GET` | `/api/experiences` | → `{ experiences: Experience[] }` (oldest first) · `401` |
+| `POST` | `/api/experiences` | `{ title, organization, startDate?, endDate?, description? }` → `Experience` · `400` · `401` |
+| `PUT` | `/api/experiences/:id` | same body → `Experience` · `400` · `401` · `404` |
+| `DELETE` | `/api/experiences/:id` | → `{ id }` · `401` · `404` |
+| `GET` | `/api/projects` | → `{ projects: Project[] }` · `401` |
+| `POST` | `/api/projects` | `{ name, description?, url?, skillNames? }` → `Project` · `400` · `401` |
+| `PUT` | `/api/projects/:id` | same body → `Project` · `400` · `401` · `404` |
+| `DELETE` | `/api/projects/:id` | → `{ id }` · `401` · `404` |
+
+- Validation (`validateExperienceInput`, `validateProjectInput`): title,
+  organization, name 1–200 chars; description ≤ 4000; dates are real
+  `YYYY-MM-DD` dates, end ≥ start, empty end = current; `url` is http(s),
+  ≤ 2000; `skillNames` ≤ 50, each 1–100 chars, de-duplicated
+  case-insensitively. At most 100 experiences and 100 projects per user.
+  This is a soft limit: it is checked before the insert and not in the
+  database, so two simultaneous creates at 99 can reach 101 (T7 review L2,
+  accepted; enforce it in the database if that ever matters).
+- `skillNames` must name skills in the user's own profile (`400` with
+  `fields.skillNames` otherwise) and are stored with the profile's spelling.
+  Linking never changes a skill's status or evidence.
+- On `PUT`, links the project already has are kept even if that skill was
+  since renamed or removed from the profile; only newly added links are
+  checked. **Readers of `Project.skillNames` must tolerate names that are no
+  longer in the profile** (match with `normalizeSkillName`, ignore misses).
+- Another user's id, or a malformed id → `404`.
 
 ## Partner B endpoints [proposed — Partner B to confirm]
 
@@ -167,3 +229,4 @@ Partner B features read the profile server-side through
 | `readJson(request, maxBytes)` | `src/server/http` | Parse a JSON body with a size limit → `Result`. |
 | `withUser(handler)` | `src/server/http` | Wraps a handler: 401 if no user, 500 envelope on unexpected errors. |
 | `getLlmClient()` | `src/server/llm` | `LlmClient` for the configured provider. |
+| `projectService.list(user)`, `experienceService.list(user)` | `src/server/services/careerHistoryService` | The user's projects / experiences, e.g. for Portfolio recommendations (F10: prefer improving existing projects). |

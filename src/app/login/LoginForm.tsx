@@ -9,9 +9,11 @@ interface Props {
   mode: "signin" | "signup";
   next: string;
   devMode: boolean;
+  /** Fixed notice chosen by the page (e.g. a failed email confirmation). */
+  notice?: string;
 }
 
-export function LoginForm({ mode, next, devMode }: Props) {
+export function LoginForm({ mode, next, devMode, notice }: Props) {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -19,11 +21,14 @@ export function LoginForm({ mode, next, devMode }: Props) {
   const [fields, setFields] = useState<Record<string, string>>({});
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // The page's notice is shown until the first submit (review L1).
+  const [showNotice, setShowNotice] = useState(Boolean(notice));
   const title = mode === "signin" ? "Sign in" : "Create account";
 
   async function submit(e: FormEvent) {
     e.preventDefault();
     setBusy(true);
+    setShowNotice(false);
     setError(null);
     setFields({});
     setMessage(null);
@@ -57,8 +62,8 @@ export function LoginForm({ mode, next, devMode }: Props) {
       <h1>{title}</h1>
       {devMode && (
         <p className={styles.dev}>
-          Development mode: no real accounts. Any email and a password of 8+
-          characters signs you in; data is kept in server memory only.
+          Development mode: no real accounts. Any email and a password of 8+ characters signs you
+          in; data is kept in server memory only.
         </p>
       )}
       <form onSubmit={submit} noValidate className={styles.form}>
@@ -72,7 +77,11 @@ export function LoginForm({ mode, next, devMode }: Props) {
           aria-invalid={fields.email ? true : undefined}
           aria-describedby={fields.email ? "email-error" : undefined}
         />
-        {fields.email && <span id="email-error" className={styles.fieldError}>{fields.email}</span>}
+        {fields.email && (
+          <span id="email-error" className={styles.fieldError}>
+            {fields.email}
+          </span>
+        )}
         <label htmlFor="password">Password</label>
         <input
           id="password"
@@ -84,11 +93,13 @@ export function LoginForm({ mode, next, devMode }: Props) {
           aria-describedby={fields.password ? "password-error" : undefined}
         />
         {fields.password && (
-          <span id="password-error" className={styles.fieldError}>{fields.password}</span>
+          <span id="password-error" className={styles.fieldError}>
+            {fields.password}
+          </span>
         )}
-        {error && (
+        {(error ?? (showNotice ? notice : null)) && (
           <p role="alert" className={styles.error}>
-            {error}
+            {error ?? notice}
           </p>
         )}
         {message && <p role="status">{message}</p>}
@@ -99,11 +110,13 @@ export function LoginForm({ mode, next, devMode }: Props) {
       <p>
         {mode === "signin" ? (
           <>
-            New here? <Link href={`/signup?next=${encodeURIComponent(next)}`}>Create an account</Link>
+            New here?{" "}
+            <Link href={`/signup?next=${encodeURIComponent(next)}`}>Create an account</Link>
           </>
         ) : (
           <>
-            Already have an account? <Link href={`/login?next=${encodeURIComponent(next)}`}>Sign in</Link>
+            Already have an account?{" "}
+            <Link href={`/login?next=${encodeURIComponent(next)}`}>Sign in</Link>
           </>
         )}
       </p>

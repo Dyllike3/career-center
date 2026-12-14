@@ -17,26 +17,26 @@ human, or merged.
 | A1.2 Roles or feature areas | 🟡 | Distinct feature areas (A: profile, import, interview; B: jobs, gap, portfolio, planner, tracker). **Q1 open** with the professor. |
 | A1.3 Portfolio quality | 🟡 | Accessible UI, validated APIs,508 combined tests. Human visual/portfolio sign-off remains open. |
 | A1.4 Public deployment | 🔒 | **Required, open.** Needs Supabase and Vercel accounts (#5). Steps: [`production-setup.md`](production-setup.md). |
-| A1.5 Next.js + DB + auth + Vercel | 🟡 | Next.js 16 full stack, Supabase auth/DB code, and an RLS migration are written. **Unverified** against a real project; production auth and isolation are open until `production-setup.md` §3 is run. Vercel is not linked. |
+| A1.5 Next.js + DB + auth + Vercel | 🟡 | Written:<br>- Next.js 16 full stack<br>- Supabase auth/DB code, including the email-confirmation route `/auth/confirm`<br>- migrations `0001`/`0002`<br>- three RLS isolation scripts<br>**Unverified** against a real project. Production auth and isolation stay open until `production-setup.md` §1–§3 is run (manual steps in §6). Vercel is not linked. |
 
 ## 2. Claude Code Mastery (55)
 
 | Item | Status | Evidence / next step |
 | --- | --- | --- |
 | C2.1 Modular `CLAUDE.md` | ✅ | `CLAUDE.md` `@imports` five `docs/` modules (commit `9c7b0cf`). |
-| C2.2 Auto-memory use | 🟡 | `evidence/p3/memory/01-…` shows memories written during work. **Still to do:** capture a new session recalling them. |
+| C2.2 Auto-memory use | ✅ | `evidence/p3/memory/`:<br>- `01-…`: memories written at kickoff<br>- `02-recall-2026-12-13.md`: a later session (`7015c6de…`) loaded and read them and acted on them, and added its own<br>- `03-…`: the snapshot<br>Optional extra check that only the user can run: ask a fresh session a probing question. |
 | C2.3 `CLAUDE.md` evolution | ✅ | `git log -p CLAUDE.md` shows the homework version, then the P3 rewrite. |
 | C2.4 Architecture/conventions/testing for Claude | ✅ | `docs/architecture.md`, `conventions.md`, `testing.md`, `security.md`, `claude-workflow.md`. |
 | C2.5 Two custom skills | ✅ definitions | `/implement-feature` and `/review-pr` V3 definitions exist. Actual invocation evidence is assessed separately in C2.6. |
-| C2.6 Both partners use skills | ⬜ | A: run `/implement-feature T6` (checkpoint, needs the user to type it). B: their own skill run. |
+| C2.6 Both partners use skills | ⬜ | A T6 invocation and B #11 invocation evidence exist in their original Claude transcripts; Codex execution is separate. Actual /review-pr invocation remains pending. |
 | C2.7 Skill iterated from real use | ✅ | V1→V2→V3 with observation tables in `docs/skill-iteration.md`. Archived versions are in `docs/skill-versions/`. |
 | C2.8 ≥ 2 hooks | ✅ | `.claude/settings.json`: `protect-files`, `guard-bash`, `lint-changed`. |
 | C2.9 Pre/PostToolUse hook | ✅ | All three. Live firings are in `evidence/p3/hooks/03-…`. |
 | C2.10 Quality hook | ✅ | `lint-changed.mjs` (PostToolUse ESLint, exit 2). |
 | C2.11 MCP via `.mcp.json` | ✅ | Playwright MCP. P3 check: `evidence/p3/mcp-checks/`. |
 | C2.12 Custom agent / SDK feature with usage | 🟡 | Reviewer/security definitions and genuine Claude sub-agent simulations on #17; fresh-session registration/invocation open. Separate Codex reviews do not prove Claude custom-agent use. |
-| C2.13 Worktree parallel dev (≥ 2 features) | 🟡 | Worktrees for #3 and #4 exist (`evidence/p3/worktrees/log.md`). #3 is done; #4 awaits its own session. |
-| C2.14 ≥ 2 PRs with writer/reviewer workflow | 🟡 local | Separate writer/reviewer/revision evidence for #12–#15; local drafts only. Remote PRs and human reviews remain open. |
+| C2.13 Worktree parallel dev (≥ 2 features) | 🟡 | Worktrees for #3 and #4 exist (`evidence/p3/worktrees/log.md`). A completed #3/#4/#6/#8 sequentially in worktrees; B worktrees and separate AI reviews are recorded. Simultaneous human work is not claimed. |
+| C2.14 ≥ 2 PRs with writer/reviewer workflow | 🟡 local | Separate writer/reviewer/revision evidence for #12–#15; published draft PRs #16–#23. Human reviews remain open. |
 | C2.15 C.L.E.A.R. in PR comments | 🟡 | Q2 resolved (Context, Logic, Evidence, Architecture, Risk) from course lecture 11. Added to `conventions.md` and the PR template. First C.L.E.A.R. AI review: `pr-1-clear-review.md`. **Open:** C.L.E.A.R. comments on GitHub PRs. |
 | C2.16 AI disclosure in PRs | 🟡 | Template has % AI-generated, tools, human review, security check. Drafts are in `docs/prs/`; the author fills in % and their own review. |
 
@@ -81,10 +81,10 @@ human, or merged.
 
 | Item | Status | Notes |
 | --- | --- | --- |
-| D6.1 README | 🟡 | Updated for P3 on `p3/7-partner-b-handoff`. Finalize after deployment. |
+| D6.1 README | 🟡 | Updated through `p3/8-release-readiness`. Finalize after deployment. |
 | D6.2 Mermaid diagram | ✅ | `docs/architecture.md`. |
 | D6.3 Blog post (pair) | ⬜ | Both. |
-| D6.4 Demo video | ⬜ | Both. |
+| D6.4 Demo video | 🟡 | Preliminary outline: `docs/demo-outline.md` (A's segments drafted; B adds theirs). Recording: both. |
 | D6.5 Individual reflections | ⬜ | Each partner, their own. |
 | D6.6 Showcase submission | ⬜ | After deployment. |
 
@@ -97,6 +97,9 @@ human, or merged.
 | H3 Q1 / Q2 answered | Q2 resolved 2026-12-12 (course slides). **Q1 open** (professor). |
 
 ## Security review items (open)
+
+Partner A's security review: `docs/security-review.md` (2026-12-13; not a human review).
+
 
 - Resume prompt-injection limitation: needs a review before the real AI provider is enabled (`security.md`, `production-setup.md` §5).
 - Hooks are accident guards (PR 1 review). Whether they should protect their own config is the user's decision.
@@ -114,3 +117,9 @@ Issue #15 locally verified:475 tests,92.21% lines,19 serial E2E. See `docs/prs/p
 ## Latest combined local validation
 
 `p3/b-delivery-audit` combines all B branches without modifying main.508 tests,92.32%lines,19 parallel E2E,strictlint,typecheck,format,build,audit0,secret scan/hooks pass. Original feature heads do not contain sibling CI or integration formatting. See delivery report for conflicts,scope,all200rubric points and remaining human/remote work. Earlier per-feature snapshots below/above remain historical evidence.
+
+## A/B publication and integration
+
+All eight B feature branches are published with Issues #8–#15 and draft PRs #16–#23. A Interview/Experience/Release work is now imported into a local candidate. The user explicitly approved the existing Interview contract refinement for local integration; no human PR approval or merge to main is implied. See `docs/ab-integration-report.md` for current validation and CI results.
+
+Latest A/B candidate:647tests,94.47%lines,22parallelE2E pass locally. CI/CD PR#22 remotely passed quality/tests/E2E/build/audit/secrets and CodeQL, but Dependency Review is unsupported and the overall required check failed. See `docs/ab-integration-report.md`. No human review, deployed success or AI percentage inferred.
