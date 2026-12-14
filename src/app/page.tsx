@@ -9,6 +9,11 @@ const modules = [
       "Record skills and the evidence behind them, distinguishing demonstrated, self-reported, gap, and unknown.",
   },
   {
+    name: "Experience & Projects",
+    href: "/experience",
+    summary: "Record where you worked and what you built, and link projects to the skills they show.",
+  },
+  {
     name: "Resume Import",
     href: "/resume-import",
     summary:

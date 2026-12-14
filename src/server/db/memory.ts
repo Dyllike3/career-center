@@ -1,7 +1,12 @@
 /** In-memory backend for development and tests. Never used in production. */
-import type { InterviewAnswer } from "@/lib/contracts";
+import type { Experience, InterviewAnswer, Project } from "@/lib/contracts";
 import type { Profile } from "@/lib/profile";
-import { PendingAnswerExistsError, type InterviewRepository, type ProfileRepository } from "./types";
+import {
+  PendingAnswerExistsError,
+  type InterviewRepository,
+  type ProfileRepository,
+  type RecordRepository,
+} from "./types";
 
 export class MemoryProfileRepository implements ProfileRepository {
   private readonly profiles = new Map<string, Profile>();
@@ -62,11 +67,50 @@ export class MemoryInterviewRepository implements InterviewRepository {
   }
 }
 
+export class MemoryRecordRepository<T extends { id: string }> implements RecordRepository<T> {
+  private readonly records = new Map<string, T[]>();
+
+  private forUser(userId: string): T[] {
+    let list = this.records.get(userId);
+    if (!list) {
+      list = [];
+      this.records.set(userId, list);
+    }
+    return list;
+  }
+
+  async list(userId: string): Promise<T[]> {
+    return structuredClone(this.forUser(userId));
+  }
+
+  async insert(userId: string, record: T): Promise<void> {
+    this.forUser(userId).push(structuredClone(record));
+  }
+
+  async update(userId: string, record: T): Promise<boolean> {
+    const list = this.forUser(userId);
+    const i = list.findIndex((r) => r.id === record.id);
+    if (i < 0) return false;
+    list[i] = structuredClone(record);
+    return true;
+  }
+
+  async remove(userId: string, id: string): Promise<boolean> {
+    const list = this.forUser(userId);
+    const i = list.findIndex((r) => r.id === id);
+    if (i < 0) return false;
+    list.splice(i, 1);
+    return true;
+  }
+}
+
 // Process-global so data survives across route handler module instances in
 // `next dev` (hot reload re-evaluates modules).
 const globalStore = globalThis as typeof globalThis & {
   __careerCenterMemoryProfiles?: MemoryProfileRepository;
   __careerCenterMemoryInterview?: MemoryInterviewRepository;
+  __careerCenterMemoryExperiences?: MemoryRecordRepository<Experience>;
+  __careerCenterMemoryProjects?: MemoryRecordRepository<Project>;
 };
 
 export function getMemoryProfileRepository(): MemoryProfileRepository {
@@ -79,7 +123,19 @@ export function getMemoryInterviewRepository(): MemoryInterviewRepository {
   return globalStore.__careerCenterMemoryInterview;
 }
 
+export function getMemoryExperienceRepository(): MemoryRecordRepository<Experience> {
+  globalStore.__careerCenterMemoryExperiences ??= new MemoryRecordRepository<Experience>();
+  return globalStore.__careerCenterMemoryExperiences;
+}
+
+export function getMemoryProjectRepository(): MemoryRecordRepository<Project> {
+  globalStore.__careerCenterMemoryProjects ??= new MemoryRecordRepository<Project>();
+  return globalStore.__careerCenterMemoryProjects;
+}
+
 export function resetMemoryBackend(): void {
+  globalStore.__careerCenterMemoryExperiences = new MemoryRecordRepository<Experience>();
+  globalStore.__careerCenterMemoryProjects = new MemoryRecordRepository<Project>();
   globalStore.__careerCenterMemoryProfiles = new MemoryProfileRepository();
   globalStore.__careerCenterMemoryInterview = new MemoryInterviewRepository();
 }

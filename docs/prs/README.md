@@ -16,6 +16,7 @@ the TDD commits must survive).
 | 3 | [pr-3-resume-import.md](pr-3-resume-import.md) | `p3/3-resume-import` → `p3/2-auth-profile-db` |
 | 4 | [pr-4-partner-b-handoff.md](pr-4-partner-b-handoff.md) | `p3/7-partner-b-handoff` → `p3/3-resume-import` |
 | 5 | [pr-5-adaptive-interview.md](pr-5-adaptive-interview.md) | `p3/4-adaptive-interview` → `p3/7-partner-b-handoff` |
+| 6 | [pr-6-experiences-projects.md](pr-6-experiences-projects.md) | `p3/6-experiences-projects` → `p3/4-adaptive-interview` |
 
 `Closes #n` lines use **local** issue numbers (`docs/issue-plan.md`). No GitHub
 Issues exist yet. Replace them with real GitHub numbers once issues are created,

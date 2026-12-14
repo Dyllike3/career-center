@@ -10,9 +10,9 @@ mapping in the table.
 | 1 | — | Planning docs, shared contracts, Claude Code foundation | A | 1 | `p3/1-planning-contracts` | done (local) |
 | 2 | — | Auth, user isolation, server-persisted Career Profile | A | 1 | `p3/2-auth-profile-db` | done (local) |
 | 3 | — | AI Resume Import with human review | A | 1 | `p3/3-resume-import` (worktree) | done (local; fake LLM, anthropic provider awaiting SDK approval) |
-| 4 | — | Adaptive Career Interview (T6) | A | 2 | `p3/4-adaptive-interview` (worktree) | ready — via `/implement-feature T6` |
+| 4 | — | Adaptive Career Interview (T6) | A | 2 | `p3/4-adaptive-interview` (worktree) | done (local; `/implement-feature T6` run 2026-12-13) |
 | 5 | — | Vercel + Supabase production setup | A | 1 | — | blocked on credentials |
-| 6 | — | Experiences & Projects UI | A | 2 | `p3/6-experiences-projects` | backlog (P1) |
+| 6 | — | Experiences & Projects UI (T7) | A | 2 | `p3/6-experiences-projects` (worktree) | done (local; spec `docs/tasks/T7-experiences-projects.md`) |
 | 7 | — | Partner B handoff, P3 checklist, README | A | 1 | `p3/7-partner-b-handoff` | done (local) |
 | 10 | — | Job Center (target jobs CRUD) | B | 1 | B decides | open |
 | 11 | — | JD requirement extraction (AI, confirmed by user) | B | 1 | | open |

@@ -1,0 +1,14 @@
+# T7 GREEN — 2026-12-13T15:27:17-08:00
+# Command: npx vitest run (whole suite). T7 files: src/lib/careerHistory.test.ts, src/app/api/experiences/careerHistory.test.ts, src/app/experience/page.test.tsx.
+# RED tests unchanged. One assertion added with the implementation: src/proxy.test.ts now also checks that /experience redirects signed-out visitors.
+# npm run typecheck: clean. npm run lint: clean.
+
+
+ RUN  v5.1.2 E:/career-center-wt/experiences-projects
+
+
+ Test Files  25 passed (25)
+      Tests  325 passed (325)
+   Start at  15:27:03
+   Duration  7.59s (environment 38%, tests 37%, setup 18%, transform 4%, import 3%)
+

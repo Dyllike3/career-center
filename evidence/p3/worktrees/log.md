@@ -59,3 +59,14 @@ T6 is not implemented. The worktree waits for the user to run `/implement-featur
 
 No new worktree commands: the branch `p3/4-adaptive-interview` and the worktree `E:/career-center-wt/adaptive-interview` already existed (see the entry above). `git status` was clean at 589e95a.
 The first session's PowerShell host crashed during Phase 2 (before any file was written); the run was resumed in the Claude desktop app in the same session.
+
+## 2026-12-13: experiences-projects worktree for #6 (T7)
+
+```
+$ git worktree add ../career-center-wt/experiences-projects -b p3/6-experiences-projects p3/4-adaptive-interview   # run in E:/career-center
+HEAD is now at 449f80e docs(evidence): rendered T6 session transcript (redacted) (#4)
+$ npm ci   # in the new worktree
+found 0 vulnerabilities
+```
+
+Started by the Partner A Claude Code session after the user approved autonomous completion of remaining Partner A work (2026-12-13). Stacked on p3/4 so it can reuse the T6 fixes (E2E save waits).

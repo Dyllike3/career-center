@@ -8,7 +8,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { devUserFromCookie, DEV_SESSION_COOKIE } from "@/server/auth/devSession";
 import { resolveBackend, supabaseEnv } from "@/server/config";
 
-const PRIVATE_PREFIXES = ["/profile", "/gap-analysis", "/resume-import", "/interview"];
+const PRIVATE_PREFIXES = ["/profile", "/experience", "/gap-analysis", "/resume-import", "/interview"];
 
 export function isPrivatePath(pathname: string): boolean {
   return PRIVATE_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));

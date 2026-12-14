@@ -26,3 +26,17 @@ export interface InterviewRepository {
   /** Undo a claim: set an accepted answer back to pending (used when applying it failed). */
   reopen(userId: string, id: string): Promise<boolean>;
 }
+
+/**
+ * Persistence for one user's experiences or projects (T7). Records carry a
+ * server-generated id; every method is scoped to userId from the session.
+ */
+export interface RecordRepository<T extends { id: string }> {
+  /** The user's records, oldest first. */
+  list(userId: string): Promise<T[]>;
+  insert(userId: string, record: T): Promise<void>;
+  /** Replace a record. False if it does not exist for this user. */
+  update(userId: string, record: T): Promise<boolean>;
+  /** False if it does not exist for this user. */
+  remove(userId: string, id: string): Promise<boolean>;
+}
