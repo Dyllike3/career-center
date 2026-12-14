@@ -1,0 +1,36 @@
+
+> career-center@0.1.0 test
+> vitest run src/lib/portfolio.test.ts
+
+
+ RUN  v5.1.2 /Users/fiona/.codex/worktrees/portfolio/career-center
+
+ ❯ src/lib/portfolio.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/portfolio.test.ts [ src/lib/portfolio.test.ts ]
+Error: Failed to resolve import "./portfolio" from "src/lib/portfolio.test.ts". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /Users/fiona/.codex/worktrees/portfolio/career-center/src/lib/portfolio.test.ts:3:61
+  1  |  import { describe, expect, it } from "vitest";
+  2  |  import { proposePortfolio, validatePortfolioSelection } from "./portfolio";
+     |                                                                ^
+  3  |  const id = "aaaaaaaa-0000-4000-8000-000000000001";
+  4  |  const gap = {
+ ❯ TransformPluginContext._formatLog node_modules/vite/dist/node/chunks/node.js:8811:39
+ ❯ TransformPluginContext.error node_modules/vite/dist/node/chunks/node.js:8808:14
+ ❯ resolveId node_modules/vite/dist/node/chunks/node.js:27769:18
+ ❯ node_modules/vite/dist/node/chunks/node.js:27868:23
+ ❯ TransformPluginContext.transform node_modules/vite/dist/node/chunks/node.js:27841:4
+ ❯ EnvironmentPluginContainer.transform node_modules/vite/dist/node/chunks/node.js:8581:14
+ ❯ loadAndTransform node_modules/vite/dist/node/chunks/node.js:19126:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  04:10:19
+   Duration  887ms (environment 76%, setup 20%, transform 3%, worker 1%)
+
