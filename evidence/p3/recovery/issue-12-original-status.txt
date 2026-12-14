@@ -1,0 +1,16 @@
+ M e2e/job-gap-analysis.spec.ts
+ M src/app/api/jobs/gap-analysis.test.ts
+ M src/app/gap-analysis/JobGapAnalysis.test.tsx
+ M src/app/gap-analysis/page.tsx
+ M src/lib/jobGapAnalysis.test.ts
+ M src/server/services/jobGapAnalysisService.test.ts
+?? evidence/p3/recovery/
+?? evidence/p3/tdd/issue-12-gap-analysis/02-green.txt
+?? evidence/p3/tdd/issue-12-gap-analysis/04-codex-recovery-coverage.txt
+?? evidence/p3/tdd/issue-12-gap-analysis/05-codex-recovery-e2e.txt
+?? evidence/p3/tdd/issue-12-gap-analysis/06-codex-e2e-serial.txt
+?? src/app/api/jobs/[id]/gap-analysis/
+?? src/app/gap-analysis/JobGapAnalysis.module.css
+?? src/app/gap-analysis/JobGapAnalysis.tsx
+?? src/lib/jobGapAnalysis.ts
+?? src/server/services/jobGapAnalysisService.ts

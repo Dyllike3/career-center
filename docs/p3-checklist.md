@@ -100,3 +100,7 @@ human, or merged.
 
 - Resume prompt-injection limitation: needs a review before the real AI provider is enabled (`security.md`, `production-setup.md` §5).
 - Hooks are accident guards (PR 1 review). Whether they should protect their own config is the user's decision.
+
+## Partner B Codex recovery — 2026-12-13
+
+Issue #12 recovered from Claude Code's existing RED commit and uncommitted GREEN work. OpenAI Codex independently rechecked it, committed GREEN, and addressed a separate Codex review. This is not Claude Code skill usage. See `docs/prs/pr-12-gap-analysis.md` and `evidence/p3/tdd/issue-12-gap-analysis/`. Existing Claude evidence preserved. Human review, live services and remote workflows remain unverified. Initial parallel E2E sign-in failures are preserved; serial E2E passes all 16 tests.
