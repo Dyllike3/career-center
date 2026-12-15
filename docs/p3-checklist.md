@@ -26,7 +26,7 @@ This is evidence-based readiness, not a predicted score. See the [stable rubric]
 | C2.8–10 | Three hooks, pre/post and quality-enforcement evidence |
 | C2.11 | Shared Playwright MCP config and real tool calls/screenshots |
 | C2.12 | Registered named agents `pr-reviewer` and `security-reviewer` invoked as agent types in parallel, separate contexts, from the `/review-pr` run on PR #32 ([outputs](../evidence/p3/reviews/)) |
-| C2.13 | Worktrees and branch histories documented; simultaneous feature development evidence not established |
+| C2.13 | **Simultaneous development in two worktrees established** on 2026-12-14: `p3/21a-home-modules` (TDD RED/GREEN/REFACTOR) and `p3/21b-quota-route-tests` were driven by separate Claude Code sub-agents in parallel, with overlapping commit times 21:53–21:56 PT, then merged and gated ([timeline](../evidence/p3/worktrees/2026-12-14-final-parallel.md)). These are small justified QA/test improvements, not new features |
 | C2.14 | Independent writer/reviewer/resolution evidence on multiple PRs |
 | C2.15 | Actual published C.L.E.A.R. comments: B on #1–#7, A-directed AI-assisted COMMENT reviews on #16–#24 |
 | C2.16 | AI contribution estimates and tool disclosures recorded where confirmed; each author personally verifies scope/percentage and review |

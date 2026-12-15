@@ -1,0 +1,8 @@
+$ npm run typecheck # 2026-12-14T21:57:46-08:00 @ adf036f
+
+> career-center@0.1.0 typecheck
+> next typegen && tsc --noEmit
+
+Generating route types...
+✓ Types generated successfully
+exit=0

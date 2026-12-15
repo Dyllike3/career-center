@@ -18,14 +18,14 @@ Use [final execution handoff](final-execution-handoff.md) for the consolidated r
 | Owner | Task | Evidence required |
 | --- | --- | --- |
 | A | Open production in incognito; set Supabase Authentication URL Configuration Site URL to https://career-center-xi.vercel.app; test email/sign-in | Actual browser observations and confirmation success; no credentials in evidence |
-| A/B | Verify integrated signed-in feature flows with two controlled accounts | Synthetic data, reloads, isolation, screenshots/trace with redaction |
+| A/B | Single-account integrated flows: **done 2026-12-14** ([final QA](../evidence/p3/final-qa/README.md)). Remaining: a second confirmed synthetic account for browser isolation, and fresh signup email delivery | Synthetic data, reloads, isolation, redacted screenshots |
 | A/B | Complete reciprocal human C.L.E.A.R. confirmation; B specifically review #25; each confirms AI contribution disclosure | Actual personal review comments, no invented approvals |
-| A/B | Decide real AI scope/authorized budget; if necessary implement/test provider and CI AI review | Real approved provider and successful run, or professor-accepted limitation |
+| A/B | Real AI: provider live and observed (2 of 4 authorized attempts used). Remaining: B fixes or accepts QA-1 (requirement-name matching); both partners record the prompt-injection risk decision (`security.md`); the owner decides on a Claude CI token ([steps](../evidence/p3/claude-p/README.md)) | Decision records; one CI run if enabled |
 | A/B | Supply real Sprint 1/2 planning decisions, retrospective observations and 12 authentic standups (3 each per sprint) | Original messages with dates/links; do not backdate or fabricate |
-| A/B | If needed, demonstrate actual registered agent /review-pr invocation and genuine simultaneous worktree use | Real transcripts and evidence, not simulations represented as execution |
+| A/B | `/review-pr` actual invocation with named agents and simultaneous worktrees: **done 2026-12-14** ([summary](../evidence/p3/reviews/pr-32-summary.md), [worktrees](../evidence/p3/worktrees/2026-12-14-final-parallel.md)). B: human C.L.E.A.R. review of PR #32 and of the doc changes to the shared contracts (`api-contracts.md`, `database-schema.md`) | Personal review comments |
 | A/B | Approve and publish paired technical blog | Stable public article URL with real bylines |
 | A/B | Record and upload 5–10 minute demo | Working public video URL, actual recording |
 | Each | Write/verify personal ~500-word reflection | Individual authentic text |
 | A/B | Verify course approval, deadline and roles interpretation; fill Showcase and Canvas | Original instructions, actual submission receipt |
 
-The owner reports successful public access/login; independent automated authenticated validation remains incomplete. Do not treat the preview URL as the production submission link. The real OpenAI provider is deployed; actual authenticated extraction remains unverified. Do not present fake output as live extraction. The repository records the user-directed decision to release before remaining personal reviews; this does not satisfy the course's human-review requirement by itself.
+The owner reports successful public access/login; independent automated authenticated validation remains incomplete. Do not treat the preview URL as the production submission link. The real OpenAI provider is deployed and live extraction was observed on 2026-12-14. Do not present fake output as live extraction, and do not spend the shared quota on retries. The repository records the user-directed decision to release before remaining personal reviews; this does not satisfy the course's human-review requirement by itself.

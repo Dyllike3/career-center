@@ -1,0 +1,7 @@
+$ npm run format:check:changed -- origin/main # 2026-12-14T21:57:40-08:00 @ adf036f
+
+> career-center@0.1.0 format:check:changed
+> node scripts/format-check-changed.mjs origin/main
+
+format-check: 4 changed file(s) against origin/main
+exit=1

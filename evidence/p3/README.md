@@ -22,6 +22,11 @@ edited after the fact except to append. Homework evidence (`evidence/skill-v1/`,
 | Playwright MCP | [`mcp-checks/`](mcp-checks/) | Agent-driven browser check of Resume Import with two screenshots. |
 | Worktrees | [`worktrees/log.md`](worktrees/log.md) | Commands that created the `resume-import` and `adaptive-interview` worktrees, and their state afterwards. |
 | Skill runs | [`skills/T6/`](skills/T6/) | The user's `/implement-feature T6` run (skill V3), 2026-12-13: report, final validation (and two earlier failed runs), Playwright MCP browser check with 3 screenshots, rendered session transcript. |
+| Final production QA (2026-12-14) | [`final-qa/`](final-qa/README.md) | Playwright MCP run against production with an owner-signed-in account: 27 checks, two real OpenAI extractions (both 200, saved only after selection), 11 redacted screenshots, findings QA-1..QA-7, blockers. |
+| /review-pr on PR #32 | [`reviews/pr-32-summary.md`](reviews/pr-32-summary.md) | User-invoked `/review-pr` V3 with the named `pr-reviewer` and `security-reviewer` agents; verified findings, [resolutions](reviews/pr-32-resolutions.md). |
+| Local `claude -p` | [`claude-p/`](claude-p/README.md) | Genuine headless review under the subscription login, plus the documented CI auth options. Not a GitHub Actions run. |
+| Parallel worktrees | [`worktrees/2026-12-14-final-parallel.md`](worktrees/2026-12-14-final-parallel.md) | Two sub-agents in two worktrees at the same time, with overlapping commit timeline; TDD in [`tdd/final-home-modules/`](tdd/final-home-modules/README.md) and mutation-checked tests in [`tdd/final-quota-429-tests/`](tdd/final-quota-429-tests/README.md). |
+| Final gates | [`final-delivery/`](final-delivery/) | npm ci, format, lint, typecheck, coverage, E2E, build, secrets, audit on the merged final-delivery tip. |
 
 ## Commit hashes for the TDD cycles
 

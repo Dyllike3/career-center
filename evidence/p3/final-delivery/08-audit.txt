@@ -1,0 +1,3 @@
+$ npm audit --omit=dev # 2026-12-14T21:58:31-08:00 @ adf036f
+found 0 vulnerabilities
+exit=0
