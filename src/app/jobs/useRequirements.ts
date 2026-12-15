@@ -34,6 +34,15 @@ async function failureMessage(res: Response, fallback: string): Promise<string> 
 
 const JSON_HEADERS = { "content-type": "application/json" };
 
+/** Corrections and proposal selections share the existing authenticated acceptance route. */
+function acceptSelection(jobId: string, requirements: AcceptedRequirement[]): Promise<Response> {
+  return fetch(`/api/jobs/${jobId}/requirements`, {
+    method: "POST",
+    headers: JSON_HEADERS,
+    body: JSON.stringify({ requirements }),
+  });
+}
+
 /**
  * One job's requirement workflow: ask the AI for proposals (nothing saved), let the user
  * tick items, save only the ticked ones, and remove saved ones.
@@ -126,11 +135,7 @@ export function useRequirements(job: TargetJob, onJobChange: (job: TargetJob) =>
       setSaving(true);
       setError(null);
       try {
-        const res = await fetch(`/api/jobs/${job.id}/requirements`, {
-          method: "POST",
-          headers: JSON_HEADERS,
-          body: JSON.stringify({ requirements: [checked.value] }),
-        });
+        const res = await acceptSelection(job.id, [checked.value]);
         if (!res.ok) {
           setError(await failureMessage(res, "Could not save the corrected requirement."));
           return false;
@@ -192,13 +197,7 @@ export function useRequirements(job: TargetJob, onJobChange: (job: TargetJob) =>
     setSaving(true);
     setError(null);
     try {
-      const res = await fetch(`/api/jobs/${job.id}/requirements`, {
-        method: "POST",
-        headers: JSON_HEADERS,
-        body: JSON.stringify({
-          requirements: selections,
-        }),
-      });
+      const res = await acceptSelection(job.id, selections);
       if (!res.ok) {
         // The selections stay on screen so the user can retry.
         setError(await failureMessage(res, "Could not save the selected requirements."));

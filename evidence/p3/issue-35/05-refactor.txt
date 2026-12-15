@@ -1,0 +1,13 @@
+
+> career-center@0.1.0 test
+> vitest run src/lib/jobRequirements.test.ts src/lib/jdSkillNames.test.ts src/app/jobs/page.test.tsx src/app/jobs/RequirementsPanel.qa1.test.tsx src/server/services/jobRequirementService.test.ts src/app/api/jobs/requirements.test.ts
+
+
+ RUN  v5.1.2 /Users/fiona/.codex/worktrees/issue-35/career-center
+
+
+ Test Files  6 passed (6)
+      Tests  116 passed (116)
+   Start at  12:54:04
+   Duration  4.33s (environment 47%, tests 25%, setup 17%, transform 6%, import 5%)
+
