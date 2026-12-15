@@ -21,6 +21,12 @@ const modules = [
       "Paste your resume; review AI-suggested skills and choose which to add. Nothing is saved without your confirmation.",
   },
   {
+    name: "Job Center",
+    href: "/jobs",
+    summary:
+      "Save the jobs you are aiming for and review AI-suggested requirements; nothing is saved until you select it.",
+  },
+  {
     name: "Career Interview",
     href: "/interview",
     summary:
@@ -31,6 +37,23 @@ const modules = [
     href: "/gap-analysis",
     summary:
       "Compare a target role's requirements against your profile and surface what still needs clarification.",
+  },
+  {
+    name: "Portfolio",
+    href: "/portfolio",
+    summary:
+      "Get suggestions from a saved job and your current profile, where unknown means not enough information, not a gap.",
+  },
+  {
+    name: "Planner",
+    href: "/planner",
+    summary:
+      "Choose saved recommendations and the hours you can spend; large tasks are split across weeks.",
+  },
+  {
+    name: "Applications",
+    href: "/applications",
+    summary: "Track your own applications and update stages, dates and notes.",
   },
 ];
 

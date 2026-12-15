@@ -1,0 +1,1042 @@
+
+ RUN  v5.1.2 E:/career-center-wt/home-modules
+
+ ❯ src/app/page.test.tsx (9 tests | 5 failed) 167ms
+   ❯ Home page (9)
+     × shows Job Center as a level-2 heading link to /jobs 19ms
+     × shows Portfolio as a level-2 heading link to /portfolio 14ms
+     × shows Planner as a level-2 heading link to /planner 16ms
+     × shows Applications as a level-2 heading link to /applications 11ms
+     × lists all nine modules in main navigation order 7ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/app/page.test.tsx > Home page > shows Job Center as a level-2 heading link to /jobs
+TestingLibraryElementError: Unable to find an accessible element with the role "heading" and name "Job Center"
+
+Here are the accessible roles:
+
+  banner:
+
+  Name "":
+  [36m<header[39m
+    [33mclass[39m=[32m"header"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  heading:
+
+  Name "Career Center":
+  [36m<h1 />[39m
+
+  Name "Career Profile":
+  [36m<h2 />[39m
+
+  Name "Experience & Projects":
+  [36m<h2 />[39m
+
+  Name "Resume Import":
+  [36m<h2 />[39m
+
+  Name "Career Interview":
+  [36m<h2 />[39m
+
+  Name "Gap Analysis":
+  [36m<h2 />[39m
+
+  --------------------------------------------------
+  paragraph:
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"tagline"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<p />[39m
+
+  Name "":
+  [36m<p />[39m
+
+  Name "":
+  [36m<p />[39m
+
+  Name "":
+  [36m<p />[39m
+
+  Name "":
+  [36m<p />[39m
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"principle"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  main:
+
+  Name "":
+  [36m<main />[39m
+
+  --------------------------------------------------
+  list:
+
+  Name "Modules":
+  [36m<ul[39m
+    [33maria-label[39m=[32m"Modules"[39m
+    [33mclass[39m=[32m"modules"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  listitem:
+
+  Name "":
+  [36m<li[39m
+    [33mclass[39m=[32m"module"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<li[39m
+    [33mclass[39m=[32m"module"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<li[39m
+    [33mclass[39m=[32m"module"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<li[39m
+    [33mclass[39m=[32m"module"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<li[39m
+    [33mclass[39m=[32m"module"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  link:
+
+  Name "Career Profile":
+  [36m<a[39m
+    [33mhref[39m=[32m"/profile"[39m
+  [36m/>[39m
+
+  Name "Experience & Projects":
+  [36m<a[39m
+    [33mhref[39m=[32m"/experience"[39m
+  [36m/>[39m
+
+  Name "Resume Import":
+  [36m<a[39m
+    [33mhref[39m=[32m"/resume-import"[39m
+  [36m/>[39m
+
+  Name "Career Interview":
+  [36m<a[39m
+    [33mhref[39m=[32m"/interview"[39m
+  [36m/>[39m
+
+  Name "Gap Analysis":
+  [36m<a[39m
+    [33mhref[39m=[32m"/gap-analysis"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"page"[39m
+    [36m>[39m
+      [36m<header[39m
+        [33mclass[39m=[32m"header"[39m
+      [36m>[39m
+        [36m<h1>[39m
+          [0mCareer Center[0m
+        [36m</h1>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"tagline"[39m
+        [36m>[39m
+          [0mEvidence-based career planning: understand where you stand and what to work on next.[0m
+        [36m</p>[39m
+      [36m</header>[39m
+      [36m<main>[39m
+        [36m<ul[39m
+          [33maria-label[39m=[32m"Modules"[39m
+          [33mclass[39m=[32m"modules"[39m
+        [36m>[39m
+          [36m<li[39m
+            [33mclass[39m=[32m"module"[39m
+          [36m>[39m
+            [36m<h2>[39m
+              [36m<a[39m
+                [33mhref[39m=[32m"/profile"[39m
+              [36m>[39m
+                [0mCareer Profile[0m
+              [36m</a>[39m
+            [36m</h2>[39m
+            [36m<p>[39m
+              [0mRecord skills and the evidence behind them, distinguishing demonstrated, self-reported, gap, and unknown.[0m
+            [36m</p>[39m
+          [36m</li>[39m
+          [36m<li[39m
+            [33mclass[39m=[32m"module"[39m
+          [36m>[39m
+            [36m<h2>[39m
+              [36m<a[39m
+                [33mhref[39m=[32m"/experience"[39m
+              [36m>[39m
+                [0mExperience & Projects[0m
+              [36m</a>[39m
+            [36m</h2>[39m
+            [36m<p>[39m
+              [0mRecord where you worked and what you built, and link projects to the skills they show.[0m
+            [36m</p>[39m
+          [36m</li>[39m
+          [36m<li[39m
+            [33mclass[39m=[32m"module"[39m
+          [36m>[39m
+            [36m<h2>[39m
+              [36m<a[39m
+                [33mhref[39m=[32m"/resume-import"[39m
+              [36m>[39m
+                [0mResume Import[0m
+              [36m</a>[39m
+            [36m</h2>[39m
+            [36m<p>[39m
+              [0mPaste your resume; review AI-suggested skills and choose which to add. Nothing is saved without your confirmation.[0m
+            [36m</p>[39m
+          [36m</li>[39m
+          [36m<li[39m
+            [33mclass[39m=[32m"module"[39m
+          [36m>[39m
+            [36m<h2>[39m
+              [36m<a[39m
+                [33mhref[39m=[32m"/interview"[39m
+              [36m>[39m
+                [0mCareer Interview[0m
+              [36m</a>[39m
+            [36m</h2>[39m
+            [36m<p>[39m
+              [0mAnswer short questions about skills your profile cannot show yet. Answers become proposals you accept or reject.[0m
+            [36m</p>[39m
+          [36m</li>[39m
+          [36m<li[39m
+            [33mclass[39m=[32m"module"[39m
+          [36m>[39m
+            [36m<h2>[39m
+              [36m<a[39m
+                [33mhref[39m=[32m"/gap-analysis"[39m
+              [36m>[39m
+                [0mGap Analysis[0m
+              [36m</a>[39m
+            [36m</h2>[39m
+            [36m<p>[39m
+              [0mCompare a target role's requirements against your profile and surface what still needs clarification.[0m
+            [36m</p>[39m
+          [36m</li>[39m
+        [36m</ul>[39m
+      [36m</main>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"principle"[39m
+      [36m>[39m
+        [0mMissing evidence does not imply missing ability.[0m
+      [36m</p>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/app/page.test.tsx:51:28
+     49|   ])("shows %s as a level-2 heading link to %s", (name, href) => {
+     50|     render(<Home />);
+     51|     const heading = screen.getByRole("heading", { level: 2, name });
+       |                            ^
+     52|     expect(within(heading).getByRole("link", { name })).toHaveAttribut…
+     53|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  src/app/page.test.tsx > Home page > shows Portfolio as a level-2 heading link to /portfolio
+TestingLibraryElementError: Unable to find an accessible element with the role "heading" and name "Portfolio"
+
+Here are the accessible roles:
+
+  banner:
+
+  Name "":
+  [36m<header[39m
+    [33mclass[39m=[32m"header"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  heading:
+
+  Name "Career Center":
+  [36m<h1 />[39m
+
+  Name "Career Profile":
+  [36m<h2 />[39m
+
+  Name "Experience & Projects":
+  [36m<h2 />[39m
+
+  Name "Resume Import":
+  [36m<h2 />[39m
+
+  Name "Career Interview":
+  [36m<h2 />[39m
+
+  Name "Gap Analysis":
+  [36m<h2 />[39m
+
+  --------------------------------------------------
+  paragraph:
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"tagline"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<p />[39m
+
+  Name "":
+  [36m<p />[39m
+
+  Name "":
+  [36m<p />[39m
+
+  Name "":
+  [36m<p />[39m
+
+  Name "":
+  [36m<p />[39m
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"principle"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  main:
+
+  Name "":
+  [36m<main />[39m
+
+  --------------------------------------------------
+  list:
+
+  Name "Modules":
+  [36m<ul[39m
+    [33maria-label[39m=[32m"Modules"[39m
+    [33mclass[39m=[32m"modules"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  listitem:
+
+  Name "":
+  [36m<li[39m
+    [33mclass[39m=[32m"module"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<li[39m
+    [33mclass[39m=[32m"module"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<li[39m
+    [33mclass[39m=[32m"module"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<li[39m
+    [33mclass[39m=[32m"module"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<li[39m
+    [33mclass[39m=[32m"module"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  link:
+
+  Name "Career Profile":
+  [36m<a[39m
+    [33mhref[39m=[32m"/profile"[39m
+  [36m/>[39m
+
+  Name "Experience & Projects":
+  [36m<a[39m
+    [33mhref[39m=[32m"/experience"[39m
+  [36m/>[39m
+
+  Name "Resume Import":
+  [36m<a[39m
+    [33mhref[39m=[32m"/resume-import"[39m
+  [36m/>[39m
+
+  Name "Career Interview":
+  [36m<a[39m
+    [33mhref[39m=[32m"/interview"[39m
+  [36m/>[39m
+
+  Name "Gap Analysis":
+  [36m<a[39m
+    [33mhref[39m=[32m"/gap-analysis"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"page"[39m
+    [36m>[39m
+      [36m<header[39m
+        [33mclass[39m=[32m"header"[39m
+      [36m>[39m
+        [36m<h1>[39m
+          [0mCareer Center[0m
+        [36m</h1>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"tagline"[39m
+        [36m>[39m
+          [0mEvidence-based career planning: understand where you stand and what to work on next.[0m
+        [36m</p>[39m
+      [36m</header>[39m
+      [36m<main>[39m
+        [36m<ul[39m
+          [33maria-label[39m=[32m"Modules"[39m
+          [33mclass[39m=[32m"modules"[39m
+        [36m>[39m
+          [36m<li[39m
+            [33mclass[39m=[32m"module"[39m
+          [36m>[39m
+            [36m<h2>[39m
+              [36m<a[39m
+                [33mhref[39m=[32m"/profile"[39m
+              [36m>[39m
+                [0mCareer Profile[0m
+              [36m</a>[39m
+            [36m</h2>[39m
+            [36m<p>[39m
+              [0mRecord skills and the evidence behind them, distinguishing demonstrated, self-reported, gap, and unknown.[0m
+            [36m</p>[39m
+          [36m</li>[39m
+          [36m<li[39m
+            [33mclass[39m=[32m"module"[39m
+          [36m>[39m
+            [36m<h2>[39m
+              [36m<a[39m
+                [33mhref[39m=[32m"/experience"[39m
+              [36m>[39m
+                [0mExperience & Projects[0m
+              [36m</a>[39m
+            [36m</h2>[39m
+            [36m<p>[39m
+              [0mRecord where you worked and what you built, and link projects to the skills they show.[0m
+            [36m</p>[39m
+          [36m</li>[39m
+          [36m<li[39m
+            [33mclass[39m=[32m"module"[39m
+          [36m>[39m
+            [36m<h2>[39m
+              [36m<a[39m
+                [33mhref[39m=[32m"/resume-import"[39m
+              [36m>[39m
+                [0mResume Import[0m
+              [36m</a>[39m
+            [36m</h2>[39m
+            [36m<p>[39m
+              [0mPaste your resume; review AI-suggested skills and choose which to add. Nothing is saved without your confirmation.[0m
+            [36m</p>[39m
+          [36m</li>[39m
+          [36m<li[39m
+            [33mclass[39m=[32m"module"[39m
+          [36m>[39m
+            [36m<h2>[39m
+              [36m<a[39m
+                [33mhref[39m=[32m"/interview"[39m
+              [36m>[39m
+                [0mCareer Interview[0m
+              [36m</a>[39m
+            [36m</h2>[39m
+            [36m<p>[39m
+              [0mAnswer short questions about skills your profile cannot show yet. Answers become proposals you accept or reject.[0m
+            [36m</p>[39m
+          [36m</li>[39m
+          [36m<li[39m
+            [33mclass[39m=[32m"module"[39m
+          [36m>[39m
+            [36m<h2>[39m
+              [36m<a[39m
+                [33mhref[39m=[32m"/gap-analysis"[39m
+              [36m>[39m
+                [0mGap Analysis[0m
+              [36m</a>[39m
+            [36m</h2>[39m
+            [36m<p>[39m
+              [0mCompare a target role's requirements against your profile and surface what still needs clarification.[0m
+            [36m</p>[39m
+          [36m</li>[39m
+        [36m</ul>[39m
+      [36m</main>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"principle"[39m
+      [36m>[39m
+        [0mMissing evidence does not imply missing ability.[0m
+      [36m</p>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/app/page.test.tsx:51:28
+     49|   ])("shows %s as a level-2 heading link to %s", (name, href) => {
+     50|     render(<Home />);
+     51|     const heading = screen.getByRole("heading", { level: 2, name });
+       |                            ^
+     52|     expect(within(heading).getByRole("link", { name })).toHaveAttribut…
+     53|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  src/app/page.test.tsx > Home page > shows Planner as a level-2 heading link to /planner
+TestingLibraryElementError: Unable to find an accessible element with the role "heading" and name "Planner"
+
+Here are the accessible roles:
+
+  banner:
+
+  Name "":
+  [36m<header[39m
+    [33mclass[39m=[32m"header"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  heading:
+
+  Name "Career Center":
+  [36m<h1 />[39m
+
+  Name "Career Profile":
+  [36m<h2 />[39m
+
+  Name "Experience & Projects":
+  [36m<h2 />[39m
+
+  Name "Resume Import":
+  [36m<h2 />[39m
+
+  Name "Career Interview":
+  [36m<h2 />[39m
+
+  Name "Gap Analysis":
+  [36m<h2 />[39m
+
+  --------------------------------------------------
+  paragraph:
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"tagline"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<p />[39m
+
+  Name "":
+  [36m<p />[39m
+
+  Name "":
+  [36m<p />[39m
+
+  Name "":
+  [36m<p />[39m
+
+  Name "":
+  [36m<p />[39m
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"principle"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  main:
+
+  Name "":
+  [36m<main />[39m
+
+  --------------------------------------------------
+  list:
+
+  Name "Modules":
+  [36m<ul[39m
+    [33maria-label[39m=[32m"Modules"[39m
+    [33mclass[39m=[32m"modules"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  listitem:
+
+  Name "":
+  [36m<li[39m
+    [33mclass[39m=[32m"module"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<li[39m
+    [33mclass[39m=[32m"module"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<li[39m
+    [33mclass[39m=[32m"module"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<li[39m
+    [33mclass[39m=[32m"module"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<li[39m
+    [33mclass[39m=[32m"module"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  link:
+
+  Name "Career Profile":
+  [36m<a[39m
+    [33mhref[39m=[32m"/profile"[39m
+  [36m/>[39m
+
+  Name "Experience & Projects":
+  [36m<a[39m
+    [33mhref[39m=[32m"/experience"[39m
+  [36m/>[39m
+
+  Name "Resume Import":
+  [36m<a[39m
+    [33mhref[39m=[32m"/resume-import"[39m
+  [36m/>[39m
+
+  Name "Career Interview":
+  [36m<a[39m
+    [33mhref[39m=[32m"/interview"[39m
+  [36m/>[39m
+
+  Name "Gap Analysis":
+  [36m<a[39m
+    [33mhref[39m=[32m"/gap-analysis"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"page"[39m
+    [36m>[39m
+      [36m<header[39m
+        [33mclass[39m=[32m"header"[39m
+      [36m>[39m
+        [36m<h1>[39m
+          [0mCareer Center[0m
+        [36m</h1>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"tagline"[39m
+        [36m>[39m
+          [0mEvidence-based career planning: understand where you stand and what to work on next.[0m
+        [36m</p>[39m
+      [36m</header>[39m
+      [36m<main>[39m
+        [36m<ul[39m
+          [33maria-label[39m=[32m"Modules"[39m
+          [33mclass[39m=[32m"modules"[39m
+        [36m>[39m
+          [36m<li[39m
+            [33mclass[39m=[32m"module"[39m
+          [36m>[39m
+            [36m<h2>[39m
+              [36m<a[39m
+                [33mhref[39m=[32m"/profile"[39m
+              [36m>[39m
+                [0mCareer Profile[0m
+              [36m</a>[39m
+            [36m</h2>[39m
+            [36m<p>[39m
+              [0mRecord skills and the evidence behind them, distinguishing demonstrated, self-reported, gap, and unknown.[0m
+            [36m</p>[39m
+          [36m</li>[39m
+          [36m<li[39m
+            [33mclass[39m=[32m"module"[39m
+          [36m>[39m
+            [36m<h2>[39m
+              [36m<a[39m
+                [33mhref[39m=[32m"/experience"[39m
+              [36m>[39m
+                [0mExperience & Projects[0m
+              [36m</a>[39m
+            [36m</h2>[39m
+            [36m<p>[39m
+              [0mRecord where you worked and what you built, and link projects to the skills they show.[0m
+            [36m</p>[39m
+          [36m</li>[39m
+          [36m<li[39m
+            [33mclass[39m=[32m"module"[39m
+          [36m>[39m
+            [36m<h2>[39m
+              [36m<a[39m
+                [33mhref[39m=[32m"/resume-import"[39m
+              [36m>[39m
+                [0mResume Import[0m
+              [36m</a>[39m
+            [36m</h2>[39m
+            [36m<p>[39m
+              [0mPaste your resume; review AI-suggested skills and choose which to add. Nothing is saved without your confirmation.[0m
+            [36m</p>[39m
+          [36m</li>[39m
+          [36m<li[39m
+            [33mclass[39m=[32m"module"[39m
+          [36m>[39m
+            [36m<h2>[39m
+              [36m<a[39m
+                [33mhref[39m=[32m"/interview"[39m
+              [36m>[39m
+                [0mCareer Interview[0m
+              [36m</a>[39m
+            [36m</h2>[39m
+            [36m<p>[39m
+              [0mAnswer short questions about skills your profile cannot show yet. Answers become proposals you accept or reject.[0m
+            [36m</p>[39m
+          [36m</li>[39m
+          [36m<li[39m
+            [33mclass[39m=[32m"module"[39m
+          [36m>[39m
+            [36m<h2>[39m
+              [36m<a[39m
+                [33mhref[39m=[32m"/gap-analysis"[39m
+              [36m>[39m
+                [0mGap Analysis[0m
+              [36m</a>[39m
+            [36m</h2>[39m
+            [36m<p>[39m
+              [0mCompare a target role's requirements against your profile and surface what still needs clarification.[0m
+            [36m</p>[39m
+          [36m</li>[39m
+        [36m</ul>[39m
+      [36m</main>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"principle"[39m
+      [36m>[39m
+        [0mMissing evidence does not imply missing ability.[0m
+      [36m</p>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/app/page.test.tsx:51:28
+     49|   ])("shows %s as a level-2 heading link to %s", (name, href) => {
+     50|     render(<Home />);
+     51|     const heading = screen.getByRole("heading", { level: 2, name });
+       |                            ^
+     52|     expect(within(heading).getByRole("link", { name })).toHaveAttribut…
+     53|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  src/app/page.test.tsx > Home page > shows Applications as a level-2 heading link to /applications
+TestingLibraryElementError: Unable to find an accessible element with the role "heading" and name "Applications"
+
+Here are the accessible roles:
+
+  banner:
+
+  Name "":
+  [36m<header[39m
+    [33mclass[39m=[32m"header"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  heading:
+
+  Name "Career Center":
+  [36m<h1 />[39m
+
+  Name "Career Profile":
+  [36m<h2 />[39m
+
+  Name "Experience & Projects":
+  [36m<h2 />[39m
+
+  Name "Resume Import":
+  [36m<h2 />[39m
+
+  Name "Career Interview":
+  [36m<h2 />[39m
+
+  Name "Gap Analysis":
+  [36m<h2 />[39m
+
+  --------------------------------------------------
+  paragraph:
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"tagline"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<p />[39m
+
+  Name "":
+  [36m<p />[39m
+
+  Name "":
+  [36m<p />[39m
+
+  Name "":
+  [36m<p />[39m
+
+  Name "":
+  [36m<p />[39m
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"principle"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  main:
+
+  Name "":
+  [36m<main />[39m
+
+  --------------------------------------------------
+  list:
+
+  Name "Modules":
+  [36m<ul[39m
+    [33maria-label[39m=[32m"Modules"[39m
+    [33mclass[39m=[32m"modules"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  listitem:
+
+  Name "":
+  [36m<li[39m
+    [33mclass[39m=[32m"module"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<li[39m
+    [33mclass[39m=[32m"module"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<li[39m
+    [33mclass[39m=[32m"module"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<li[39m
+    [33mclass[39m=[32m"module"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<li[39m
+    [33mclass[39m=[32m"module"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  link:
+
+  Name "Career Profile":
+  [36m<a[39m
+    [33mhref[39m=[32m"/profile"[39m
+  [36m/>[39m
+
+  Name "Experience & Projects":
+  [36m<a[39m
+    [33mhref[39m=[32m"/experience"[39m
+  [36m/>[39m
+
+  Name "Resume Import":
+  [36m<a[39m
+    [33mhref[39m=[32m"/resume-import"[39m
+  [36m/>[39m
+
+  Name "Career Interview":
+  [36m<a[39m
+    [33mhref[39m=[32m"/interview"[39m
+  [36m/>[39m
+
+  Name "Gap Analysis":
+  [36m<a[39m
+    [33mhref[39m=[32m"/gap-analysis"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"page"[39m
+    [36m>[39m
+      [36m<header[39m
+        [33mclass[39m=[32m"header"[39m
+      [36m>[39m
+        [36m<h1>[39m
+          [0mCareer Center[0m
+        [36m</h1>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"tagline"[39m
+        [36m>[39m
+          [0mEvidence-based career planning: understand where you stand and what to work on next.[0m
+        [36m</p>[39m
+      [36m</header>[39m
+      [36m<main>[39m
+        [36m<ul[39m
+          [33maria-label[39m=[32m"Modules"[39m
+          [33mclass[39m=[32m"modules"[39m
+        [36m>[39m
+          [36m<li[39m
+            [33mclass[39m=[32m"module"[39m
+          [36m>[39m
+            [36m<h2>[39m
+              [36m<a[39m
+                [33mhref[39m=[32m"/profile"[39m
+              [36m>[39m
+                [0mCareer Profile[0m
+              [36m</a>[39m
+            [36m</h2>[39m
+            [36m<p>[39m
+              [0mRecord skills and the evidence behind them, distinguishing demonstrated, self-reported, gap, and unknown.[0m
+            [36m</p>[39m
+          [36m</li>[39m
+          [36m<li[39m
+            [33mclass[39m=[32m"module"[39m
+          [36m>[39m
+            [36m<h2>[39m
+              [36m<a[39m
+                [33mhref[39m=[32m"/experience"[39m
+              [36m>[39m
+                [0mExperience & Projects[0m
+              [36m</a>[39m
+            [36m</h2>[39m
+            [36m<p>[39m
+              [0mRecord where you worked and what you built, and link projects to the skills they show.[0m
+            [36m</p>[39m
+          [36m</li>[39m
+          [36m<li[39m
+            [33mclass[39m=[32m"module"[39m
+          [36m>[39m
+            [36m<h2>[39m
+              [36m<a[39m
+                [33mhref[39m=[32m"/resume-import"[39m
+              [36m>[39m
+                [0mResume Import[0m
+              [36m</a>[39m
+            [36m</h2>[39m
+            [36m<p>[39m
+              [0mPaste your resume; review AI-suggested skills and choose which to add. Nothing is saved without your confirmation.[0m
+            [36m</p>[39m
+          [36m</li>[39m
+          [36m<li[39m
+            [33mclass[39m=[32m"module"[39m
+          [36m>[39m
+            [36m<h2>[39m
+              [36m<a[39m
+                [33mhref[39m=[32m"/interview"[39m
+              [36m>[39m
+                [0mCareer Interview[0m
+              [36m</a>[39m
+            [36m</h2>[39m
+            [36m<p>[39m
+              [0mAnswer short questions about skills your profile cannot show yet. Answers become proposals you accept or reject.[0m
+            [36m</p>[39m
+          [36m</li>[39m
+          [36m<li[39m
+            [33mclass[39m=[32m"module"[39m
+          [36m>[39m
+            [36m<h2>[39m
+              [36m<a[39m
+                [33mhref[39m=[32m"/gap-analysis"[39m
+              [36m>[39m
+                [0mGap Analysis[0m
+              [36m</a>[39m
+            [36m</h2>[39m
+            [36m<p>[39m
+              [0mCompare a target role's requirements against your profile and surface what still needs clarification.[0m
+            [36m</p>[39m
+          [36m</li>[39m
+        [36m</ul>[39m
+      [36m</main>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"principle"[39m
+      [36m>[39m
+        [0mMissing evidence does not imply missing ability.[0m
+      [36m</p>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/app/page.test.tsx:51:28
+     49|   ])("shows %s as a level-2 heading link to %s", (name, href) => {
+     50|     render(<Home />);
+     51|     const heading = screen.getByRole("heading", { level: 2, name });
+       |                            ^
+     52|     expect(within(heading).getByRole("link", { name })).toHaveAttribut…
+     53|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  src/app/page.test.tsx > Home page > lists all nine modules in main navigation order
+AssertionError: expected [ <li class="module">…(2)</li>, …(4) ] to have a length of 9 but got 5
+
+- Expected
++ Received
+
+- 9
++ 5
+
+ ❯ src/app/page.test.tsx:59:19
+     57|     const list = screen.getByRole("list", { name: "Modules" });
+     58|     const items = within(list).getAllByRole("listitem");
+     59|     expect(items).toHaveLength(9);
+       |                   ^
+     60|     const hrefs = items.map((item) =>
+     61|       within(item).getByRole("link").getAttribute("href"),
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  5 failed | 4 passed (9)
+   Start at  21:53:00
+   Duration  1.13s (environment 58%, setup 17%, tests 17%, transform 6%, import 2%)
+
