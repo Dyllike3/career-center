@@ -33,6 +33,10 @@ const FAILED_SAVE_PROMPT = "Your latest changes are not saved yet. Leave this pa
 
 export default function ProfilePage() {
   const { profile, loaded, error: storageError, unsaved, save, retry } = useProfile();
+  const [name, setName] = useState("");
+  const [status, setStatus] = useState<SkillStatus>("unknown");
+  const [addError, setAddError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const [drafts, setDrafts] = useState<ReadonlySet<string>>(() => new Set());
   const setDraft = useCallback((skillId: string, dirty: boolean) => {
     setDrafts((current) => {
@@ -43,7 +47,7 @@ export default function ProfilePage() {
       return next;
     });
   }, []);
-  const hasDraft = drafts.size > 0;
+  const hasDraft = drafts.size > 0 || name.trim() !== "";
   // A save still in flight continues after client navigation, so only a failed
   // save or a typed draft needs to stop an internal link.
   const saveFailed = unsaved && storageError !== null;
@@ -51,10 +55,6 @@ export default function ProfilePage() {
     unload: unsaved || hasDraft,
     navigate: hasDraft ? DRAFT_PROMPT : saveFailed ? FAILED_SAVE_PROMPT : null,
   });
-  const [name, setName] = useState("");
-  const [status, setStatus] = useState<SkillStatus>("unknown");
-  const [addError, setAddError] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
 
   /** Apply a domain result; returns an error message or null. */
   function apply(result: Result<Profile>): string | null {

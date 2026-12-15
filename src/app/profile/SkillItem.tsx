@@ -41,15 +41,17 @@ export function SkillItem({
   const evErrorId = `${uid}-ev-error`;
   const evTextInvalid = evError !== null && evInvalid.text;
 
-  // An open edit form whose values differ from the stored skill would be lost
-  // if the user left the page now (PR #34 review: internal navigation).
+  // An open edit form whose values differ from the stored skill, or evidence
+  // typed but not added, would be lost if the user left the page now
+  // (PR #34 review: internal navigation).
   const editDirty = editing && (editName !== skill.name || editStatus !== skill.status);
+  const dirty = editDirty || evText.trim() !== "" || evUrl.trim() !== "";
   const skillId = skill.id;
   useEffect(() => {
     if (!onDraftChange) return;
-    onDraftChange(skillId, editDirty);
+    onDraftChange(skillId, dirty);
     return () => onDraftChange(skillId, false);
-  }, [onDraftChange, skillId, editDirty]);
+  }, [onDraftChange, skillId, dirty]);
   const evUrlInvalid = evError !== null && evInvalid.url;
 
   function startEdit() {
