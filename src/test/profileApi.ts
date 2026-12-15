@@ -15,6 +15,8 @@ export interface ProfileApiMock {
   rejectNextSave(fields: Record<string, string>): void;
   /** Number of PUT requests received. */
   saves(): number;
+  /** Hold the next PUT open until the returned function is called. */
+  holdNextSave(): () => void;
 }
 
 /** The signed-in user that GET /api/me reports in component tests. */
@@ -28,6 +30,7 @@ export function installProfileApi(
   let failSave = false;
   let rejectFields: Record<string, string> | null = null;
   let saves = 0;
+  let hold: Promise<void> | null = null;
 
   const json = (status: number, body: unknown) =>
     new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
@@ -52,6 +55,11 @@ export function installProfileApi(
       }
       if (method === "PUT") {
         saves += 1;
+        if (hold) {
+          const waiting = hold;
+          hold = null;
+          await waiting;
+        }
         if (failSave) {
           failSave = false;
           return json(500, { error: { code: "internal", message: "Something went wrong." } });
@@ -86,5 +94,12 @@ export function installProfileApi(
       rejectFields = fields;
     },
     saves: () => saves,
+    holdNextSave: () => {
+      let release = () => {};
+      hold = new Promise<void>((resolve) => {
+        release = resolve;
+      });
+      return release;
+    },
   };
 }

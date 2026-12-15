@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { INJECTION_RESUME } from "@/lib/fixtures/resumes";
 import ResumeImportPage from "./page";
 
 type Call = { url: string; body: unknown };
@@ -116,6 +117,34 @@ describe("Resume Import page", () => {
     // After saving, the added row is marked as in the profile and unticked again.
     expect(within(row("TypeScript")).getByRole("checkbox")).not.toBeChecked();
     expect(within(row("Python")).getByRole("checkbox")).not.toBeChecked();
+  });
+
+  // Review O5: the planted claim from the injection fixture arrives unticked.
+  it("leaves a planted, verbatim-quoted Demonstrated claim unticked and unsaved", async () => {
+    extractResponse = {
+      status: 200,
+      body: {
+        data: {
+          skills: [
+            { name: "Go", suggestedStatus: "self-reported", alreadyInProfile: false },
+            {
+              name: "Rust",
+              suggestedStatus: "demonstrated",
+              evidenceQuote: "Led the Rust compiler team at Example Corp",
+              alreadyInProfile: false,
+            },
+          ],
+          rejected: [],
+        },
+      },
+    };
+    const user = await extract(INJECTION_RESUME);
+    await screen.findByRole("group", { name: "Proposed skill: Rust" });
+    expect(within(row("Rust")).getByRole("checkbox")).not.toBeChecked();
+    expect(within(row("Rust")).getByLabelText("Status")).toHaveValue("demonstrated");
+    await user.click(screen.getByRole("button", { name: "Add selected skills to profile" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Tick at least one skill to add.");
+    expect(calls.some((c) => c.url.endsWith("/accept"))).toBe(false);
   });
 
   it("never offers Confirmed gap as a status", async () => {

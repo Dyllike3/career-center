@@ -431,6 +431,61 @@ describe("Career Profile page", () => {
       }
     });
 
+    // Review E1: Next.js's Link handler runs after the guard only because the guard
+    // listens in the capture phase; a listener on the link itself sees the result.
+    it("cancels the click before handlers on the link itself run", async () => {
+      vi.stubGlobal(
+        "confirm",
+        vi.fn(() => false),
+      );
+      await renderPage();
+      await startEditing("TypeScript 5");
+      const seen: boolean[] = [];
+      const link = homeLink();
+      const record = (event: Event) => seen.push(event.defaultPrevented);
+      link.addEventListener("click", record);
+      try {
+        follow(link);
+      } finally {
+        link.removeEventListener("click", record);
+      }
+      expect(seen).toEqual([true]);
+    });
+
+    it("asks when only the status of an open edit was changed (review E2)", async () => {
+      vi.stubGlobal(
+        "confirm",
+        vi.fn(() => false),
+      );
+      await renderPage();
+      const user = await addSkill("Docker");
+      await waitFor(() => expect(api.saves()).toBe(1));
+      await user.click(within(skillItem("Docker")).getByRole("button", { name: /Edit/ }));
+      await user.selectOptions(
+        within(skillItem("Docker")).getByLabelText("Status"),
+        "self-reported",
+      );
+      expect(follow(homeLink())).toBe(false);
+    });
+
+    it("lets an internal link through while a save is still in flight (review E3)", async () => {
+      const confirm = vi.fn(() => false);
+      vi.stubGlobal("confirm", confirm);
+      await renderPage();
+      const release = api.holdNextSave();
+      await addSkill("Docker");
+      await waitFor(() => expect(api.saves()).toBe(1));
+      // The request continues after client navigation, so nothing is lost by leaving.
+      expect(follow(homeLink())).toBe(true);
+      expect(confirm).not.toHaveBeenCalled();
+      // A reload or tab close could abort it, so that still warns.
+      const unload = new Event("beforeunload", { cancelable: true });
+      window.dispatchEvent(unload);
+      expect(unload.defaultPrevented).toBe(true);
+      release();
+      await waitFor(() => expect(storedProfile().skills.map((s) => s.name)).toEqual(["Docker"]));
+    });
+
     it("does not intercept links opened in a new tab or with a modifier key", async () => {
       const confirm = vi.fn(() => false);
       vi.stubGlobal("confirm", confirm);
