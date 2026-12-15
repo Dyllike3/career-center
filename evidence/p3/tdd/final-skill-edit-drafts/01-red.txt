@@ -1,0 +1,117 @@
+
+ RUN  v5.1.2 E:/career-center
+
+Not implemented: navigation to another Document
+ ❯ src/app/profile/page.test.tsx (25 tests | 5 failed) 12993ms
+   ❯ Career Profile page (25)
+     ❯ leaving with an unsaved skill edit (8)
+       × asks before following an internal link, and Cancel keeps the draft 629ms
+       × also guards links outside the page, such as the main navigation 653ms
+       × warns on reload or tab close while the edit is unsubmitted 623ms
+       × keeps the draft open and guarded when Save is refused by validation 846ms
+       × asks before internal navigation when a submitted edit failed to save 739ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/app/profile/page.test.tsx > Career Profile page > leaving with an unsaved skill edit > asks before following an internal link, and Cancel keeps the draft
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/app/profile/page.test.tsx:274:34
+    272|       const { field } = await startEditing("TypeScript 5");
+    273|
+    274|       expect(follow(homeLink())).toBe(false);
+       |                                  ^
+    275|       expect(confirm).toHaveBeenCalledWith(expect.stringMatching(/not …
+    276|       expect(field).toHaveValue("TypeScript 5");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  src/app/profile/page.test.tsx > Career Profile page > leaving with an unsaved skill edit > also guards links outside the page, such as the main navigation
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/app/profile/page.test.tsx:300:29
+    298|       document.body.appendChild(nav);
+    299|       try {
+    300|         expect(follow(nav)).toBe(false);
+       |                             ^
+    301|         expect(confirm).toHaveBeenCalledTimes(1);
+    302|       } finally {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  src/app/profile/page.test.tsx > Career Profile page > leaving with an unsaved skill edit > warns on reload or tab close while the edit is unsubmitted
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/app/profile/page.test.tsx:312:38
+    310|       const event = new Event("beforeunload", { cancelable: true });
+    311|       window.dispatchEvent(event);
+    312|       expect(event.defaultPrevented).toBe(true);
+       |                                      ^
+    313|     });
+    314|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  src/app/profile/page.test.tsx > Career Profile page > leaving with an unsaved skill edit > keeps the draft open and guarded when Save is refused by validation
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/app/profile/page.test.tsx:348:34
+    346|       expect(within(skillItem("Typescript")).getByRole("alert")).toHav…
+    347|       expect(field).toHaveValue("docker");
+    348|       expect(follow(homeLink())).toBe(false);
+       |                                  ^
+    349|     });
+    350|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  src/app/profile/page.test.tsx > Career Profile page > leaving with an unsaved skill edit > asks before internal navigation when a submitted edit failed to save
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/app/profile/page.test.tsx:361:34
+    359|       expect(skillItem("TypeScript 5")).toBeInTheDocument();
+    360|
+    361|       expect(follow(homeLink())).toBe(false);
+       |                                  ^
+    362|       expect(confirm).toHaveBeenCalledWith(expect.stringMatching(/not …
+    363|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  5 failed | 20 passed (25)
+   Start at  04:08:06
+   Duration  13.88s (tests 94%, environment 4%, setup 1%)
+
+exit=1

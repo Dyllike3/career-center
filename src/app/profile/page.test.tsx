@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Profile } from "@/lib/profile";
@@ -241,6 +241,135 @@ describe("Career Profile page", () => {
     await addSkill("Docker");
     const banner = await screen.findByText(/not saved/);
     expect(banner).toHaveTextContent("Docker: Skill name must be at most 100 characters.");
+  });
+
+  // Partner B's live finding on PR #34: following an internal link discarded an
+  // unsubmitted skill edit without any warning (Next.js client navigation does not
+  // fire beforeunload).
+  describe("leaving with an unsaved skill edit", () => {
+    /** Click an internal link; returns true when the navigation was allowed. */
+    function follow(link: HTMLElement) {
+      return fireEvent.click(link, { button: 0 });
+    }
+    const homeLink = () => screen.getByRole("link", { name: /Career Center/ });
+
+    async function startEditing(newName: string) {
+      const user = await addSkill("Typescript");
+      await waitFor(() =>
+        expect(storedProfile().skills.map((s) => s.name)).toContain("Typescript"),
+      );
+      await user.click(within(skillItem("Typescript")).getByRole("button", { name: /Edit/ }));
+      const field = within(skillItem("Typescript")).getByLabelText("Skill name");
+      await user.clear(field);
+      await user.type(field, newName);
+      return { user, field };
+    }
+
+    it("asks before following an internal link, and Cancel keeps the draft", async () => {
+      const confirm = vi.fn(() => false);
+      vi.stubGlobal("confirm", confirm);
+      await renderPage();
+      const { field } = await startEditing("TypeScript 5");
+
+      expect(follow(homeLink())).toBe(false);
+      expect(confirm).toHaveBeenCalledWith(expect.stringMatching(/not saved/));
+      expect(field).toHaveValue("TypeScript 5");
+      expect(storedProfile().skills.map((s) => s.name)).toEqual(["Typescript"]);
+    });
+
+    it("lets the user leave after confirming", async () => {
+      vi.stubGlobal(
+        "confirm",
+        vi.fn(() => true),
+      );
+      await renderPage();
+      await startEditing("TypeScript 5");
+      expect(follow(homeLink())).toBe(true);
+    });
+
+    it("also guards links outside the page, such as the main navigation", async () => {
+      const confirm = vi.fn(() => false);
+      vi.stubGlobal("confirm", confirm);
+      await renderPage();
+      await startEditing("TypeScript 5");
+      const nav = document.createElement("a");
+      nav.href = "/jobs";
+      nav.textContent = "Job Center";
+      document.body.appendChild(nav);
+      try {
+        expect(follow(nav)).toBe(false);
+        expect(confirm).toHaveBeenCalledTimes(1);
+      } finally {
+        nav.remove();
+      }
+    });
+
+    it("warns on reload or tab close while the edit is unsubmitted", async () => {
+      await renderPage();
+      await startEditing("TypeScript 5");
+      const event = new Event("beforeunload", { cancelable: true });
+      window.dispatchEvent(event);
+      expect(event.defaultPrevented).toBe(true);
+    });
+
+    it("does not ask when nothing was changed, or after Cancel or a successful Save", async () => {
+      const confirm = vi.fn(() => false);
+      vi.stubGlobal("confirm", confirm);
+      await renderPage();
+      const user = await addSkill("Typescript");
+      await waitFor(() => expect(api.saves()).toBe(1));
+      await user.click(within(skillItem("Typescript")).getByRole("button", { name: /Edit/ }));
+      expect(follow(homeLink())).toBe(true);
+
+      const field = within(skillItem("Typescript")).getByLabelText("Skill name");
+      await user.type(field, "!");
+      await user.click(within(skillItem("Typescript")).getByRole("button", { name: "Cancel" }));
+      expect(follow(homeLink())).toBe(true);
+
+      await user.click(within(skillItem("Typescript")).getByRole("button", { name: /Edit/ }));
+      await user.type(within(skillItem("Typescript")).getByLabelText("Skill name"), "!");
+      await user.click(within(skillItem("Typescript")).getByRole("button", { name: "Save" }));
+      await waitFor(() =>
+        expect(storedProfile().skills.map((s) => s.name)).toEqual(["Typescript!"]),
+      );
+      expect(follow(homeLink())).toBe(true);
+      expect(confirm).not.toHaveBeenCalled();
+    });
+
+    it("keeps the draft open and guarded when Save is refused by validation", async () => {
+      const confirm = vi.fn(() => false);
+      vi.stubGlobal("confirm", confirm);
+      await renderPage();
+      await addSkill("Docker");
+      const { user, field } = await startEditing("docker");
+      await user.click(within(skillItem("Typescript")).getByRole("button", { name: "Save" }));
+      expect(within(skillItem("Typescript")).getByRole("alert")).toHaveTextContent(/already/);
+      expect(field).toHaveValue("docker");
+      expect(follow(homeLink())).toBe(false);
+    });
+
+    it("asks before internal navigation when a submitted edit failed to save", async () => {
+      const confirm = vi.fn(() => false);
+      vi.stubGlobal("confirm", confirm);
+      await renderPage();
+      const { user } = await startEditing("TypeScript 5");
+      api.failNextSave();
+      await user.click(within(skillItem("Typescript")).getByRole("button", { name: "Save" }));
+      expect(await screen.findByText(/not saved/)).toBeInTheDocument();
+      expect(skillItem("TypeScript 5")).toBeInTheDocument();
+
+      expect(follow(homeLink())).toBe(false);
+      expect(confirm).toHaveBeenCalledWith(expect.stringMatching(/not saved/));
+    });
+
+    it("does not intercept links opened in a new tab or with a modifier key", async () => {
+      const confirm = vi.fn(() => false);
+      vi.stubGlobal("confirm", confirm);
+      await renderPage();
+      await startEditing("TypeScript 5");
+      expect(fireEvent.click(homeLink(), { button: 0, ctrlKey: true })).toBe(true);
+      expect(confirm).not.toHaveBeenCalled();
+    });
   });
 
   it("warns before leaving the page only while changes are unsaved", async () => {
