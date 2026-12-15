@@ -1,5 +1,5 @@
 import { fail, readJson, withUser } from "@/server/http";
-import { LlmUnavailableError } from "@/server/llm";
+import { LlmQuotaExceededError, LlmUnavailableError } from "@/server/llm";
 import { getJobRequirementService } from "@/server/services/jobRequirementService";
 import { AiInvalidOutputError } from "@/server/services/resumeImportService";
 import { respond } from "../../respond";
@@ -24,6 +24,9 @@ export async function POST(request: Request, { params }: Context) {
           "ai_invalid_output",
           "The AI returned something we could not use. Nothing was saved; please try again.",
         );
+      }
+      if (error instanceof LlmQuotaExceededError) {
+        return fail(429, "ai_unavailable", "The demo AI request limit has been reached.");
       }
       if (error instanceof LlmUnavailableError) {
         console.error("[jd-extraction] LLM unavailable");

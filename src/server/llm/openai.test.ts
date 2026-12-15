@@ -6,7 +6,12 @@ import {
   REQUIREMENTS_SCHEMA,
   validateRequirementExtraction,
 } from "@/lib/jobRequirements";
-import { getLlmClient, LlmUnavailableError, resolveLlmProvider, type JsonCompletionRequest } from ".";
+import {
+  getLlmClient,
+  LlmUnavailableError,
+  resolveLlmProvider,
+  type JsonCompletionRequest,
+} from ".";
 
 const { rpc } = vi.hoisted(() => ({ rpc: vi.fn() }));
 vi.mock("../supabase/server", () => ({
@@ -16,9 +21,7 @@ vi.mock("../supabase/server", () => ({
 const resume = "Built a TypeScript dashboard for a synthetic portfolio project.";
 const jd = "Required: React. Preferred: SQL.";
 const skills = {
-  skills: [
-    { name: "TypeScript", suggestedStatus: "demonstrated", evidenceQuote: resume },
-  ],
+  skills: [{ name: "TypeScript", suggestedStatus: "demonstrated", evidenceQuote: resume }],
 };
 const requirements = {
   requirements: [{ name: "React", importance: "required", sourceQuote: "Required: React." }],
@@ -107,7 +110,9 @@ describe("OpenAI demo provider", () => {
           type: "json_schema",
           strict: true,
           schema: {
-            properties: { skills: { items: { required: ["name", "suggestedStatus", "evidenceQuote"] } } },
+            properties: {
+              skills: { items: { required: ["name", "suggestedStatus", "evidenceQuote"] } },
+            },
           },
         },
       },
@@ -172,8 +177,14 @@ describe("OpenAI demo provider", () => {
 
   it.each([
     { status: "incomplete", output: [] },
-    { status: "completed", output: [{ type: "message", content: [{ type: "refusal", refusal: "no" }] }] },
-    { status: "completed", output: [{ type: "message", content: [{ type: "output_text", text: "{broken" }] }] },
+    {
+      status: "completed",
+      output: [{ type: "message", content: [{ type: "refusal", refusal: "no" }] }],
+    },
+    {
+      status: "completed",
+      output: [{ type: "message", content: [{ type: "output_text", text: "{broken" }] }],
+    },
   ])("rejects incomplete, refused or invalid output without retry", async (body) => {
     send.mockResolvedValueOnce(jsonResponse(body));
     await expect(getLlmClient().completeJson(resumeRequest())).rejects.toBeInstanceOf(

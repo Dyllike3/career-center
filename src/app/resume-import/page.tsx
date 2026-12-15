@@ -184,6 +184,10 @@ export default function ResumeImportPage() {
         <p id="resume-count" className={tooLong ? styles.error : styles.muted}>
           {text.length.toLocaleString("en-US")} / {MAX_CHARS.toLocaleString("en-US")} characters
         </p>
+        <p className={styles.muted}>
+          When real AI is enabled, your submitted text is processed by OpenAI. Remove personal
+          identifiers and confidential information before extracting.
+        </p>
         <button type="submit" disabled={busy}>
           Extract skills
         </button>
