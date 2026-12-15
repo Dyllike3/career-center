@@ -36,7 +36,8 @@ function isPlainInternalClick(event: MouseEvent): boolean {
 /**
  * Asks before the user leaves a page with work that would be lost. Covers
  * reloads, tab closes and every same-site link on the page (including the main
- * navigation). The browser's Back and Forward buttons are not covered.
+ * navigation). Not covered: the browser's Back and Forward buttons, and
+ * navigation started from code, such as Sign out's `router.replace`.
  */
 export function useLeaveGuard({ unload, navigate }: LeaveGuard): void {
   useEffect(() => {

@@ -18,3 +18,17 @@ Scope: Resume Import proposals made opt-in (final-delivery review S1) and unsave
 The first run's `profile.spec.ts:4` and `portfolio.spec.ts:3` failures did not reproduce alone or in the second full run; they are recorded, not hidden. Remote CI at the pushed head is authoritative.
 
 TDD evidence: `../tdd/final-resume-opt-in/` and `../tdd/final-skill-edit-drafts/`.
+
+## Second run after the review fixes (code at `e722136`)
+
+| Gate | File | Result |
+| --- | --- | --- |
+| Lint | `11-lint.txt` | exit 0 |
+| Typecheck | `12-typecheck.txt` | exit 0 |
+| Vitest + coverage, without `scripts/cli.test.mjs` | `13-coverage-excl-cli.txt` | 765/765 passed; all files 95.11 % lines, 92.99 % statements, 87.25 % branches, 94.73 % functions |
+| Playwright E2E, full | `14-e2e.txt` | 30 passed, 1 failed: `job-gap-analysis.spec.ts:11` again (pre-existing, Partner B's spec). Not counted as a pass |
+| Build | `15-build.txt` | exit 0 |
+| Secret scan, tracked files | `16-secrets.txt` | 768 files clean |
+| Prettier, `.ts`/`.tsx` changed since `db3bf85` | (run in the session, not saved) | clean |
+
+The full Vitest run including `scripts/cli.test.mjs` was not repeated; its 4 Windows-only `EPERM` failures are shown in `03-coverage.txt`.
