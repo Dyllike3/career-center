@@ -1,0 +1,77 @@
+$ npm run test:coverage # @ 3786e8f
+
+> career-center@0.1.0 test:coverage
+> vitest run --coverage
+
+
+ RUN  v5.1.2 E:/career-center
+      Coverage enabled with v8
+
+ ❯ scripts/cli.test.mjs (9 tests | 4 failed) 4198ms
+   ❯ format-check-changed.mjs (4)
+     × passes when nothing relevant changed (and ignores package-lock.json and Markdown) 165ms
+     × fails on an unformatted changed file whose name has spaces, passes once formatted 165ms
+     × does not check files that were deleted, and falls back to HEAD~1 for a missing base 158ms
+     × treats an all-zero base (new branch push) as HEAD~1 160ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  scripts/cli.test.mjs > format-check-changed.mjs > passes when nothing relevant changed (and ignores package-lock.json and Markdown)
+Error: EPERM: operation not permitted, symlink 'E:\career-center\node_modules' -> 'C:\Users\<user>\AppData\Local\Temp\cc-cli-mwqX1l\node_modules'
+ ❯ scripts/cli.test.mjs:92:5
+     90| describe("format-check-changed.mjs", () => {
+     91|   beforeEach(() => {
+     92|     symlinkSync(join(ROOT, "node_modules"), join(dir, "node_modules"));
+       |     ^
+     93|     copyFileSync(join(ROOT, ".prettierrc.json"), join(dir, ".prettierr…
+     94|     git("add", ".prettierrc.json");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  scripts/cli.test.mjs > format-check-changed.mjs > fails on an unformatted changed file whose name has spaces, passes once formatted
+Error: EPERM: operation not permitted, symlink 'E:\career-center\node_modules' -> 'C:\Users\<user>\AppData\Local\Temp\cc-cli-cJvhul\node_modules'
+ ❯ scripts/cli.test.mjs:92:5
+     90| describe("format-check-changed.mjs", () => {
+     91|   beforeEach(() => {
+     92|     symlinkSync(join(ROOT, "node_modules"), join(dir, "node_modules"));
+       |     ^
+     93|     copyFileSync(join(ROOT, ".prettierrc.json"), join(dir, ".prettierr…
+     94|     git("add", ".prettierrc.json");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  scripts/cli.test.mjs > format-check-changed.mjs > does not check files that were deleted, and falls back to HEAD~1 for a missing base
+Error: EPERM: operation not permitted, symlink 'E:\career-center\node_modules' -> 'C:\Users\<user>\AppData\Local\Temp\cc-cli-fajD7d\node_modules'
+ ❯ scripts/cli.test.mjs:92:5
+     90| describe("format-check-changed.mjs", () => {
+     91|   beforeEach(() => {
+     92|     symlinkSync(join(ROOT, "node_modules"), join(dir, "node_modules"));
+       |     ^
+     93|     copyFileSync(join(ROOT, ".prettierrc.json"), join(dir, ".prettierr…
+     94|     git("add", ".prettierrc.json");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  scripts/cli.test.mjs > format-check-changed.mjs > treats an all-zero base (new branch push) as HEAD~1
+Error: EPERM: operation not permitted, symlink 'E:\career-center\node_modules' -> 'C:\Users\<user>\AppData\Local\Temp\cc-cli-GZvlqG\node_modules'
+ ❯ scripts/cli.test.mjs:92:5
+     90| describe("format-check-changed.mjs", () => {
+     91|   beforeEach(() => {
+     92|     symlinkSync(join(ROOT, "node_modules"), join(dir, "node_modules"));
+       |     ^
+     93|     copyFileSync(join(ROOT, ".prettierrc.json"), join(dir, ".prettierr…
+     94|     git("add", ".prettierrc.json");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed | 62 passed (63)
+      Tests  4 failed | 764 passed (768)
+   Start at  04:11:44
+   Duration  17.83s (tests 44%, environment 31%, setup 16%, import 4%, transform 2%, worker 2%)
+
+Environment  jsdom was created 63 times · 40.35s total, 31% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+
+exit=1
