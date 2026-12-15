@@ -1,0 +1,39 @@
+name: OpenAI provider format audit (read-only)
+on:
+  push:
+    branches: [p3/openai-format-audit]
+permissions:
+  contents: read
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: abab1ea92aaf3abfc3f431840ed175f777942974
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Format the three flagged files
+        run: |
+          set -euo pipefail
+          node -e 'if(require("./node_modules/prettier/package.json").version !== "3.10.2")process.exit(1)'
+          npx --no-install prettier --write 'src/app/jobs/RequirementsPanel.tsx' 'src/server/llm/index.ts' 'src/server/llm/openai.test.ts'
+          npx --no-install prettier --check 'src/app/jobs/RequirementsPanel.tsx' 'src/server/llm/index.ts' 'src/server/llm/openai.test.ts'
+          git diff --check
+          node --input-type=module <<'NODE'
+          import fs from "node:fs";
+          import {execFileSync} from "node:child_process";
+          const allowed=["src/app/jobs/RequirementsPanel.tsx","src/server/llm/index.ts","src/server/llm/openai.test.ts"];
+          const changed=execFileSync("git",["diff","--name-only","-z"],{encoding:"utf8"}).split("\0").filter(Boolean);
+          if(changed.length!==allowed.length||changed.some(p=>!allowed.includes(p)))throw Error("Unexpected diff");
+          for(const [i,p] of allowed.entries()){
+            const b64=fs.readFileSync(p).toString("base64");
+            console.log("FORMAT_FILE "+i+" "+p+" "+b64.length);
+            for(let offset=0;offset<b64.length;offset+=1600)console.log("FORMAT_CHUNK "+i+" "+offset+" "+b64.slice(offset,offset+1600));
+          }
+          NODE
