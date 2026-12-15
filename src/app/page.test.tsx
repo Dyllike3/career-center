@@ -5,9 +5,7 @@ import Home from "./page";
 describe("Home page", () => {
   it("renders the app title and planned modules", () => {
     render(<Home />);
-    expect(
-      screen.getByRole("heading", { level: 1, name: "Career Center" }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Career Center" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Career Profile" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Gap Analysis" })).toBeInTheDocument();
   });
@@ -57,9 +55,7 @@ describe("Home page", () => {
     const list = screen.getByRole("list", { name: "Modules" });
     const items = within(list).getAllByRole("listitem");
     expect(items).toHaveLength(9);
-    const hrefs = items.map((item) =>
-      within(item).getByRole("link").getAttribute("href"),
-    );
+    const hrefs = items.map((item) => within(item).getByRole("link").getAttribute("href"));
     expect(hrefs).toEqual(NAV_ORDER);
   });
 
