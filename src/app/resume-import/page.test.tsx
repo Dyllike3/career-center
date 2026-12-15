@@ -106,7 +106,11 @@ describe("Resume Import page", () => {
     expect(calls.filter((c) => c.url.endsWith("/accept"))).toHaveLength(1);
     expect(calls.find((c) => c.url.endsWith("/accept"))!.body).toEqual({
       skills: [
-        { name: "TypeScript", status: "demonstrated", evidenceText: "Built a TypeScript dashboard." },
+        {
+          name: "TypeScript",
+          status: "demonstrated",
+          evidenceText: "Built a TypeScript dashboard.",
+        },
       ],
     });
     // After saving, the added row is marked as in the profile and unticked again.
