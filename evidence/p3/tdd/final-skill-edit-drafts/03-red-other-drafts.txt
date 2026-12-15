@@ -1,0 +1,56 @@
+
+ RUN  v5.1.2 E:/career-center
+
+ ❯ src/app/profile/page.test.tsx (27 tests | 2 failed) 13729ms
+   ❯ Career Profile page (27)
+     ❯ leaving with an unsaved skill edit (10)
+       × also asks when evidence is typed but not yet added 640ms
+       × also asks when a new skill name is typed but not yet added 138ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/app/profile/page.test.tsx > Career Profile page > leaving with an unsaved skill edit > also asks when evidence is typed but not yet added
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/app/profile/page.test.tsx:375:34
+    373|         "Containerised the demo",
+    374|       );
+    375|       expect(follow(homeLink())).toBe(false);
+       |                                  ^
+    376|       expect(within(skillItem("Docker")).getByLabelText("Evidence desc…
+    377|         "Containerised the demo",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/app/profile/page.test.tsx > Career Profile page > leaving with an unsaved skill edit > also asks when a new skill name is typed but not yet added
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/app/profile/page.test.tsx:386:34
+    384|       await renderPage();
+    385|       await userEvent.setup().type(screen.getByLabelText("Skill name")…
+    386|       expect(follow(homeLink())).toBe(false);
+       |                                  ^
+    387|       expect(screen.getByLabelText("Skill name")).toHaveValue("Rust");
+    388|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 25 passed (27)
+   Start at  04:10:09
+   Duration  14.65s (tests 95%, environment 4%, setup 1%)
+
+exit=1

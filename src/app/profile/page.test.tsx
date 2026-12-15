@@ -362,6 +362,31 @@ describe("Career Profile page", () => {
       expect(confirm).toHaveBeenCalledWith(expect.stringMatching(/not saved/));
     });
 
+    it("also asks when evidence is typed but not yet added", async () => {
+      const confirm = vi.fn(() => false);
+      vi.stubGlobal("confirm", confirm);
+      await renderPage();
+      const user = await addSkill("Docker");
+      await waitFor(() => expect(api.saves()).toBe(1));
+      await user.type(
+        within(skillItem("Docker")).getByLabelText("Evidence description"),
+        "Containerised the demo",
+      );
+      expect(follow(homeLink())).toBe(false);
+      expect(within(skillItem("Docker")).getByLabelText("Evidence description")).toHaveValue(
+        "Containerised the demo",
+      );
+    });
+
+    it("also asks when a new skill name is typed but not yet added", async () => {
+      const confirm = vi.fn(() => false);
+      vi.stubGlobal("confirm", confirm);
+      await renderPage();
+      await userEvent.setup().type(screen.getByLabelText("Skill name"), "Rust");
+      expect(follow(homeLink())).toBe(false);
+      expect(screen.getByLabelText("Skill name")).toHaveValue("Rust");
+    });
+
     it("does not intercept links opened in a new tab or with a modifier key", async () => {
       const confirm = vi.fn(() => false);
       vi.stubGlobal("confirm", confirm);
