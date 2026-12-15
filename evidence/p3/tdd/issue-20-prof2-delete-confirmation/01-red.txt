@@ -1,0 +1,64 @@
+
+ RUN  v5.1.2 E:/career-center-wt/qa-fixes
+
+ ❯ src/app/experience/page.test.tsx (13 tests | 1 failed) 4395ms
+   ❯ Experience & Projects page (13)
+     × does not delete a project or an experience when the user cancels (PROF-2) 98ms
+ ❯ src/app/profile/page.test.tsx (16 tests | 2 failed) 8474ms
+   ❯ Career Profile page (16)
+     × removes a skill after the user confirms (PROF-2) 327ms
+     × keeps the skill and its evidence when the user cancels removal (PROF-2) 937ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/app/experience/page.test.tsx > Experience & Projects page > does not delete a project or an experience when the user cancels (PROF-2)
+AssertionError: expected "vi.fn()" to be called with arguments: [ StringContaining ""Career Center"" ]
+
+Number of calls: 0
+
+ ❯ src/app/experience/page.test.tsx:221:21
+    219|     const project = await screen.findByRole("listitem", { name: "Proje…
+    220|     await user.click(within(project).getByRole("button", { name: "Dele…
+    221|     expect(confirm).toHaveBeenCalledWith(expect.stringContaining('"Car…
+       |                     ^
+    222|     const exp = screen.getByRole("listitem", {
+    223|       name: "Experience: Software Engineering Intern, Example Corp",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/app/profile/page.test.tsx > Career Profile page > removes a skill after the user confirms (PROF-2)
+AssertionError: expected "vi.fn()" to be called with arguments: [ StringContaining ""Docker"" ]
+
+Number of calls: 0
+
+ ❯ src/app/profile/page.test.tsx:92:21
+     90|     const user = await addSkill("Docker");
+     91|     await user.click(within(skillItem("Docker")).getByRole("button", {…
+     92|     expect(confirm).toHaveBeenCalledWith(expect.stringContaining('"Doc…
+       |                     ^
+     93|     expect(screen.queryByRole("listitem", { name: "Docker" })).not.toB…
+     94|     await waitFor(() => expect(storedProfile().skills).toEqual([]));
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/app/profile/page.test.tsx > Career Profile page > keeps the skill and its evidence when the user cancels removal (PROF-2)
+AssertionError: expected "vi.fn()" to be called with arguments: [ StringMatching /1 evidence item/ ]
+
+Number of calls: 0
+
+ ❯ src/app/profile/page.test.tsx:108:21
+    106|
+    107|     await user.click(within(skillItem("Docker")).getByRole("button", {…
+    108|     expect(confirm).toHaveBeenCalledWith(expect.stringMatching(/1 evid…
+       |                     ^
+    109|     expect(skillItem("Docker")).toBeInTheDocument();
+    110|     expect(storedProfile().skills).toHaveLength(1);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  3 failed | 26 passed (29)
+   Start at  06:13:27
+   Duration  9.44s (tests 89%, environment 8%, setup 2%, import 1%)
+

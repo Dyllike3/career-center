@@ -20,12 +20,19 @@ function block(reason) {
 }
 
 const checks = [
-  [/\bgit\s+push\b/, "git push publishes to GitHub and needs the user's explicit approval — give the user the command instead."],
+  [
+    /\bgit\s+push\b/,
+    "git push publishes to GitHub and needs the user's explicit approval — give the user the command instead.",
+  ],
   [/--no-verify\b/, "skipping git hooks (--no-verify) is not allowed."],
-  [/\bgit\s+push\b.*(--force|-f\b)|\bgit\s+reset\s+--hard\b|\bgit\s+rebase\b|\bgit\s+commit\b.*--amend\b|\bgit\s+filter-(branch|repo)\b/,
-    "history-rewriting git commands (reset --hard, rebase, --amend, filter-branch) can destroy work or TDD history; ask the user."],
-  [/\bgh\s+(pr|issue)\s+(create|merge|close|edit|comment)\b|\bgh\s+repo\s+edit\b/,
-    "creating or changing GitHub issues/PRs/repo settings needs the user's approval."],
+  [
+    /\bgit\s+push\b.*(--force|-f\b)|\bgit\s+reset\s+--hard\b|\bgit\s+rebase\b|\bgit\s+commit\b.*--amend\b|\bgit\s+filter-(branch|repo)\b/,
+    "history-rewriting git commands (reset --hard, rebase, --amend, filter-branch) can destroy work or TDD history; ask the user.",
+  ],
+  [
+    /\bgh\s+(pr|issue)\s+(create|merge|close|edit|comment)\b|\bgh\s+repo\s+edit\b/,
+    "creating or changing GitHub issues/PRs/repo settings needs the user's approval.",
+  ],
 ];
 for (const [re, reason] of checks) if (re.test(cmd)) block(reason);
 
@@ -33,7 +40,15 @@ for (const [re, reason] of checks) if (re.test(cmd)) block(reason);
 const reader = /\b(cat|type|more|less|head|tail|Get-Content|gc)\b([^|;&]*)/g;
 for (const m of cmd.matchAll(reader)) {
   const files = m[2].match(/(^|[\s"'/\\])\.env[\w.-]*/g) ?? [];
-  if (files.some((f) => !f.trim().replace(/^["'/\\]/, "").endsWith(".env.example"))) {
+  if (
+    files.some(
+      (f) =>
+        !f
+          .trim()
+          .replace(/^["'/\\]/, "")
+          .endsWith(".env.example"),
+    )
+  ) {
     block("printing .env files would expose secrets.");
   }
 }
@@ -45,7 +60,9 @@ if (/\bgit\s+(commit|merge)\b/.test(cmd)) {
     branch = execSync("git rev-parse --abbrev-ref HEAD", {
       cwd: input.cwd || process.cwd(),
       stdio: ["ignore", "pipe", "ignore"],
-    }).toString().trim();
+    })
+      .toString()
+      .trim();
   } catch {
     /* not a repo: allow */
   }

@@ -153,6 +153,34 @@ describe("Experience & Projects page", () => {
     expect(within(form).getByLabelText("Job title")).toHaveValue("Intern");
   });
 
+  it("ties each field error to its input for assistive technology (A11Y-1)", async () => {
+    nextError = {
+      status: 400,
+      body: {
+        error: {
+          code: "validation_failed",
+          message: "Some fields are invalid.",
+          fields: { endDate: "End date cannot be before the start date." },
+        },
+      },
+    };
+    const user = userEvent.setup();
+    render(<ExperiencePage />);
+    const form = await screen.findByRole("form", { name: "Add experience" });
+    const title = within(form).getByLabelText("Job title");
+    const end = within(form).getByLabelText("End date");
+    expect(end).not.toHaveAttribute("aria-invalid");
+    await user.type(title, "Intern");
+    await user.type(within(form).getByLabelText("Organization"), "Example Corp");
+    await user.click(within(form).getByRole("button", { name: "Add experience" }));
+    await within(form).findByText("End date cannot be before the start date.");
+    expect(end).toHaveAttribute("aria-invalid", "true");
+    expect(end).toHaveAccessibleDescription(
+      /Leave empty if you are still there\..*End date cannot be before the start date\./,
+    );
+    expect(title).not.toHaveAttribute("aria-invalid");
+  });
+
   it("edits an experience in the same form", async () => {
     const user = userEvent.setup();
     render(<ExperiencePage />);
@@ -211,7 +239,32 @@ describe("Experience & Projects page", () => {
     expect(within(form).getByText(/does not change its status/i)).toBeInTheDocument();
   });
 
+  it("does not delete a project or an experience when the user cancels (PROF-2)", async () => {
+    const confirm = vi.fn(() => false);
+    vi.stubGlobal("confirm", confirm);
+    const user = userEvent.setup();
+    render(<ExperiencePage />);
+    const project = await screen.findByRole("listitem", { name: "Project: Career Center" });
+    await user.click(
+      within(project).getByRole("button", { name: "Delete project: Career Center" }),
+    );
+    expect(confirm).toHaveBeenCalledWith(expect.stringContaining('"Career Center"'));
+    const exp = screen.getByRole("listitem", {
+      name: "Experience: Software Engineering Intern, Example Corp",
+    });
+    await user.click(
+      within(exp).getByRole("button", { name: "Delete experience: Software Engineering Intern" }),
+    );
+    expect(confirm).toHaveBeenCalledWith(expect.stringContaining('"Software Engineering Intern"'));
+    expect(writes()).toEqual([]);
+    expect(screen.getByRole("listitem", { name: "Project: Career Center" })).toBeInTheDocument();
+  });
+
   it("deletes a project", async () => {
+    vi.stubGlobal(
+      "confirm",
+      vi.fn(() => true),
+    );
     const user = userEvent.setup();
     render(<ExperiencePage />);
     const item = await screen.findByRole("listitem", { name: "Project: Career Center" });
@@ -231,6 +284,10 @@ describe("Experience & Projects page", () => {
   });
 
   it("deletes an experience (review E2)", async () => {
+    vi.stubGlobal(
+      "confirm",
+      vi.fn(() => true),
+    );
     const user = userEvent.setup();
     render(<ExperiencePage />);
     const name = "Experience: Software Engineering Intern, Example Corp";

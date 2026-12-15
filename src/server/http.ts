@@ -71,7 +71,9 @@ export function withErrors(handler: Handler): Handler {
 }
 
 /** Wrap a handler so it only runs for a signed-in user (401 otherwise). */
-export function withUser(handler: (user: AuthUser, request: Request) => Promise<Response>): Handler {
+export function withUser(
+  handler: (user: AuthUser, request: Request) => Promise<Response>,
+): Handler {
   return withErrors(async (request) => {
     const user = await getCurrentUser();
     if (!user) return fail(401, "unauthorized", "Please sign in.");

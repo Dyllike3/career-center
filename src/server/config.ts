@@ -22,7 +22,12 @@ export function assertTestBackendAllowed(what: string, env: Env = process.env): 
 
 export function resolveBackend(env: Env = process.env): Backend {
   const explicit = env.CAREER_CENTER_BACKEND;
-  if (explicit !== undefined && explicit !== "" && explicit !== "memory" && explicit !== "supabase") {
+  if (
+    explicit !== undefined &&
+    explicit !== "" &&
+    explicit !== "memory" &&
+    explicit !== "supabase"
+  ) {
     throw new Error(`Unknown CAREER_CENTER_BACKEND "${explicit}" (use "supabase" or "memory").`);
   }
   const backend: Backend =

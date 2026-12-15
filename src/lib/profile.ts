@@ -5,6 +5,14 @@
  * infers `confirmed-gap`; only an explicit user choice sets it.
  */
 
+import {
+  evidenceCountError,
+  evidenceTextError,
+  evidenceUrlError,
+  skillCountError,
+  skillNameError,
+} from "./profileRules";
+
 export const SKILL_STATUSES = [
   "demonstrated",
   "self-reported",
@@ -50,10 +58,7 @@ export function emptyProfile(): Profile {
 }
 
 export function isSkillStatus(value: unknown): value is SkillStatus {
-  return (
-    typeof value === "string" &&
-    (SKILL_STATUSES as readonly string[]).includes(value)
-  );
+  return typeof value === "string" && (SKILL_STATUSES as readonly string[]).includes(value);
 }
 
 export function normalizeSkillName(name: string): string {
@@ -66,9 +71,7 @@ export function findDuplicate(
   excludeId?: string,
 ): Skill | undefined {
   const key = normalizeSkillName(name);
-  return profile.skills.find(
-    (s) => s.id !== excludeId && normalizeSkillName(s.name) === key,
-  );
+  return profile.skills.find((s) => s.id !== excludeId && normalizeSkillName(s.name) === key);
 }
 
 function validateSkill(
@@ -78,7 +81,8 @@ function validateSkill(
   evidenceCount: number,
   excludeId?: string,
 ): string | null {
-  if (name.trim() === "") return "Skill name is required.";
+  const nameError = skillNameError(name.trim());
+  if (nameError) return nameError;
   if (!isSkillStatus(status)) return "Choose a valid status.";
   const dup = findDuplicate(profile, name, excludeId);
   if (dup) return `"${dup.name}" is already in your profile.`;
@@ -93,7 +97,9 @@ export function addSkill(
   input: { name: string; status: SkillStatus },
   id: string,
 ): Result<Profile> {
-  const error = validateSkill(profile, input.name, input.status, 0);
+  const error =
+    skillCountError(profile.skills.length + 1) ??
+    validateSkill(profile, input.name, input.status, 0);
   if (error) return { ok: false, error };
   const skill: Skill = {
     id,
@@ -111,21 +117,13 @@ export function updateSkill(
 ): Result<Profile> {
   const skill = profile.skills.find((s) => s.id === skillId);
   if (!skill) return { ok: false, error: "Skill not found." };
-  const error = validateSkill(
-    profile,
-    input.name,
-    input.status,
-    skill.evidence.length,
-    skillId,
-  );
+  const error = validateSkill(profile, input.name, input.status, skill.evidence.length, skillId);
   if (error) return { ok: false, error };
   return {
     ok: true,
     value: {
       skills: profile.skills.map((s) =>
-        s.id === skillId
-          ? { ...s, name: input.name.trim(), status: input.status }
-          : s,
+        s.id === skillId ? { ...s, name: input.name.trim(), status: input.status } : s,
       ),
     },
   };
@@ -144,8 +142,12 @@ export function addEvidence(
   const skill = profile.skills.find((s) => s.id === skillId);
   if (!skill) return { ok: false, error: "Skill not found." };
   const text = input.text.trim();
-  if (text === "") return { ok: false, error: "Evidence description is required." };
-  const url = input.url?.trim();
+  const url = input.url?.trim() ?? "";
+  const error =
+    evidenceCountError(skill.evidence.length + 1) ??
+    evidenceTextError(text) ??
+    evidenceUrlError(url);
+  if (error) return { ok: false, error };
   const evidence: Evidence = url ? { id, text, url } : { id, text };
   return {
     ok: true,

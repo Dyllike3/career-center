@@ -1,14 +1,23 @@
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { parseTargetRole, TARGET_ROLE_STORAGE_KEY } from "@/lib/gapAnalysis";
-import { installProfileApi } from "@/test/profileApi";
+import {
+  LEGACY_TARGET_ROLE_STORAGE_KEY,
+  parseTargetRole,
+  targetRoleStorageKey,
+} from "@/lib/gapAnalysis";
+import { installProfileApi, TEST_USER } from "@/test/profileApi";
 import GapAnalysisPage from "./page";
 
 function seedProfile() {
   installProfileApi({
     skills: [
-      { id: "1", name: "TypeScript", status: "demonstrated", evidence: [{ id: "e", text: "Built Career Center" }] },
+      {
+        id: "1",
+        name: "TypeScript",
+        status: "demonstrated",
+        evidence: [{ id: "e", text: "Built Career Center" }],
+      },
       { id: "2", name: "React", status: "self-reported", evidence: [] },
       { id: "3", name: "Kubernetes", status: "confirmed-gap", evidence: [] },
     ],
@@ -42,6 +51,11 @@ describe("Gap Analysis page", () => {
     vi.unstubAllGlobals();
   });
 
+  it("has a main landmark (A11Y-3)", async () => {
+    render(<GapAnalysisPage />);
+    expect(await screen.findByRole("main")).toBeInTheDocument();
+  });
+
   it("classifies requirements against the stored Career Profile", async () => {
     seedProfile();
     await renderPage();
@@ -54,18 +68,21 @@ describe("Gap Analysis page", () => {
     expect(within(region("Confirmed gap")).queryByText("Docker")).not.toBeInTheDocument();
 
     const summary = screen.getByRole("list", { name: "Summary" });
-    expect(within(summary).getAllByRole("listitem").map((li) => li.textContent)).toEqual([
-      "Demonstrated 1",
-      "Self-reported 1",
-      "Confirmed gap 1",
-      "Unknown 1",
-    ]);
+    expect(
+      within(summary)
+        .getAllByRole("listitem")
+        .map((li) => li.textContent),
+    ).toEqual(["Demonstrated 1", "Self-reported 1", "Confirmed gap 1", "Unknown 1"]);
 
     const clarify = region("Needs clarification");
     expect(
-      within(clarify).getByText("Do you have experience with Docker? Add it to your profile with evidence."),
+      within(clarify).getByText(
+        "Do you have experience with Docker? Add it to your profile with evidence.",
+      ),
     ).toBeInTheDocument();
-    expect(within(clarify).getByText(/You report React but have no evidence yet/)).toBeInTheDocument();
+    expect(
+      within(clarify).getByText(/You report React but have no evidence yet/),
+    ).toBeInTheDocument();
     expect(within(clarify).queryByText(/Kubernetes/)).not.toBeInTheDocument();
   });
 
@@ -84,7 +101,9 @@ describe("Gap Analysis page", () => {
     expect(screen.getByRole("alert")).toHaveTextContent("Enter a required skill.");
     await addRequirements(" docker ");
     expect(screen.getByRole("alert")).toHaveTextContent(/already a requirement/);
-    expect(parseTargetRole(window.localStorage.getItem(TARGET_ROLE_STORAGE_KEY)).requirements).toHaveLength(1);
+    expect(
+      parseTargetRole(window.localStorage.getItem(targetRoleStorageKey(TEST_USER.id))).requirements,
+    ).toHaveLength(1);
   });
 
   it("persists the role name and removes requirements", async () => {
@@ -95,7 +114,9 @@ describe("Gap Analysis page", () => {
 
     const list = screen.getByRole("list", { name: "Requirements" });
     expect(within(list).queryByText("Docker")).not.toBeInTheDocument();
-    expect(parseTargetRole(window.localStorage.getItem(TARGET_ROLE_STORAGE_KEY))).toMatchObject({
+    expect(
+      parseTargetRole(window.localStorage.getItem(targetRoleStorageKey(TEST_USER.id))),
+    ).toMatchObject({
       name: "SRE",
       requirements: [{ name: "Linux" }],
     });
@@ -103,7 +124,7 @@ describe("Gap Analysis page", () => {
 
   it("loads a stored role and explains when the profile cannot be loaded", async () => {
     window.localStorage.setItem(
-      TARGET_ROLE_STORAGE_KEY,
+      targetRoleStorageKey(TEST_USER.id),
       JSON.stringify({ name: "Data Engineer", requirements: [{ id: "r", name: "SQL" }] }),
     );
     installProfileApi({ skills: [] }, { failLoad: true });
@@ -112,5 +133,61 @@ describe("Gap Analysis page", () => {
     expect(screen.getByLabelText("Role name")).toHaveValue("Data Engineer");
     // No analysis is shown from a profile we could not load: nothing becomes a gap.
     expect(screen.queryByRole("region", { name: "Confirmed gap" })).not.toBeInTheDocument();
+  });
+});
+
+// PRIV-1 (live QA 2026-12-14): the target role was kept under one shared
+// localStorage key, so the next account in the same browser saw it.
+describe("Gap Analysis target role is per account (PRIV-1)", () => {
+  const ALEX = TEST_USER;
+  const BLAKE = { id: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb", email: "blake@example.com" };
+
+  beforeEach(() => window.localStorage.clear());
+  afterEach(() => vi.unstubAllGlobals());
+
+  async function renderAs(user: { id: string; email: string }) {
+    installProfileApi({ skills: [] }, { user });
+    const view = render(<GapAnalysisPage />);
+    await waitFor(() => expect(screen.getByLabelText("Required skill")).toBeEnabled());
+    return view;
+  }
+
+  it("two accounts in the same browser never see each other's target role", async () => {
+    let view = await renderAs(ALEX);
+    const user = userEvent.setup();
+    await user.type(screen.getByLabelText("Role name"), "AI Engineer Intern");
+    await addRequirements("Python");
+    view.unmount();
+    vi.unstubAllGlobals();
+
+    view = await renderAs(BLAKE);
+    expect(screen.getByLabelText("Role name")).toHaveValue("");
+    expect(screen.queryByRole("list", { name: "Requirements" })).not.toBeInTheDocument();
+    await addRequirements("Rust");
+    view.unmount();
+    vi.unstubAllGlobals();
+
+    await renderAs(ALEX);
+    expect(screen.getByLabelText("Role name")).toHaveValue("AI Engineer Intern");
+    const list = screen.getByRole("list", { name: "Requirements" });
+    expect(within(list).getByText("Python")).toBeInTheDocument();
+    expect(within(list).queryByText("Rust")).not.toBeInTheDocument();
+  });
+
+  it("discards the old shared target role instead of showing it to whoever signs in", async () => {
+    window.localStorage.setItem(
+      LEGACY_TARGET_ROLE_STORAGE_KEY,
+      JSON.stringify({ name: "Someone else's role", requirements: [{ id: "r", name: "SQL" }] }),
+    );
+    await renderAs(BLAKE);
+    expect(screen.getByLabelText("Role name")).toHaveValue("");
+    expect(window.localStorage.getItem(LEGACY_TARGET_ROLE_STORAGE_KEY)).toBeNull();
+  });
+
+  it("keeps the target role disabled and explains when the account cannot be loaded", async () => {
+    installProfileApi({ skills: [] }, { user: null });
+    render(<GapAnalysisPage />);
+    expect(await screen.findByText(/Could not load your account/)).toBeInTheDocument();
+    expect(screen.getByLabelText("Required skill")).toBeDisabled();
   });
 });

@@ -1,0 +1,635 @@
+$ npx vitest run src/lib/profile.test.ts src/lib/profileInput.test.ts src/app/profile/page.test.tsx
+# 2026-12-14T13:54:02Z, branch p3/20-evidence-link-validation, before implementation
+
+ RUN  v5.1.2 E:/career-center-wt/evidence-link-validation
+
+ ❯ src/lib/profileInput.test.ts (27 tests | 2 failed) 7ms
+   ❯ describeProfileFieldErrors (2)
+     × names the skill and the evidence item 2ms
+     × falls back to the raw message for paths it cannot map 0ms
+ ❯ src/lib/profile.test.ts (43 tests | 9 failed) 14ms
+   ❯ client rules match the server (PROF-1) (10)
+     × rejects the evidence link "not a url" with the server's message 4ms
+     × rejects the evidence link "javascript:alert(1)" with the server's message 1ms
+     × rejects the evidence link "ftp://example.com/x" with the server's message 0ms
+     × rejects the evidence link "http:example.com" with the server's message 0ms
+     × rejects the evidence link "www.example.com" with the server's message 0ms
+     × rejects a link longer than the server allows 0ms
+     × rejects an evidence description longer than the server allows 0ms
+     × rejects skill names longer than the server allows, on add and on rename 0ms
+     × every profile the domain functions accept also passes the server validator 1ms
+ ❯ src/app/profile/page.test.tsx (15 tests | 3 failed) 4911ms
+   ❯ Career Profile page (15)
+     × rejects an invalid evidence link inline, saves nothing, and later edits still save 607ms
+     × names the skill and the problem when the server rejects a save 179ms
+     × warns before leaving the page only while changes are unsaved 236ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 14 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/profile.test.ts > client rules match the server (PROF-1) > rejects the evidence link "not a url" with the server's message
+AssertionError: expected { ok: true, …(1) } to deeply equal { ok: false, …(1) }
+
+- Expected
++ Received
+
+  {
+-   "error": "Link must start with http:// or https://.",
+-   "ok": false,
++   "ok": true,
++   "value": {
++     "skills": [
++       {
++         "evidence": [
++           {
++             "id": "e1",
++             "text": "Repo",
++             "url": "not a url",
++           },
++         ],
++         "id": "s1",
++         "name": "TypeScript",
++         "status": "self-reported",
++       },
++     ],
++   },
+  }
+
+ ❯ src/lib/profile.test.ts:211:75
+    209|     "rejects the evidence link %j with the server's message",
+    210|     (url) => {
+    211|       expect(addEvidence(withSkill(), "s1", { text: "Repo", url }, "e1…
+       |                                                                           ^
+    212|         ok: false,
+    213|         error: LINK_MESSAGE,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/14]⎯
+
+ FAIL  src/lib/profile.test.ts > client rules match the server (PROF-1) > rejects the evidence link "javascript:alert(1)" with the server's message
+AssertionError: expected { ok: true, …(1) } to deeply equal { ok: false, …(1) }
+
+- Expected
++ Received
+
+  {
+-   "error": "Link must start with http:// or https://.",
+-   "ok": false,
++   "ok": true,
++   "value": {
++     "skills": [
++       {
++         "evidence": [
++           {
++             "id": "e1",
++             "text": "Repo",
++             "url": "javascript:alert(1)",
++           },
++         ],
++         "id": "s1",
++         "name": "TypeScript",
++         "status": "self-reported",
++       },
++     ],
++   },
+  }
+
+ ❯ src/lib/profile.test.ts:211:75
+    209|     "rejects the evidence link %j with the server's message",
+    210|     (url) => {
+    211|       expect(addEvidence(withSkill(), "s1", { text: "Repo", url }, "e1…
+       |                                                                           ^
+    212|         ok: false,
+    213|         error: LINK_MESSAGE,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/14]⎯
+
+ FAIL  src/lib/profile.test.ts > client rules match the server (PROF-1) > rejects the evidence link "ftp://example.com/x" with the server's message
+AssertionError: expected { ok: true, …(1) } to deeply equal { ok: false, …(1) }
+
+- Expected
++ Received
+
+  {
+-   "error": "Link must start with http:// or https://.",
+-   "ok": false,
++   "ok": true,
++   "value": {
++     "skills": [
++       {
++         "evidence": [
++           {
++             "id": "e1",
++             "text": "Repo",
++             "url": "ftp://example.com/x",
++           },
++         ],
++         "id": "s1",
++         "name": "TypeScript",
++         "status": "self-reported",
++       },
++     ],
++   },
+  }
+
+ ❯ src/lib/profile.test.ts:211:75
+    209|     "rejects the evidence link %j with the server's message",
+    210|     (url) => {
+    211|       expect(addEvidence(withSkill(), "s1", { text: "Repo", url }, "e1…
+       |                                                                           ^
+    212|         ok: false,
+    213|         error: LINK_MESSAGE,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/14]⎯
+
+ FAIL  src/lib/profile.test.ts > client rules match the server (PROF-1) > rejects the evidence link "http:example.com" with the server's message
+AssertionError: expected { ok: true, …(1) } to deeply equal { ok: false, …(1) }
+
+- Expected
++ Received
+
+  {
+-   "error": "Link must start with http:// or https://.",
+-   "ok": false,
++   "ok": true,
++   "value": {
++     "skills": [
++       {
++         "evidence": [
++           {
++             "id": "e1",
++             "text": "Repo",
++             "url": "http:example.com",
++           },
++         ],
++         "id": "s1",
++         "name": "TypeScript",
++         "status": "self-reported",
++       },
++     ],
++   },
+  }
+
+ ❯ src/lib/profile.test.ts:211:75
+    209|     "rejects the evidence link %j with the server's message",
+    210|     (url) => {
+    211|       expect(addEvidence(withSkill(), "s1", { text: "Repo", url }, "e1…
+       |                                                                           ^
+    212|         ok: false,
+    213|         error: LINK_MESSAGE,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/14]⎯
+
+ FAIL  src/lib/profile.test.ts > client rules match the server (PROF-1) > rejects the evidence link "www.example.com" with the server's message
+AssertionError: expected { ok: true, …(1) } to deeply equal { ok: false, …(1) }
+
+- Expected
++ Received
+
+  {
+-   "error": "Link must start with http:// or https://.",
+-   "ok": false,
++   "ok": true,
++   "value": {
++     "skills": [
++       {
++         "evidence": [
++           {
++             "id": "e1",
++             "text": "Repo",
++             "url": "www.example.com",
++           },
++         ],
++         "id": "s1",
++         "name": "TypeScript",
++         "status": "self-reported",
++       },
++     ],
++   },
+  }
+
+ ❯ src/lib/profile.test.ts:211:75
+    209|     "rejects the evidence link %j with the server's message",
+    210|     (url) => {
+    211|       expect(addEvidence(withSkill(), "s1", { text: "Repo", url }, "e1…
+       |                                                                           ^
+    212|         ok: false,
+    213|         error: LINK_MESSAGE,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/14]⎯
+
+ FAIL  src/lib/profile.test.ts > client rules match the server (PROF-1) > rejects a link longer than the server allows
+AssertionError: expected { ok: true, …(1) } to deeply equal { ok: false, …(1) }
+
+- Expected
++ Received
+
+  {
+-   "error": "Link must be at most 2000 characters.",
+-   "ok": false,
++   "ok": true,
++   "value": {
++     "skills": [
++       {
++         "evidence": [
++           {
++             "id": "e1",
++             "text": "Repo",
++             "url": "https://example.com/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++           },
++         ],
++         "id": "s1",
++         "name": "TypeScript",
++         "status": "self-reported",
++       },
++     ],
++   },
+  }
+
+ ❯ src/lib/profile.test.ts:229:73
+    227|   it("rejects a link longer than the server allows", () => {
+    228|     const url = "https://example.com/" + "a".repeat(PROFILE_LIMITS.max…
+    229|     expect(addEvidence(withSkill(), "s1", { text: "Repo", url }, "e1")…
+       |                                                                         ^
+    230|       ok: false,
+    231|       error: `Link must be at most ${PROFILE_LIMITS.maxUrlLength} char…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/14]⎯
+
+ FAIL  src/lib/profile.test.ts > client rules match the server (PROF-1) > rejects an evidence description longer than the server allows
+AssertionError: expected { ok: true, …(1) } to deeply equal { ok: false, …(1) }
+
+- Expected
++ Received
+
+  {
+-   "error": "Evidence description must be at most 1000 characters.",
+-   "ok": false,
++   "ok": true,
++   "value": {
++     "skills": [
++       {
++         "evidence": [
++           {
++             "id": "e1",
++             "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
++           },
++         ],
++         "id": "s1",
++         "name": "TypeScript",
++         "status": "self-reported",
++       },
++     ],
++   },
+  }
+
+ ❯ src/lib/profile.test.ts:237:60
+    235|   it("rejects an evidence description longer than the server allows", …
+    236|     const text = "x".repeat(PROFILE_LIMITS.maxEvidenceTextLength + 1);
+    237|     expect(addEvidence(withSkill(), "s1", { text }, "e1")).toEqual({
+       |                                                            ^
+    238|       ok: false,
+    239|       error: `Evidence description must be at most ${PROFILE_LIMITS.ma…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/14]⎯
+
+ FAIL  src/lib/profile.test.ts > client rules match the server (PROF-1) > rejects skill names longer than the server allows, on add and on rename
+AssertionError: expected { ok: true, …(1) } to deeply equal { ok: false, …(1) }
+
+- Expected
++ Received
+
+  {
+-   "error": "Skill name must be at most 100 characters.",
+-   "ok": false,
++   "ok": true,
++   "value": {
++     "skills": [
++       {
++         "evidence": [],
++         "id": "s9",
++         "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
++         "status": "unknown",
++       },
++     ],
++   },
+  }
+
+ ❯ src/lib/profile.test.ts:246:73
+    244|     const name = "x".repeat(PROFILE_LIMITS.maxNameLength + 1);
+    245|     const message = `Skill name must be at most ${PROFILE_LIMITS.maxNa…
+    246|     expect(addSkill(emptyProfile(), { name, status: "unknown" }, "s9")…
+       |                                                                         ^
+    247|     expect(updateSkill(withSkill(), "s1", { name, status: "unknown" })…
+    248|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/14]⎯
+
+ FAIL  src/lib/profile.test.ts > client rules match the server (PROF-1) > every profile the domain functions accept also passes the server validator
+AssertionError: expected { ok: false, …(2) } to match object { ok: true }
+(5 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "ok": true,
++   "ok": false,
+  }
+
+ ❯ src/lib/profile.test.ts:264:56
+    262|       if (r.ok) p = r.value;
+    263|     });
+    264|     expect(validateProfileInput({ skills: p.skills })).toMatchObject({…
+       |                                                        ^
+    265|     expect(p.skills[0].evidence.map((e) => e.text)).toEqual(["Course p…
+    266|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/14]⎯
+
+ FAIL  src/lib/profileInput.test.ts > describeProfileFieldErrors > names the skill and the evidence item
+TypeError: describeProfileFieldErrors is not a function
+ ❯ src/lib/profileInput.test.ts:160:7
+    158|   it("names the skill and the evidence item", () => {
+    159|     expect(
+    160|       describeProfileFieldErrors(profile, {
+       |       ^
+    161|         "skills.0.evidence.1.url": "Link must start with http:// or ht…
+    162|         "skills.1.name": "Skill name must be at most 100 characters.",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/14]⎯
+
+ FAIL  src/lib/profileInput.test.ts > describeProfileFieldErrors > falls back to the raw message for paths it cannot map
+TypeError: describeProfileFieldErrors is not a function
+ ❯ src/lib/profileInput.test.ts:171:12
+    169|
+    170|   it("falls back to the raw message for paths it cannot map", () => {
+    171|     expect(describeProfileFieldErrors(profile, { skills: "Too many.", …
+       |            ^
+    172|       "Too many.",
+    173|       "Bad.",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/14]⎯
+
+ FAIL  src/app/profile/page.test.tsx > Career Profile page > rejects an invalid evidence link inline, saves nothing, and later edits still save
+TestingLibraryElementError: Unable to find an accessible element with the role "alert"
+
+Here are the accessible roles:
+
+  heading:
+
+  Name "TypeScript":
+  [36m<h3[39m
+    [33mid[39m=[32m"_r_d_-heading"[39m
+  [36m/>[39m
+
+  --------------------------------------------------button:
+
+  Name "Edit TypeScript":
+  [36m<button[39m
+    [33maria-label[39m=[32m"Edit TypeScript"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Remove TypeScript":
+  [36m<button[39m
+    [33maria-label[39m=[32m"Remove TypeScript"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  --------------------------------------------------region:
+
+  Name "Evidence for TypeScript":
+  [36m<section[39m
+    [33maria-label[39m=[32m"Evidence for TypeScript"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  heading:
+
+  Name "Evidence":
+  [36m<h4 />[39m
+
+  --------------------------------------------------
+  list:
+
+  Name "":
+  [36m<ul[39m
+    [33mclass[39m=[32m"evidenceList"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  listitem:
+
+  Name "":
+  [36m<li />[39m
+
+  --------------------------------------------------
+  link:
+
+  Name "javascript:alert(1)":
+  [36m<a[39m
+    [33mhref[39m=[32m"javascript:throw new Error('React has blocked a javascript: URL as a security precaution.')"[39m
+    [33mrel[39m=[32m"noreferrer"[39m
+    [33mtarget[39m=[32m"_blank"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  button:
+
+  Name "Remove evidence: Repo":
+  [36m<button[39m
+    [33maria-label[39m=[32m"Remove evidence: Repo"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Add evidence":
+  [36m<button[39m
+    [33mtype[39m=[32m"submit"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  textbox:
+
+  Name "Evidence description":
+  [36m<input[39m
+    [33mid[39m=[32m"_r_d_-ev-text"[39m
+    [33mplaceholder[39m=[32m"e.g. Built Career Center in TypeScript"[39m
+    [33mvalue[39m=[32m""[39m
+  [36m/>[39m
+
+  Name "Link (optional)":
+  [36m<input[39m
+    [33mid[39m=[32m"_r_d_-ev-url"[39m
+    [33mplaceholder[39m=[32m"https://…"[39m
+    [33mtype[39m=[32m"url"[39m
+    [33mvalue[39m=[32m""[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+[36m<li[39m
+  [33maria-labelledby[39m=[32m"_r_d_-heading"[39m
+  [33mclass[39m=[32m"skill"[39m
+[36m>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"skillHeader"[39m
+  [36m>[39m
+    [36m<h3[39m
+      [33mid[39m=[32m"_r_d_-heading"[39m
+    [36m>[39m
+      [0mTypeScript[0m
+    [36m</h3>[39m
+    [36m<span[39m
+      [33mclass[39m=[32m"badge status-unknown"[39m
+      [33mdata-status[39m=[32m"unknown"[39m
+    [36m>[39m
+      [0mUnknown[0m
+    [36m</span>[39m
+  [36m</div>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"actions"[39m
+  [36m>[39m
+    [36m<button[39m
+      [33maria-label[39m=[32m"Edit TypeScript"[39m
+      [33mtype[39m=[32m"button"[39m
+    [36m>[39m
+      [0mEdit[0m
+    [36m</button>[39m
+    [36m<button[39m
+      [33maria-label[39m=[32m"Remove TypeScript"[39m
+      [33mtype[39m=[32m"button"[39m
+    [36m>[39m
+      [0mRemove[0m
+    [36m</button>[39m
+  [36m</div>[39m
+  [36m<section[39m
+    [33maria-label[39m=[32m"Evidence for TypeScript"[39m
+  [36m>[39m
+    [36m<h4>[39m
+      [0mEvidence[0m
+    [36m</h4>[39m
+    [36m<ul[39m
+      [33mclass[39m=[32m"evidenceList"[39m
+    [36m>[39m
+      [36m<li>[39m
+        [36m<span>[39m
+          [0mRepo[0m
+          [0m — [0m
+          [36m<a[39m
+            [33mhref[39m=[32m"javascript:throw new Error('React has blocked a javascript: URL as a security precaution.')"[39m
+            [33mrel[39m=[32m"noreferrer"[39m
+            [33mtarget[39m=[32m"_blank"[39m
+          [36m>[39m
+            [0mjavascript:alert(1)[0m
+          [36m</a>[39m
+        [36m</span>[39m
+        [36m<button[39m
+          [33maria-label[39m=[32m"Remove evidence: Repo"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [0mRemove[0m
+        [36m</button>[39m
+      [36m</li>[39m
+    [36m</ul>[39m
+    [36m<form[39m
+      [33mclass[39m=[32m"form"[39m
+      [33mnovalidate[39m=[32m""[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"field"[39m
+      [36m>[39m
+        [36m<label[39m
+          [33mfor[39m=[32m"_r_d_-ev-text"[39m
+        [36m>[39m
+          [0mEvidence description[0m
+        [36m</label>[39m
+        [36m<input[39m
+          [33mid[39m=[32m"_r_d_-ev-text"[39m
+          [33mplaceholder[39m=[32m"e.g. Built Career Center in TypeScript"[39m
+          [33mvalue[39m=[32m""[39m
+        [36m/>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"field"[39m
+      [36m>[39m
+        [36m<label[39m
+          [33mfor[39m=[32m"_r_d_-ev-url"[39m
+        [36m>[39m
+          [0mLink (optional)[0m
+        [36m</label>[39m
+        [36m<input[39m
+          [33mid[39m=[32m"_r_d_-ev-url"[39m
+          [33mplaceholder[39m=[32m"https://…"[39m
+          [33mtype[39m=[32m"url"[39m
+          [33mvalue[39m=[32m""[39m
+        [36m/>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"actions"[39m
+      [36m>[39m
+        [36m<button[39m
+          [33mtype[39m=[32m"submit"[39m
+        [36m>[39m
+          [0mAdd evidence[0m
+        [36m</button>[39m
+      [36m</div>[39m
+    [36m</form>[39m
+  [36m</section>[39m
+[36m</li>[39m
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/app/profile/page.test.tsx:184:25
+    182|     await user.click(within(item).getByRole("button", { name: "Add evi…
+    183|
+    184|     expect(within(item).getByRole("alert")).toHaveTextContent("Link mu…
+       |                         ^
+    185|     expect(within(item).getByLabelText("Link (optional)")).toHaveValue…
+    186|     expect(within(item).getByLabelText("Link (optional)")).toHaveAttri…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/14]⎯
+
+ FAIL  src/app/profile/page.test.tsx > Career Profile page > names the skill and the problem when the server rejects a save
+Error: [2mexpect([22m[31melement[39m[2m).toHaveTextContent()[22m
+
+Expected element to have text content:
+[32m  Docker: Skill name must be at most 100 characters.[39m
+Received:
+[31m  Your latest changes are not saved yet. (Some fields are invalid.)[39m
+ ❯ src/app/profile/page.test.tsx:200:20
+    198|     await addSkill("Docker");
+    199|     const banner = await screen.findByText(/not saved/);
+    200|     expect(banner).toHaveTextContent("Docker: Skill name must be at mo…
+       |                    ^
+    201|   });
+    202|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/14]⎯
+
+ FAIL  src/app/profile/page.test.tsx > Career Profile page > warns before leaving the page only while changes are unsaved
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/app/profile/page.test.tsx:215:21
+    213|     const user = await addSkill("Docker");
+    214|     await screen.findByText(/not saved/);
+    215|     expect(leave()).toBe(true);
+       |                     ^
+    216|
+    217|     await user.click(screen.getByRole("button", { name: "Retry saving"…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/14]⎯
+
+
+ Test Files  3 failed (3)
+      Tests  14 failed | 71 passed (85)
+   Start at  05:54:03
+   Duration  5.99s (tests 66%, environment 23%, setup 7%, transform 2%, import 1%)
+
+exit=1

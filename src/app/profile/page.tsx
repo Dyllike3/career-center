@@ -52,6 +52,12 @@ export default function ProfilePage() {
     }
   }
 
+  function removeSkillPrompt(skill: { name: string; evidence: unknown[] }) {
+    const n = skill.evidence.length;
+    const evidence = n === 0 ? "" : ` and its ${n} evidence item${n === 1 ? "" : "s"}`;
+    return `Remove "${skill.name}"${evidence}? This cannot be undone.`;
+  }
+
   function handleRemoveEvidence(skillId: string, evidenceId: string) {
     const skill = profile.skills.find((s) => s.id === skillId);
     const result = removeEvidence(profile, skillId, evidenceId);
@@ -64,15 +70,15 @@ export default function ProfilePage() {
   }
 
   return (
-    <div className={styles.page}>
+    <main className={styles.page}>
       <header>
         <p>
           <Link href="/">← Career Center</Link>
         </p>
         <h1>Career Profile</h1>
         <p className={styles.muted}>
-          Record your skills and the evidence behind them. Missing evidence
-          does not imply missing ability.
+          Record your skills and the evidence behind them. Missing evidence does not imply missing
+          ability.
         </p>
       </header>
 
@@ -81,9 +87,7 @@ export default function ProfilePage() {
         <ul className={styles.legend}>
           {SKILL_STATUSES.map((s) => (
             <li key={s}>
-              <span className={`${styles.badge} ${styles[`status-${s}`]}`}>
-                {STATUS_LABELS[s]}
-              </span>{" "}
+              <span className={`${styles.badge} ${styles[`status-${s}`]}`}>{STATUS_LABELS[s]}</span>{" "}
               {STATUS_DESCRIPTIONS[s]}
             </li>
           ))}
@@ -154,20 +158,17 @@ export default function ProfilePage() {
                 skill={skill}
                 onUpdate={(input) => apply(updateSkill(profile, skill.id, input))}
                 onRemove={() => {
+                  if (!window.confirm(removeSkillPrompt(skill))) return;
                   setNotice(null);
                   save(removeSkill(profile, skill.id));
                 }}
-                onAddEvidence={(input) =>
-                  apply(addEvidence(profile, skill.id, input, newId()))
-                }
-                onRemoveEvidence={(evidenceId) =>
-                  handleRemoveEvidence(skill.id, evidenceId)
-                }
+                onAddEvidence={(input) => apply(addEvidence(profile, skill.id, input, newId()))}
+                onRemoveEvidence={(evidenceId) => handleRemoveEvidence(skill.id, evidenceId)}
               />
             ))}
           </ul>
         )}
       </section>
-    </div>
+    </main>
   );
 }

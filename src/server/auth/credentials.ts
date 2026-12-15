@@ -19,6 +19,7 @@ export function validateCredentials(raw: unknown): ValidationResult<Credentials>
     fields.password = `Password must be ${MIN_PASSWORD_LENGTH}–128 characters.`;
   }
   if (r.mode !== "signin" && r.mode !== "signup") fields.mode = "Choose sign in or sign up.";
-  if (Object.keys(fields).length > 0) return { ok: false, error: "Check the highlighted fields.", fields };
+  if (Object.keys(fields).length > 0)
+    return { ok: false, error: "Check the highlighted fields.", fields };
   return { ok: true, value: { email, password, mode: r.mode as Credentials["mode"] } };
 }

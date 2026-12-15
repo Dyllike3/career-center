@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
   HISTORY_LIMITS,
+  hasSkillRenames,
   isIsoDate,
+  renameSkillLinks,
   resolveSkillLinks,
   validateExperienceInput,
   validateProjectInput,
@@ -195,5 +197,53 @@ describe("resolveSkillLinks", () => {
       ok: false,
       error: expect.stringMatching(/Go/),
     });
+  });
+});
+
+describe("renameSkillLinks (PROF-3)", () => {
+  const skill = (id: string, name: string) =>
+    ({ id, name, status: "unknown", evidence: [] }) as Profile["skills"][number];
+  const before: Profile = { skills: [skill("a", "Docker"), skill("b", "Python")] };
+
+  it("follows a skill renamed under the same id", () => {
+    const after: Profile = { skills: [skill("a", "Docker Engine"), skill("b", "Python")] };
+    expect(renameSkillLinks(["Python", "Docker"], before, after)).toEqual([
+      "Python",
+      "Docker Engine",
+    ]);
+  });
+
+  it("matches links case-insensitively, as linking does", () => {
+    const after: Profile = { skills: [skill("a", "Docker Engine"), skill("b", "Python")] };
+    expect(renameSkillLinks(["docker"], before, after)).toEqual(["Docker Engine"]);
+  });
+
+  it("returns null when nothing linked was renamed", () => {
+    const after: Profile = { skills: [skill("a", "Docker Engine"), skill("b", "Python")] };
+    expect(renameSkillLinks(["Python"], before, after)).toBeNull();
+    expect(renameSkillLinks(["Docker"], before, before)).toBeNull();
+  });
+
+  it("leaves links to removed skills alone (they stay visible to untick)", () => {
+    const after: Profile = { skills: [skill("b", "Python")] };
+    expect(renameSkillLinks(["Docker", "Python"], before, after)).toBeNull();
+  });
+
+  it("does not duplicate a link when the new name was already linked", () => {
+    const after: Profile = { skills: [skill("a", "Python")] };
+    expect(renameSkillLinks(["Docker", "Python"], before, after)).toEqual(["Python"]);
+  });
+
+  it("hasSkillRenames is true only when an id keeps its place under a new name", () => {
+    const renamed: Profile = { skills: [skill("a", "Docker Engine"), skill("b", "Python")] };
+    expect(hasSkillRenames(before, renamed)).toBe(true);
+    expect(hasSkillRenames(before, before)).toBe(false);
+    expect(hasSkillRenames(before, { skills: [skill("b", "Python")] })).toBe(false);
+    expect(hasSkillRenames(before, { skills: [...before.skills, skill("c", "Go")] })).toBe(false);
+  });
+
+  it("handles two skills swapping names", () => {
+    const after: Profile = { skills: [skill("a", "Python"), skill("b", "Docker")] };
+    expect(renameSkillLinks(["Docker"], before, after)).toEqual(["Python"]);
   });
 });

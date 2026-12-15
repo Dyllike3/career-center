@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
-import { safeNextPath } from "@/lib/safeRedirect";
+import { postLoginPath } from "@/lib/safeRedirect";
 import { resolveBackend } from "@/server/config";
 import { LoginForm } from "./LoginForm";
+import { redirectIfSignedIn } from "./redirectIfSignedIn";
 
 export const metadata: Metadata = { title: "Sign in — Career Center" };
 
@@ -12,15 +13,13 @@ const NOTICES: Record<string, string> = {
 };
 
 export default async function LoginPage({ searchParams }: PageProps<"/login">) {
-  const { next, error } = await searchParams;
+  const query = await searchParams;
+  const next = postLoginPath(query.next);
+  await redirectIfSignedIn(next);
+  const { error } = query;
   const notice =
     typeof error === "string" && Object.hasOwn(NOTICES, error) ? NOTICES[error] : undefined;
   return (
-    <LoginForm
-      mode="signin"
-      next={safeNextPath(next)}
-      devMode={resolveBackend() === "memory"}
-      notice={notice}
-    />
+    <LoginForm mode="signin" next={next} devMode={resolveBackend() === "memory"} notice={notice} />
   );
 }

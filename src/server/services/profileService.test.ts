@@ -39,7 +39,9 @@ describe("profile service", () => {
   it("does not save invalid input and leaves the stored profile unchanged", async () => {
     const svc = createProfileService(repo, alice);
     await svc.replace(oneSkill);
-    const r = await svc.replace({ skills: [{ id: S1, name: "", status: "unknown", evidence: [] }] });
+    const r = await svc.replace({
+      skills: [{ id: S1, name: "", status: "unknown", evidence: [] }],
+    });
     expect(r.ok).toBe(false);
     expect(await svc.load()).toEqual(oneSkill);
   });

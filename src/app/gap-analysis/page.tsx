@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import {
   addRequirement,
   analyzeGaps,
@@ -9,8 +9,9 @@ import {
   parseTargetRole,
   removeRequirement,
   serializeTargetRole,
+  LEGACY_TARGET_ROLE_STORAGE_KEY,
   setRoleName,
-  TARGET_ROLE_STORAGE_KEY,
+  targetRoleStorageKey,
   type ClassifiedRequirement,
   type TargetRole,
 } from "@/lib/gapAnalysis";
@@ -22,6 +23,42 @@ import shared from "../profile/page.module.css";
 import styles from "./page.module.css";
 
 const SAVE_FAILED = "Could not save: browser storage is unavailable.";
+const ACCOUNT_FAILED =
+  "Could not load your account, so your target role is not shown. Refresh the page to try again.";
+
+/**
+ * Id of the signed-in user from the server session, used to keep each
+ * account's target role apart in a shared browser (PRIV-1).
+ */
+function useSignedInUserId(): { id: string | null; failed: boolean } {
+  const [state, setState] = useState<{ id: string | null; failed: boolean }>({
+    id: null,
+    failed: false,
+  });
+  useEffect(() => {
+    let cancelled = false;
+    // The old shared value cannot be attributed to anyone: delete it, never show it.
+    try {
+      window.localStorage.removeItem(LEGACY_TARGET_ROLE_STORAGE_KEY);
+    } catch {
+      // Storage unavailable: nothing to delete.
+    }
+    (async () => {
+      try {
+        const res = await fetch("/api/me", { cache: "no-store" });
+        const body = res.ok ? ((await res.json()) as { data?: { id?: unknown } }) : null;
+        const id = typeof body?.data?.id === "string" ? body.data.id : null;
+        if (!cancelled) setState(id ? { id, failed: false } : { id: null, failed: true });
+      } catch {
+        if (!cancelled) setState({ id: null, failed: true });
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+  return state;
+}
 
 function matchDetail(item: ClassifiedRequirement): string {
   if (!item.match) return "Not in your profile";
@@ -31,7 +68,8 @@ function matchDetail(item: ClassifiedRequirement): string {
 
 export default function GapAnalysisPage() {
   const { profile, loaded: profileLoaded, error: profileError } = useProfile();
-  const stored = useStoredString(TARGET_ROLE_STORAGE_KEY);
+  const account = useSignedInUserId();
+  const stored = useStoredString(account.id ? targetRoleStorageKey(account.id) : null);
   const role = useMemo(() => parseTargetRole(stored.raw), [stored.raw]);
   const loaded = profileLoaded && stored.loaded;
   const analysis = useMemo(() => analyzeGaps(role, profile), [role, profile]);
@@ -56,7 +94,7 @@ export default function GapAnalysisPage() {
   }
 
   return (
-    <div className={shared.page}>
+    <main className={shared.page}>
       <header>
         <p>
           <Link href="/">← Career Center</Link>
@@ -70,6 +108,11 @@ export default function GapAnalysisPage() {
         {profileError && (
           <p role="alert" className={shared.error}>
             {profileError}
+          </p>
+        )}
+        {account.failed && (
+          <p role="alert" className={shared.error}>
+            {ACCOUNT_FAILED}
           </p>
         )}
       </header>
@@ -195,6 +238,6 @@ export default function GapAnalysisPage() {
           </>
         )}
       </section>
-    </div>
+    </main>
   );
 }

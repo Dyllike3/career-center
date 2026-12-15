@@ -2,6 +2,7 @@
 
 import { useId, useState, type FormEvent } from "react";
 import { STATUS_LABELS, type Skill, type SkillStatus } from "@/lib/profile";
+import { evidenceTextError, evidenceUrlError } from "@/lib/profileRules";
 import { StatusSelect } from "./StatusSelect";
 import styles from "./page.module.css";
 
@@ -13,13 +14,7 @@ interface Props {
   onRemoveEvidence: (evidenceId: string) => void;
 }
 
-export function SkillItem({
-  skill,
-  onUpdate,
-  onRemove,
-  onAddEvidence,
-  onRemoveEvidence,
-}: Props) {
+export function SkillItem({ skill, onUpdate, onRemove, onAddEvidence, onRemoveEvidence }: Props) {
   const uid = useId();
   const headingId = `${uid}-heading`;
 
@@ -31,6 +26,12 @@ export function SkillItem({
   const [evText, setEvText] = useState("");
   const [evUrl, setEvUrl] = useState("");
   const [evError, setEvError] = useState<string | null>(null);
+  // Which field the shown error is about, fixed at submit time so the marking
+  // stays while the message is on screen (review R7).
+  const [evInvalid, setEvInvalid] = useState({ text: false, url: false });
+  const evErrorId = `${uid}-ev-error`;
+  const evTextInvalid = evError !== null && evInvalid.text;
+  const evUrlInvalid = evError !== null && evInvalid.url;
 
   function startEdit() {
     setEditName(skill.name);
@@ -50,6 +51,10 @@ export function SkillItem({
     e.preventDefault();
     const error = onAddEvidence({ text: evText, url: evUrl });
     setEvError(error);
+    setEvInvalid({
+      text: error !== null && evidenceTextError(evText.trim()) !== null,
+      url: error !== null && evidenceUrlError(evUrl.trim()) !== null,
+    });
     if (!error) {
       setEvText("");
       setEvUrl("");
@@ -149,6 +154,8 @@ export function SkillItem({
               value={evText}
               onChange={(e) => setEvText(e.target.value)}
               placeholder="e.g. Built Career Center in TypeScript"
+              aria-invalid={evTextInvalid || undefined}
+              aria-describedby={evTextInvalid ? evErrorId : undefined}
             />
           </div>
           <div className={styles.field}>
@@ -159,10 +166,12 @@ export function SkillItem({
               value={evUrl}
               onChange={(e) => setEvUrl(e.target.value)}
               placeholder="https://…"
+              aria-invalid={evUrlInvalid || undefined}
+              aria-describedby={evUrlInvalid ? evErrorId : undefined}
             />
           </div>
           {evError && (
-            <p role="alert" className={styles.error}>
+            <p id={evErrorId} role="alert" className={styles.error}>
               {evError}
             </p>
           )}

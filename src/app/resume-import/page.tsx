@@ -3,7 +3,12 @@
 import Link from "next/link";
 import { useState, type ChangeEvent, type FormEvent } from "react";
 import { STATUS_LABELS } from "@/lib/profile";
-import { RESUME_LIMITS, type AcceptedSkill, type ProposedStatus, type ResumeExtraction } from "@/lib/resumeImport";
+import {
+  RESUME_LIMITS,
+  type AcceptedSkill,
+  type ProposedStatus,
+  type ResumeExtraction,
+} from "@/lib/resumeImport";
 import styles from "./page.module.css";
 
 const MAX_CHARS = RESUME_LIMITS.maxChars;
@@ -21,7 +26,10 @@ interface Row {
   alreadyInProfile: boolean;
 }
 
-async function postJson(url: string, body: unknown): Promise<{ ok: boolean; data?: unknown; message?: string }> {
+async function postJson(
+  url: string,
+  body: unknown,
+): Promise<{ ok: boolean; data?: unknown; message?: string }> {
   try {
     const res = await fetch(url, {
       method: "POST",
@@ -30,8 +38,12 @@ async function postJson(url: string, body: unknown): Promise<{ ok: boolean; data
     });
     const json = await res.json().catch(() => ({}));
     if (res.ok) return { ok: true, data: json.data };
-    if (res.status === 401) return { ok: false, message: "Your session has expired. Please sign in again." };
-    return { ok: false, message: json?.error?.message ?? "Something went wrong. Please try again." };
+    if (res.status === 401)
+      return { ok: false, message: "Your session has expired. Please sign in again." };
+    return {
+      ok: false,
+      message: json?.error?.message ?? "Something went wrong. Please try again.",
+    };
   } catch {
     return { ok: false, message: "Could not reach the server. Please try again." };
   }
@@ -71,7 +83,9 @@ export default function ResumeImportPage() {
       return;
     }
     if (tooLong) {
-      setError(`Resume text is ${text.length.toLocaleString("en-US")} characters; the limit is ${MAX_CHARS.toLocaleString("en-US")}. Shorten it and try again.`);
+      setError(
+        `Resume text is ${text.length.toLocaleString("en-US")} characters; the limit is ${MAX_CHARS.toLocaleString("en-US")}. Shorten it and try again.`,
+      );
       return;
     }
     setBusy(true);
@@ -108,7 +122,9 @@ export default function ResumeImportPage() {
       setError("Tick at least one skill to add.");
       return;
     }
-    const missingEvidence = chosen.find((r) => r.status === "demonstrated" && r.evidence.trim() === "");
+    const missingEvidence = chosen.find(
+      (r) => r.status === "demonstrated" && r.evidence.trim() === "",
+    );
     if (missingEvidence) {
       setError(
         `${missingEvidence.name || missingEvidence.proposedName}: Demonstrated needs evidence. Add a quote or choose another status.`,
@@ -133,7 +149,9 @@ export default function ResumeImportPage() {
     if (skipped.length > 0) parts.push(`Skipped (already in your profile): ${skipped.join(", ")}.`);
     setNotice(parts.join(" "));
     setRows(
-      (current) => current?.map((r) => (r.selected ? { ...r, selected: false, alreadyInProfile: true } : r)) ?? null,
+      (current) =>
+        current?.map((r) => (r.selected ? { ...r, selected: false, alreadyInProfile: true } : r)) ??
+        null,
     );
   }
 
@@ -142,14 +160,19 @@ export default function ResumeImportPage() {
       <header>
         <h1>Resume Import</h1>
         <p className={styles.muted}>
-          Paste the text of your resume. The AI suggests skills; nothing is saved until you review the
-          suggestions and choose which to add. Your resume is treated as data only.
+          Paste the text of your resume. The AI suggests skills; nothing is saved until you review
+          the suggestions and choose which to add. Your resume is treated as data only.
         </p>
       </header>
 
       <form onSubmit={onExtract} className={styles.form}>
         <label htmlFor="resume-file">Load a .txt or .md file (optional)</label>
-        <input id="resume-file" type="file" accept=".txt,.md,text/plain,text/markdown" onChange={onFile} />
+        <input
+          id="resume-file"
+          type="file"
+          accept=".txt,.md,text/plain,text/markdown"
+          onChange={onFile}
+        />
         <label htmlFor="resume-text">Resume text</label>
         <textarea
           id="resume-text"
@@ -182,7 +205,11 @@ export default function ResumeImportPage() {
           <h2 id="proposals-heading">Suggested skills</h2>
           {rows.length === 0 && <p className={styles.muted}>No skills were found in this text.</p>}
           {rows.map((r) => (
-            <fieldset key={r.key} className={styles.proposal} aria-label={`Proposed skill: ${r.proposedName}`}>
+            <fieldset
+              key={r.key}
+              className={styles.proposal}
+              aria-label={`Proposed skill: ${r.proposedName}`}
+            >
               <label className={styles.inline}>
                 <input
                   type="checkbox"
@@ -191,7 +218,9 @@ export default function ResumeImportPage() {
                 />{" "}
                 Add {r.proposedName}
               </label>
-              {r.alreadyInProfile && <p className={styles.muted}>Already in your profile; it will not be changed.</p>}
+              {r.alreadyInProfile && (
+                <p className={styles.muted}>Already in your profile; it will not be changed.</p>
+              )}
               <label htmlFor={`name-${r.key}`}>Skill name</label>
               <input
                 id={`name-${r.key}`}

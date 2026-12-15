@@ -1,0 +1,17 @@
+# 2026-12-14T13:56:31Z, refactor: server validator uses the shared profileRules helpers
+$ npm run typecheck
+Generating route types...
+✓ Types generated successfully
+$ npm run lint
+
+> career-center@0.1.0 lint
+> eslint
+
+$ npm test
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  scripts/cli.test.mjs > format-check-changed.mjs > passes when nothing relevant changed (and ignores package-lock.json and Markdown)
+ FAIL  scripts/cli.test.mjs > format-check-changed.mjs > fails on an unformatted changed file whose name has spaces, passes once formatted
+ FAIL  scripts/cli.test.mjs > format-check-changed.mjs > does not check files that were deleted, and falls back to HEAD~1 for a missing base
+ FAIL  scripts/cli.test.mjs > format-check-changed.mjs > treats an all-zero base (new branch push) as HEAD~1
+ Test Files  1 failed | 59 passed (60)
+      Tests  4 failed | 692 passed (696)

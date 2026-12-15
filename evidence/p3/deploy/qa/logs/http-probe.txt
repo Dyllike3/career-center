@@ -1,0 +1,17 @@
+# Captured 2026-12-14T13:36:32Z with curl, no credentials. SSO nonces redacted.
+== GET https://career-center-7fv87aep7-dyllike-5514.vercel.app/
+HTTP/2 302 
+location: https://vercel.com/sso-api?url=https%3A%2F%2Fcareer-center-7fv87aep7-dyllike-5514.vercel.app%2F&nonce=<redacted>
+x-vercel-id: [REDACTED_REQUEST_ID]
+== GET https://career-center-7fv87aep7-dyllike-5514.vercel.app/login
+HTTP/2 302 
+location: https://vercel.com/sso-api?url=https%3A%2F%2Fcareer-center-7fv87aep7-dyllike-5514.vercel.app%2Flogin&nonce=<redacted>
+x-vercel-id: [REDACTED_REQUEST_ID]
+== GET https://career-center-7fv87aep7-dyllike-5514.vercel.app/api/profile
+HTTP/2 302 
+location: https://vercel.com/sso-api?url=https%3A%2F%2Fcareer-center-7fv87aep7-dyllike-5514.vercel.app%2Fapi%2Fprofile&nonce=<redacted>
+x-vercel-id: [REDACTED_REQUEST_ID]
+== GET https://career-center-dyllike-5514.vercel.app/
+HTTP/2 302 
+location: https://vercel.com/sso-api?url=https%3A%2F%2Fcareer-center-dyllike-5514.vercel.app%2F&nonce=<redacted>
+x-vercel-id: [REDACTED_REQUEST_ID]

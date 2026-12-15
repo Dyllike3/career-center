@@ -11,6 +11,7 @@ import * as experienceItem from "./[id]/route";
 import * as experiences from "./route";
 import * as projectItem from "../projects/[id]/route";
 import * as projects from "../projects/route";
+import * as profileRoute from "../profile/route";
 
 const aliceId = "dev:alice@example.com";
 const TS = "11111111-1111-4111-8111-111111111111";
@@ -245,5 +246,32 @@ describe("/api/experiences and /api/projects", () => {
     );
     expect(bad.status).toBe(400);
     expect((await bad.json()).error.fields.skillNames).toMatch(/Go/);
+  });
+
+  it("renaming a skill on the profile updates the projects linked to it (PROF-3)", async () => {
+    const created = await projects.POST(req("POST", project));
+    expect(created.status).toBe(200);
+    // Bob has a project linked to his own "TypeScript"; Alice's rename must not touch it.
+    signInAs("bob@example.com");
+    await getMemoryProfileRepository().replace("dev:bob@example.com", aliceProfile);
+    await projects.POST(req("POST", project));
+    signInAs("alice@example.com");
+
+    const renamed = {
+      skills: [{ id: TS, name: "TypeScript 5", status: "unknown", evidence: [] }],
+    };
+    const res = await profileRoute.PUT(req("PUT", { profile: renamed }));
+    expect(res.status).toBe(200);
+    expect((await listProjects())[0].skillNames).toEqual(["TypeScript 5"]);
+
+    signInAs("bob@example.com");
+    expect((await listProjects())[0].skillNames).toEqual(["TypeScript"]);
+  });
+
+  it("a rejected profile save leaves project links unchanged (PROF-3)", async () => {
+    await projects.POST(req("POST", project));
+    const invalid = { skills: [{ id: TS, name: "", status: "unknown", evidence: [] }] };
+    expect((await profileRoute.PUT(req("PUT", { profile: invalid }))).status).toBe(400);
+    expect((await listProjects())[0].skillNames).toEqual(["TypeScript"]);
   });
 });

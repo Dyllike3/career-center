@@ -1,0 +1,120 @@
+# Issue 19 — E2E RED against a PRODUCTION build of 7caa918 (unfixed code)
+# Server: CAREER_CENTER_BACKEND=memory LLM_PROVIDER=fake CAREER_CENTER_ALLOW_TEST_BACKENDS=1 npm run build && npx next start -p 3200
+# Command: E2E_PORT=3200 npx playwright test e2e/login-redirect.spec.ts (reuses the running server)
+
+
+Running 4 tests using 4 workers
+
+  ok 1 [chromium] › e2e\login-redirect.spec.ts:50:1 › a failed sign-in stays on the form with an error (337ms)
+  x  3 [chromium] › e2e\login-redirect.spec.ts:58:1 › signed-in visitors to /login and /signup are sent on (5.4s)
+  x  2 [chromium] › e2e\login-redirect.spec.ts:36:1 › a protected page opened from a home page link is where sign-in returns (6.0s)
+  x  4 [chromium] › e2e\login-redirect.spec.ts:24:1 › signing in from the home page's header link lands on the profile (6.0s)
+
+
+  1) [chromium] › e2e\login-redirect.spec.ts:24:1 › signing in from the home page's header link lands on the profile 
+
+    Error: expect(page).toHaveURL(expected) failed
+
+    Expected pattern: /\/profile$/
+    Received string:  "http://localhost:3200/login?next=%2Fprofile"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toHaveURL" with timeout 5000ms
+        2 × locator resolved to <html lang="en">…</html>
+          - unexpected value "http://localhost:3200/login"
+        12 × locator resolved to <html lang="en">…</html>
+           - unexpected value "http://localhost:3200/login?next=%2Fprofile"
+
+
+      30 |   expect((await submitSignIn(page, testEmail(info))).ok()).toBe(true);
+      31 |
+    > 32 |   await expect(page).toHaveURL(/\/profile$/);
+         |                      ^
+      33 |   await expect(page.getByRole("heading", { level: 1, name: "Career Profile" })).toBeVisible();
+      34 | });
+      35 |
+        at E:\career-center-wt\login-redirect\e2e\login-redirect.spec.ts:32:22
+
+    Error Context: test-results\login-redirect-signing-in--13160-r-link-lands-on-the-profile-chromium\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\login-redirect-signing-in--13160-r-link-lands-on-the-profile-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\login-redirect-signing-in--13160-r-link-lands-on-the-profile-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [chromium] › e2e\login-redirect.spec.ts:36:1 › a protected page opened from a home page link is where sign-in returns 
+
+    Error: expect(page).toHaveURL(expected) failed
+
+    Expected pattern: /\/interview$/
+    Received string:  "http://localhost:3200/login?next=%2Finterview"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toHaveURL" with timeout 5000ms
+        14 × locator resolved to <html lang="en">…</html>
+           - unexpected value "http://localhost:3200/login?next=%2Finterview"
+
+
+      44 |   expect((await submitSignIn(page, testEmail(info))).ok()).toBe(true);
+      45 |
+    > 46 |   await expect(page).toHaveURL(/\/interview$/);
+         |                      ^
+      47 |   await expect(page.getByRole("heading", { level: 1, name: "Sign in" })).toHaveCount(0);
+      48 | });
+      49 |
+        at E:\career-center-wt\login-redirect\e2e\login-redirect.spec.ts:46:22
+
+    Error Context: test-results\login-redirect-a-protected-1c4a4-nk-is-where-sign-in-returns-chromium\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\login-redirect-a-protected-1c4a4-nk-is-where-sign-in-returns-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\login-redirect-a-protected-1c4a4-nk-is-where-sign-in-returns-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) [chromium] › e2e\login-redirect.spec.ts:58:1 › signed-in visitors to /login and /signup are sent on 
+
+    Error: expect(page).toHaveURL(expected) failed
+
+    Expected pattern: /\/profile$/
+    Received string:  "http://localhost:3200/login"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toHaveURL" with timeout 5000ms
+        14 × locator resolved to <html lang="en">…</html>
+           - unexpected value "http://localhost:3200/login"
+
+
+      60 |
+      61 |   await page.goto("/login");
+    > 62 |   await expect(page).toHaveURL(/\/profile$/);
+         |                      ^
+      63 |
+      64 |   await page.goto("/signup");
+      65 |   await expect(page).toHaveURL(/\/profile$/);
+        at E:\career-center-wt\login-redirect\e2e\login-redirect.spec.ts:62:22
+
+    Error Context: test-results\login-redirect-signed-in-v-ecb62-ogin-and-signup-are-sent-on-chromium\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\login-redirect-signed-in-v-ecb62-ogin-and-signup-are-sent-on-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\login-redirect-signed-in-v-ecb62-ogin-and-signup-are-sent-on-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3 failed
+    [chromium] › e2e\login-redirect.spec.ts:24:1 › signing in from the home page's header link lands on the profile 
+    [chromium] › e2e\login-redirect.spec.ts:36:1 › a protected page opened from a home page link is where sign-in returns 
+    [chromium] › e2e\login-redirect.spec.ts:58:1 › signed-in visitors to /login and /signup are sent on 
+  1 passed (6.8s)
+exit=1

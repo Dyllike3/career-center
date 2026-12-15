@@ -1,6 +1,9 @@
 import type { AuthUser, Experience, Project } from "@/lib/contracts";
+import type { Profile } from "@/lib/profile";
 import {
   HISTORY_LIMITS,
+  hasSkillRenames,
+  renameSkillLinks,
   resolveSkillLinks,
   type ExperienceInput,
   type ProjectInput,
@@ -108,4 +111,14 @@ export const projectService = {
     });
   },
   remove: async (user: AuthUser, id: string) => remove(await getProjectRepository(user), user, id),
+  /** After a profile save: point the user's project links at renamed skills (PROF-3). */
+  followSkillRenames: async (user: AuthUser, before: Profile, after: Profile): Promise<void> => {
+    // Most saves rename nothing; skip the project read entirely (review R5).
+    if (!hasSkillRenames(before, after)) return;
+    const repo = await getProjectRepository(user);
+    for (const p of await repo.list(user.id)) {
+      const skillNames = renameSkillLinks(p.skillNames, before, after);
+      if (skillNames) await repo.update(user.id, { ...p, skillNames });
+    }
+  },
 };

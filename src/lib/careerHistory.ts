@@ -209,3 +209,39 @@ export function resolveSkillLinks(
   }
   return { ok: true, value: skillNames.map((n) => resolve(n)!) };
 }
+
+/** True when some skill kept its id but changed its name. */
+export function hasSkillRenames(before: Profile, after: Profile): boolean {
+  const newNameById = new Map(after.skills.map((s) => [s.id, s.name]));
+  return before.skills.some((s) => {
+    const newName = newNameById.get(s.id);
+    return newName !== undefined && newName !== s.name;
+  });
+}
+
+/**
+ * Project links are stored by skill name (PROF-3). When the profile renames a
+ * skill (same id, new name), return the links with the new names; null when
+ * no linked skill was renamed. Links to removed skills are kept as they are.
+ */
+export function renameSkillLinks(
+  skillNames: string[],
+  before: Profile,
+  after: Profile,
+): string[] | null {
+  const newNameById = new Map(after.skills.map((s) => [s.id, s.name]));
+  const renames = new Map<string, string>();
+  for (const s of before.skills) {
+    const newName = newNameById.get(s.id);
+    if (newName !== undefined && newName !== s.name) {
+      renames.set(normalizeSkillName(s.name), newName);
+    }
+  }
+  if (!skillNames.some((n) => renames.has(normalizeSkillName(n)))) return null;
+  const result = new Map<string, string>();
+  for (const n of skillNames) {
+    const name = renames.get(normalizeSkillName(n)) ?? n;
+    if (!result.has(normalizeSkillName(name))) result.set(normalizeSkillName(name), name);
+  }
+  return [...result.values()];
+}

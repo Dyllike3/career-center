@@ -9,11 +9,12 @@ import {
   completeFollowUp,
   currentStep,
   INTERVIEW_LIMITS,
+  proposalChangesNothing,
   startSession,
   type AnswerChoice,
   type InterviewSession,
 } from "@/lib/interview";
-import { STATUS_LABELS } from "@/lib/profile";
+import { STATUS_LABELS, type Profile, type SkillStatus } from "@/lib/profile";
 import styles from "./page.module.css";
 
 const MAX_CHARS = INTERVIEW_LIMITS.maxExampleChars;
@@ -48,14 +49,33 @@ async function api<T>(url: string, method: "GET" | "POST", body?: unknown): Prom
   }
 }
 
-function ProposalSummary({ answer }: { answer: InterviewAnswer }) {
+function ProposalSummary({
+  answer,
+  currentStatus,
+}: {
+  answer: InterviewAnswer;
+  currentStatus?: SkillStatus;
+}) {
+  const unchanged =
+    currentStatus !== undefined && proposalChangesNothing(currentStatus, answer.choice);
   return (
     <>
       <p className={styles.muted}>Your answer: {CHOICE_LABELS[answer.choice]}</p>
-      {answer.proposedStatus && <p>Status: {STATUS_LABELS[answer.proposedStatus]}</p>}
+      {unchanged ? (
+        <p>
+          {answer.skillName} is already {STATUS_LABELS[currentStatus]}, so accepting changes
+          nothing. Accept to keep your answer on record, or reject it.
+        </p>
+      ) : (
+        answer.proposedStatus && <p>Status: {STATUS_LABELS[answer.proposedStatus]}</p>
+      )}
       {answer.proposedEvidence && <p>Add evidence: {answer.proposedEvidence}</p>}
     </>
   );
+}
+
+function statusesOf(profile: Profile): Map<string, SkillStatus> {
+  return new Map(profile.skills.map((s) => [s.id, s.status]));
 }
 
 export default function InterviewPage() {
@@ -66,9 +86,15 @@ export default function InterviewPage() {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // Current skill statuses, only to explain no-op proposals (INT-1); optional.
+  const [statuses, setStatuses] = useState<Map<string, SkillStatus>>(new Map());
 
   useEffect(() => {
     let cancelled = false;
+    (async () => {
+      const profile = await api<Profile>("/api/profile", "GET");
+      if (!cancelled && profile.ok) setStatuses(statusesOf(profile.data));
+    })();
     (async () => {
       const [questions, answers] = await Promise.all([
         api<{ questions: InterviewQuestion[] }>("/api/interview/questions", "POST", {}),
@@ -152,6 +178,8 @@ export default function InterviewPage() {
       return;
     }
     setPending((current) => current.filter((a) => a.id !== answer.id));
+    const profile = (result.data as { profile?: Profile } | null)?.profile;
+    if (profile && Array.isArray(profile.skills)) setStatuses(statusesOf(profile));
     setNotice(
       decision === "accepted"
         ? `${answer.skillName} updated in your profile.`
@@ -278,12 +306,22 @@ export default function InterviewPage() {
             {pending.map((a) => (
               <li key={a.id} aria-label={`Proposal: ${a.skillName}`} className={styles.proposal}>
                 <h3>{a.skillName}</h3>
-                <ProposalSummary answer={a} />
+                <ProposalSummary answer={a} currentStatus={statuses.get(a.skillId)} />
                 <div className={styles.choices}>
-                  <button type="button" disabled={busy} onClick={() => onDecide(a, "accepted")}>
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => onDecide(a, "accepted")}
+                    aria-label={`Accept ${a.skillName}`}
+                  >
                     Accept
                   </button>
-                  <button type="button" disabled={busy} onClick={() => onDecide(a, "rejected")}>
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => onDecide(a, "rejected")}
+                    aria-label={`Reject ${a.skillName}`}
+                  >
                     Reject
                   </button>
                 </div>

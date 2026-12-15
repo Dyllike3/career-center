@@ -11,7 +11,12 @@ let acceptSkipped: string[];
 
 const proposals = {
   skills: [
-    { name: "TypeScript", suggestedStatus: "demonstrated", evidenceQuote: "Built a TypeScript dashboard.", alreadyInProfile: false },
+    {
+      name: "TypeScript",
+      suggestedStatus: "demonstrated",
+      evidenceQuote: "Built a TypeScript dashboard.",
+      alreadyInProfile: false,
+    },
     { name: "Python", suggestedStatus: "self-reported", alreadyInProfile: false },
     { name: "SQL", suggestedStatus: "self-reported", alreadyInProfile: true },
   ],
@@ -28,12 +33,19 @@ beforeEach(() => {
       const body = init?.body ? JSON.parse(String(init.body)) : undefined;
       calls.push({ url, body });
       const json = (status: number, b: unknown) =>
-        new Response(JSON.stringify(b), { status, headers: { "content-type": "application/json" } });
+        new Response(JSON.stringify(b), {
+          status,
+          headers: { "content-type": "application/json" },
+        });
       if (url.endsWith("/extract")) return json(extractResponse.status, extractResponse.body);
       if (url.endsWith("/accept")) {
         const names: string[] = body.skills.map((s: { name: string }) => s.name);
         return json(200, {
-          data: { profile: { skills: [] }, added: names.filter((n) => !acceptSkipped.includes(n)), skipped: acceptSkipped },
+          data: {
+            profile: { skills: [] },
+            added: names.filter((n) => !acceptSkipped.includes(n)),
+            skipped: acceptSkipped,
+          },
         });
       }
       return json(404, {});
@@ -55,8 +67,12 @@ const row = (name: string) => screen.getByRole("group", { name: `Proposed skill:
 describe("Resume Import page", () => {
   it("shows proposals for review without saving anything", async () => {
     await extract();
-    expect(await screen.findByRole("group", { name: "Proposed skill: TypeScript" })).toBeInTheDocument();
-    expect(within(row("TypeScript")).getByLabelText("Evidence")).toHaveValue("Built a TypeScript dashboard.");
+    expect(
+      await screen.findByRole("group", { name: "Proposed skill: TypeScript" }),
+    ).toBeInTheDocument();
+    expect(within(row("TypeScript")).getByLabelText("Evidence")).toHaveValue(
+      "Built a TypeScript dashboard.",
+    );
     expect(within(row("SQL")).getByText(/Already in your profile/)).toBeInTheDocument();
     expect(within(row("SQL")).getByRole("checkbox")).not.toBeChecked();
     expect(within(row("Python")).getByRole("checkbox")).toBeChecked();
@@ -96,7 +112,10 @@ describe("Resume Import page", () => {
   });
 
   it("keeps the pasted text and explains when extraction fails", async () => {
-    extractResponse = { status: 503, body: { error: { code: "ai_unavailable", message: "The AI service is unavailable." } } };
+    extractResponse = {
+      status: 503,
+      body: { error: { code: "ai_unavailable", message: "The AI service is unavailable." } },
+    };
     await extract("My resume");
     expect(await screen.findByRole("alert")).toHaveTextContent(/unavailable/i);
     expect(screen.getByLabelText("Resume text")).toHaveValue("My resume");
@@ -127,7 +146,12 @@ describe("Resume Import page", () => {
   it("explains invalid AI output (502) and keeps the text", async () => {
     extractResponse = {
       status: 502,
-      body: { error: { code: "ai_invalid_output", message: "The AI returned something we could not use." } },
+      body: {
+        error: {
+          code: "ai_invalid_output",
+          message: "The AI returned something we could not use.",
+        },
+      },
     };
     await extract("My resume");
     expect(await screen.findByRole("alert")).toHaveTextContent(/could not use/);

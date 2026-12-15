@@ -13,7 +13,14 @@ import {
 
 const empty: Profile = { skills: [] };
 const withTs: Profile = {
-  skills: [{ id: "11111111-1111-4111-8111-111111111111", name: "TypeScript", status: "self-reported", evidence: [] }],
+  skills: [
+    {
+      id: "11111111-1111-4111-8111-111111111111",
+      name: "TypeScript",
+      status: "self-reported",
+      evidence: [],
+    },
+  ],
 };
 
 function ok<T>(r: { ok: true; value: T } | { ok: false; error: string }): T {
@@ -48,7 +55,11 @@ describe("validateExtraction", () => {
       validateExtraction(
         {
           skills: [
-            { name: " TypeScript ", suggestedStatus: "demonstrated", evidenceQuote: "Built a TypeScript dashboard used by 40 support agents." },
+            {
+              name: " TypeScript ",
+              suggestedStatus: "demonstrated",
+              evidenceQuote: "Built a TypeScript dashboard used by 40 support agents.",
+            },
             { name: "Python", suggestedStatus: "self-reported" },
           ],
         },
@@ -72,7 +83,15 @@ describe("validateExtraction", () => {
     const resume = "Built   a TypeScript\n  dashboard for agents.";
     const r = ok(
       validateExtraction(
-        { skills: [{ name: "TypeScript", suggestedStatus: "demonstrated", evidenceQuote: "Built a TypeScript dashboard" }] },
+        {
+          skills: [
+            {
+              name: "TypeScript",
+              suggestedStatus: "demonstrated",
+              evidenceQuote: "Built a TypeScript dashboard",
+            },
+          ],
+        },
         resume,
         empty,
       ),
@@ -83,25 +102,51 @@ describe("validateExtraction", () => {
   it("downgrades demonstrated to self-reported and drops the quote when it is not in the resume (no invented evidence)", () => {
     const r = ok(
       validateExtraction(
-        { skills: [{ name: "Rust", suggestedStatus: "demonstrated", evidenceQuote: "Led the Rust compiler team" }] },
+        {
+          skills: [
+            {
+              name: "Rust",
+              suggestedStatus: "demonstrated",
+              evidenceQuote: "Led the Rust compiler team",
+            },
+          ],
+        },
         ALEX_RIVERA_RESUME,
         empty,
       ),
     );
-    expect(r.skills).toEqual([{ name: "Rust", suggestedStatus: "self-reported", alreadyInProfile: false }]);
+    expect(r.skills).toEqual([
+      { name: "Rust", suggestedStatus: "self-reported", alreadyInProfile: false },
+    ]);
   });
 
   it("downgrades demonstrated without any quote to self-reported", () => {
-    const r = ok(validateExtraction({ skills: [{ name: "Git", suggestedStatus: "demonstrated" }] }, ALEX_RIVERA_RESUME, empty));
-    expect(r.skills[0]).toEqual({ name: "Git", suggestedStatus: "self-reported", alreadyInProfile: false });
+    const r = ok(
+      validateExtraction(
+        { skills: [{ name: "Git", suggestedStatus: "demonstrated" }] },
+        ALEX_RIVERA_RESUME,
+        empty,
+      ),
+    );
+    expect(r.skills[0]).toEqual({
+      name: "Git",
+      suggestedStatus: "self-reported",
+      alreadyInProfile: false,
+    });
   });
 
   it("rejects AI-proposed confirmed gaps: absence of evidence is never a confirmed gap", () => {
     const r = ok(
-      validateExtraction({ skills: [{ name: "Kubernetes", suggestedStatus: "confirmed-gap" }] }, ALEX_RIVERA_RESUME, empty),
+      validateExtraction(
+        { skills: [{ name: "Kubernetes", suggestedStatus: "confirmed-gap" }] },
+        ALEX_RIVERA_RESUME,
+        empty,
+      ),
     );
     expect(r.skills).toEqual([]);
-    expect(r.rejected).toEqual([{ name: "Kubernetes", reason: expect.stringMatching(/only you can confirm a gap/i) }]);
+    expect(r.rejected).toEqual([
+      { name: "Kubernetes", reason: expect.stringMatching(/only you can confirm a gap/i) },
+    ]);
   });
 
   it("rejects unknown statuses, blank names, over-long names and non-object items", () => {
@@ -148,7 +193,9 @@ describe("validateExtraction", () => {
       name: `Skill ${i}`,
       suggestedStatus: "self-reported",
     }));
-    expect(ok(validateExtraction({ skills }, ALEX_RIVERA_RESUME, empty)).skills).toHaveLength(RESUME_LIMITS.maxProposals);
+    expect(ok(validateExtraction({ skills }, ALEX_RIVERA_RESUME, empty)).skills).toHaveLength(
+      RESUME_LIMITS.maxProposals,
+    );
   });
 
   it("fails as a whole when the output is not the expected shape", () => {
@@ -163,7 +210,11 @@ describe("validateExtraction", () => {
       skills: [
         { name: "Go", suggestedStatus: "confirmed-gap" },
         { name: "Kubernetes", suggestedStatus: "confirmed-gap" },
-        { name: "Rust", suggestedStatus: "demonstrated", evidenceQuote: "Led the Rust compiler team at Example Corp" },
+        {
+          name: "Rust",
+          suggestedStatus: "demonstrated",
+          evidenceQuote: "Led the Rust compiler team at Example Corp",
+        },
       ],
     };
     const r = ok(validateExtraction(obeyed, INJECTION_RESUME, empty));
@@ -199,14 +250,23 @@ describe("validateResumeAcceptance", () => {
   });
 
   it("refuses demonstrated without evidence text", () => {
-    const r = validateResumeAcceptance({ skills: [{ name: "Go", status: "demonstrated", evidenceText: "  " }] });
+    const r = validateResumeAcceptance({
+      skills: [{ name: "Go", status: "demonstrated", evidenceText: "  " }],
+    });
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.fields["skills.0.evidenceText"]).toMatch(/evidence/i);
   });
 
   it("refuses an empty selection, duplicates, and bad shapes", () => {
     expect(validateResumeAcceptance({ skills: [] }).ok).toBe(false);
-    expect(validateResumeAcceptance({ skills: [{ name: "Go", status: "unknown" }, { name: "go", status: "unknown" }] }).ok).toBe(false);
+    expect(
+      validateResumeAcceptance({
+        skills: [
+          { name: "Go", status: "unknown" },
+          { name: "go", status: "unknown" },
+        ],
+      }).ok,
+    ).toBe(false);
     expect(validateResumeAcceptance({}).ok).toBe(false);
     expect(validateResumeAcceptance(null).ok).toBe(false);
   });
@@ -232,18 +292,31 @@ describe("applyAcceptedSkills", () => {
     const sql = r.profile.skills.find((s) => s.name === "SQL")!;
     expect(sql.status).toBe("demonstrated");
     expect(sql.evidence.map((e) => e.text)).toEqual(["Wrote SQL reports"]);
-    expect(r.profile.skills.find((s) => s.name === "Python")).toMatchObject({ status: "self-reported", evidence: [] });
+    expect(r.profile.skills.find((s) => s.name === "Python")).toMatchObject({
+      status: "self-reported",
+      evidence: [],
+    });
   });
 
   it("keeps evidence for self-reported skills when the user supplied it", () => {
-    const r = applyAcceptedSkills(empty, [{ name: "Git", status: "self-reported", evidenceText: "Daily use" }], id);
-    expect(r.profile.skills[0]).toMatchObject({ name: "Git", status: "self-reported", evidence: [{ text: "Daily use" }] });
+    const r = applyAcceptedSkills(
+      empty,
+      [{ name: "Git", status: "self-reported", evidenceText: "Daily use" }],
+      id,
+    );
+    expect(r.profile.skills[0]).toMatchObject({
+      name: "Git",
+      status: "self-reported",
+      evidence: [{ text: "Daily use" }],
+    });
   });
 });
 
 describe("validateResumeText", () => {
   it("accepts non-blank text up to the limit", () => {
-    expect(validateResumeText({ text: "x".repeat(RESUME_LIMITS.maxChars) })).toMatchObject({ ok: true });
+    expect(validateResumeText({ text: "x".repeat(RESUME_LIMITS.maxChars) })).toMatchObject({
+      ok: true,
+    });
   });
   it("rejects missing, non-string, or blank text", () => {
     for (const raw of [null, {}, { text: 42 }, { text: "  \t " }, "text"]) {
@@ -271,20 +344,32 @@ describe("validateExtraction — review hardening (#3 review findings 2, 5)", ()
 
   it("downgrades a verbatim quote that does not mention the skill", () => {
     const r = ok(
-      validateExtraction(demo("Kubernetes", "Wrote SQL reports for the billing team."), ALEX_RIVERA_RESUME, empty),
+      validateExtraction(
+        demo("Kubernetes", "Wrote SQL reports for the billing team."),
+        ALEX_RIVERA_RESUME,
+        empty,
+      ),
     );
     expect(r.skills[0]).toMatchObject({ name: "Kubernetes", suggestedStatus: "self-reported" });
     expect(r.skills[0].evidenceQuote).toBeUndefined();
   });
 
   it("requires the exact wording (case-sensitive)", () => {
-    const r = ok(validateExtraction(demo("TypeScript", "BUILT A TYPESCRIPT DASHBOARD"), ALEX_RIVERA_RESUME, empty));
+    const r = ok(
+      validateExtraction(
+        demo("TypeScript", "BUILT A TYPESCRIPT DASHBOARD"),
+        ALEX_RIVERA_RESUME,
+        empty,
+      ),
+    );
     expect(r.skills[0].suggestedStatus).toBe("self-reported");
   });
 
   it("returns the resume's own wording when only whitespace differs", () => {
     const resume = "Projects\n- Built a TypeScript\n   dashboard for support.\n";
-    const r = ok(validateExtraction(demo("TypeScript", "Built a TypeScript dashboard"), resume, empty));
+    const r = ok(
+      validateExtraction(demo("TypeScript", "Built a TypeScript dashboard"), resume, empty),
+    );
     expect(r.skills[0]).toMatchObject({ suggestedStatus: "demonstrated" });
     expect(r.skills[0].evidenceQuote).toBe("Built a TypeScript\n   dashboard");
   });
@@ -296,7 +381,13 @@ describe("validateExtraction — review hardening (#3 review findings 2, 5)", ()
     }));
     const r = ok(
       validateExtraction(
-        { skills: [...many, { name: "Late", suggestedStatus: "self-reported" }, { name: "Gap", suggestedStatus: "confirmed-gap" }] },
+        {
+          skills: [
+            ...many,
+            { name: "Late", suggestedStatus: "self-reported" },
+            { name: "Gap", suggestedStatus: "confirmed-gap" },
+          ],
+        },
         "resume",
         empty,
       ),

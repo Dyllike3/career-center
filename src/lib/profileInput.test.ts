@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { isUuid, PROFILE_LIMITS, validateProfileInput } from "./profileInput";
+import {
+  describeProfileFieldErrors,
+  isUuid,
+  PROFILE_LIMITS,
+  validateProfileInput,
+} from "./profileInput";
 
 const U1 = "11111111-1111-4111-8111-111111111111";
 const U2 = "22222222-2222-4222-8222-222222222222";
@@ -58,7 +63,9 @@ describe("validateProfileInput", () => {
   });
 
   it("drops empty optional URLs instead of storing blank strings", () => {
-    const r = validateProfileInput({ skills: [skill({ evidence: [{ id: E1, text: "x", url: "  " }] })] });
+    const r = validateProfileInput({
+      skills: [skill({ evidence: [{ id: E1, text: "x", url: "  " }] })],
+    });
     expect(r.ok && r.value.skills[0].evidence[0]).toEqual({ id: E1, text: "x" });
   });
 
@@ -72,7 +79,9 @@ describe("validateProfileInput", () => {
       "skills.0.name": "Skill name is required.",
     });
     const long = "x".repeat(PROFILE_LIMITS.maxNameLength + 1);
-    expect(fieldsOf({ skills: [skill({ name: long })] })["skills.0.name"]).toMatch(/100 characters/);
+    expect(fieldsOf({ skills: [skill({ name: long })] })["skills.0.name"]).toMatch(
+      /100 characters/,
+    );
   });
 
   it("rejects case-insensitive duplicate names", () => {
@@ -107,21 +116,30 @@ describe("validateProfileInput", () => {
 
   it("rejects blank or over-long evidence text", () => {
     expect(
-      fieldsOf({ skills: [skill({ evidence: [{ id: E1, text: " " }] })] })["skills.0.evidence.0.text"],
+      fieldsOf({ skills: [skill({ evidence: [{ id: E1, text: " " }] })] })[
+        "skills.0.evidence.0.text"
+      ],
     ).toBe("Evidence description is required.");
     const long = "x".repeat(PROFILE_LIMITS.maxEvidenceTextLength + 1);
     expect(
-      fieldsOf({ skills: [skill({ evidence: [{ id: E1, text: long }] })] })["skills.0.evidence.0.text"],
+      fieldsOf({ skills: [skill({ evidence: [{ id: E1, text: long }] })] })[
+        "skills.0.evidence.0.text"
+      ],
     ).toMatch(/1000 characters/);
   });
 
-  it.each(["javascript:alert(1)", "ftp://example.com", "not a url", "http:evil.com", "http:/evil.com", "https:\\\\x.com", `https://e.com/${"a".repeat(2000)}`])(
-    "rejects evidence URL %#",
-    (url) => {
-      const f = fieldsOf({ skills: [skill({ evidence: [{ id: E1, text: "x", url }] })] });
-      expect(f["skills.0.evidence.0.url"]).toBeDefined();
-    },
-  );
+  it.each([
+    "javascript:alert(1)",
+    "ftp://example.com",
+    "not a url",
+    "http:evil.com",
+    "http:/evil.com",
+    "https:\\\\x.com",
+    `https://e.com/${"a".repeat(2000)}`,
+  ])("rejects evidence URL %#", (url) => {
+    const f = fieldsOf({ skills: [skill({ evidence: [{ id: E1, text: "x", url }] })] });
+    expect(f["skills.0.evidence.0.url"]).toBeDefined();
+  });
 
   it("rejects too many skills and too much evidence", () => {
     const many = Array.from({ length: PROFILE_LIMITS.maxSkills + 1 }, (_, i) =>
@@ -143,5 +161,41 @@ describe("validateProfileInput", () => {
       expect(r.value).not.toHaveProperty("userId");
       expect(r.value.skills[0]).not.toHaveProperty("userId");
     }
+  });
+});
+
+// PROF-1: turn the server's field paths into messages a user can act on.
+describe("describeProfileFieldErrors", () => {
+  const profile = {
+    skills: [
+      {
+        id: U1,
+        name: "Python",
+        status: "self-reported",
+        evidence: [
+          { id: E1, text: "API" },
+          { id: E1, text: "Repo", url: "x" },
+        ],
+      },
+      { id: U2, name: "SQL", status: "unknown", evidence: [] },
+    ],
+  } as unknown as Parameters<typeof describeProfileFieldErrors>[0];
+
+  it("names the skill and the evidence item", () => {
+    expect(
+      describeProfileFieldErrors(profile, {
+        "skills.0.evidence.1.url": "Link must start with http:// or https://.",
+        "skills.1.name": "Skill name must be at most 100 characters.",
+      }),
+    ).toEqual([
+      'Python, evidence 2 ("Repo"): Link must start with http:// or https://.',
+      "SQL: Skill name must be at most 100 characters.",
+    ]);
+  });
+
+  it("falls back to the raw message for paths it cannot map", () => {
+    expect(
+      describeProfileFieldErrors(profile, { skills: "Too many.", "skills.9.name": "Bad." }),
+    ).toEqual(["Too many.", "Bad."]);
   });
 });

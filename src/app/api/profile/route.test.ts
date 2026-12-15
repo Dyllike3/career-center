@@ -88,7 +88,9 @@ describe("/api/profile", () => {
 
   it("rejects invalid profiles with 400 and field messages", async () => {
     signInAs("alice@example.com");
-    const res = await put({ profile: { skills: [{ ...profile.skills[0], status: "demonstrated" }] } });
+    const res = await put({
+      profile: { skills: [{ ...profile.skills[0], status: "demonstrated" }] },
+    });
     expect(res.status).toBe(400);
     const body = await res.json();
     expect(body.error.code).toBe("validation_failed");

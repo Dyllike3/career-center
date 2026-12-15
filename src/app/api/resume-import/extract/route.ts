@@ -19,11 +19,19 @@ export const POST = withUser(async (user, request) => {
     if (error instanceof AiInvalidOutputError) {
       // Never echo the raw model output. Log only the validator message (no resume text).
       console.error("[resume-import] invalid AI output:", error.message);
-      return fail(502, "ai_invalid_output", "The AI returned something we could not use. Nothing was saved; please try again.");
+      return fail(
+        502,
+        "ai_invalid_output",
+        "The AI returned something we could not use. Nothing was saved; please try again.",
+      );
     }
     if (error instanceof LlmUnavailableError) {
       console.error("[resume-import] LLM unavailable:", error.message);
-      return fail(503, "ai_unavailable", "The AI service is unavailable right now. Nothing was saved; your text is still here.");
+      return fail(
+        503,
+        "ai_unavailable",
+        "The AI service is unavailable right now. Nothing was saved; your text is still here.",
+      );
     }
     throw error;
   }

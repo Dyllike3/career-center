@@ -245,6 +245,15 @@ function nextStatus(current: SkillStatus, choice: AnswerChoice): SkillStatus {
   return current === "unknown" || current === "confirmed-gap" ? "self-reported" : current;
 }
 
+/**
+ * True when accepting would leave the skill exactly as it is (INT-1): no
+ * evidence to add and the status would not change, e.g. "I know a little" on a
+ * skill that is already Self-reported.
+ */
+export function proposalChangesNothing(current: SkillStatus, choice: AnswerChoice): boolean {
+  return choice !== "used" && nextStatus(current, choice) === current;
+}
+
 export function applyInterviewAnswer(
   profile: Profile,
   answer: Pick<InterviewAnswer, "skillId" | "choice" | "proposedStatus" | "proposedEvidence">,

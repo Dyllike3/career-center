@@ -55,7 +55,9 @@ try {
     const pass = r.status === expected;
     if (!pass) failures++;
     const what = payload.tool_input.file_path ?? payload.tool_input.command;
-    console.log(`${pass ? "PASS" : "FAIL"}  ${script.padEnd(18)} exit=${r.status} (expected ${expected})  ${what}`);
+    console.log(
+      `${pass ? "PASS" : "FAIL"}  ${script.padEnd(18)} exit=${r.status} (expected ${expected})  ${what}`,
+    );
     const msg = (r.stderr || "").trim();
     if (msg) console.log(`      stderr: ${msg.split("\n").join("\n              ")}`);
   }
