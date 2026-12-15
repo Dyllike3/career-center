@@ -1,0 +1,81 @@
+# RED for #10 Job Center — 2026-12-13T10:44:46Z — branch p3/10-job-center @ 35aa1e2 + uncommitted tests
+# Command: npx vitest run
+ RUN  v5.1.2 /Users/fiona/Desktop/career-center-wt/job-center
+ ❯ src/server/services/jobService.test.ts (0 test)
+ ❯ src/server/db/jobs/supabase.test.ts (0 test)
+ ❯ src/app/api/jobs/jobs.test.ts (0 test)
+ ❯ src/lib/jobs.test.ts (0 test)
+ ❯ src/app/jobs/page.test.tsx (0 test)
+⎯⎯⎯⎯⎯⎯ Failed Suites 5 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/lib/jobs.test.ts [ src/lib/jobs.test.ts ]
+Error: Failed to resolve import "./jobs" from "src/lib/jobs.test.ts". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /Users/fiona/Desktop/career-center-wt/job-center/src/lib/jobs.test.ts:8:7
+  1  |  import { describe, expect, it } from "vitest";
+  2  |  import { applyJobPatch, buildJob, JOB_LIMITS, validateJobInput, validateJobPatch } from "./jobs";
+     |                                                                                           ^
+  3  |  const ID = "11111111-1111-4111-8111-111111111111";
+  4  |  const NOW = "2026-12-13T10:00:00.000Z";
+ ❯ TransformPluginContext._formatLog node_modules/vite/dist/node/chunks/node.js:8811:39
+ ❯ TransformPluginContext.error node_modules/vite/dist/node/chunks/node.js:8808:14
+ ❯ resolveId node_modules/vite/dist/node/chunks/node.js:27769:18
+ ❯ node_modules/vite/dist/node/chunks/node.js:27868:23
+ ❯ TransformPluginContext.transform node_modules/vite/dist/node/chunks/node.js:27841:4
+ ❯ EnvironmentPluginContainer.transform node_modules/vite/dist/node/chunks/node.js:8581:14
+ ❯ loadAndTransform node_modules/vite/dist/node/chunks/node.js:19126:26
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+ FAIL  src/app/jobs/page.test.tsx [ src/app/jobs/page.test.tsx ]
+Error: Failed to resolve import "./page" from "src/app/jobs/page.test.tsx". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /Users/fiona/Desktop/career-center-wt/job-center/src/app/jobs/page.test.tsx:12:21
+  3  |  import { afterEach, describe, expect, it, vi } from "vitest";
+  4  |  import { installJobsApi } from "@/test/jobsApi";
+  5  |  import JobsPage from "./page";
+     |                        ^
+  6  |  var _jsxFileName = "/Users/fiona/Desktop/career-center-wt/job-center/src/app/jobs/page.test.tsx";
+  7  |  import { jsxDEV as _jsxDEV } from "react/jsx-dev-runtime";
+ ❯ TransformPluginContext._formatLog node_modules/vite/dist/node/chunks/node.js:8811:39
+ ❯ TransformPluginContext.error node_modules/vite/dist/node/chunks/node.js:8808:14
+ ❯ resolveId node_modules/vite/dist/node/chunks/node.js:27769:18
+ ❯ node_modules/vite/dist/node/chunks/node.js:27868:23
+ ❯ TransformPluginContext.transform node_modules/vite/dist/node/chunks/node.js:27841:4
+ ❯ EnvironmentPluginContainer.transform node_modules/vite/dist/node/chunks/node.js:8581:14
+ ❯ loadAndTransform node_modules/vite/dist/node/chunks/node.js:19126:26
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+ FAIL  src/server/services/jobService.test.ts [ src/server/services/jobService.test.ts ]
+Error: Cannot find package '@/lib/jobs' imported from /Users/fiona/Desktop/career-center-wt/job-center/src/server/services/jobService.test.ts
+ ❯ src/server/services/jobService.test.ts:4:1
+      2| import { beforeEach, describe, expect, it } from "vitest";
+      3| import type { AuthUser } from "@/lib/contracts";
+      4| import { JOB_LIMITS } from "@/lib/jobs";
+       | ^
+      5| import {
+      6|   getMemoryJobRepository,
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+ FAIL  src/app/api/jobs/jobs.test.ts [ src/app/api/jobs/jobs.test.ts ]
+Error: Cannot find package '@/server/db/jobs/memory' imported from /Users/fiona/Desktop/career-center-wt/job-center/src/app/api/jobs/jobs.test.ts
+ ❯ src/app/api/jobs/jobs.test.ts:8:1
+      6|
+      7| import { DEV_SESSION_COOKIE } from "@/server/auth";
+      8| import {
+       | ^
+      9|   getMemoryJobRepository,
+     10|   resetMemoryJobs,
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+ FAIL  src/server/db/jobs/supabase.test.ts [ src/server/db/jobs/supabase.test.ts ]
+Error: Cannot find module './supabase' imported from /Users/fiona/Desktop/career-center-wt/job-center/src/server/db/jobs/supabase.test.ts
+ ❯ src/server/db/jobs/supabase.test.ts:7:1
+      5| import type { SupabaseClient } from "@supabase/supabase-js";
+      6| import type { TargetJob } from "@/lib/contracts";
+      7| import { SupabaseJobRepository } from "./supabase";
+       | ^
+      8|
+      9| const ALICE = "aaaaaaaa-0000-4000-8000-000000000001";
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+ Test Files  5 failed | 18 passed (23)
+      Tests  222 passed (222)
+   Start at  02:44:47
+   Duration  3.33s (environment 45%, tests 30%, setup 18%, import 4%, transform 2%, worker 1%)
+Environment  jsdom was created 23 times · 7.93s total, 45% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments

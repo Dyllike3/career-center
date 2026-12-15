@@ -1,0 +1,9 @@
+
+ RUN  v5.1.2 E:/career-center-wt/qa-fixes
+
+
+ Test Files  4 passed (4)
+      Tests  39 passed (39)
+   Start at  06:37:01
+   Duration  9.04s (tests 80%, environment 12%, setup 6%, import 2%, transform 1%)
+

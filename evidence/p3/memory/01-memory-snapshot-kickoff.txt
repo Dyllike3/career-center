@@ -1,0 +1,72 @@
+# Auto-memory snapshot — 2026-12-12T16:35:01-08:00
+# Directory: ~/.claude/projects/E--career-center/memory/ (outside the repo, personal to Partner A)
+# Written by Claude Code during the Partner A kickoff session (Phase A0) with the Write tool, following the auto-memory format (frontmatter + MEMORY.md index).
+
+$ ls -la memory/
+total 21
+drwxr-xr-x 1 xiaow 197609    0 Dec 12 16:27 .
+drwxr-xr-x 1 xiaow 197609    0 Dec 12 16:24 ..
+-rw-r--r-- 1 xiaow 197609  384 Dec 12 16:27 MEMORY.md
+-rw-r--r-- 1 xiaow 197609 1032 Dec 12 16:27 p3-deadline-and-approvals.md
+-rw-r--r-- 1 xiaow 197609  961 Dec 12 16:27 p3-environment-limits.md
+-rw-r--r-- 1 xiaow 197609 1329 Dec 12 16:27 p3-partner-split.md
+
+===== MEMORY.md =====
+- [P3 partner split](p3-partner-split.md) — user is Partner A; list of Partner B-reserved features not to implement
+- [Deadline and approvals](p3-deadline-and-approvals.md) — deadline Tue 2026-12-15 PT; local commits OK, no push/PR/merge without asking
+- [Environment limits](p3-environment-limits.md) — no gh/vercel/supabase CLI, Docker, or service credentials on this machine
+
+===== p3-deadline-and-approvals.md =====
+---
+name: p3-deadline-and-approvals
+description: P3 working deadline (Tue 2026-12-15 PT) and which git/external actions the user has and has not authorized
+metadata:
+  node_type: memory
+  type: feedback
+  originSessionId: 29dc10c1-4fb1-4e32-b770-2d84bd0ba252
+  modified: 2026-12-13T00:27:14.207Z
+---
+
+Working deadline: Tuesday 2026-12-15 evening Pacific (official window Finals Week Dec 14–20; Canvas date unconfirmed). Dec 15 is reserved for feature freeze, validation, docs, recording.
+
+Authorized (given 2026-12-12 kickoff): local branches, local worktrees, local commits for Partner A scope.
+NOT authorized without asking: `git push`, creating GitHub issues/PRs, repo settings, merging into `main`, paid services/API calls, new external resources.
+
+**Why:** user wants to review before anything is published; course evidence must stay authentic.
+**How to apply:** prepare issue/PR text locally (docs/issue-plan.md, docs/prs/) and hand the user exact publish commands. Related: [[p3-partner-split]], [[p3-environment-limits]].
+
+===== p3-environment-limits.md =====
+---
+name: p3-environment-limits
+description: "Tools and credentials missing on this Windows machine as of 2026-12-12 (no gh, vercel, supabase CLI, docker, or service keys)"
+metadata:
+  node_type: memory
+  type: project
+  originSessionId: 29dc10c1-4fb1-4e32-b770-2d84bd0ba252
+  modified: 2026-12-13T00:27:17.744Z
+---
+
+As of 2026-12-12 on the user's Windows machine (E:\career-center): Node 24.13, npm 11.8. **Not installed / not available:** `gh`, `vercel`, `supabase` CLI, Docker, and no Supabase / Anthropic / Vercel credentials in the environment. `claude` is not on the Git Bash PATH (the desktop app runs its own).
+
+**Why:** live DB, auth, LLM, and deployment cannot be verified locally; work uses the in-memory backend + fake LLM and marks those integrations unverified.
+**How to apply:** re-check before claiming anything is deployed or verified against Supabase; ask the user for credentials rather than assuming. Related: [[p3-deadline-and-approvals]].
+
+===== p3-partner-split.md =====
+---
+name: p3-partner-split
+description: P3 is a two-person project; user is Partner A; which features are reserved for Partner B and must not be implemented by Claude
+metadata:
+  node_type: memory
+  type: project
+  originSessionId: 29dc10c1-4fb1-4e32-b770-2d84bd0ba252
+  modified: 2026-12-13T00:27:10.466Z
+---
+
+Career Center P3 (production version) is a pair project. The user is **Partner A**.
+
+- Partner A owns: architecture/shared contracts, auth + user isolation, DB foundation, Career Profile/Evidence migration, AI Resume Import, Adaptive Career Interview, app shell/nav, Vercel foundation, CLAUDE.md modularization, auto-memory, `/implement-feature` skill, hooks.
+- Partner B owns (do NOT implement on their behalf; contracts/fixtures/marked stubs only): Job Center, JD parsing, production Gap Analysis, Portfolio recommendations, time-budgeted Career Planner, Application Tracker, `/review-pr` skill, reviewer/security sub-agent, GitHub Actions CI/CD, AI PR review, security scanning, coverage enforcement.
+- Never fabricate Partner B's commits, reviews, standups or reflections.
+
+**Why:** rubric scores balanced contributions and each partner's own evidence.
+**How to apply:** before starting any feature, check it against this split; see `docs/team-ownership.md` once it exists. Related: [[p3-deadline-and-approvals]].

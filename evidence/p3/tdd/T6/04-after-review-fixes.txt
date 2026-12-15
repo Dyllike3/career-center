@@ -1,0 +1,248 @@
+# T6 — independent AI review fixes (evidence/p3/reviews/T6-ai-review.md: findings 4, 5, 6, 9, 10, 11) — 2026-12-13T15:13:12-08:00
+
+## Before: new tests run against the committed implementation (390070d)
+# The implementation files were temporarily restored from HEAD in the working tree (tests kept), the run below was taken, then the fixes were put back. Nothing was committed in between.
+# Note: a first version of the overlap test recursed forever (a test bug, fixed before this run); its output was discarded.
+# Two of the new tests already passed on the old code and are kept as regression guards: "if saving the profile fails ... pending again" and "after a decision, the skill can be asked about and answered again"; the questions-endpoint userId test also passed (finding 11 asked only for a guard test).
+# Command: npx vitest run src/lib/interview.test.ts src/app/api/interview src/app/interview src/server/db
+
+
+ RUN  v5.1.2 E:/career-center-wt/adaptive-interview
+
+ ❯ src/server/db/supabaseInterview.test.ts (9 tests | 2 failed) 9ms
+   ❯ SupabaseInterviewRepository (9)
+     × reopen() only resets an accepted answer of this user back to pending 2ms
+     × insert() maps the one-pending-answer-per-skill unique violation to PendingAnswerExistsError 1ms
+ ❯ src/app/api/interview/interview.test.ts (22 tests | 3 failed) 39ms
+   ❯ /api/interview (22)
+     × two overlapping accepts of the same answer apply it exactly once (one 200, one 409) 5ms
+     × a second answer for a skill that already has a pending answer → 409, nothing stored 1ms
+     × text sent with 'little' or 'none' is not stored (only 'used' carries an example) 0ms
+ ❯ src/lib/interview.test.ts (29 tests | 1 failed) 9ms
+   ❯ adaptive session (5)
+     × the follow-up can be cancelled: back to the same question, nothing skipped 2ms
+ ❯ src/app/interview/page.test.tsx (12 tests | 1 failed) 1649ms
+   ❯ Interview page (12)
+     × the follow-up has a way back to the question without sending anything 86ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/interview.test.ts > adaptive session > the follow-up can be cancelled: back to the same question, nothing skipped
+TypeError: cancelFollowUp is not a function
+ ❯ src/lib/interview.test.ts:130:9
+    128|   it("the follow-up can be cancelled: back to the same question, nothi…
+    129|     let s = startSession([q("Docker"), q("Go")]);
+    130|     s = cancelFollowUp(chooseAnswer(s, "used"));
+       |         ^
+    131|     expect(currentStep(s)).toMatchObject({ kind: "question", question:…
+    132|     expect(s.skipped).toEqual([]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/7]⎯
+
+ FAIL  src/app/interview/page.test.tsx > Interview page > the follow-up has a way back to the question without sending anything
+TestingLibraryElementError: Unable to find an accessible element with the role "button" and name "Back to the question"
+
+Here are the accessible roles:
+
+  paragraph:
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"muted"[39m
+  [36m/>[39m
+
+  --------------------------------------------------heading:
+
+  Name "Describe one concrete example of using Docker: where it was and what you did.":
+  [36m<h2 />[39m
+
+  --------------------------------------------------
+  textbox:
+
+  Name "Your example":
+  [36m<textarea[39m
+    [33maria-describedby[39m=[32m"interview-example-count"[39m
+    [33mid[39m=[32m"interview-example"[39m
+    [33mrows[39m=[32m"5"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  paragraph:
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"muted"[39m
+    [33mid[39m=[32m"interview-example-count"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  button:
+
+  Name "Save example":
+  [36m<button[39m
+    [33mtype[39m=[32m"submit"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+[36m<section[39m
+  [33maria-label[39m=[32m"Current question"[39m
+  [33mclass[39m=[32m"question"[39m
+[36m>[39m
+  [36m<p[39m
+    [33mclass[39m=[32m"muted"[39m
+  [36m>[39m
+    [0mQuestion [0m
+    [0m1[0m
+    [0m of [0m
+    [0m2[0m
+    [0m · status unknown[0m
+  [36m</p>[39m
+  [36m<form[39m
+    [33mclass[39m=[32m"form"[39m
+    [33mnovalidate[39m=[32m""[39m
+  [36m>[39m
+    [36m<h2>[39m
+      [0mDescribe one concrete example of using Docker: where it was and what you did.[0m
+    [36m</h2>[39m
+    [36m<label[39m
+      [33mfor[39m=[32m"interview-example"[39m
+    [36m>[39m
+      [0mYour example[0m
+    [36m</label>[39m
+    [36m<textarea[39m
+      [33maria-describedby[39m=[32m"interview-example-count"[39m
+      [33mid[39m=[32m"interview-example"[39m
+      [33mrows[39m=[32m"5"[39m
+    [36m/>[39m
+    [36m<p[39m
+      [33mclass[39m=[32m"muted"[39m
+      [33mid[39m=[32m"interview-example-count"[39m
+    [36m>[39m
+      [0m0[0m
+      [0m / [0m
+      [0m1,000[0m
+      [0m characters[0m
+    [36m</p>[39m
+    [36m<button[39m
+      [33mtype[39m=[32m"submit"[39m
+    [36m>[39m
+      [0mSave example[0m
+    [36m</button>[39m
+  [36m</form>[39m
+[36m</section>[39m
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/app/interview/page.test.tsx:123:38
+    121|     const current = await screen.findByRole("region", { name: "Current…
+    122|     await user.click(within(current).getByRole("button", { name: "I've…
+    123|     await user.click(within(current).getByRole("button", { name: "Back…
+       |                                      ^
+    124|     expect(within(current).getByRole("heading", { name: DOCKER_Q.promp…
+    125|     expect(answerPosts()).toHaveLength(0);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/7]⎯
+
+ FAIL  src/server/db/supabaseInterview.test.ts > SupabaseInterviewRepository > reopen() only resets an accepted answer of this user back to pending
+TypeError: (intermediate value).reopen is not a function
+ ❯ src/server/db/supabaseInterview.test.ts:117:64
+    115|   it("reopen() only resets an accepted answer of this user back to pen…
+    116|     const { client, calls } = fakeClient({ data: row, error: null });
+    117|     expect(await new SupabaseInterviewRepository(client, USER).reopen(…
+       |                                                                ^
+    118|     expect(calls).toContainEqual(["update", { decision: "pending", dec…
+    119|     expect(calls).toContainEqual(["eq", "user_id", USER]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/7]⎯
+
+ FAIL  src/server/db/supabaseInterview.test.ts > SupabaseInterviewRepository > insert() maps the one-pending-answer-per-skill unique violation to PendingAnswerExistsError
+AssertionError: The instanceof assertion needs a constructor but undefined was given.
+ ❯ src/server/db/supabaseInterview.test.ts:137:19
+    135|       })
+    136|       .catch((e: Error) => e);
+    137|     expect(error).toBeInstanceOf(PendingAnswerExistsError);
+       |                   ^
+    138|   });
+    139|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/7]⎯
+
+ FAIL  src/app/api/interview/interview.test.ts > /api/interview > two overlapping accepts of the same answer apply it exactly once (one 200, one 409)
+AssertionError: expected [ { …(2) }, { …(2) } ] to have a length of 1 but got 2
+
+- Expected
++ Received
+
+- 1
++ 2
+
+ ❯ src/app/api/interview/interview.test.ts:244:29
+    242|     expect([first.status, second!.status].sort()).toEqual([200, 409]);
+    243|     const docker = (await stored()).skills.find((s) => s.id === DOCKER…
+    244|     expect(docker.evidence).toHaveLength(1);
+       |                             ^
+    245|   });
+    246|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/7]⎯
+
+ FAIL  src/app/api/interview/interview.test.ts > /api/interview > a second answer for a skill that already has a pending answer → 409, nothing stored
+AssertionError: expected 200 to be 409 // Object.is equality
+
+- Expected
++ Received
+
+- 409
++ 200
+
+ ❯ src/app/api/interview/interview.test.ts:260:24
+    258|     await answerFor("Docker", "none");
+    259|     const res = await postAnswer({ questionId: `skill:${DOCKER}`, choi…
+    260|     expect(res.status).toBe(409);
+       |                        ^
+    261|     expect((await res.json()).error.code).toBe("conflict");
+    262|     expect((await (await listAnswers(req("GET"))).json()).data.answers…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/7]⎯
+
+ FAIL  src/app/api/interview/interview.test.ts > /api/interview > text sent with 'little' or 'none' is not stored (only 'used' carries an example)
+AssertionError: expected 'some text' to be '' // Object.is equality
+
+- Expected
++ Received
+
++ some text
+
+ ❯ src/app/api/interview/interview.test.ts:274:44
+    272|   it("text sent with 'little' or 'none' is not stored (only 'used' car…
+    273|     const res = await postAnswer({ questionId: `skill:${DOCKER}`, choi…
+    274|     expect((await res.json()).data.answer).toBe("");
+       |                                            ^
+    275|   });
+    276|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/7]⎯
+
+
+ Test Files  4 failed (4)
+      Tests  7 failed | 65 passed (72)
+   Start at  15:12:44
+   Duration  2.62s (tests 47%, environment 31%, setup 16%, import 3%, transform 2%)
+
+
+
+## After: whole suite with the fixes
+# Command: npx vitest run
+
+
+ RUN  v5.1.2 E:/career-center-wt/adaptive-interview
+
+
+ Test Files  22 passed (22)
+      Tests  294 passed (294)
+   Start at  15:13:02
+   Duration  7.05s (tests 41%, environment 37%, setup 18%, import 3%, transform 1%)
+

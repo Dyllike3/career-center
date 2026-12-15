@@ -1,0 +1,37 @@
+# 2026-12-14T13:55:25Z, branch p3/20-evidence-link-validation, after implementation
+$ npx vitest run src/lib/profile.test.ts src/lib/profileInput.test.ts src/app/profile/page.test.tsx
+ RUN  v5.1.2 E:/career-center-wt/evidence-link-validation
+
+
+ Test Files  3 passed (3)
+      Tests  85 passed (85)
+   Start at  05:55:26
+   Duration  5.31s (tests 66%, environment 26%, setup 7%, import 1%)
+
+$ npm run typecheck
+> career-center@0.1.0 typecheck
+> next typegen && tsc --noEmit
+
+Generating route types...
+✓ Types generated successfully
+exit=0
+$ npm run lint
+
+> career-center@0.1.0 lint
+> eslint
+
+$ npm test
+      Tests  4 failed | 692 passed (696)
+   Start at  05:55:41
+   Duration  8.78s (environment 44%, setup 23%, tests 22%, transform 6%, import 5%)
+
+Environment  jsdom was created 60 times · 58.25s total, 44% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+
+
+# The 4 failures are all in scripts/cli.test.mjs (format-check-changed.mjs):
+#   Error: EPERM: operation not permitted, symlink '<worktree>\node_modules' -> '<temp>\cc-cli-*\node_modules'
+# They fail the same way on the base commit 28b8638 (p3/19-login-redirect, unchanged):
+#   $ (cd ../login-redirect && npx vitest run scripts/cli.test.mjs) -> Failed Tests 4, same EPERM.
+# Cause: creating symlinks on this Windows machine needs Developer Mode/admin. Not related to this change.

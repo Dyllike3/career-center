@@ -1,0 +1,1485 @@
+
+ RUN  v5.1.2 E:/career-center-wt/qa-fixes
+
+ ❯ src/lib/profile.test.ts (45 tests | 2 failed) 15ms
+   ❯ client count limits match the server (review R3) (2)
+     × refuses a 201st skill with the server's message 8ms
+     × refuses a 51st evidence item with the server's message 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/profile.test.ts > client count limits match the server (review R3) > refuses a 201st skill with the server's message
+AssertionError: expected { ok: true, …(1) } to deeply equal { ok: false, …(1) }
+
+- Expected
++ Received
+
+  {
+-   "error": "A profile can have at most 200 skills.",
+-   "ok": false,
++   "ok": true,
++   "value": {
++     "skills": [
++       {
++         "evidence": [],
++         "id": "s0",
++         "name": "Skill 0",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s1",
++         "name": "Skill 1",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s2",
++         "name": "Skill 2",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s3",
++         "name": "Skill 3",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s4",
++         "name": "Skill 4",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s5",
++         "name": "Skill 5",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s6",
++         "name": "Skill 6",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s7",
++         "name": "Skill 7",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s8",
++         "name": "Skill 8",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s9",
++         "name": "Skill 9",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s10",
++         "name": "Skill 10",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s11",
++         "name": "Skill 11",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s12",
++         "name": "Skill 12",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s13",
++         "name": "Skill 13",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s14",
++         "name": "Skill 14",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s15",
++         "name": "Skill 15",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s16",
++         "name": "Skill 16",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s17",
++         "name": "Skill 17",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s18",
++         "name": "Skill 18",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s19",
++         "name": "Skill 19",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s20",
++         "name": "Skill 20",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s21",
++         "name": "Skill 21",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s22",
++         "name": "Skill 22",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s23",
++         "name": "Skill 23",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s24",
++         "name": "Skill 24",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s25",
++         "name": "Skill 25",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s26",
++         "name": "Skill 26",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s27",
++         "name": "Skill 27",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s28",
++         "name": "Skill 28",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s29",
++         "name": "Skill 29",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s30",
++         "name": "Skill 30",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s31",
++         "name": "Skill 31",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s32",
++         "name": "Skill 32",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s33",
++         "name": "Skill 33",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s34",
++         "name": "Skill 34",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s35",
++         "name": "Skill 35",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s36",
++         "name": "Skill 36",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s37",
++         "name": "Skill 37",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s38",
++         "name": "Skill 38",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s39",
++         "name": "Skill 39",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s40",
++         "name": "Skill 40",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s41",
++         "name": "Skill 41",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s42",
++         "name": "Skill 42",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s43",
++         "name": "Skill 43",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s44",
++         "name": "Skill 44",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s45",
++         "name": "Skill 45",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s46",
++         "name": "Skill 46",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s47",
++         "name": "Skill 47",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s48",
++         "name": "Skill 48",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s49",
++         "name": "Skill 49",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s50",
++         "name": "Skill 50",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s51",
++         "name": "Skill 51",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s52",
++         "name": "Skill 52",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s53",
++         "name": "Skill 53",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s54",
++         "name": "Skill 54",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s55",
++         "name": "Skill 55",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s56",
++         "name": "Skill 56",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s57",
++         "name": "Skill 57",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s58",
++         "name": "Skill 58",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s59",
++         "name": "Skill 59",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s60",
++         "name": "Skill 60",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s61",
++         "name": "Skill 61",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s62",
++         "name": "Skill 62",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s63",
++         "name": "Skill 63",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s64",
++         "name": "Skill 64",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s65",
++         "name": "Skill 65",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s66",
++         "name": "Skill 66",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s67",
++         "name": "Skill 67",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s68",
++         "name": "Skill 68",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s69",
++         "name": "Skill 69",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s70",
++         "name": "Skill 70",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s71",
++         "name": "Skill 71",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s72",
++         "name": "Skill 72",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s73",
++         "name": "Skill 73",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s74",
++         "name": "Skill 74",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s75",
++         "name": "Skill 75",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s76",
++         "name": "Skill 76",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s77",
++         "name": "Skill 77",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s78",
++         "name": "Skill 78",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s79",
++         "name": "Skill 79",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s80",
++         "name": "Skill 80",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s81",
++         "name": "Skill 81",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s82",
++         "name": "Skill 82",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s83",
++         "name": "Skill 83",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s84",
++         "name": "Skill 84",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s85",
++         "name": "Skill 85",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s86",
++         "name": "Skill 86",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s87",
++         "name": "Skill 87",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s88",
++         "name": "Skill 88",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s89",
++         "name": "Skill 89",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s90",
++         "name": "Skill 90",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s91",
++         "name": "Skill 91",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s92",
++         "name": "Skill 92",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s93",
++         "name": "Skill 93",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s94",
++         "name": "Skill 94",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s95",
++         "name": "Skill 95",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s96",
++         "name": "Skill 96",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s97",
++         "name": "Skill 97",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s98",
++         "name": "Skill 98",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s99",
++         "name": "Skill 99",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s100",
++         "name": "Skill 100",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s101",
++         "name": "Skill 101",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s102",
++         "name": "Skill 102",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s103",
++         "name": "Skill 103",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s104",
++         "name": "Skill 104",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s105",
++         "name": "Skill 105",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s106",
++         "name": "Skill 106",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s107",
++         "name": "Skill 107",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s108",
++         "name": "Skill 108",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s109",
++         "name": "Skill 109",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s110",
++         "name": "Skill 110",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s111",
++         "name": "Skill 111",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s112",
++         "name": "Skill 112",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s113",
++         "name": "Skill 113",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s114",
++         "name": "Skill 114",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s115",
++         "name": "Skill 115",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s116",
++         "name": "Skill 116",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s117",
++         "name": "Skill 117",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s118",
++         "name": "Skill 118",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s119",
++         "name": "Skill 119",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s120",
++         "name": "Skill 120",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s121",
++         "name": "Skill 121",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s122",
++         "name": "Skill 122",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s123",
++         "name": "Skill 123",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s124",
++         "name": "Skill 124",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s125",
++         "name": "Skill 125",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s126",
++         "name": "Skill 126",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s127",
++         "name": "Skill 127",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s128",
++         "name": "Skill 128",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s129",
++         "name": "Skill 129",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s130",
++         "name": "Skill 130",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s131",
++         "name": "Skill 131",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s132",
++         "name": "Skill 132",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s133",
++         "name": "Skill 133",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s134",
++         "name": "Skill 134",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s135",
++         "name": "Skill 135",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s136",
++         "name": "Skill 136",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s137",
++         "name": "Skill 137",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s138",
++         "name": "Skill 138",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s139",
++         "name": "Skill 139",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s140",
++         "name": "Skill 140",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s141",
++         "name": "Skill 141",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s142",
++         "name": "Skill 142",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s143",
++         "name": "Skill 143",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s144",
++         "name": "Skill 144",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s145",
++         "name": "Skill 145",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s146",
++         "name": "Skill 146",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s147",
++         "name": "Skill 147",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s148",
++         "name": "Skill 148",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s149",
++         "name": "Skill 149",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s150",
++         "name": "Skill 150",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s151",
++         "name": "Skill 151",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s152",
++         "name": "Skill 152",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s153",
++         "name": "Skill 153",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s154",
++         "name": "Skill 154",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s155",
++         "name": "Skill 155",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s156",
++         "name": "Skill 156",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s157",
++         "name": "Skill 157",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s158",
++         "name": "Skill 158",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s159",
++         "name": "Skill 159",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s160",
++         "name": "Skill 160",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s161",
++         "name": "Skill 161",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s162",
++         "name": "Skill 162",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s163",
++         "name": "Skill 163",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s164",
++         "name": "Skill 164",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s165",
++         "name": "Skill 165",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s166",
++         "name": "Skill 166",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s167",
++         "name": "Skill 167",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s168",
++         "name": "Skill 168",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s169",
++         "name": "Skill 169",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s170",
++         "name": "Skill 170",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s171",
++         "name": "Skill 171",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s172",
++         "name": "Skill 172",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s173",
++         "name": "Skill 173",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s174",
++         "name": "Skill 174",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s175",
++         "name": "Skill 175",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s176",
++         "name": "Skill 176",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s177",
++         "name": "Skill 177",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s178",
++         "name": "Skill 178",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s179",
++         "name": "Skill 179",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s180",
++         "name": "Skill 180",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s181",
++         "name": "Skill 181",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s182",
++         "name": "Skill 182",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s183",
++         "name": "Skill 183",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s184",
++         "name": "Skill 184",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s185",
++         "name": "Skill 185",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s186",
++         "name": "Skill 186",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s187",
++         "name": "Skill 187",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s188",
++         "name": "Skill 188",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s189",
++         "name": "Skill 189",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s190",
++         "name": "Skill 190",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s191",
++         "name": "Skill 191",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s192",
++         "name": "Skill 192",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s193",
++         "name": "Skill 193",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s194",
++         "name": "Skill 194",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s195",
++         "name": "Skill 195",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s196",
++         "name": "Skill 196",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s197",
++         "name": "Skill 197",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s198",
++         "name": "Skill 198",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "s199",
++         "name": "Skill 199",
++         "status": "unknown",
++       },
++       {
++         "evidence": [],
++         "id": "x",
++         "name": "One more",
++         "status": "unknown",
++       },
++     ],
++   },
+  }
+
+ ❯ src/lib/profile.test.ts:282:74
+    280|       })),
+    281|     };
+    282|     expect(addSkill(full, { name: "One more", status: "unknown" }, "x"…
+       |                                                                          ^
+    283|       ok: false,
+    284|       error: SKILLS_MESSAGE,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/lib/profile.test.ts > client count limits match the server (review R3) > refuses a 51st evidence item with the server's message
+AssertionError: expected { ok: true, …(1) } to deeply equal { ok: false, …(1) }
+
+- Expected
++ Received
+
+  {
+-   "error": "A skill can have at most 50 evidence items.",
+-   "ok": false,
++   "ok": true,
++   "value": {
++     "skills": [
++       {
++         "evidence": [
++           {
++             "id": "e0",
++             "text": "Item 0",
++           },
++           {
++             "id": "e1",
++             "text": "Item 1",
++           },
++           {
++             "id": "e2",
++             "text": "Item 2",
++           },
++           {
++             "id": "e3",
++             "text": "Item 3",
++           },
++           {
++             "id": "e4",
++             "text": "Item 4",
++           },
++           {
++             "id": "e5",
++             "text": "Item 5",
++           },
++           {
++             "id": "e6",
++             "text": "Item 6",
++           },
++           {
++             "id": "e7",
++             "text": "Item 7",
++           },
++           {
++             "id": "e8",
++             "text": "Item 8",
++           },
++           {
++             "id": "e9",
++             "text": "Item 9",
++           },
++           {
++             "id": "e10",
++             "text": "Item 10",
++           },
++           {
++             "id": "e11",
++             "text": "Item 11",
++           },
++           {
++             "id": "e12",
++             "text": "Item 12",
++           },
++           {
++             "id": "e13",
++             "text": "Item 13",
++           },
++           {
++             "id": "e14",
++             "text": "Item 14",
++           },
++           {
++             "id": "e15",
++             "text": "Item 15",
++           },
++           {
++             "id": "e16",
++             "text": "Item 16",
++           },
++           {
++             "id": "e17",
++             "text": "Item 17",
++           },
++           {
++             "id": "e18",
++             "text": "Item 18",
++           },
++           {
++             "id": "e19",
++             "text": "Item 19",
++           },
++           {
++             "id": "e20",
++             "text": "Item 20",
++           },
++           {
++             "id": "e21",
++             "text": "Item 21",
++           },
++           {
++             "id": "e22",
++             "text": "Item 22",
++           },
++           {
++             "id": "e23",
++             "text": "Item 23",
++           },
++           {
++             "id": "e24",
++             "text": "Item 24",
++           },
++           {
++             "id": "e25",
++             "text": "Item 25",
++           },
++           {
++             "id": "e26",
++             "text": "Item 26",
++           },
++           {
++             "id": "e27",
++             "text": "Item 27",
++           },
++           {
++             "id": "e28",
++             "text": "Item 28",
++           },
++           {
++             "id": "e29",
++             "text": "Item 29",
++           },
++           {
++             "id": "e30",
++             "text": "Item 30",
++           },
++           {
++             "id": "e31",
++             "text": "Item 31",
++           },
++           {
++             "id": "e32",
++             "text": "Item 32",
++           },
++           {
++             "id": "e33",
++             "text": "Item 33",
++           },
++           {
++             "id": "e34",
++             "text": "Item 34",
++           },
++           {
++             "id": "e35",
++             "text": "Item 35",
++           },
++           {
++             "id": "e36",
++             "text": "Item 36",
++           },
++           {
++             "id": "e37",
++             "text": "Item 37",
++           },
++           {
++             "id": "e38",
++             "text": "Item 38",
++           },
++           {
++             "id": "e39",
++             "text": "Item 39",
++           },
++           {
++             "id": "e40",
++             "text": "Item 40",
++           },
++           {
++             "id": "e41",
++             "text": "Item 41",
++           },
++           {
++             "id": "e42",
++             "text": "Item 42",
++           },
++           {
++             "id": "e43",
++             "text": "Item 43",
++           },
++           {
++             "id": "e44",
++             "text": "Item 44",
++           },
++           {
++             "id": "e45",
++             "text": "Item 45",
++           },
++           {
++             "id": "e46",
++             "text": "Item 46",
++           },
++           {
++             "id": "e47",
++             "text": "Item 47",
++           },
++           {
++             "id": "e48",
++             "text": "Item 48",
++           },
++           {
++             "id": "e49",
++             "text": "Item 49",
++           },
++           {
++             "id": "e50",
++             "text": "One more",
++           },
++         ],
++         "id": "s1",
++         "name": "TypeScript",
++         "status": "self-reported",
++       },
++     ],
++   },
+  }
+
+ ❯ src/lib/profile.test.ts:293:63
+    291|     let p = withSkill();
+    292|     for (let i = 0; i < 50; i++) p = unwrap(addEvidence(p, "s1", { tex…
+    293|     expect(addEvidence(p, "s1", { text: "One more" }, "e50")).toEqual({
+       |                                                               ^
+    294|       ok: false,
+    295|       error: EVIDENCE_MESSAGE,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 43 passed (45)
+   Start at  06:38:23
+   Duration  891ms (environment 73%, setup 19%, transform 4%, tests 2%, import 1%)
+

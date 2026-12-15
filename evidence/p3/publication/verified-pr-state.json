@@ -1,0 +1,98 @@
+[
+  {
+    "local": 10,
+    "issue": 8,
+    "pr": 16,
+    "url": "https://github.com/Dyllike3/career-center/pull/16",
+    "head": "p3/10-job-center",
+    "base": "p3/7-partner-b-handoff",
+    "head_sha": "58195b738398901b2dddd615a38e07900cb017f7",
+    "draft": true,
+    "state": "open",
+    "merged": false
+  },
+  {
+    "local": 11,
+    "issue": 9,
+    "pr": 17,
+    "url": "https://github.com/Dyllike3/career-center/pull/17",
+    "head": "p3/11-jd-extraction",
+    "base": "p3/10-job-center",
+    "head_sha": "9ba02026d3962095ba84e9f915a2cc05e368980e",
+    "draft": true,
+    "state": "open",
+    "merged": false
+  },
+  {
+    "local": 12,
+    "issue": 10,
+    "pr": 18,
+    "url": "https://github.com/Dyllike3/career-center/pull/18",
+    "head": "p3/12-gap-analysis",
+    "base": "p3/11-jd-extraction",
+    "head_sha": "44ac106419b8c7c1feaaa21508f07b8f81084396",
+    "draft": true,
+    "state": "open",
+    "merged": false
+  },
+  {
+    "local": 13,
+    "issue": 11,
+    "pr": 19,
+    "url": "https://github.com/Dyllike3/career-center/pull/19",
+    "head": "p3/13-portfolio",
+    "base": "p3/12-gap-analysis",
+    "head_sha": "5b336413079833297eb3a804e225620cbd7aa662",
+    "draft": true,
+    "state": "open",
+    "merged": false
+  },
+  {
+    "local": 14,
+    "issue": 12,
+    "pr": 20,
+    "url": "https://github.com/Dyllike3/career-center/pull/20",
+    "head": "p3/14-planner",
+    "base": "p3/13-portfolio",
+    "head_sha": "7e53dffebe3f1d3a58acd92d2445c2a5b0d002ae",
+    "draft": true,
+    "state": "open",
+    "merged": false
+  },
+  {
+    "local": 15,
+    "issue": 13,
+    "pr": 21,
+    "url": "https://github.com/Dyllike3/career-center/pull/21",
+    "head": "p3/15-applications",
+    "base": "p3/14-planner",
+    "head_sha": "d5f0086ca8c9d1113b4ec2e7abd4e15455b858a2",
+    "draft": true,
+    "state": "open",
+    "merged": false
+  },
+  {
+    "local": 16,
+    "issue": 14,
+    "pr": 22,
+    "url": "https://github.com/Dyllike3/career-center/pull/22",
+    "head": "p3/16-ci-cd",
+    "base": "p3/7-partner-b-handoff",
+    "head_sha": "70c986e8b989a382f1e784974aadf1e7f4b0f953",
+    "draft": true,
+    "state": "open",
+    "merged": false
+  },
+  {
+    "local": 17,
+    "issue": 15,
+    "pr": 23,
+    "url": "https://github.com/Dyllike3/career-center/pull/23",
+    "head": "p3/17-review-pr",
+    "base": "p3/7-partner-b-handoff",
+    "head_sha": "4b2aa29f593edd434a7bb4051abc01650799089d",
+    "draft": true,
+    "state": "open",
+    "merged": false
+  }
+]

@@ -27,10 +27,8 @@ const STATUS_DESCRIPTIONS: Record<SkillStatus, string> = {
   unknown: "not assessed yet.",
 };
 
-const SAVE_FAILED = "Could not save your profile: browser storage is unavailable.";
-
 export default function ProfilePage() {
-  const { profile, loaded, save } = useProfile();
+  const { profile, loaded, error: storageError, save, retry } = useProfile();
   const [name, setName] = useState("");
   const [status, setStatus] = useState<SkillStatus>("unknown");
   const [addError, setAddError] = useState<string | null>(null);
@@ -40,7 +38,8 @@ export default function ProfilePage() {
   function apply(result: Result<Profile>): string | null {
     if (!result.ok) return result.error;
     setNotice(null);
-    return save(result.value) ? null : SAVE_FAILED;
+    save(result.value);
+    return null;
   }
 
   function submitSkill(e: FormEvent) {
@@ -53,13 +52,16 @@ export default function ProfilePage() {
     }
   }
 
+  function removeSkillPrompt(skill: { name: string; evidence: unknown[] }) {
+    const n = skill.evidence.length;
+    const evidence = n === 0 ? "" : ` and its ${n} evidence item${n === 1 ? "" : "s"}`;
+    return `Remove "${skill.name}"${evidence}? This cannot be undone.`;
+  }
+
   function handleRemoveEvidence(skillId: string, evidenceId: string) {
     const skill = profile.skills.find((s) => s.id === skillId);
     const result = removeEvidence(profile, skillId, evidenceId);
-    if (!save(result.profile)) {
-      setNotice(SAVE_FAILED);
-      return;
-    }
+    save(result.profile);
     setNotice(
       result.downgradedFrom && skill
         ? `"${skill.name}" is no longer ${STATUS_LABELS[result.downgradedFrom]} because its last evidence item was removed. It is now ${STATUS_LABELS[STATUS_WITHOUT_EVIDENCE]}; add evidence to mark it ${STATUS_LABELS.demonstrated} again.`
@@ -68,15 +70,15 @@ export default function ProfilePage() {
   }
 
   return (
-    <div className={styles.page}>
+    <main className={styles.page}>
       <header>
         <p>
           <Link href="/">← Career Center</Link>
         </p>
         <h1>Career Profile</h1>
         <p className={styles.muted}>
-          Record your skills and the evidence behind them. Missing evidence
-          does not imply missing ability.
+          Record your skills and the evidence behind them. Missing evidence does not imply missing
+          ability.
         </p>
       </header>
 
@@ -85,9 +87,7 @@ export default function ProfilePage() {
         <ul className={styles.legend}>
           {SKILL_STATUSES.map((s) => (
             <li key={s}>
-              <span className={`${styles.badge} ${styles[`status-${s}`]}`}>
-                {STATUS_LABELS[s]}
-              </span>{" "}
+              <span className={`${styles.badge} ${styles[`status-${s}`]}`}>{STATUS_LABELS[s]}</span>{" "}
               {STATUS_DESCRIPTIONS[s]}
             </li>
           ))}
@@ -133,6 +133,16 @@ export default function ProfilePage() {
 
       <section aria-labelledby="skills-heading">
         <h2 id="skills-heading">Your skills</h2>
+        {storageError && (
+          <div role="alert" className={styles.error}>
+            <p>{storageError}</p>
+            {loaded && (
+              <button type="button" onClick={retry}>
+                Retry saving
+              </button>
+            )}
+          </div>
+        )}
         <p role="status" className={notice ? styles.notice : undefined}>
           {notice}
         </p>
@@ -148,20 +158,17 @@ export default function ProfilePage() {
                 skill={skill}
                 onUpdate={(input) => apply(updateSkill(profile, skill.id, input))}
                 onRemove={() => {
+                  if (!window.confirm(removeSkillPrompt(skill))) return;
                   setNotice(null);
-                  if (!save(removeSkill(profile, skill.id))) setNotice(SAVE_FAILED);
+                  save(removeSkill(profile, skill.id));
                 }}
-                onAddEvidence={(input) =>
-                  apply(addEvidence(profile, skill.id, input, newId()))
-                }
-                onRemoveEvidence={(evidenceId) =>
-                  handleRemoveEvidence(skill.id, evidenceId)
-                }
+                onAddEvidence={(input) => apply(addEvidence(profile, skill.id, input, newId()))}
+                onRemoveEvidence={(evidenceId) => handleRemoveEvidence(skill.id, evidenceId)}
               />
             ))}
           </ul>
         )}
       </section>
-    </div>
+    </main>
   );
 }

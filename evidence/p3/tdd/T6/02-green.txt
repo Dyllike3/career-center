@@ -1,0 +1,13 @@
+# T6 GREEN — 2026-12-13T15:04:12-08:00
+# Command: npx vitest run   (whole suite; the T6 files are src/lib/interview.test.ts, src/app/api/interview/interview.test.ts, src/app/interview/page.test.tsx)
+# Same tests as RED (d3b8075), unchanged. npm run typecheck: clean. npm run lint: clean.
+
+
+ RUN  v5.1.2 E:/career-center-wt/adaptive-interview
+
+
+ Test Files  21 passed (21)
+      Tests  274 passed (274)
+   Start at  15:03:59
+   Duration  7.18s (tests 40%, environment 38%, setup 17%, import 3%, transform 1%, worker 1%)
+

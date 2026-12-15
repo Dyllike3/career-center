@@ -1,0 +1,627 @@
+# T7 RED — 2026-12-13T15:23:30-08:00
+# Command: npx vitest run src/lib/careerHistory.test.ts src/app/api/experiences src/app/experience
+# Expected: every new test fails because the behavior is missing (stubs throw "not implemented", route stubs return 500, page stub renders only a heading).
+# The one passing test is "requires sign-in for every endpoint (401)": provided by the existing withUser wrapper.
+# npm run typecheck: clean at this commit.
+
+
+ RUN  v5.1.2 E:/career-center-wt/experiences-projects
+
+ ❯ src/app/api/experiences/careerHistory.test.ts (9 tests | 8 failed) 22ms
+   ❯ /api/experiences and /api/projects (9)
+     × creates, lists, updates and deletes an experience 3ms
+     × creates a project linked to profile skills (profile spelling) without changing the skill 2ms
+     × rejects links to skills that are not in the user's profile (400) 0ms
+     × updates and deletes a project 0ms
+     × validates input with per-field messages (400) 0ms
+     × unknown ids → 404 for update and delete 0ms
+     × isolation: user B cannot read, update or delete user A's records (404) 1ms
+     × enforces at most 100 experiences per user (400) 0ms
+ ❯ src/lib/careerHistory.test.ts (13 tests | 13 failed) 6ms
+   ❯ isIsoDate (1)
+     × accepts real calendar dates in YYYY-MM-DD only 3ms
+   ❯ validateExperienceInput (6)
+     × accepts a full experience and trims text; empty optional fields are dropped 0ms
+     × requires title and organization 0ms
+     × enforces length limits 0ms
+     × rejects invalid dates and an end date before the start date 0ms
+     × rejects non-objects and wrong types 0ms
+     × ignores fields it does not know (e.g. id, userId) 0ms
+   ❯ validateProjectInput (4)
+     × accepts a project, trims, and de-duplicates skill links case-insensitively 0ms
+     × defaults skill links to an empty list 0ms
+     × requires a name and an http(s) URL when a URL is given 0ms
+     × validates the skill link list 0ms
+   ❯ resolveSkillLinks (2)
+     × maps links to the profile's spelling of each skill 0ms
+     × fails when a linked skill is not in the user's profile 0ms
+ ❯ src/app/experience/page.test.tsx (8 tests | 8 failed) 8098ms
+   ❯ Experience & Projects page (8)
+     × lists the user's experiences and projects 1020ms
+     × shows empty states when there is nothing yet 1015ms
+     × adds an experience 1006ms
+     × shows the server's field messages and keeps the input when saving fails 1013ms
+     × edits an experience in the same form 1009ms
+     × adds a project linked to profile skills chosen from checkboxes 1012ms
+     × explains that linking a project does not change a skill's status 1014ms
+     × deletes a project 1007ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 29 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/careerHistory.test.ts > isIsoDate > accepts real calendar dates in YYYY-MM-DD only
+Error: not implemented
+ ❯ notImplemented src/lib/careerHistory.ts:22:9
+     20|
+     21| function notImplemented(): never {
+     22|   throw new Error("not implemented");
+       |         ^
+     23| }
+     24|
+ ❯ isIsoDate src/lib/careerHistory.ts:26:10
+ ❯ src/lib/careerHistory.test.ts:13:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/29]⎯
+
+ FAIL  src/lib/careerHistory.test.ts > validateExperienceInput > accepts a full experience and trims text; empty optional fields are dropped
+Error: not implemented
+ ❯ notImplemented src/lib/careerHistory.ts:22:9
+     20|
+     21| function notImplemented(): never {
+     22|   throw new Error("not implemented");
+       |         ^
+     23| }
+     24|
+ ❯ validateExperienceInput src/lib/careerHistory.ts:30:10
+ ❯ src/lib/careerHistory.test.ts:24:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/29]⎯
+
+ FAIL  src/lib/careerHistory.test.ts > validateExperienceInput > requires title and organization
+Error: not implemented
+ ❯ notImplemented src/lib/careerHistory.ts:22:9
+     20|
+     21| function notImplemented(): never {
+     22|   throw new Error("not implemented");
+       |         ^
+     23| }
+     24|
+ ❯ validateExperienceInput src/lib/careerHistory.ts:30:10
+ ❯ src/lib/careerHistory.test.ts:43:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/29]⎯
+
+ FAIL  src/lib/careerHistory.test.ts > validateExperienceInput > enforces length limits
+Error: not implemented
+ ❯ notImplemented src/lib/careerHistory.ts:22:9
+     20|
+     21| function notImplemented(): never {
+     22|   throw new Error("not implemented");
+       |         ^
+     23| }
+     24|
+ ❯ validateExperienceInput src/lib/careerHistory.ts:30:10
+ ❯ src/lib/careerHistory.test.ts:49:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/29]⎯
+
+ FAIL  src/lib/careerHistory.test.ts > validateExperienceInput > rejects invalid dates and an end date before the start date
+Error: not implemented
+ ❯ notImplemented src/lib/careerHistory.ts:22:9
+     20|
+     21| function notImplemented(): never {
+     22|   throw new Error("not implemented");
+       |         ^
+     23| }
+     24|
+ ❯ validateExperienceInput src/lib/careerHistory.ts:30:10
+ ❯ src/lib/careerHistory.test.ts:61:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/29]⎯
+
+ FAIL  src/lib/careerHistory.test.ts > validateExperienceInput > rejects non-objects and wrong types
+Error: not implemented
+ ❯ notImplemented src/lib/careerHistory.ts:22:9
+     20|
+     21| function notImplemented(): never {
+     22|   throw new Error("not implemented");
+       |         ^
+     23| }
+     24|
+ ❯ validateExperienceInput src/lib/careerHistory.ts:30:10
+ ❯ src/lib/careerHistory.test.ts:71:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/29]⎯
+
+ FAIL  src/lib/careerHistory.test.ts > validateExperienceInput > ignores fields it does not know (e.g. id, userId)
+Error: not implemented
+ ❯ notImplemented src/lib/careerHistory.ts:22:9
+     20|
+     21| function notImplemented(): never {
+     22|   throw new Error("not implemented");
+       |         ^
+     23| }
+     24|
+ ❯ validateExperienceInput src/lib/careerHistory.ts:30:10
+ ❯ src/lib/careerHistory.test.ts:77:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/29]⎯
+
+ FAIL  src/lib/careerHistory.test.ts > validateProjectInput > accepts a project, trims, and de-duplicates skill links case-insensitively
+Error: not implemented
+ ❯ notImplemented src/lib/careerHistory.ts:22:9
+     20|
+     21| function notImplemented(): never {
+     22|   throw new Error("not implemented");
+       |         ^
+     23| }
+     24|
+ ❯ validateProjectInput src/lib/careerHistory.ts:34:10
+ ❯ src/lib/careerHistory.test.ts:85:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/29]⎯
+
+ FAIL  src/lib/careerHistory.test.ts > validateProjectInput > defaults skill links to an empty list
+Error: not implemented
+ ❯ notImplemented src/lib/careerHistory.ts:22:9
+     20|
+     21| function notImplemented(): never {
+     22|   throw new Error("not implemented");
+       |         ^
+     23| }
+     24|
+ ❯ validateProjectInput src/lib/careerHistory.ts:34:10
+ ❯ src/lib/careerHistory.test.ts:103:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/29]⎯
+
+ FAIL  src/lib/careerHistory.test.ts > validateProjectInput > requires a name and an http(s) URL when a URL is given
+Error: not implemented
+ ❯ notImplemented src/lib/careerHistory.ts:22:9
+     20|
+     21| function notImplemented(): never {
+     22|   throw new Error("not implemented");
+       |         ^
+     23| }
+     24|
+ ❯ validateProjectInput src/lib/careerHistory.ts:34:10
+ ❯ src/lib/careerHistory.test.ts:110:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/29]⎯
+
+ FAIL  src/lib/careerHistory.test.ts > validateProjectInput > validates the skill link list
+Error: not implemented
+ ❯ notImplemented src/lib/careerHistory.ts:22:9
+     20|
+     21| function notImplemented(): never {
+     22|   throw new Error("not implemented");
+       |         ^
+     23| }
+     24|
+ ❯ validateProjectInput src/lib/careerHistory.ts:34:10
+ ❯ src/lib/careerHistory.test.ts:117:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/29]⎯
+
+ FAIL  src/lib/careerHistory.test.ts > resolveSkillLinks > maps links to the profile's spelling of each skill
+Error: not implemented
+ ❯ notImplemented src/lib/careerHistory.ts:22:9
+     20|
+     21| function notImplemented(): never {
+     22|   throw new Error("not implemented");
+       |         ^
+     23| }
+     24|
+ ❯ resolveSkillLinks src/lib/careerHistory.ts:38:10
+ ❯ src/lib/careerHistory.test.ts:137:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/29]⎯
+
+ FAIL  src/lib/careerHistory.test.ts > resolveSkillLinks > fails when a linked skill is not in the user's profile
+Error: not implemented
+ ❯ notImplemented src/lib/careerHistory.ts:22:9
+     20|
+     21| function notImplemented(): never {
+     22|   throw new Error("not implemented");
+       |         ^
+     23| }
+     24|
+ ❯ resolveSkillLinks src/lib/careerHistory.ts:38:10
+ ❯ src/lib/careerHistory.test.ts:141:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/29]⎯
+
+ FAIL  src/app/experience/page.test.tsx > Experience & Projects page > lists the user's experiences and projects
+TestingLibraryElementError: Unable to find role="listitem" and name "Experience: Software Engineering Intern, Example Corp"
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<h1>[39m
+      [0mExperience & Projects[0m
+    [36m</h1>[39m
+  [36m</div>[39m
+[36m</body>[39m
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<h1>[39m
+      [0mExperience & Projects[0m
+    [36m</h1>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/app/experience/page.test.tsx:73:30
+     71|   it("lists the user's experiences and projects", async () => {
+     72|     render(<ExperiencePage />);
+     73|     const exp = await screen.findByRole("listitem", { name: "Experienc…
+       |                              ^
+     74|     expect(within(exp).getByText(/2025-06-01 – 2025-08-31/)).toBeInThe…
+     75|     const proj = screen.getByRole("listitem", { name: "Project: Career…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/29]⎯
+
+ FAIL  src/app/experience/page.test.tsx > Experience & Projects page > shows empty states when there is nothing yet
+TestingLibraryElementError: Unable to find an element with the text: No experience added yet.. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<h1>[39m
+      [0mExperience & Projects[0m
+    [36m</h1>[39m
+  [36m</div>[39m
+[36m</body>[39m
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<h1>[39m
+      [0mExperience & Projects[0m
+    [36m</h1>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/app/experience/page.test.tsx:83:25
+     81|     serverProjects = [];
+     82|     render(<ExperiencePage />);
+     83|     expect(await screen.findByText("No experience added yet.")).toBeIn…
+       |                         ^
+     84|     expect(screen.getByText("No projects added yet.")).toBeInTheDocume…
+     85|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/29]⎯
+
+ FAIL  src/app/experience/page.test.tsx > Experience & Projects page > adds an experience
+TestingLibraryElementError: Unable to find role="form" and name "Add experience"
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<h1>[39m
+      [0mExperience & Projects[0m
+    [36m</h1>[39m
+  [36m</div>[39m
+[36m</body>[39m
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<h1>[39m
+      [0mExperience & Projects[0m
+    [36m</h1>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/app/experience/page.test.tsx:91:31
+     89|     const user = userEvent.setup();
+     90|     render(<ExperiencePage />);
+     91|     const form = await screen.findByRole("form", { name: "Add experien…
+       |                               ^
+     92|     await user.type(within(form).getByLabelText("Job title"), "Teachin…
+     93|     await user.type(within(form).getByLabelText("Organization"), "Exam…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/29]⎯
+
+ FAIL  src/app/experience/page.test.tsx > Experience & Projects page > shows the server's field messages and keeps the input when saving fails
+TestingLibraryElementError: Unable to find role="form" and name "Add experience"
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<h1>[39m
+      [0mExperience & Projects[0m
+    [36m</h1>[39m
+  [36m</div>[39m
+[36m</body>[39m
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<h1>[39m
+      [0mExperience & Projects[0m
+    [36m</h1>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/app/experience/page.test.tsx:121:31
+    119|     const user = userEvent.setup();
+    120|     render(<ExperiencePage />);
+    121|     const form = await screen.findByRole("form", { name: "Add experien…
+       |                               ^
+    122|     await user.type(within(form).getByLabelText("Job title"), "Intern"…
+    123|     await user.type(within(form).getByLabelText("Organization"), "Exam…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/29]⎯
+
+ FAIL  src/app/experience/page.test.tsx > Experience & Projects page > edits an experience in the same form
+TestingLibraryElementError: Unable to find role="listitem" and name "Experience: Software Engineering Intern, Example Corp"
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<h1>[39m
+      [0mExperience & Projects[0m
+    [36m</h1>[39m
+  [36m</div>[39m
+[36m</body>[39m
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<h1>[39m
+      [0mExperience & Projects[0m
+    [36m</h1>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/app/experience/page.test.tsx:132:31
+    130|     const user = userEvent.setup();
+    131|     render(<ExperiencePage />);
+    132|     const item = await screen.findByRole("listitem", { name: "Experien…
+       |                               ^
+    133|     await user.click(within(item).getByRole("button", { name: "Edit ex…
+    134|     const form = screen.getByRole("form", { name: "Edit experience" });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/29]⎯
+
+ FAIL  src/app/experience/page.test.tsx > Experience & Projects page > adds a project linked to profile skills chosen from checkboxes
+TestingLibraryElementError: Unable to find role="form" and name "Add project"
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<h1>[39m
+      [0mExperience & Projects[0m
+    [36m</h1>[39m
+  [36m</div>[39m
+[36m</body>[39m
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<h1>[39m
+      [0mExperience & Projects[0m
+    [36m</h1>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/app/experience/page.test.tsx:149:31
+    147|     const user = userEvent.setup();
+    148|     render(<ExperiencePage />);
+    149|     const form = await screen.findByRole("form", { name: "Add project"…
+       |                               ^
+    150|     await user.type(within(form).getByLabelText("Project name"), "Port…
+    151|     await user.type(within(form).getByLabelText("Project link"), "http…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/29]⎯
+
+ FAIL  src/app/experience/page.test.tsx > Experience & Projects page > explains that linking a project does not change a skill's status
+TestingLibraryElementError: Unable to find role="form" and name "Add project"
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<h1>[39m
+      [0mExperience & Projects[0m
+    [36m</h1>[39m
+  [36m</div>[39m
+[36m</body>[39m
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<h1>[39m
+      [0mExperience & Projects[0m
+    [36m</h1>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/app/experience/page.test.tsx:165:31
+    163|   it("explains that linking a project does not change a skill's status…
+    164|     render(<ExperiencePage />);
+    165|     const form = await screen.findByRole("form", { name: "Add project"…
+       |                               ^
+    166|     expect(within(form).getByText(/does not change its status/i)).toBe…
+    167|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/29]⎯
+
+ FAIL  src/app/experience/page.test.tsx > Experience & Projects page > deletes a project
+TestingLibraryElementError: Unable to find role="listitem" and name "Project: Career Center"
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<h1>[39m
+      [0mExperience & Projects[0m
+    [36m</h1>[39m
+  [36m</div>[39m
+[36m</body>[39m
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<h1>[39m
+      [0mExperience & Projects[0m
+    [36m</h1>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/app/experience/page.test.tsx:172:31
+    170|     const user = userEvent.setup();
+    171|     render(<ExperiencePage />);
+    172|     const item = await screen.findByRole("listitem", { name: "Project:…
+       |                               ^
+    173|     await user.click(within(item).getByRole("button", { name: "Delete …
+    174|     await waitFor(() => expect(writes()[0]).toEqual({ url: `/api/proje…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/29]⎯
+
+ FAIL  src/app/api/experiences/careerHistory.test.ts > /api/experiences and /api/projects > creates, lists, updates and deletes an experience
+TypeError: Cannot read properties of undefined (reading 'experiences')
+ ❯ listExperiences src/app/api/experiences/careerHistory.test.ts:44:66
+     42|
+     43| async function listExperiences() {
+     44|   return (await (await experiences.GET(req("GET"))).json()).data.exper…
+       |                                                                  ^
+     45| }
+     46| async function listProjects() {
+ ❯ src/app/api/experiences/careerHistory.test.ts:71:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22/29]⎯
+
+ FAIL  src/app/api/experiences/careerHistory.test.ts > /api/experiences and /api/projects > creates a project linked to profile skills (profile spelling) without changing the skill
+AssertionError: expected 500 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 500
+
+ ❯ src/app/api/experiences/careerHistory.test.ts:90:24
+     88|   it("creates a project linked to profile skills (profile spelling) wi…
+     89|     const res = await projects.POST(req("POST", project));
+     90|     expect(res.status).toBe(200);
+       |                        ^
+     91|     const created = (await res.json()).data;
+     92|     expect(created.skillNames).toEqual(["TypeScript"]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[23/29]⎯
+
+ FAIL  src/app/api/experiences/careerHistory.test.ts > /api/experiences and /api/projects > rejects links to skills that are not in the user's profile (400)
+AssertionError: expected 500 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 500
+
+ ❯ src/app/api/experiences/careerHistory.test.ts:100:24
+     98|   it("rejects links to skills that are not in the user's profile (400)…
+     99|     const res = await projects.POST(req("POST", { ...project, skillNam…
+    100|     expect(res.status).toBe(400);
+       |                        ^
+    101|     const body = await res.json();
+    102|     expect(body.error.code).toBe("validation_failed");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[24/29]⎯
+
+ FAIL  src/app/api/experiences/careerHistory.test.ts > /api/experiences and /api/projects > updates and deletes a project
+TypeError: Cannot read properties of undefined (reading 'id')
+ ❯ src/app/api/experiences/careerHistory.test.ts:109:109
+    107|   it("updates and deletes a project", async () => {
+    108|     const created = (await (await projects.POST(req("POST", project)))…
+    109|     const upd = await projectItem.PUT(req("PUT", { name: "Career Cente…
+       |                                                                                                             ^
+    110|     expect((await upd.json()).data).toEqual({ id: created.id, name: "C…
+    111|     expect((await projectItem.DELETE(req("DELETE"), ctx(created.id))).…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[25/29]⎯
+
+ FAIL  src/app/api/experiences/careerHistory.test.ts > /api/experiences and /api/projects > validates input with per-field messages (400)
+AssertionError: expected 500 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 500
+
+ ❯ src/app/api/experiences/careerHistory.test.ts:117:24
+    115|   it("validates input with per-field messages (400)", async () => {
+    116|     const res = await experiences.POST(req("POST", { title: "", organi…
+    117|     expect(res.status).toBe(400);
+       |                        ^
+    118|     const { error } = await res.json();
+    119|     expect(error.code).toBe("validation_failed");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[26/29]⎯
+
+ FAIL  src/app/api/experiences/careerHistory.test.ts > /api/experiences and /api/projects > unknown ids → 404 for update and delete
+AssertionError: expected 500 to be 404 // Object.is equality
+
+- Expected
++ Received
+
+- 404
++ 500
+
+ ❯ src/app/api/experiences/careerHistory.test.ts:126:80
+    124|   it("unknown ids → 404 for update and delete", async () => {
+    125|     const id = "99999999-9999-4999-8999-999999999999";
+    126|     expect((await experienceItem.PUT(req("PUT", experience), ctx(id)))…
+       |                                                                                ^
+    127|     expect((await experienceItem.DELETE(req("DELETE"), ctx(id))).statu…
+    128|     expect((await projectItem.PUT(req("PUT", { name: "P" }), ctx("not-…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[27/29]⎯
+
+ FAIL  src/app/api/experiences/careerHistory.test.ts > /api/experiences and /api/projects > isolation: user B cannot read, update or delete user A's records (404)
+TypeError: Cannot read properties of undefined (reading 'experiences')
+ ❯ listExperiences src/app/api/experiences/careerHistory.test.ts:44:66
+     42|
+     43| async function listExperiences() {
+     44|   return (await (await experiences.GET(req("GET"))).json()).data.exper…
+       |                                                                  ^
+     45| }
+     46| async function listProjects() {
+ ❯ src/app/api/experiences/careerHistory.test.ts:137:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[28/29]⎯
+
+ FAIL  src/app/api/experiences/careerHistory.test.ts > /api/experiences and /api/projects > enforces at most 100 experiences per user (400)
+AssertionError: expected 500 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 500
+
+ ❯ src/app/api/experiences/careerHistory.test.ts:151:114
+    149|   it("enforces at most 100 experiences per user (400)", async () => {
+    150|     for (let i = 0; i < 100; i++) {
+    151|       expect((await experiences.POST(req("POST", { title: `Role ${i}`,…
+       |                                                                                                                  ^
+    152|     }
+    153|     const res = await experiences.POST(req("POST", { title: "One too m…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[29/29]⎯
+
+
+ Test Files  3 failed (3)
+      Tests  29 failed | 1 passed (30)
+   Start at  15:23:21
+   Duration  8.99s (tests 83%, environment 11%, setup 5%, import 1%)
+

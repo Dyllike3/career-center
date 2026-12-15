@@ -1,0 +1,157 @@
+{
+  "prs": [
+    {
+      "local": 10,
+      "title": "Job Center — target jobs CRUD",
+      "head": "p3/10-job-center",
+      "base": "p3/7-partner-b-handoff",
+      "sha": "58195b738398901b2dddd615a38e07900cb017f7",
+      "issue": 8,
+      "issueUrl": "https://github.com/Dyllike3/career-center/issues/8",
+      "pr": 16,
+      "prUrl": "https://github.com/Dyllike3/career-center/pull/16",
+      "draft": true
+    },
+    {
+      "local": 11,
+      "title": "JD requirement extraction with human confirmation",
+      "head": "p3/11-jd-extraction",
+      "base": "p3/10-job-center",
+      "sha": "9ba02026d3962095ba84e9f915a2cc05e368980e",
+      "issue": 9,
+      "issueUrl": "https://github.com/Dyllike3/career-center/issues/9",
+      "pr": 17,
+      "prUrl": "https://github.com/Dyllike3/career-center/pull/17",
+      "draft": true
+    },
+    {
+      "local": 12,
+      "title": "Production Gap Analysis per target job",
+      "head": "p3/12-gap-analysis",
+      "base": "p3/11-jd-extraction",
+      "sha": "44ac106419b8c7c1feaaa21508f07b8f81084396",
+      "issue": 10,
+      "issueUrl": "https://github.com/Dyllike3/career-center/issues/10",
+      "pr": 18,
+      "prUrl": "https://github.com/Dyllike3/career-center/pull/18",
+      "draft": true
+    },
+    {
+      "local": 13,
+      "title": "Portfolio Recommendations",
+      "head": "p3/13-portfolio",
+      "base": "p3/12-gap-analysis",
+      "sha": "5b336413079833297eb3a804e225620cbd7aa662",
+      "issue": 11,
+      "issueUrl": "https://github.com/Dyllike3/career-center/issues/11",
+      "pr": 19,
+      "prUrl": "https://github.com/Dyllike3/career-center/pull/19",
+      "draft": true
+    },
+    {
+      "local": 14,
+      "title": "Time-budgeted Career Planner",
+      "head": "p3/14-planner",
+      "base": "p3/13-portfolio",
+      "sha": "7e53dffebe3f1d3a58acd92d2445c2a5b0d002ae",
+      "issue": 12,
+      "issueUrl": "https://github.com/Dyllike3/career-center/issues/12",
+      "pr": 20,
+      "prUrl": "https://github.com/Dyllike3/career-center/pull/20",
+      "draft": true
+    },
+    {
+      "local": 15,
+      "title": "Application Tracker",
+      "head": "p3/15-applications",
+      "base": "p3/14-planner",
+      "sha": "d5f0086ca8c9d1113b4ec2e7abd4e15455b858a2",
+      "issue": 13,
+      "issueUrl": "https://github.com/Dyllike3/career-center/issues/13",
+      "pr": 21,
+      "prUrl": "https://github.com/Dyllike3/career-center/pull/21",
+      "draft": true
+    },
+    {
+      "local": 16,
+      "title": "CI/CD pipeline, coverage and security gates",
+      "head": "p3/16-ci-cd",
+      "base": "p3/7-partner-b-handoff",
+      "sha": "70c986e8b989a382f1e784974aadf1e7f4b0f953",
+      "issue": 14,
+      "issueUrl": "https://github.com/Dyllike3/career-center/issues/14",
+      "pr": 22,
+      "prUrl": "https://github.com/Dyllike3/career-center/pull/22",
+      "draft": true
+    },
+    {
+      "local": 17,
+      "title": "Independent review skill and reviewer/security agents",
+      "head": "p3/17-review-pr",
+      "base": "p3/7-partner-b-handoff",
+      "sha": "4b2aa29f593edd434a7bb4051abc01650799089d",
+      "issue": 15,
+      "issueUrl": "https://github.com/Dyllike3/career-center/issues/15",
+      "pr": 23,
+      "prUrl": "https://github.com/Dyllike3/career-center/pull/23",
+      "draft": true
+    }
+  ],
+  "ciRun": {
+    "id": 49234319637,
+    "url": "https://github.com/Dyllike3/career-center/actions/runs/49234319637",
+    "conclusion": "failure",
+    "jobs": [
+      {
+        "id": 151465428620,
+        "name": "npm audit",
+        "conclusion": "success"
+      },
+      {
+        "id": 151465428851,
+        "name": "Unit and integration tests, coverage gate",
+        "conclusion": "success"
+      },
+      {
+        "id": 151465428881,
+        "name": "Secrets scan",
+        "conclusion": "success"
+      },
+      {
+        "id": 151465428893,
+        "name": "Dependency review (new vulnerable or risky packages)",
+        "conclusion": "failure"
+      },
+      {
+        "id": 151465428971,
+        "name": "Format, lint, typecheck",
+        "conclusion": "success"
+      },
+      {
+        "id": 151465429029,
+        "name": "Playwright E2E",
+        "conclusion": "success"
+      },
+      {
+        "id": 151465429034,
+        "name": "Production build",
+        "conclusion": "success"
+      },
+      {
+        "id": 151465822497,
+        "name": "CI required checks",
+        "conclusion": "failure"
+      }
+    ],
+    "cause": "Dependency Review unsupported; requires owner repository security configuration. No settings changed."
+  },
+  "codeQL": {
+    "id": 49234319666,
+    "conclusion": "success"
+  },
+  "aiReview": {
+    "id": 49234319671,
+    "conclusion": "skipped"
+  },
+  "otherBranches": "No pull_request workflow runs returned for the other seven feature head SHAs at inspection."
+}

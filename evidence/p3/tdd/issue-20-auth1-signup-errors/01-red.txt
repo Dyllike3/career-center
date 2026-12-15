@@ -1,0 +1,22 @@
+# 2026-12-14T14:06:11Z p3/20-qa-fixes, AUTH-1 before implementation
+$ npx vitest run src/app/api/auth/signup-errors.test.ts
+     × names a weak password on the password field 17ms
+     × names an unusable email address on the email field 1ms
+     × asks the user to wait when the provider rate-limits (over_email_send_rate_limit) 1ms
+     × asks the user to wait when the provider rate-limits (over_request_rate_limit) 1ms
+     × says the confirmation email could not be sent 1ms
+     × says new accounts are unavailable (signup_disabled) 1ms
+     × says new accounts are unavailable (email_provider_disabled) 0ms
+     × answers an already-registered address exactly like a new signup (user_already_exists) 1ms
+     × answers an already-registered address exactly like a new signup (email_exists) 1ms
+     × logs only the error code, never the email address 1ms
+⎯⎯⎯⎯⎯⎯ Failed Tests 10 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected 401 to be 400 // Object.is equality
+AssertionError: expected 401 to be 400 // Object.is equality
+AssertionError: expected 401 to be 429 // Object.is equality
+AssertionError: expected 401 to be 503 // Object.is equality
+AssertionError: expected 401 to be 503 // Object.is equality
+AssertionError: expected 401 to be 200 // Object.is equality
+AssertionError: expected '[]' to contain 'weak_password'
+ Test Files  1 failed (1)
+      Tests  10 failed | 2 passed (12)

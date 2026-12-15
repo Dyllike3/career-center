@@ -1,0 +1,7 @@
+
+Running 2 tests using 2 workers
+
+  ok 1 [chromium] › e2e\mobile-nav.spec.ts:6:1 › at 375 px every main navigation link fits on screen (UI-1) (965ms)
+  ok 2 [chromium] › e2e\interview.spec.ts:4:1 › interview: answer with an example, accept it, and the profile shows the evidence (2.5s)
+
+  2 passed (4.7s)

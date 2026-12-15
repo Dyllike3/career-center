@@ -1,0 +1,47 @@
+# 2026-12-13T10:38:14Z after review fixes, working tree before the fix commit
+## lint (CI form)
+> career-center@0.1.0 lint
+> eslint --max-warnings 0
+
+exit=0
+## typecheck
+Generating route types...
+✓ Types generated successfully
+exit=0
+## prettier on changed/new code and workflow files
+Checking formatting...
+[warn] Code style issues found in 3 files. Run Prettier with --write to fix.
+## npm run test:coverage
+ Test Files  21 passed (21)
+      Tests  254 passed (254)
+Statements   : 86.64% ( 889/1026 )
+Branches     : 81.44% ( 597/733 )
+Functions    : 90.17% ( 202/224 )
+Lines        : 87.24% ( 780/894 )
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+exit=0
+## build
+✓ Generating static pages using 7 workers (15/15) in 161ms
+exit=0
+## e2e
+  ✓  9 [chromium] › e2e/resume-import.spec.ts:5:1 › resume import: review AI suggestions, add only the chosen ones (2.6s)
+
+  9 passed (11.3s)
+exit=0
+## hooks self-test
+20/20 cases behaved as expected
+## secrets (tracked + new files)
+secret-scan: 205 file(s) clean
+secret-scan: 6 file(s) clean
+exit=0
+## npm audit
+found 0 vulnerabilities
+
+# Note: the 3 Prettier warnings above are Partner A's pre-existing files (.github/ISSUE_TEMPLATE/feature.md, .github/pull_request_template.md, scripts/render-transcript.mjs, and scripts/mcp-handshake.mjs is clean/unlisted); this branch does not modify them, so the changed-files gate does not flag them.
+
+## after commit: format check over committed changes
+
+format-check: 15 changed file(s) against p3/7-partner-b-handoff
+Checking formatting...
+All matched files use Prettier code style!
+exit=0

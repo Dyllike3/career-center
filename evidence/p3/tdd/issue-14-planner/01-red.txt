@@ -1,0 +1,36 @@
+
+> career-center@0.1.0 test
+> vitest run src/lib/planner.test.ts
+
+
+ RUN  v5.1.2 /Users/fiona/.codex/worktrees/planner/career-center
+
+ ❯ src/lib/planner.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/planner.test.ts [ src/lib/planner.test.ts ]
+Error: Failed to resolve import "./planner" from "src/lib/planner.test.ts". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /Users/fiona/.codex/worktrees/planner/career-center/src/lib/planner.test.ts:2:65
+  1  |  import { describe, expect, it } from "vitest";
+  2  |  import { buildPlan, validatePlanInput, validateItemUpdate } from "./planner";
+     |                                                                    ^
+  3  |  const id = "aaaaaaaa-0000-4000-8000-000000000001";
+  4  |  const input = {
+ ❯ TransformPluginContext._formatLog node_modules/vite/dist/node/chunks/node.js:8811:39
+ ❯ TransformPluginContext.error node_modules/vite/dist/node/chunks/node.js:8808:14
+ ❯ resolveId node_modules/vite/dist/node/chunks/node.js:27769:18
+ ❯ node_modules/vite/dist/node/chunks/node.js:27868:23
+ ❯ TransformPluginContext.transform node_modules/vite/dist/node/chunks/node.js:27841:4
+ ❯ EnvironmentPluginContainer.transform node_modules/vite/dist/node/chunks/node.js:8581:14
+ ❯ loadAndTransform node_modules/vite/dist/node/chunks/node.js:19126:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  10:39:04
+   Duration  848ms (environment 78%, setup 19%, transform 2%, worker 1%)
+

@@ -1,0 +1,382 @@
+
+> career-center@0.1.0 test:coverage
+> vitest run --coverage
+
+
+ RUN  v5.1.2 /Users/fiona/.codex/worktrees/planner/career-center
+      Coverage enabled with v8
+
+ ❯ src/app/api/plans/route.test.ts (4 tests | 1 failed) 35ms
+   ❯ planner routes (4)
+     × creates full budgeted work, persists status, and isolates two users 13ms
+ ❯ src/lib/planner.test.ts (4 tests | 2 failed) 12ms
+   ❯ time-budgeted planner (3)
+     × splits effort across weeks without exceeding capacity or dropping hours 9ms
+   × preserves fractional effort and reads the full accepted scheduling horizon 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/planner.test.ts > time-budgeted planner > splits effort across weeks without exceeding capacity or dropping hours
+AssertionError: expected [ Array(150) ] to deeply equal [ 4, 4, 2 ]
+
+- Expected
++ Received
+
+  [
+    4,
+    4,
+-   2,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
+  ]
+
+ ❯ src/lib/planner.test.ts:10:53
+      8|   let next=0; const plan=buildPlan(input,[rec],{id,now:"2026-12-13T00:…
+      9|   expect(plan.ok).toBe(true); if(!plan.ok) return;
+     10|   expect(plan.value.items.map(i=>i.estimatedHours)).toEqual([4,4,2]);
+       |                                                     ^
+     11|   expect(plan.value.items.map(i=>i.dueDate)).toEqual(["2026-12-20","20…
+     12|   expect(plan.value.items.every(i=>i.recommendationId===id&&i.status==…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/lib/planner.test.ts > preserves fractional effort and reads the full accepted scheduling horizon
+AssertionError: expected 4 to be 0.07 // Object.is equality
+
+- Expected
++ Received
+
+- 0.07
++ 4
+
+ ❯ src/lib/planner.test.ts:29:66
+     27| it("preserves fractional effort and reads the full accepted scheduling…
+     28|  const fractional=buildPlan(input,[{...rec,estimatedHours:0.07}],{id,n…
+     29|  expect(fractional.ok&&fractional.value.items[0].estimatedHours).toBe(…
+       |                                                                  ^
+     30|  const late=buildPlan({...input,startDate:"2200-12-31"},[rec],{id,now:…
+     31|  expect(late.ok&&isActionPlan(late.value)).toBe(true);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/app/api/plans/route.test.ts > planner routes > creates full budgeted work, persists status, and isolates two users
+AssertionError: expected [ Array(150) ] to deeply equal [ 4, 4, 2 ]
+
+- Expected
++ Received
+
+  [
+    4,
+    4,
+-   2,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
++   4,
+  ]
+
+ ❯ src/app/api/plans/route.test.ts:21:216
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  2 failed | 37 passed (39)
+      Tests  3 failed | 456 passed (459)
+   Start at  10:44:17
+   Duration  4.64s (environment 37%, tests 36%, setup 16%, import 5%, worker 3%, transform 3%)
+
+Environment  jsdom was created 39 times · 9.34s total, 37% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+

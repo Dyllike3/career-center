@@ -1,0 +1,106 @@
+*   ad11245 (HEAD -> p3/b-delivery-audit) chore(integration): preserve genuine structural refactor history
+|\  
+| * d5f0086 (p3/15-applications) refactor(applications): share stored row projection (#15)
+| *   ab5df60 chore(stack): include final planner structural refactor
+| |\  
+| | * 7e53dff (p3/14-planner) refactor(planner): separate weekly deadline arithmetic (#14)
+| | *   76f33f8 chore(stack): include final portfolio structural refactor
+| | |\  
+| | | * 5b33641 (p3/13-portfolio) refactor(portfolio): isolate proposal content identity (#13)
+| | | *   95f9773 chore(stack): include final gap analysis structural refactor
+| | | |\  
+| | | | * 44ac106 (p3/12-gap-analysis) refactor(gap): name the stable requirement comparator (#12)
+* | | | | d0920a7 chore(delivery): validate combined Partner B stack and document rubric audit
+* | | | |   a938eeb chore(integration): preserve review skill branch and evidence
+|\ \ \ \ \  
+| * | | | | 4b2aa29 (p3/17-review-pr) docs(review-pr): preserve V3 run on #11 and record what it did and did not show (#17)
+| * | | | | 1f7087a feat(review-pr): V3 from V2 test on #10; save V2 test reviews (#17)
+| * | | | | 3755362 feat(review-pr): V2 from V1 test observations; save V1 test reviews and iteration log (#17)
+| * | | | | 0891983 feat(review-pr): V1 skill and pr-reviewer / security-reviewer sub-agents (#17)
+* | | | | |   1eebee6 chore(integration): combine existing CI gates with Partner B features
+|\ \ \ \ \ \  
+| |_|/ / / /  
+|/| | | | |   
+| * | | | | 70c986e (p3/16-ci-cd) docs(evidence): correct retries note in flake investigation (#16)
+| * | | | | a0c625b docs(evidence): record E2E flakiness investigation (#16)
+| * | | | | 1575149 fix(ci): apply follow-ups from review-pr V1 test run (#16)
+| * | | | | 5103b29 docs(prs): PR draft for #16 CI/CD
+| * | | | | 19673c4 docs(evidence): record post-fix format check (#16)
+| * | | | | ad410b3 fix(ci): address independent C.L.E.A.R. review of #16
+| * | | | | ab6c3fd ci: add GitHub Actions pipeline, security gates, and coverage threshold (#16)
+| |/ / / /  
+* | | | | dc4dd50 refactor(applications): apply atomic patches and guard retry loading (#15)
+* | | | | cea7d44 feat(applications): GREEN implement application tracking and stage filters (#15)
+* | | | | c3a0936 test(applications): RED specify validation and partial updates (#15)
+| |/ / /  
+|/| | |   
+* | | | abf1e93 refactor(planner): preserve fractional effort and harden plan boundaries (#14)
+* | | | f20afa5 feat(planner): GREEN implement time-budgeted plans and progress (#14)
+* | | | cfcc354 test(planner): RED specify budget fitting and effort preservation (#14)
+| |/ /  
+|/| |   
+* | | 831fdee refactor(portfolio): fingerprint proposals and reject stale confirmation (#13)
+* | | e0942e1 feat(portfolio): GREEN implement grounded recommendations and confirmation (#13)
+* | | 0e817de test(portfolio): RED specify grounded proposals and explicit selection (#13)
+| |/  
+|/|   
+* | 0f70272 fix(gap): reject non-string importance in analysis responses
+* | ea2d62f refactor(gap): guard response boundaries and sequence analysis requests (#12)
+* | 2970e49 feat(gap): GREEN recover saved-job analysis implementation (#12)
+* | 3e0977d test(gap): RED — per-job gap analysis logic, service, route, UI specified (#12)
+* | 634cb6c docs(gap): acceptance criteria for #12 production gap analysis
+* | 9ba0202 (p3/11-jd-extraction) docs(jobs): #11 PR draft, skill report, validation and transcript evidence
+* | 9ded9f2 fix(jobs): address independent C.L.E.A.R. review of #11
+* | c1fe884 docs(jobs): requirement endpoints, job_requirements schema, feature map (#11)
+* | 26ba6ab refactor(jobs): share the fake LLM skill finder; add boundary tests (#11)
+* | adb195c feat(jobs): GREEN — JD requirement extraction: domain, service, routes, repositories, migration, UI, E2E (#11)
+* | 6f0534a test(jobs): RED — JD requirement extraction domain, service, routes, repository, LLM fake, page, E2E (#11)
+* | 002b2b7 docs(jobs): acceptance criteria for #11 JD requirement extraction
+* | 58195b7 (p3/10-job-center) docs(prs): PR draft for #10 and worktree log (#10)
+* | 5bfdd54 fix(jobs): address independent C.L.E.A.R. review of #10
+* | bfa93b7 refactor(jobs): extract validationFailure and OPTIONAL_FIELDS (#10)
+* | b9e9764 feat(jobs): GREEN — Job Center API, repositories, page, migration, and E2E (#10)
+* | c1ea09d test(jobs): RED — Job Center domain, service, API, repository, and page tests (#10)
+* | 35aa1e2 docs(jobs): acceptance criteria for #10 Job Center
+|/  
+| *   589e95a (origin/p3/4-adaptive-interview) Merge branch 'p3/7-partner-b-handoff' into p3/4-adaptive-interview
+| |\  
+| |/  
+|/|   
+* | 0cc1341 (origin/p3/7-partner-b-handoff, p3/7-partner-b-handoff) chore: track .env.example (variable names only)
+| * 5b3d97d docs(evidence): log adaptive-interview worktree preparation (#4)
+| *   e3815b9 Merge branch 'p3/7-partner-b-handoff' into p3/4-adaptive-interview
+| |\  
+| |/  
+|/|   
+* | 716f3ba docs(p3): C.L.E.A.R. reviews, production setup guide, Partner B quick start (#7)
+* | 01ff8f2 docs(p3): Partner B handoff, P3 checklist, README, PR drafts (#7)
+* | 02da0c0 (origin/p3/3-resume-import) docs(evidence): Playwright MCP check of resume import (#3)
+* | c465d7a fix(resume-import): address independent AI review findings (#3)
+* | 687335c refactor(resume-import): move resume text validation into a pure validator (#3)
+* | b8416ae feat(resume-import): GREEN — AI resume import with validation and user approval (#3)
+* |   026f5df Merge branch 'p3/2-auth-profile-db' into p3/3-resume-import
+|\ \  
+* | | 1fb251f test(resume-import): RED — AI resume import with human review (#3)
+| | * 9d25436 docs(interview): T6 adaptive interview spec (#4)
+| |/  
+| * 9366b00 (origin/p3/2-auth-profile-db) fix(auth-profile): address independent AI review findings (#2)
+|/  
+* ce43ad7 refactor(auth-profile): share error handling across route handlers (#2)
+* 1b88bdb feat(auth-profile): GREEN — auth, user isolation, server-persisted profile (#2)
+* 69bb0ef test(auth-profile): RED — auth, user isolation, and server-persisted profile (#2)
+* 693642d chore(deps): add Supabase SSR client and v8 coverage provider
+* c99522e (origin/p3/1-planning-contracts) chore(claude): hooks, /implement-feature V3, memory evidence
+* 9c7b0cf docs(p3): planning docs, shared contracts, and modular CLAUDE.md
+* 883d62c (origin/main, origin/HEAD, main) docs(mcp): verify Playwright MCP connected in the standalone CLI
+* 2467903 docs: final audit and MCP CLI verification
+* 820535a docs: complete Phase 5 deliverables
+* a56046e feat(gap-analysis): add Gap Analysis page via Skill V2 (T2)
+* cfd12cc docs(mcp): record CLI 'claude mcp list' status (pending approval)
+* ac1f975 feat(skill): /implement-feature V2 based on the T1 run
+* 50df56a docs(evidence): close out Skill V1 run on T1
+* 68a0316 feat(profile): add Career Profile page with skills, evidence, and statuses (T1)
+* 47a2bce chore(mcp): configure Playwright MCP at project scope; add project docs
+* 3527ff7 feat(skill): add /implement-feature skill V1 and task specs T1/T2
+* b966f38 chore: add Vitest + Playwright test setup and minimal app shell
+* fb901df chore: scaffold Next.js 16.5 app with create-next-app

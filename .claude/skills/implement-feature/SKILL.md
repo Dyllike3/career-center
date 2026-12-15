@@ -1,224 +1,166 @@
 ---
 name: implement-feature
-description: Structured workflow for implementing one Career Center feature or task from its spec (e.g. T1, T2) — requirements, codebase exploration, plan, implementation, tests, validation, acceptance review, report, and evidence capture. Use when the user asks to implement a task ID or a named feature end to end.
-argument-hint: <task-id or short feature description>
+description: Structured workflow for implementing one Career Center feature or issue end to end on its own branch or worktree — ownership check, requirements, exploration, plan, TDD (RED → GREEN → REFACTOR commits), validation, security check, independent review, acceptance report, PR description, and evidence capture. Use when the user asks to implement a task ID (e.g. T6) or issue number.
+argument-hint: <task-id | issue-number | short feature description>
 disable-model-invocation: true
 ---
 
-# /implement-feature — V2
+# /implement-feature — V3 (P3 production)
 
-You are implementing a single, scoped feature in the Career Center repository.
-Input: `$ARGUMENTS` — a task ID (e.g. `T1`) or a short feature description.
+You are implementing one scoped feature in the Career Center repository.
+Input: `$ARGUMENTS` — a task ID (`T6`), a local issue number (`#4`), or a short
+feature description.
 
-Follow the phases below **in order**. Do not skip a phase; if a phase does not
-apply, say so in one line and move on.
+Follow the phases **in order**. If a phase does not apply, say so in one line.
 
 ## Hard constraints
 
-- **No git writes without approval.** Do not `git commit`, `git push`, create
-  branches, or open PRs unless the user explicitly asks in this session.
-- **Stay in scope.** Only change what the acceptance criteria require. No
-  unrelated refactors, renames, formatting sweeps, or dependency upgrades. If you
-  notice something worth fixing outside scope, list it in the final report.
-- **No new dependencies** (npm packages, services, APIs, databases, auth)
-  without asking first and explaining why the existing stack is insufficient.
-- **No live LLM / paid API calls.** Use deterministic logic unless the user
-  approves otherwise.
-- **Never fabricate results.** Report only commands you actually ran and the
-  output you actually saw. If something was not run or not verified, say so.
-- **Domain rule:** missing evidence is never the same as a confirmed gap.
-  Unknown stays unknown unless the user or data says otherwise.
+- **Git:** work only on the feature branch for this issue (`p3/<n>-<slug>`),
+  never on `main`. Local commits on that branch are expected (TDD needs them).
+  **Never push, open/modify PRs or issues, or merge** — prepare the text and
+  give the user the commands.
+- **Ownership:** check `docs/team-ownership.md`. If the feature is reserved for
+  the other partner, stop and say so. Shared contracts (`src/lib/contracts.ts`,
+  `docs/api-contracts.md`, `docs/database-schema.md`) may change only if the
+  issue says so; flag it for both partners' review.
+- **Stay in scope.** No unrelated refactors; list out-of-scope findings.
+- **No new dependencies, paid services, or live/paid LLM calls** without the
+  user's approval. Tests and E2E use the memory backend and the fake LLM.
+- **Never fabricate results.** Report only commands you ran and output you saw.
+- **Domain + AI rules (CLAUDE.md):** missing evidence is never a confirmed gap;
+  AI output is only a proposal until the user confirms it; never invent
+  experience or evidence.
 
-## Phase 1 — Understand the requirements
+## Phase 0 — Branch and workspace
 
-1. Resolve the input:
-   - If it looks like a task ID, read the matching spec in `docs/tasks/`
-     (e.g. `T1` → `docs/tasks/T1-*.md`).
-   - Otherwise treat `$ARGUMENTS` as the feature description.
-   - If no spec exists and the description is ambiguous, ask the user before
-     writing code.
+1. `git status` — if there are uncommitted changes that are not yours, stop and ask.
+2. Find the branch for this issue in `docs/issue-plan.md`. If it does not
+   exist, create it from the base the issue names:
+   - normal: `git switch -c p3/<n>-<slug> <base>`
+   - parallel work: `git worktree add ../career-center-wt/<slug> -b p3/<n>-<slug> <base>`, then `npm ci` there.
+3. Append the commands you ran to `evidence/p3/worktrees/log.md` (worktrees)
+   and note the branch in the report.
+
+## Phase 1 — Requirements
+
+1. Read the spec (`docs/tasks/<id>-*.md` or the issue in `docs/issue-plan.md`).
+   If none exists and the request is ambiguous, ask before coding.
 2. Restate the goal in 2–3 sentences.
-3. List the acceptance criteria as a numbered checklist (copy them from the
-   spec; if there is no spec, draft them and ask the user to confirm).
-4. List explicit non-goals, then sort every open question into one of two
-   kinds:
-   - **Blocking — ask now.** The spec leaves it open *and* it changes a domain
-     rule, the persisted data shape, how an acceptance criterion is read, or a
-     user-visible outcome the spec explicitly names. Ask before writing code,
-     with one focused question per decision and your recommended option first
-     (use the question tool if one is available).
-   - **Non-blocking — assume.** A reasonable default exists and the choice is
-     easy to change later (wording, layout, which of two equivalent validations
-     to show). Pick the default, number it `A1`, `A2`, … and carry it into the
-     plan and the final report. Do not leave assumptions only in passing
-     narration.
+3. Copy the acceptance criteria as a numbered checklist, **plus the security
+   acceptance criteria SA1–SA8 from `docs/security.md` that apply**.
+4. Sort open questions: **blocking** (changes a domain rule, persisted/shared
+   data shape, an AC's meaning, or a named user-visible outcome) → ask now,
+   one question per decision, recommendation first; **non-blocking** → assume,
+   number `A1…`, carry into the report.
 
-## Phase 2 — Explore the codebase
+## Phase 2 — Explore
 
-1. Read `CLAUDE.md`, `AGENTS.md` (if present), and every project document or
-   bundled framework doc they tell you to read before coding. Note any binding
-   rules they contain (e.g. "read the bundled Next.js docs first").
-2. Find the code relevant to this feature (routes in `src/app/`, shared logic
-   in `src/lib/`, components, existing tests in `src/**/*.test.ts(x)` and
-   `e2e/`).
-3. Note existing patterns to reuse (naming, file layout, state handling,
-   styling, test style). Prefer extending existing code over adding parallel
-   structures.
+Read `CLAUDE.md` and its imported modules, `docs/api-contracts.md`, and any
+framework doc they require (bundled Next.js docs in `node_modules/next/dist/docs/`).
+Find related code and tests; reuse existing helpers (`withUser`, `ok`/`fail`,
+`readJson`, `getCurrentUser`, repositories, `getLlmClient`) instead of
+adding parallel structures.
 
-## Phase 3 — Identify affected components and files
+## Phase 3 — Files
 
-Produce a short table: file path → create / modify → purpose. Include test
-files. Flag anything that touches shared code used by other features.
+Table: path → create/modify → purpose (include tests, migrations, docs).
+Flag shared files. This is the baseline for "plan vs actual" in Phase 9.
 
-This table is the baseline for the **plan vs actual** check in Phase 8: when
-you later add, drop, or repurpose a file, or change an approach named in the
-plan, keep a one-line note of what changed and why.
+## Phase 4 — Plan
 
-## Phase 4 — Implementation plan
+5–10 ordered steps: types/data (and migration, if any), pure logic in
+`src/lib/`, service + route handler, UI, test plan (which ACs are proven by
+unit / integration / component / E2E tests), validation commands, assumptions.
+State the plan; wait for approval only if it changes scope, adds a dependency,
+touches a shared contract unexpectedly, or depends on an unanswered blocking
+question.
 
-Write a concise, ordered plan (5–10 steps) covering:
+## Phase 5 — RED: failing tests first
 
-- Data model / types and where state lives (including persistence, if needed).
-- Pure logic separated from UI so it can be unit-tested.
-- UI changes and how a user reaches the feature.
-- Test plan: which behaviors get unit tests, which get an e2e test.
-- Validation commands you will run.
-- The assumptions `A1…An` from Phase 1.
+1. Write tests from the acceptance criteria **before** implementation code:
+   pure logic (unit), service/route (integration, including an isolation test
+   for any user data and a 401 test for any endpoint), and component tests.
+   Stubs that only declare exports/types are allowed so the tests compile.
+2. Run them. Confirm each fails **for the intended reason** (missing behavior,
+   not a typo or import error in the test). Fix the test if not.
+3. Save the output to `evidence/p3/tdd/<id>/01-red.txt` and commit:
+   `test(<scope>): RED — <what the tests specify> (#<n>)`.
 
-Present the plan to the user. If the plan changes scope, adds a dependency, or
-depends on a **blocking** decision that is still unanswered, **wait for
-approval**. Otherwise state the plan and proceed.
+Never write the implementation first and back-date a RED commit.
 
-## Phase 5 — Implement
+## Phase 6 — GREEN: minimum implementation
 
-- Implement in small steps following the plan.
-- Keep domain logic in pure TypeScript functions (`src/lib/…`) and keep
-  components thin.
-- Use accessible markup (labels for inputs, real buttons, headings) so the
-  feature is testable by role/label in Testing Library, Playwright, and
-  browser automation. In particular:
-  - Controls repeated per item (Edit/Remove buttons, per-row inputs) need a
-    **unique accessible name** that includes the item, e.g.
-    `aria-label={\`Remove ${skill.name}\`}`. Do not build names out of visually
-    hidden `<span>` text: whitespace at element boundaries can collapse
-    ("Remove" + " Docker" → "RemoveDocker").
-  - Before writing tests, list the page's labels, headings and region names
-    and look for texts that **contain one another** (e.g. "Status" inside
-    "Statuses", "Skills" inside "Required skills"). Rename them, or plan to use
-    exact matching.
-- Do not leave dead code, debug logging, or TODOs without mentioning them in
-  the report.
+Implement until the RED tests pass, keeping logic in pure functions and
+handlers thin. Locator/text hygiene from V2 still applies: accessible
+names must not be substrings of each other; use exact matching. Next.js renders a route announcer with role `alert` on every page, so never use a bare `getByRole("alert")` in E2E tests — scope it or match its name. Run the tests,
+save `02-green.txt`, commit `feat(<scope>): GREEN — … (#<n>)`.
 
-## Phase 6 — Tests
+## Phase 7 — REFACTOR and remaining tests
 
-- Add or update unit tests (Vitest + Testing Library) for the pure logic and
-  key component behavior, including edge cases named in the acceptance
-  criteria.
-- Add or update at least one Playwright e2e test in `e2e/` for the main user
-  flow when the feature has UI.
-- Tests must assert behavior from the acceptance criteria, not implementation
-  details.
-- Locators must match exactly one element:
-  - Playwright `getByLabel` / `getByText` / `getByRole({ name })` match
-    **substrings** by default. Pass `{ exact: true }` whenever the text could
-    appear inside another label, heading or region name.
-  - Testing Library string matchers are exact, but a **regex** name is a
-    substring match. Anchor it (`/^Edit TypeScript$/`) or use a string.
-  - Scope repeated items first (`getByRole("listitem", { name })`, then
-    `within(...)` or `locator.getBy…`) instead of relying on global uniqueness.
+Remove duplication, improve names, add edge-case tests and the E2E test for
+the main flow (`e2e/`, memory backend). Tests stay green. Save
+`03-refactor.txt`, commit `refactor(<scope>): … (#<n>)` (skip with a note if
+there was nothing worth refactoring — do not make a cosmetic commit).
 
-## Phase 7 — Validate
+## Phase 8 — Validate
 
-Run, in this order, and record the real result of each:
+On the final tree, without editing in between, run and record:
 
 ```
 npm run typecheck
 npm run lint
-npm test
+npm run test:coverage
 npm run test:e2e
+npm run build    # when routing, config, server/client boundaries, or env changed
 ```
 
-Run `npm run build` if you changed routing, config, or server/client
-boundaries. If a command fails, fix the cause (within scope) and re-run. If you
-cannot fix it, stop and report the failure with the relevant output.
+If something fails, fix it (in scope) and re-run the **whole** sequence. Save
+the final pass to `evidence/p3/skills/<id>/validation.txt`.
 
-**Final pass:** after the *last* code or test edit, run the whole sequence
-again on the final tree, without editing in between. The validation section of
-the report uses only this final pass; earlier failures and their fixes go
-under "Issues found during validation". Save the final pass's full output for
-Phase 10.
+## Phase 9 — Security check, acceptance review, independent review
 
-## Phase 8 — Acceptance review
+1. **Security:** for each applicable SA item, cite the code or test that
+   satisfies it. Grep the diff for secrets, `console.log` of user data, client
+   use of server modules, and user ids read from request input.
+2. **Acceptance:** each AC → Met / Partially / Not met with evidence.
+   Cross-check every limitation against the ACs (V2 rule). Plan vs actual table.
+3. **Independent review:** start a sub-agent (fresh context) and give it
+   only the spec path, the base branch, and the instruction to review
+   `git diff <base>...HEAD` for correctness, tests, and security. Do not give it
+   your conclusions. Save its findings verbatim to
+   `evidence/p3/reviews/<id>-ai-review.md`; fix real problems (new commits,
+   re-run Phase 8) and record how each finding was resolved.
 
-1. Go through the acceptance checklist from Phase 1 one item at a time. For
-   each, mark **Met / Partially met / Not met** and cite the evidence (test
-   name, file, or observed behavior).
-2. **Report accuracy check.** Every statement you are about to put in the
-   report (changes, limitations, assumptions) must match the code and tests.
-   Cross-check each limitation against the acceptance criteria: if it
-   contradicts one, either it is a defect (fix it, or mark the criterion Not
-   met) or it is a wording error (fix the wording). Be precise about optional
-   versus required inputs and about what is validated versus only accepted.
-3. **Plan vs actual.** Compare the final file list and approach with the
-   Phase 3 table and Phase 4 plan, and list every difference with its reason.
-4. Re-read the diff (`git diff` plus untracked files) looking for scope creep,
-   leftover debug code, and violations of the hard constraints.
+## Phase 10 — Browser check (UI features)
 
-## Phase 9 — Browser check (when the feature has UI)
+If `mcp__playwright__*` tools are available, run the dev server with the memory
+backend, walk the main flow by role/label, screenshot the final state, and copy
+screenshots to `evidence/p3/skills/<id>/`. Stop the dev server you started. Otherwise say why not.
 
-If Playwright MCP tools (`mcp__playwright__*`) are available in this session:
-start the dev server, walk the main user flow from the acceptance criteria in
-the browser using role/label targeting, and take at least one screenshot of
-the finished state. If the tools are not available, or you skip this, say so
-in the report. Never describe a screen you did not actually observe.
+## Phase 11 — Report, PR draft, evidence
 
-## Phase 10 — Report and evidence
-
-End with a report in this shape:
+1. Report:
 
 ```
-## Result: <task-id> — <title>
-
-### Acceptance criteria
-| # | Criterion | Status | Evidence |
-
+## Result: <id> — <title>   (branch: p3/<n>-<slug>)
+### Acceptance criteria   | # | Criterion | Status | Evidence |
+### Security criteria     | SA | Status | Evidence |
+### TDD commits           RED <hash> · GREEN <hash> · REFACTOR <hash>
 ### Assumptions
-- A1 … (non-blocking decisions made without asking)
-
 ### Changes
-- <file> — <what/why>
-
 ### Plan vs actual
-| Planned | Actual | Why |
-
-### Validation (final pass on the final tree)
-- typecheck: <pass/fail>
-- lint: <pass/fail>
-- unit tests: <N passed / M failed>
-- e2e tests: <N passed / M failed>
-- build: <pass/fail/not run>
-- browser check: <done (screenshot path) / not done (why)>
-
-### Issues found during validation
-### Limitations and known issues
-### Out-of-scope observations
-### Suggested next steps
+### Validation (final pass)  typecheck / lint / tests (N) / coverage % / e2e (N) / build
+### Independent review findings and resolutions
+### Limitations · Out-of-scope observations · Next steps
 ```
 
-Then save the evidence for this run under `evidence/skill-v2/` (this skill's
-version), using `NN-short-description.ext` names:
-
-- the full output of the final validation pass;
-- the final report, verbatim;
-- screenshots from Phase 9 (copied out of `.playwright-mcp/`), if any;
-- a `README.md` listing each file with when and how it was captured, plus
-  session facts: date, Claude Code version, model, the exact invocation, the
-  questions asked, and where the raw session log lives
-  (`~/.claude/projects/<project>/<session-id>.jsonl`; it can be rendered with
-  `node scripts/render-transcript.mjs`).
-
-Only save real output. Do not edit captured output except to redact personal
-data (say where you redacted).
-
-Then stop. Do not commit. Ask the user whether they want the changes
-committed.
+2. Write the PR description to `docs/prs/<n>-<slug>.md` from
+   `.github/pull_request_template.md`, including AI disclosure (estimated AI
+   contribution, tools, what the human must still review). Leave the human
+   review section for the other partner.
+3. Save the report to `evidence/p3/skills/<id>/report.md` and a `README.md`
+   there with: date, Claude Code version, model, exact invocation, questions
+   asked, branch, commits, and where the raw session log lives
+   (`~/.claude/projects/<project>/<session-id>.jsonl`).
+4. Render the session transcript last (`node scripts/render-transcript.mjs`), after the report exists, so it is complete.
+5. Stop. Give the user the exact push / PR commands; do not run them.

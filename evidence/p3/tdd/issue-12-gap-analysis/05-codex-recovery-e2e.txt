@@ -1,0 +1,219 @@
+
+> career-center@0.1.0 test:e2e
+> playwright test
+
+[WebServer] (node:84111) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:84114) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 16 tests using 4 workers
+
+(node:84143) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:84144) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:84145) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:84146) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   4 [chromium] › e2e/auth.spec.ts:57:1 › the API rejects signed-out requests with a JSON 401 (1.5s)
+  ✘   5 [chromium] › e2e/gap-analysis.spec.ts:11:1 › profile → requirements → results, persisted across refresh (7.3s)
+  ✘   3 [chromium] › e2e/auth.spec.ts:20:1 › each user only sees their own profile (7.7s)
+  ✘   1 [chromium] › e2e/auth.spec.ts:4:1 › signed-out visitors are sent to sign in, then back to the page they wanted (8.3s)
+  ✘   2 [chromium] › e2e/auth.spec.ts:49:1 › sign out ends the session (8.2s)
+(node:84191) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:84192) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:84193) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:84194) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   6 [chromium] › e2e/home.spec.ts:3:1 › home page loads with the Career Center title (1.3s)
+  ✓   8 [chromium] › e2e/jobs.spec.ts:4:1 › signed-out visitors are sent to sign in before the Job Center (1.3s)
+  ✓  10 [chromium] › e2e/jobs.spec.ts:45:1 › a rejected job keeps what the user typed (5.6s)
+[WebServer] (node:84230) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:84232) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  11 [chromium] › e2e/jobs.spec.ts:55:1 › each user only sees their own jobs (8.2s)
+  ✓  12 [chromium] › e2e/jobs.spec.ts:75:1 › job description markup is shown as text, never executed (2.7s)
+[WebServer] (node:84240) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   9 [chromium] › e2e/jobs.spec.ts:9:1 › add, reload, edit, and delete a target job (11.0s)
+[WebServer] (node:84252) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:84254) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  14 [chromium] › e2e/profile.spec.ts:4:1 › add a skill from the home page, refresh, and it is still there (3.9s)
+  ✓  15 [chromium] › e2e/profile.spec.ts:28:1 › removing the last evidence never turns a skill into a confirmed gap (3.6s)
+[WebServer] Error: aborted
+[WebServer]     at ignore-listed frames {
+[WebServer]   code: 'ECONNRESET'
+[WebServer] }
+[WebServer] ⨯ uncaughtException: Error: aborted
+[WebServer]     at ignore-listed frames {
+[WebServer]   code: 'ECONNRESET'
+[WebServer] }
+[WebServer] ⨯ uncaughtException:  Error: aborted
+[WebServer]     at ignore-listed frames {
+[WebServer]   code: 'ECONNRESET'
+[WebServer] }
+[WebServer] (node:84255) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:84257) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:84272) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  13 [chromium] › e2e/jobs.spec.ts:90:1 › find, select, save, reload, and remove requirements (AI proposes, user confirms) (6.3s)
+  ✓   7 [chromium] › e2e/job-gap-analysis.spec.ts:11:1 › analyze a saved job against the profile: every category, Unknown is not a gap, edits show up (16.6s)
+[WebServer] (node:84273) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  16 [chromium] › e2e/resume-import.spec.ts:5:1 › resume import: review AI suggestions, add only the chosen ones (3.6s)
+
+
+  1) [chromium] › e2e/auth.spec.ts:4:1 › signed-out visitors are sent to sign in, then back to the page they wanted 
+
+    Error: expect(page).toHaveURL(expected) failed
+
+    Expected pattern: /\/gap-analysis$/
+    Received string:  "http://localhost:3100/login?next=%2Fgap-analysis"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toHaveURL" with timeout 5000ms
+        13 × locator resolved to <html lang="en">…</html>
+           - unexpected value "http://localhost:3100/login?next=%2Fgap-analysis"
+
+
+      12 |   await page.getByRole("button", { name: "Sign in", exact: true }).click();
+      13 |
+    > 14 |   await expect(page).toHaveURL(/\/gap-analysis$/);
+         |                      ^
+      15 |   const header = page.getByRole("banner").first();
+      16 |   await expect(header.getByText(email)).toBeVisible();
+      17 |   await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Profile" })).toBeVisible();
+        at /Users/fiona/Desktop/career-center-wt/gap-analysis/e2e/auth.spec.ts:14:22
+
+    Error Context: test-results/auth-signed-out-visitors-a-db30b-ack-to-the-page-they-wanted-chromium/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/auth-signed-out-visitors-a-db30b-ack-to-the-page-they-wanted-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/auth-signed-out-visitors-a-db30b-ack-to-the-page-they-wanted-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [chromium] › e2e/auth.spec.ts:20:1 › each user only sees their own profile ────────────────────
+
+    Error: expect(page).toHaveURL(expected) failed
+
+    Expected pattern: /\/profile$/
+    Received string:  "http://localhost:3100/login?next=%2Fprofile"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toHaveURL" with timeout 5000ms
+        13 × locator resolved to <html lang="en">…</html>
+           - unexpected value "http://localhost:3100/login?next=%2Fprofile"
+
+
+       at helpers.ts:18
+
+      16 |   await page.getByLabel("Password").fill("correct-horse-battery");
+      17 |   await page.getByRole("button", { name: "Sign in", exact: true }).click();
+    > 18 |   await expect(page).toHaveURL(new RegExp(`${next.replace(/[/]/g, "\\/")}$`));
+         |                      ^
+      19 | }
+      20 |
+        at signIn (/Users/fiona/Desktop/career-center-wt/gap-analysis/e2e/helpers.ts:18:22)
+        at /Users/fiona/Desktop/career-center-wt/gap-analysis/e2e/auth.spec.ts:26:3
+
+    Error Context: test-results/auth-each-user-only-sees-their-own-profile-chromium/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/auth-each-user-only-sees-their-own-profile-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/auth-each-user-only-sees-their-own-profile-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) [chromium] › e2e/auth.spec.ts:49:1 › sign out ends the session ────────────────────────────────
+
+    Error: expect(page).toHaveURL(expected) failed
+
+    Expected pattern: /\/profile$/
+    Received string:  "http://localhost:3100/login?next=%2Fprofile"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toHaveURL" with timeout 5000ms
+        12 × locator resolved to <html lang="en">…</html>
+           - unexpected value "http://localhost:3100/login?next=%2Fprofile"
+
+
+       at helpers.ts:18
+
+      16 |   await page.getByLabel("Password").fill("correct-horse-battery");
+      17 |   await page.getByRole("button", { name: "Sign in", exact: true }).click();
+    > 18 |   await expect(page).toHaveURL(new RegExp(`${next.replace(/[/]/g, "\\/")}$`));
+         |                      ^
+      19 | }
+      20 |
+        at signIn (/Users/fiona/Desktop/career-center-wt/gap-analysis/e2e/helpers.ts:18:22)
+        at /Users/fiona/Desktop/career-center-wt/gap-analysis/e2e/auth.spec.ts:50:3
+
+    Error Context: test-results/auth-sign-out-ends-the-session-chromium/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/auth-sign-out-ends-the-session-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/auth-sign-out-ends-the-session-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4) [chromium] › e2e/gap-analysis.spec.ts:11:1 › profile → requirements → results, persisted across refresh 
+
+    Error: expect(page).toHaveURL(expected) failed
+
+    Expected pattern: /\/profile$/
+    Received string:  "http://localhost:3100/login?next=%2Fprofile"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toHaveURL" with timeout 5000ms
+        13 × locator resolved to <html lang="en">…</html>
+           - unexpected value "http://localhost:3100/login?next=%2Fprofile"
+
+
+       at helpers.ts:18
+
+      16 |   await page.getByLabel("Password").fill("correct-horse-battery");
+      17 |   await page.getByRole("button", { name: "Sign in", exact: true }).click();
+    > 18 |   await expect(page).toHaveURL(new RegExp(`${next.replace(/[/]/g, "\\/")}$`));
+         |                      ^
+      19 | }
+      20 |
+        at signIn (/Users/fiona/Desktop/career-center-wt/gap-analysis/e2e/helpers.ts:18:22)
+        at /Users/fiona/Desktop/career-center-wt/gap-analysis/e2e/gap-analysis.spec.ts:13:3
+
+    Error Context: test-results/gap-analysis-profile-→-req-26757-ts-persisted-across-refresh-chromium/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/gap-analysis-profile-→-req-26757-ts-persisted-across-refresh-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/gap-analysis-profile-→-req-26757-ts-persisted-across-refresh-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4 failed
+    [chromium] › e2e/auth.spec.ts:4:1 › signed-out visitors are sent to sign in, then back to the page they wanted 
+    [chromium] › e2e/auth.spec.ts:20:1 › each user only sees their own profile ─────────────────────
+    [chromium] › e2e/auth.spec.ts:49:1 › sign out ends the session ─────────────────────────────────
+    [chromium] › e2e/gap-analysis.spec.ts:11:1 › profile → requirements → results, persisted across refresh 
+  12 passed (36.8s)

@@ -1,0 +1,43 @@
+
+Running 1 test using 1 worker
+
+  x  1 [chromium] › e2e\mobile-nav.spec.ts:6:1 › at 375 px every main navigation link fits on screen (UI-1) (5.8s)
+
+
+  1) [chromium] › e2e\mobile-nav.spec.ts:6:1 › at 375 px every main navigation link fits on screen (UI-1) 
+
+    Error: expect(locator).toBeInViewport() failed
+
+    Locator:  getByRole('navigation', { name: 'Main' }).getByRole('link').nth(4)
+    Expected: in viewport
+    Received: viewport ratio 0.7458527088165283
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toBeInViewport" getByRole('navigation', { name: 'Main' }).getByRole('link').nth(4) with timeout 5000ms
+      - waiting for getByRole('navigation', { name: 'Main' }).getByRole('link').nth(4)
+        14 × locator resolved to <a href="/interview">Interview</a>
+           - unexpected value "viewport ratio 0.7458527088165283"
+
+
+      10 |   expect(await links.count()).toBeGreaterThan(0);
+      11 |   for (const link of await links.all()) {
+    > 12 |     await expect(link).toBeInViewport({ ratio: 1 });
+         |                        ^
+      13 |   }
+      14 |   const overflow = await page.evaluate(
+      15 |     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        at E:\career-center-wt\qa-fixes\e2e\mobile-nav.spec.ts:12:24
+
+    Error Context: test-results\mobile-nav-at-375-px-every-d8758-n-link-fits-on-screen-UI-1--chromium\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\mobile-nav-at-375-px-every-d8758-n-link-fits-on-screen-UI-1--chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\mobile-nav-at-375-px-every-d8758-n-link-fits-on-screen-UI-1--chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [chromium] › e2e\mobile-nav.spec.ts:6:1 › at 375 px every main navigation link fits on screen (UI-1) 

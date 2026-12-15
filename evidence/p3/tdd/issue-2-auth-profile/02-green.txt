@@ -1,0 +1,45 @@
+# GREEN — issue #2 — 2026-12-12T16:46:22-08:00 — branch p3/2-auth-profile-db (before commit)
+
+$ npm run typecheck
+
+> career-center@0.1.0 typecheck
+> next typegen && tsc --noEmit
+
+Generating route types...
+✓ Types generated successfully
+exit=0
+
+$ npm run lint
+
+> career-center@0.1.0 lint
+> eslint
+
+exit=0
+
+$ npx vitest run
+
+ RUN  v5.1.2 E:/career-center
+
+
+ Test Files  12 passed (12)
+      Tests  144 passed (144)
+   Start at  16:46:27
+   Duration  6.24s (tests 44%, environment 38%, setup 14%, import 3%, transform 1%)
+
+exit=0
+
+$ npx playwright test
+
+Running 8 tests using 8 workers
+
+  ok 1 [chromium] › e2e\auth.spec.ts:51:1 › the API rejects signed-out requests with a JSON 401 (328ms)
+  ok 6 [chromium] › e2e\home.spec.ts:3:1 › home page loads with the Career Center title (786ms)
+  ok 8 [chromium] › e2e\auth.spec.ts:4:1 › signed-out visitors are sent to sign in, then back to the page they wanted (1.7s)
+  ok 7 [chromium] › e2e\profile.spec.ts:28:1 › removing the last evidence never turns a skill into a confirmed gap (2.0s)
+  ok 2 [chromium] › e2e\auth.spec.ts:43:1 › sign out ends the session (2.4s)
+  ok 4 [chromium] › e2e\profile.spec.ts:4:1 › add a skill from the home page, refresh, and it is still there (2.5s)
+  ok 3 [chromium] › e2e\auth.spec.ts:20:1 › each user only sees their own profile (2.9s)
+  ok 5 [chromium] › e2e\gap-analysis.spec.ts:11:1 › profile → requirements → results, persisted across refresh (2.8s)
+
+  8 passed (5.8s)
+exit=0

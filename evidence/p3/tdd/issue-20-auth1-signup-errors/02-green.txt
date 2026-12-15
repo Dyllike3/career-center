@@ -1,0 +1,8 @@
+# 2026-12-14T14:10:41Z p3/20-qa-fixes, AUTH-1 after implementation
+$ npx vitest run src/app/api/auth src/app/login src/app/signup
+ Test Files  5 passed (5)
+      Tests  42 passed (42)
+$ npm run typecheck
+✓ Types generated successfully
+$ npm run lint
+(no lint output above = clean)

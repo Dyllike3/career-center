@@ -1,0 +1,48 @@
+> **Security correction (2026-12-14):** CodeQL analysis completed successfully, but the separate [CodeQL security check 151541399257](https://github.com/Dyllike3/career-center/runs/151541399257) failed with a high-severity `js/incomplete-sanitization` finding in `e2e/helpers.ts`. PR #24 is **not security-green**. The finding must be fixed and the separate security check rerun successfully; workflow success alone is insufficient. Historical success snapshots below describe workflow execution, not absence of security alerts.
+
+# P3 evidence index (Partner A and B)
+
+Current status: [2026-12-14 remote CI and genuine human reviews](submission-readiness/README.md). Earlier counts and failed runs below are historical snapshots. [A/B integration evidence](ab-integration/) and [publication mapping](publication/) preserve both histories. B TDD/recovery/review folders and original Claude skill run `skills/issue-11/` are retained. Codex takeover is not Claude skill use.
+
+Everything here was produced by real commands in real sessions. Files are not
+edited after the fact except to append. Homework evidence (`evidence/skill-v1/`,
+`evidence/skill-v2/`, `evidence/mcp/`) is archived and untouched.
+
+| Area | Folder / file | What it shows |
+| --- | --- | --- |
+| Baseline | [`baseline/`](baseline/) | Tests, typecheck, lint, and E2E on `main` before P3 work (74 unit, 4 E2E). |
+| Hooks | [`hooks/`](hooks/) | `test-hooks.mjs` runs (17/18 with a real bug found, then 20/20 after the fix) and live firings of all three hooks during the session, including false positives. |
+| Auto-memory | [`memory/`](memory/) | Snapshot of Partner A's memory files created during the kickoff. A later session (2026-12-13) loading the memories, reading them and acting on them, plus the end-of-session snapshot (`02-recall-2026-12-13.md`, `03-…`). |
+| TDD #2 auth/profile | [`tdd/issue-2-auth-profile/`](tdd/issue-2-auth-profile/) | `01-red` (64 failing), `02-green`, `03-refactor`, `04-after-review-fixes` (167 tests, 84.7 % lines, 8 E2E). |
+| TDD #3 resume import | [`tdd/issue-3-resume-import/`](tdd/issue-3-resume-import/) | `01-red` (39 failing), `02-green` (206 tests, 9 E2E), `03-refactor` (209, 87.0 % lines), `04-after-review-fixes` (222, 87.2 % lines, 9 E2E). |
+| TDD #4 adaptive interview | [`tdd/T6/`](tdd/T6/) | `01-red` (51 failing), `02-green` (274), `03-refactor` (284), `04-after-review-fixes` (7 failing before, 294 after). |
+| TDD #6 experiences & projects | [`tdd/T7/`](tdd/T7/) | Done by hand, not a skill run. `01-red` (29 failing), `02-green` (325), `03-refactor` (330; **tests only, no production refactor**), `04-after-review-fixes` (3 failing before, 338 after), `05-validation` (typecheck, lint, 338 tests at 90.73 % lines, 11 E2E, build), browser check with 1 screenshot. |
+| TDD #8 release readiness | [`tdd/T8/`](tdd/T8/) | `/auth/confirm`, done by hand. `01-red` (missing modules + 1 failing), `02-green` (351), **no refactor step** (nothing to refactor; not claimed), `04-after-review-fixes` (2 failing before, 356 after), `validation-3bb545a-e2e-failed.txt` (an E2E race, fixed in `0bd1612`), `05-validation` (typecheck, lint, 356 tests at 93.35 % lines, 11 E2E, build). |
+| Independent AI reviews | [`reviews/`](reviews/) | Verbatim reviews by a separate sub-agent for #2, #3, T6 (#4), T7 (#6) and T8 (#8), with a resolution table for each finding. These are **not** human reviews. |
+| Playwright MCP | [`mcp-checks/`](mcp-checks/) | Agent-driven browser check of Resume Import with two screenshots. |
+| Worktrees | [`worktrees/log.md`](worktrees/log.md) | Commands that created the `resume-import` and `adaptive-interview` worktrees, and their state afterwards. |
+| Skill runs | [`skills/T6/`](skills/T6/) | The user's `/implement-feature T6` run (skill V3), 2026-12-13: report, final validation (and two earlier failed runs), Playwright MCP browser check with 3 screenshots, rendered session transcript. |
+
+## Commit hashes for the TDD cycles
+
+| Issue | RED | GREEN | REFACTOR | Review fixes |
+| --- | --- | --- | --- | --- |
+| #2 auth, isolation, profile | `69bb0ef` | `1b88bdb` | `ce43ad7` | `9366b00` |
+| #3 AI resume import | `1fb251f` | `b8416ae` | `687335c` | `c465d7a` |
+| #4 adaptive interview (T6) | `d3b8075` | `ed565d5` | `1fa582a` | `b52c8b0` |
+| #6 experiences & projects (T7) | `30ee12d` | `b9ce718` | `a18a259` (test-only, see note) | `bdce511` |
+| #8 email confirmation (T8) | `dacae98` | `6a0b403` | none (see note) | `3bb545a` |
+
+Note on #8: no production refactor followed GREEN, and none is claimed. The `/auth/confirm` case in `src/proxy.test.ts` already passed at RED; it is a characterization test, not RED evidence.
+
+Note on #6: the third commit added tests (Supabase repository paths and the E2E) and changed no production code. No production refactor was needed after GREEN, and none is claimed.
+
+## Not evidence (yet)
+
+- Partner B implementation commits, AI review records and manually submitted human reviews now exist; see the current snapshot. Historical standup templates remain unfilled and are not fabricated evidence.
+- Supabase, RLS, the Anthropic provider, and Vercel have **not** been run
+  against real services (no credentials on this machine).
+
+## CodeQL security correction and remediation
+
+The analysis workflow succeeded but separate security check failed. [Alert metadata, genuine RED/GREEN regression and full local validation](security-codeql/README.md). Remote clearance remains pending after manual publication. Historical workflow-success snapshots are preserved and are not proof of a security-green PR.

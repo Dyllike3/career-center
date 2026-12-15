@@ -1,18 +1,32 @@
 import { expect, test, type Page } from "@playwright/test";
+import { signIn, testEmail } from "./helpers";
 
 async function addSkill(page: Page, name: string, status: string) {
   await page.getByLabel("Skill name", { exact: true }).fill(name);
   await page.getByLabel("Status", { exact: true }).selectOption(status);
+  // The list updates optimistically; wait for the save itself, or a navigation
+  // right after the last add can abort the PUT (seen under parallel load).
+  const saved = page.waitForResponse(
+    (r) =>
+      r.url().endsWith("/api/profile") &&
+      r.request().method() === "PUT" &&
+      r.ok() &&
+      // Saves are queued and send the whole profile: wait for the one that includes this skill.
+      (r.request().postData() ?? "").includes(JSON.stringify(name)),
+  );
   await page.getByRole("button", { name: "Add skill", exact: true }).click();
   await expect(page.getByRole("listitem", { name, exact: true })).toBeVisible();
+  await saved;
 }
 
-test("profile → requirements → results, persisted across refresh", async ({ page }) => {
+test("profile → requirements → results, persisted across refresh", async ({ page }, info) => {
   // Profile: one skill per status path.
-  await page.goto("/profile");
+  await signIn(page, testEmail(info));
   await addSkill(page, "TypeScript", "self-reported");
   const ts = page.getByRole("listitem", { name: "TypeScript", exact: true });
-  await ts.getByLabel("Evidence description", { exact: true }).fill("Built Career Center in TypeScript");
+  await ts
+    .getByLabel("Evidence description", { exact: true })
+    .fill("Built Career Center in TypeScript");
   await ts.getByRole("button", { name: "Add evidence", exact: true }).click();
   await ts.getByRole("button", { name: "Edit TypeScript", exact: true }).click();
   await ts.getByLabel("Status", { exact: true }).selectOption("demonstrated");
@@ -22,7 +36,10 @@ test("profile → requirements → results, persisted across refresh", async ({ 
 
   // Gap Analysis, reached from the home page.
   await page.goto("/");
-  await page.getByRole("link", { name: "Gap Analysis", exact: true }).click();
+  await page
+    .getByRole("list", { name: "Modules" })
+    .getByRole("link", { name: "Gap Analysis", exact: true })
+    .click();
   await expect(page.getByRole("heading", { level: 1, name: "Gap Analysis" })).toBeVisible();
   await page.getByLabel("Role name", { exact: true }).fill("Frontend Engineer");
   for (const name of ["TypeScript", "React", "Kubernetes", "Docker"]) {

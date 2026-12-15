@@ -1,0 +1,11 @@
+.next/
+node_modules/
+coverage/
+playwright-report/
+test-results/
+.playwright-mcp/
+package-lock.json
+next-env.d.ts
+# Archived homework evidence and skill versions are never rewritten.
+evidence/
+docs/skill-versions/

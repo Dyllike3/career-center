@@ -1,0 +1,85 @@
+
+ RUN  v5.1.2 /Users/fiona/Desktop/career-center-wt/gap-analysis
+
+ ❯ src/server/services/jobGapAnalysisService.test.ts (0 test)
+ ❯ src/app/api/jobs/gap-analysis.test.ts (0 test)
+ ❯ src/lib/jobGapAnalysis.test.ts (0 test)
+ ❯ src/app/gap-analysis/JobGapAnalysis.test.tsx (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/jobGapAnalysis.test.ts [ src/lib/jobGapAnalysis.test.ts ]
+Error: Failed to resolve import "./jobGapAnalysis" from "src/lib/jobGapAnalysis.test.ts". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /Users/fiona/Desktop/career-center-wt/gap-analysis/src/lib/jobGapAnalysis.test.ts:4:31
+  1  |  import { describe, expect, it } from "vitest";
+  2  |  import { analyzeJobGaps } from "./jobGapAnalysis";
+     |                                  ^
+  3  |  const NOW = "2026-12-13T12:00:00.000Z";
+  4  |  const skill = (id, name, status, evidence = []) => ({
+ ❯ TransformPluginContext._formatLog node_modules/vite/dist/node/chunks/node.js:8811:39
+ ❯ TransformPluginContext.error node_modules/vite/dist/node/chunks/node.js:8808:14
+ ❯ resolveId node_modules/vite/dist/node/chunks/node.js:27769:18
+ ❯ node_modules/vite/dist/node/chunks/node.js:27868:23
+ ❯ TransformPluginContext.transform node_modules/vite/dist/node/chunks/node.js:27841:4
+ ❯ EnvironmentPluginContainer.transform node_modules/vite/dist/node/chunks/node.js:8581:14
+ ❯ loadAndTransform node_modules/vite/dist/node/chunks/node.js:19126:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  src/app/gap-analysis/JobGapAnalysis.test.tsx [ src/app/gap-analysis/JobGapAnalysis.test.tsx ]
+Error: Failed to resolve import "./JobGapAnalysis" from "src/app/gap-analysis/JobGapAnalysis.test.tsx". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /Users/fiona/Desktop/career-center-wt/gap-analysis/src/app/gap-analysis/JobGapAnalysis.test.tsx:5:31
+  2  |  import userEvent from "@testing-library/user-event";
+  3  |  import { afterEach, describe, expect, it, vi } from "vitest";
+  4  |  import { JobGapAnalysis } from "./JobGapAnalysis";
+     |                                  ^
+  5  |  var _jsxFileName = "/Users/fiona/Desktop/career-center-wt/gap-analysis/src/app/gap-analysis/JobGapAnalysis.test.tsx";
+  6  |  import { jsxDEV as _jsxDEV } from "react/jsx-dev-runtime";
+ ❯ TransformPluginContext._formatLog node_modules/vite/dist/node/chunks/node.js:8811:39
+ ❯ TransformPluginContext.error node_modules/vite/dist/node/chunks/node.js:8808:14
+ ❯ resolveId node_modules/vite/dist/node/chunks/node.js:27769:18
+ ❯ node_modules/vite/dist/node/chunks/node.js:27868:23
+ ❯ TransformPluginContext.transform node_modules/vite/dist/node/chunks/node.js:27841:4
+ ❯ EnvironmentPluginContainer.transform node_modules/vite/dist/node/chunks/node.js:8581:14
+ ❯ loadAndTransform node_modules/vite/dist/node/chunks/node.js:19126:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  src/server/services/jobGapAnalysisService.test.ts [ src/server/services/jobGapAnalysisService.test.ts ]
+Error: Cannot find module './jobGapAnalysisService' imported from /Users/fiona/Desktop/career-center-wt/gap-analysis/src/server/services/jobGapAnalysisService.test.ts
+ ❯ src/server/services/jobGapAnalysisService.test.ts:7:1
+      5| import { getMemoryJobRepository, resetMemoryJobs } from "@/server/db/j…
+      6| import type { JobRepository } from "@/server/db/jobs/types";
+      7| import { createJobGapAnalysisService } from "./jobGapAnalysisService";
+       | ^
+      8|
+      9| const alice: AuthUser = { id: "aaaaaaaa-0000-4000-8000-000000000001", …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  src/app/api/jobs/gap-analysis.test.ts [ src/app/api/jobs/gap-analysis.test.ts ]
+Error: Cannot find module '/src/app/api/jobs/[id]/gap-analysis/route' imported from /Users/fiona/Desktop/career-center-wt/gap-analysis/src/app/api/jobs/gap-analysis.test.ts
+ ❯ src/app/api/jobs/gap-analysis.test.ts:13:1
+     11| import { POST as CREATE_JOB } from "./route";
+     12| import { POST as ACCEPT } from "./[id]/requirements/route";
+     13| import { GET } from "./[id]/gap-analysis/route";
+       | ^
+     14|
+     15| const signInAs = (email: string | null) => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  4 failed (4)
+      Tests  no tests
+   Start at  03:45:53
+   Duration  699ms (environment 67%, setup 30%, transform 2%, worker 1%)
+
+
+NOTE (author): all four unit/integration/component files fail at import because the modules
+under test do not exist yet (src/lib/jobGapAnalysis.ts, src/server/services/jobGapAnalysisService.ts,
+src/app/api/jobs/[id]/gap-analysis/route.ts, src/app/gap-analysis/JobGapAnalysis.tsx). That is the
+intended RED reason, but it means individual assertions have not run yet; they are exercised in GREEN.
+e2e/job-gap-analysis.spec.ts is written but not run in RED (it needs the UI).

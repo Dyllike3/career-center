@@ -1,0 +1,241 @@
+# T7 review fixes — BEFORE: new tests from the independent review (evidence/p3/reviews/T7-ai-review.md) run against the unchanged implementation at 1cb121e.
+# Command: npx vitest run src/lib/careerHistory.test.ts src/app/api/experiences src/app/experience
+
+ RUN  v5.1.2 E:/career-center-wt/experiences-projects
+
+ ❯ src/app/api/experiences/careerHistory.test.ts (12 tests | 1 failed) 45ms
+   ❯ /api/experiences and /api/projects (12)
+     × an unrelated edit keeps a link whose skill was removed from the profile; new unknown links still fail (review L1) 3ms
+ ❯ src/lib/careerHistory.test.ts (14 tests | 1 failed) 9ms
+   ❯ resolveSkillLinks (3)
+     × keeps links the project already had even when the skill left the profile (review L1) 4ms
+ ❯ src/app/experience/page.test.tsx (12 tests | 1 failed) 4952ms
+   ❯ Experience & Projects page (12)
+     × says so when the profile's skills could not be loaded (review L3) 1013ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/careerHistory.test.ts > resolveSkillLinks > keeps links the project already had even when the skill left the profile (review L1)
+AssertionError: expected { ok: false, …(1) } to deeply equal { ok: true, …(1) }
+
+- Expected
++ Received
+
+  {
+-   "ok": true,
+-   "value": [
+-     "TypeScript",
+-     "Docker",
+-   ],
++   "error": "Not in your profile: Docker. Add the skill on your Career Profile first.",
++   "ok": false,
+  }
+
+ ❯ src/lib/careerHistory.test.ts:148:78
+    146|
+    147|   it("keeps links the project already had even when the skill left the…
+    148|     expect(resolveSkillLinks(["typescript", "Docker"], profile, ["Dock…
+       |                                                                              ^
+    149|       ok: true,
+    150|       value: ["TypeScript", "Docker"],
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/app/experience/page.test.tsx > Experience & Projects page > says so when the profile's skills could not be loaded (review L3)
+TestingLibraryElementError: Unable to find an element with the text: /could not load your skills/i. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<form[39m
+  [33maria-label[39m=[32m"Add project"[39m
+  [33mclass[39m=[32m"form"[39m
+  [33mnovalidate[39m=[32m""[39m
+[36m>[39m
+  [36m<h3>[39m
+    [0mAdd project[0m
+  [36m</h3>[39m
+  [36m<label[39m
+    [33mfor[39m=[32m"proj-name"[39m
+  [36m>[39m
+    [0mProject name[0m
+  [36m</label>[39m
+  [36m<input[39m
+    [33mid[39m=[32m"proj-name"[39m
+    [33mvalue[39m=[32m""[39m
+  [36m/>[39m
+  [36m<label[39m
+    [33mfor[39m=[32m"proj-desc"[39m
+  [36m>[39m
+    [0mProject description[0m
+  [36m</label>[39m
+  [36m<textarea[39m
+    [33mid[39m=[32m"proj-desc"[39m
+    [33mrows[39m=[32m"3"[39m
+  [36m/>[39m
+  [36m<label[39m
+    [33mfor[39m=[32m"proj-url"[39m
+  [36m>[39m
+    [0mProject link[0m
+  [36m</label>[39m
+  [36m<input[39m
+    [33mid[39m=[32m"proj-url"[39m
+    [33mplaceholder[39m=[32m"https://…"[39m
+    [33mtype[39m=[32m"url"[39m
+    [33mvalue[39m=[32m""[39m
+  [36m/>[39m
+  [36m<fieldset[39m
+    [33mclass[39m=[32m"skills"[39m
+  [36m>[39m
+    [36m<legend>[39m
+      [0mSkills this project shows[0m
+    [36m</legend>[39m
+    [36m<p[39m
+      [33mclass[39m=[32m"muted"[39m
+    [36m>[39m
+      [0mLinking a skill records where you used it; it does not change its status. Add evidence on your[0m
+      [0m [0m
+      [36m<a[39m
+        [33mhref[39m=[32m"/profile"[39m
+      [36m>[39m
+        [0mCareer Profile[0m
+      [36m</a>[39m
+      [0m to mark a skill Demonstrated.[0m
+    [36m</p>[39m
+    [36m<p[39m
+      [33mclass[39m=[32m"muted"[39m
+    [36m>[39m
+      [0mAdd skills to your profile to link them here.[0m
+    [36m</p>[39m
+  [36m</fieldset>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"actions"[39m
+  [36m>[39m
+    [36m<button[39m
+      [33mtype[39m=[32m"submit"[39m
+    [36m>[39m
+      [0mAdd project[0m
+    [36m</button>[39m
+  [36m</div>[39m
+[36m</form>[39m
+
+Ignored nodes: comments, script, style
+[36m<form[39m
+  [33maria-label[39m=[32m"Add project"[39m
+  [33mclass[39m=[32m"form"[39m
+  [33mnovalidate[39m=[32m""[39m
+[36m>[39m
+  [36m<h3>[39m
+    [0mAdd project[0m
+  [36m</h3>[39m
+  [36m<label[39m
+    [33mfor[39m=[32m"proj-name"[39m
+  [36m>[39m
+    [0mProject name[0m
+  [36m</label>[39m
+  [36m<input[39m
+    [33mid[39m=[32m"proj-name"[39m
+    [33mvalue[39m=[32m""[39m
+  [36m/>[39m
+  [36m<label[39m
+    [33mfor[39m=[32m"proj-desc"[39m
+  [36m>[39m
+    [0mProject description[0m
+  [36m</label>[39m
+  [36m<textarea[39m
+    [33mid[39m=[32m"proj-desc"[39m
+    [33mrows[39m=[32m"3"[39m
+  [36m/>[39m
+  [36m<label[39m
+    [33mfor[39m=[32m"proj-url"[39m
+  [36m>[39m
+    [0mProject link[0m
+  [36m</label>[39m
+  [36m<input[39m
+    [33mid[39m=[32m"proj-url"[39m
+    [33mplaceholder[39m=[32m"https://…"[39m
+    [33mtype[39m=[32m"url"[39m
+    [33mvalue[39m=[32m""[39m
+  [36m/>[39m
+  [36m<fieldset[39m
+    [33mclass[39m=[32m"skills"[39m
+  [36m>[39m
+    [36m<legend>[39m
+      [0mSkills this project shows[0m
+    [36m</legend>[39m
+    [36m<p[39m
+      [33mclass[39m=[32m"muted"[39m
+    [36m>[39m
+      [0mLinking a skill records where you used it; it does not change its status. Add evidence on your[0m
+      [0m [0m
+      [36m<a[39m
+        [33mhref[39m=[32m"/profile"[39m
+      [36m>[39m
+        [0mCareer Profile[0m
+      [36m</a>[39m
+      [0m to mark a skill Demonstrated.[0m
+    [36m</p>[39m
+    [36m<p[39m
+      [33mclass[39m=[32m"muted"[39m
+    [36m>[39m
+      [0mAdd skills to your profile to link them here.[0m
+    [36m</p>[39m
+  [36m</fieldset>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"actions"[39m
+  [36m>[39m
+    [36m<button[39m
+      [33mtype[39m=[32m"submit"[39m
+    [36m>[39m
+      [0mAdd project[0m
+    [36m</button>[39m
+  [36m</div>[39m
+[36m</form>[39m
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/app/experience/page.test.tsx:233:31
+    231|     render(<ExperiencePage />);
+    232|     const form = await screen.findByRole("form", { name: "Add project"…
+    233|     expect(await within(form).findByText(/could not load your skills/i…
+       |                               ^
+    234|     expect(within(form).queryByText(/add skills to your profile/i)).no…
+    235|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/app/api/experiences/careerHistory.test.ts > /api/experiences and /api/projects > an unrelated edit keeps a link whose skill was removed from the profile; new unknown links still fail (review L1)
+AssertionError: expected 400 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 400
+
+ ❯ src/app/api/experiences/careerHistory.test.ts:188:24
+    186|       ctx(created.id),
+    187|     );
+    188|     expect(upd.status).toBe(200);
+       |                        ^
+    189|     expect((await upd.json()).data).toMatchObject({ description: "Now …
+    190|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  3 failed (3)
+      Tests  3 failed | 35 passed (38)
+   Start at  15:32:03
+   Duration  5.87s (tests 74%, environment 16%, setup 7%, import 2%, transform 1%)
+
+
+# ---------------------------------------------------------------
+# AFTER: same tests plus the full suite with the fixes applied (working tree on top of 1cb121e).
+# Command: npx vitest run
+
+ RUN  v5.1.2 E:/career-center-wt/experiences-projects
+
+
+ Test Files  26 passed (26)
+      Tests  338 passed (338)
+   Start at  15:32:50
+   Duration  7.48s (tests 38%, environment 37%, setup 19%, import 3%, transform 2%, worker 1%)
+

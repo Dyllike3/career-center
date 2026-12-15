@@ -1,0 +1,13 @@
+# Issue 19 — GREEN at 02684a7 + implementation (uncommitted at run time)
+# Command: npx vitest run src/lib/safeRedirect.test.ts src/app/login src/app/signup
+
+
+ RUN  v5.1.2 E:/career-center-wt/login-redirect
+
+
+ Test Files  4 passed (4)
+      Tests  46 passed (46)
+   Start at  05:36:48
+   Duration  5.38s (tests 60%, environment 29%, setup 8%, import 2%, transform 1%)
+
+exit=0

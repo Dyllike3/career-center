@@ -1,0 +1,144 @@
+.github/dependabot.yml 21ms (unchanged)
+.github/workflows/ai-review.yml 7ms (unchanged)
+.github/workflows/ci.yml 16ms (unchanged)
+.github/workflows/codeql.yml 2ms (unchanged)
+.github/workflows/deploy-check.yml 2ms (unchanged)
+.prettierrc.json 13ms (unchanged)
+e2e/applications.spec.ts 39ms (unchanged)
+e2e/auth.spec.ts 21ms (unchanged)
+e2e/experience.spec.ts 12ms (unchanged)
+e2e/gap-analysis.spec.ts 17ms
+e2e/helpers.ts 9ms (unchanged)
+e2e/interview.spec.ts 8ms (unchanged)
+e2e/job-gap-analysis.spec.ts 9ms (unchanged)
+e2e/jobs.spec.ts 18ms (unchanged)
+e2e/planner.spec.ts 6ms (unchanged)
+e2e/portfolio.spec.ts 11ms (unchanged)
+e2e/profile.spec.ts 7ms (unchanged)
+eslint.config.mjs 6ms (unchanged)
+package.json 2ms (unchanged)
+scripts/cli.test.mjs 15ms (unchanged)
+scripts/deploy-smoke.mjs 6ms (unchanged)
+scripts/deploy-smoke.test.mjs 6ms (unchanged)
+scripts/format-check-changed.mjs 3ms (unchanged)
+scripts/scan-secrets.mjs 7ms (unchanged)
+scripts/secret-patterns.mjs 4ms (unchanged)
+scripts/secret-patterns.test.mjs 7ms (unchanged)
+src/app/AppHeader.tsx 9ms (unchanged)
+src/app/api/applications/route.test.ts 16ms (unchanged)
+src/app/api/applications/route.ts 3ms (unchanged)
+src/app/api/experiences/[id]/route.ts 1ms (unchanged)
+src/app/api/experiences/careerHistory.test.ts 26ms
+src/app/api/experiences/route.ts 1ms (unchanged)
+src/app/api/interview/answers/[id]/decision/route.ts 3ms
+src/app/api/interview/answers/route.ts 3ms (unchanged)
+src/app/api/interview/interview.test.ts 26ms
+src/app/api/interview/questions/route.ts 2ms (unchanged)
+src/app/api/jobs/[id]/extract-requirements/route.ts 3ms (unchanged)
+src/app/api/jobs/[id]/gap-analysis/route.ts 2ms (unchanged)
+src/app/api/jobs/[id]/requirements/[reqId]/route.ts 2ms (unchanged)
+src/app/api/jobs/[id]/requirements/route.ts 2ms (unchanged)
+src/app/api/jobs/[id]/route.ts 3ms (unchanged)
+src/app/api/jobs/gap-analysis.test.ts 19ms (unchanged)
+src/app/api/jobs/jobs.test.ts 18ms (unchanged)
+src/app/api/jobs/requirements.test.ts 24ms (unchanged)
+src/app/api/jobs/respond.ts 2ms (unchanged)
+src/app/api/jobs/route.ts 2ms (unchanged)
+src/app/api/plans/[id]/items/route.ts 3ms (unchanged)
+src/app/api/plans/route.test.ts 10ms (unchanged)
+src/app/api/plans/route.ts 2ms (unchanged)
+src/app/api/projects/[id]/route.ts 1ms (unchanged)
+src/app/api/projects/route.ts 1ms (unchanged)
+src/app/api/recommendations/route.test.ts 14ms (unchanged)
+src/app/api/recommendations/route.ts 2ms (unchanged)
+src/app/applications/Applications.test.tsx 8ms (unchanged)
+src/app/applications/Applications.tsx 16ms (unchanged)
+src/app/applications/page.tsx 1ms (unchanged)
+src/app/auth/confirm/confirm-cookies.test.ts 4ms
+src/app/auth/confirm/confirm.test.ts 7ms
+src/app/auth/confirm/route.ts 3ms
+src/app/experience/page.module.css 27ms (unchanged)
+src/app/experience/page.test.tsx 20ms
+src/app/experience/page.tsx 33ms
+src/app/gap-analysis/JobGapAnalysis.module.css 3ms (unchanged)
+src/app/gap-analysis/JobGapAnalysis.test.tsx 21ms (unchanged)
+src/app/gap-analysis/JobGapAnalysis.tsx 12ms (unchanged)
+src/app/gap-analysis/page.tsx 12ms (unchanged)
+src/app/interview/page.module.css 4ms (unchanged)
+src/app/interview/page.test.tsx 23ms
+src/app/interview/page.tsx 16ms
+src/app/jobs/RequirementsPanel.tsx 11ms (unchanged)
+src/app/jobs/page.module.css 7ms (unchanged)
+src/app/jobs/page.test.tsx 41ms (unchanged)
+src/app/jobs/page.tsx 17ms (unchanged)
+src/app/jobs/useJobs.ts 14ms (unchanged)
+src/app/jobs/useRequirements.ts 15ms (unchanged)
+src/app/login/LoginForm.test.tsx 4ms
+src/app/login/LoginForm.tsx 7ms
+src/app/login/page.test.tsx 2ms
+src/app/login/page.tsx 2ms
+src/app/page.tsx 3ms
+src/app/planner/Planner.test.tsx 5ms (unchanged)
+src/app/planner/Planner.tsx 14ms (unchanged)
+src/app/planner/page.tsx 1ms (unchanged)
+src/app/portfolio/Portfolio.test.tsx 4ms (unchanged)
+src/app/portfolio/Portfolio.tsx 9ms (unchanged)
+src/app/portfolio/page.tsx 1ms (unchanged)
+src/lib/applications.test.ts 3ms (unchanged)
+src/lib/applications.ts 8ms (unchanged)
+src/lib/careerHistory.test.ts 9ms
+src/lib/careerHistory.ts 11ms
+src/lib/emailConfirm.test.ts 4ms
+src/lib/emailConfirm.ts 2ms
+src/lib/interview.test.ts 20ms
+src/lib/interview.ts 13ms
+src/lib/jobAnalysisResponse.test.ts 4ms (unchanged)
+src/lib/jobAnalysisResponse.ts 5ms (unchanged)
+src/lib/jobGapAnalysis.test.ts 10ms (unchanged)
+src/lib/jobGapAnalysis.ts 3ms (unchanged)
+src/lib/jobRequirements.test.ts 17ms (unchanged)
+src/lib/jobRequirements.ts 14ms (unchanged)
+src/lib/jobs.test.ts 10ms (unchanged)
+src/lib/jobs.ts 7ms (unchanged)
+src/lib/planner.test.ts 5ms (unchanged)
+src/lib/planner.ts 10ms (unchanged)
+src/lib/portfolio.test.ts 3ms (unchanged)
+src/lib/portfolio.ts 6ms (unchanged)
+src/lib/resumeImport.ts 14ms (unchanged)
+src/proxy.test.ts 3ms (unchanged)
+src/proxy.ts 4ms (unchanged)
+src/server/db/applications/applications.test.ts 7ms (unchanged)
+src/server/db/applications/index.ts 11ms (unchanged)
+src/server/db/index.ts 3ms
+src/server/db/jobs/index.ts 1ms (unchanged)
+src/server/db/jobs/memory.ts 6ms (unchanged)
+src/server/db/jobs/supabase.test.ts 18ms (unchanged)
+src/server/db/jobs/supabase.ts 11ms (unchanged)
+src/server/db/jobs/types.ts 2ms (unchanged)
+src/server/db/memory.ts 8ms
+src/server/db/plans/index.ts 6ms (unchanged)
+src/server/db/plans/plans.test.ts 6ms (unchanged)
+src/server/db/portfolio/index.ts 8ms (unchanged)
+src/server/db/portfolio/portfolio.test.ts 6ms (unchanged)
+src/server/db/supabaseHistory.test.ts 6ms
+src/server/db/supabaseHistory.ts 7ms
+src/server/db/supabaseInterview.test.ts 9ms
+src/server/db/supabaseInterview.ts 7ms
+src/server/db/types.ts 3ms
+src/server/historyRoutes.ts 6ms
+src/server/llm/fake.ts 5ms (unchanged)
+src/server/llm/index.ts 3ms (unchanged)
+src/server/llm/llm.test.ts 7ms (unchanged)
+src/server/services/applicationService.ts 4ms (unchanged)
+src/server/services/careerHistoryService.ts 5ms
+src/server/services/interviewService.ts 6ms
+src/server/services/jobGapAnalysisService.test.ts 6ms (unchanged)
+src/server/services/jobGapAnalysisService.ts 2ms (unchanged)
+src/server/services/jobRequirementService.test.ts 16ms (unchanged)
+src/server/services/jobRequirementService.ts 5ms (unchanged)
+src/server/services/jobService.test.ts 9ms (unchanged)
+src/server/services/jobService.ts 6ms (unchanged)
+src/server/services/planService.ts 4ms (unchanged)
+src/server/services/portfolioService.ts 4ms (unchanged)
+src/test/jobsApi.ts 11ms (unchanged)
+vitest.config.mts 2ms (unchanged)

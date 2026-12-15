@@ -125,3 +125,40 @@ skill text alone. What *can* be tied to the text is that each new step (name
 check, final pass, accuracy check, plan vs actual, browser check, evidence)
 was carried out as written and left an artifact. A fresh session running V2
 on a new task would be the cleaner test.
+
+## V2 → V3 changes (P3 production, 2026-12-12)
+
+V3 adapts the skill from a solo, localStorage-only homework to the two-partner
+production project. Sources: V2 observations N9–N12 above (from the real T2
+run), plus limitations found when checking V2 against the P3 requirements
+(TDD, branch-per-issue, security gates, PR workflow). The second group comes
+from reading V2 against new requirements, **not** from a failed run; V3 still
+has to be validated on a real task (T6) before it counts as iterated from use.
+
+| # | Change | Source |
+| --- | --- | --- |
+| C9 | Phase 0: create/enter the issue branch or a worktree; log worktree commands | P3 requires branch-per-issue and worktree evidence; V2 forbade creating branches |
+| C10 | Tests move **before** implementation: RED → GREEN → REFACTOR, each saved to `evidence/p3/tdd/<id>/` and committed | V2 implemented (Phase 5) before testing (Phase 6) — test-last order cannot produce the required RED commits |
+| C11 | Local commits on the feature branch are expected; push/PR/merge still never | V2 "no git writes" conflicts with committing RED before GREEN; N11 |
+| C12 | Ownership check against `docs/team-ownership.md` | Partner B's reserved features must not be implemented by Partner A's sessions |
+| C13 | Security acceptance criteria (SA1–SA8) in requirements, plus a security check of the diff | P3 security gates; V2 had no security step |
+| C14 | Independent sub-agent review of the diff (fresh context, spec + diff only) with findings saved | P3 writer/reviewer requirement |
+| C15 | Validation uses `test:coverage`; PR description drafted to `docs/prs/` with AI disclosure | P3 coverage and AI-disclosure requirements |
+| C16 | Evidence path `evidence/p3/skills/<id>/` instead of the hard-coded `evidence/skill-v2/` | V2 path only fit the homework |
+| C17 | Stop the dev server after the browser check | N9 |
+| C18 | Locator rule for the Next.js route announcer `alert` | N10 |
+| C19 | Render the session transcript as the last step | N12 |
+| C20 | Reuse production helpers (`withUser`, `readJson`, repositories, `getLlmClient`); memory backend + fake LLM in tests | Prevents parallel structures in the new server layer |
+
+V3 is archived at `docs/skill-versions/v3/SKILL.md` (identical to the active
+skill at the time of writing). First planned real use: `/implement-feature T6`
+(Adaptive Interview) in its own worktree, invoked by the user.
+
+## Pending observations for a possible V4 (not applied)
+
+Recorded 2026-12-12, before the first V3 run. The skill is **not** changed
+before that run, so the T6 evidence reflects V3 as archived.
+
+| # | Observation | Source | Candidate change |
+| --- | --- | --- | --- |
+| P1 | The course defines C.L.E.A.R. (Context, Logic, Evidence, Architecture, Risk) and the workflow WRITE → REVIEW → REVISE → HUMAN REVIEW. V3 Phase 9 asks for an independent review "for correctness, tests, and security" without naming C.L.E.A.R. `conventions.md` (imported by `CLAUDE.md`) now requires the headings, so a V3 run should still see the rule. | Course lecture 11 slides; Q2 resolved | Phase 9: require C.L.E.A.R. headings in the reviewer prompt and in `evidence/p3/reviews/`. Decide after checking whether the T6 run followed the rule from `conventions.md` alone. |

@@ -1,0 +1,116 @@
+
+ RUN  v5.1.2 E:/career-center-wt/qa-fixes
+
+ ❯ src/app/api/experiences/careerHistory.test.ts (14 tests | 1 failed) 45ms
+   ❯ /api/experiences and /api/projects (14)
+     × renaming a skill on the profile updates the projects linked to it (PROF-3) 4ms
+ ❯ src/lib/careerHistory.test.ts (20 tests | 6 failed) 8ms
+   ❯ renameSkillLinks (PROF-3) (6)
+     × follows a skill renamed under the same id 2ms
+     × matches links case-insensitively, as linking does 0ms
+     × returns null when nothing linked was renamed 0ms
+     × leaves links to removed skills alone (they stay visible to untick) 0ms
+     × does not duplicate a link when the new name was already linked 0ms
+     × handles two skills swapping names 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/careerHistory.test.ts > renameSkillLinks (PROF-3) > follows a skill renamed under the same id
+TypeError: renameSkillLinks is not a function
+ ❯ src/lib/careerHistory.test.ts:209:12
+    207|   it("follows a skill renamed under the same id", () => {
+    208|     const after: Profile = { skills: [skill("a", "Docker Engine"), ski…
+    209|     expect(renameSkillLinks(["Python", "Docker"], before, after)).toEq…
+       |            ^
+    210|       "Python",
+    211|       "Docker Engine",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/7]⎯
+
+ FAIL  src/lib/careerHistory.test.ts > renameSkillLinks (PROF-3) > matches links case-insensitively, as linking does
+TypeError: renameSkillLinks is not a function
+ ❯ src/lib/careerHistory.test.ts:217:12
+    215|   it("matches links case-insensitively, as linking does", () => {
+    216|     const after: Profile = { skills: [skill("a", "Docker Engine"), ski…
+    217|     expect(renameSkillLinks(["docker"], before, after)).toEqual(["Dock…
+       |            ^
+    218|   });
+    219|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/7]⎯
+
+ FAIL  src/lib/careerHistory.test.ts > renameSkillLinks (PROF-3) > returns null when nothing linked was renamed
+TypeError: renameSkillLinks is not a function
+ ❯ src/lib/careerHistory.test.ts:222:12
+    220|   it("returns null when nothing linked was renamed", () => {
+    221|     const after: Profile = { skills: [skill("a", "Docker Engine"), ski…
+    222|     expect(renameSkillLinks(["Python"], before, after)).toBeNull();
+       |            ^
+    223|     expect(renameSkillLinks(["Docker"], before, before)).toBeNull();
+    224|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/7]⎯
+
+ FAIL  src/lib/careerHistory.test.ts > renameSkillLinks (PROF-3) > leaves links to removed skills alone (they stay visible to untick)
+TypeError: renameSkillLinks is not a function
+ ❯ src/lib/careerHistory.test.ts:228:12
+    226|   it("leaves links to removed skills alone (they stay visible to untic…
+    227|     const after: Profile = { skills: [skill("b", "Python")] };
+    228|     expect(renameSkillLinks(["Docker", "Python"], before, after)).toBe…
+       |            ^
+    229|   });
+    230|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/7]⎯
+
+ FAIL  src/lib/careerHistory.test.ts > renameSkillLinks (PROF-3) > does not duplicate a link when the new name was already linked
+TypeError: renameSkillLinks is not a function
+ ❯ src/lib/careerHistory.test.ts:233:12
+    231|   it("does not duplicate a link when the new name was already linked",…
+    232|     const after: Profile = { skills: [skill("a", "Python")] };
+    233|     expect(renameSkillLinks(["Docker", "Python"], before, after)).toEq…
+       |            ^
+    234|   });
+    235|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/7]⎯
+
+ FAIL  src/lib/careerHistory.test.ts > renameSkillLinks (PROF-3) > handles two skills swapping names
+TypeError: renameSkillLinks is not a function
+ ❯ src/lib/careerHistory.test.ts:238:12
+    236|   it("handles two skills swapping names", () => {
+    237|     const after: Profile = { skills: [skill("a", "Python"), skill("b",…
+    238|     expect(renameSkillLinks(["Docker"], before, after)).toEqual(["Pyth…
+       |            ^
+    239|   });
+    240| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/7]⎯
+
+ FAIL  src/app/api/experiences/careerHistory.test.ts > /api/experiences and /api/projects > renaming a skill on the profile updates the projects linked to it (PROF-3)
+AssertionError: expected [ 'TypeScript' ] to deeply equal [ 'TypeScript 5' ]
+
+- Expected
++ Received
+
+  [
+-   "TypeScript 5",
++   "TypeScript",
+  ]
+
+ ❯ src/app/api/experiences/careerHistory.test.ts:265:50
+    263|     const res = await profileRoute.PUT(req("PUT", { profile: renamed }…
+    264|     expect(res.status).toBe(200);
+    265|     expect((await listProjects())[0].skillNames).toEqual(["TypeScript …
+       |                                                  ^
+    266|
+    267|     signInAs("bob@example.com");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/7]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  7 failed | 27 passed (34)
+   Start at  06:15:26
+   Duration  939ms (environment 54%, setup 29%, transform 7%, import 5%, tests 5%, worker 1%)
+

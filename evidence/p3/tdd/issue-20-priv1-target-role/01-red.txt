@@ -1,0 +1,35 @@
+# 2026-12-14T14:03:16Z p3/20-qa-fixes, PRIV-1 before implementation
+$ npx vitest run src/lib/gapAnalysis.test.ts src/app/gap-analysis/page.test.tsx
+     × is specific to the signed-in user and differs from the old shared key 2ms
+     × flags blank and duplicate requirements 685ms
+     × persists the role name and removes requirements 601ms
+     × loads a stored role and explains when the profile cannot be loaded 1ms
+     × two accounts in the same browser never see each other's target role 529ms
+     × discards the old shared target role instead of showing it to whoever signs in 8ms
+     × keeps the target role disabled and explains when the account cannot be loaded 1009ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/lib/gapAnalysis.test.ts > target role storage key (PRIV-1) > is specific to the signed-in user and differs from the old shared key
+TypeError: targetRoleStorageKey is not a function
+ FAIL  src/app/gap-analysis/page.test.tsx > Gap Analysis page > flags blank and duplicate requirements
+TypeError: targetRoleStorageKey is not a function
+ FAIL  src/app/gap-analysis/page.test.tsx > Gap Analysis page > persists the role name and removes requirements
+TypeError: targetRoleStorageKey is not a function
+ FAIL  src/app/gap-analysis/page.test.tsx > Gap Analysis page > loads a stored role and explains when the profile cannot be loaded
+TypeError: targetRoleStorageKey is not a function
+ FAIL  src/app/gap-analysis/page.test.tsx > Gap Analysis target role is per account (PRIV-1) > two accounts in the same browser never see each other's target role
+Error: [2mexpect([22m[31melement[39m[2m).toHaveValue()[22m
+ FAIL  src/app/gap-analysis/page.test.tsx > Gap Analysis target role is per account (PRIV-1) > discards the old shared target role instead of showing it to whoever signs in
+AssertionError: expected '{"name":"Someone else\'s role","requi…' to be null
+ FAIL  src/app/gap-analysis/page.test.tsx > Gap Analysis target role is per account (PRIV-1) > keeps the target role disabled and explains when the account cannot be loaded
+TestingLibraryElementError: Unable to find an element with the text: /Could not load your account/. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+ Test Files  2 failed (2)
+      Tests  7 failed | 25 passed (32)
+$ npx playwright test e2e/target-role-isolation.spec.ts
+[1/1] [chromium] › e2e\target-role-isolation.spec.ts:6:1 › a target role stays with its own account in a shared browser
+  1) [chromium] › e2e\target-role-isolation.spec.ts:6:1 › a target role stays with its own account in a shared browser 
+    Error: expect(locator).toHaveValue(expected) failed
+    Expected: ""
+    Received: "AI Engineer Intern"
+    Error Context: test-results\target-role-isolation-a-ta-f9b4c-account-in-a-shared-browser-chromium\error-context.md
+  1 failed
+    [chromium] › e2e\target-role-isolation.spec.ts:6:1 › a target role stays with its own account in a shared browser 

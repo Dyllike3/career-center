@@ -1,0 +1,14 @@
+# Issue 19 — E2E GREEN against a PRODUCTION build of 02684a7 + implementation (uncommitted at run time; fresh build)
+# Server: CAREER_CENTER_BACKEND=memory LLM_PROVIDER=fake CAREER_CENTER_ALLOW_TEST_BACKENDS=1 npm run build && next start -p 3200
+# Command: E2E_PORT=3200 npx playwright test e2e/login-redirect.spec.ts
+
+
+Running 4 tests using 4 workers
+
+  ok 2 [chromium] › e2e\login-redirect.spec.ts:50:1 › a failed sign-in stays on the form with an error (355ms)
+  ok 3 [chromium] › e2e\login-redirect.spec.ts:58:1 › signed-in visitors to /login and /signup are sent on (597ms)
+  ok 4 [chromium] › e2e\login-redirect.spec.ts:24:1 › signing in from the home page's header link lands on the profile (1.1s)
+  ok 1 [chromium] › e2e\login-redirect.spec.ts:36:1 › a protected page opened from a home page link is where sign-in returns (1.1s)
+
+  4 passed (1.6s)
+exit=0

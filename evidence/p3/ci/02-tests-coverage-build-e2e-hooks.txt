@@ -1,0 +1,56 @@
+## prettier --check on files added or changed by this branch
+Checking formatting...
+[error] No parser could be inferred for file "/Users/fiona/Desktop/career-center/.gitleaks.toml".
+Error occurred when checking code style in the above file.
+exit=2
+
+## npm test
+ Test Files  20 passed (20)
+      Tests  242 passed (242)
+exit=0
+
+## npm run test:coverage
+ Test Files  20 passed (20)
+      Tests  242 passed (242)
+Statements   : 86.64% ( 889/1026 )
+Branches     : 81.44% ( 597/733 )
+Functions    : 90.17% ( 202/224 )
+Lines        : 87.24% ( 780/894 )
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+exit=0
+
+## npm run lint after coverage run (coverage/ now exists)
+
+> career-center@0.1.0 lint
+> eslint
+
+exit=0
+
+## npm run build
+  Generating static pages using 7 workers (3/15) 
+  Generating static pages using 7 workers (7/15) 
+  Generating static pages using 7 workers (11/15) 
+✓ Generating static pages using 7 workers (15/15) in 166ms
+exit=0
+
+## npm run test:e2e
+
+Running 9 tests using 4 workers
+
+  ✓  4 [chromium] › e2e/auth.spec.ts:57:1 › the API rejects signed-out requests with a JSON 401 (127ms)
+  ✓  3 [chromium] › e2e/auth.spec.ts:4:1 › signed-out visitors are sent to sign in, then back to the page they wanted (2.8s)
+  ✓  2 [chromium] › e2e/auth.spec.ts:49:1 › sign out ends the session (4.6s)
+  ✓  6 [chromium] › e2e/home.spec.ts:3:1 › home page loads with the Career Center title (1.9s)
+  ✓  5 [chromium] › e2e/gap-analysis.spec.ts:11:1 › profile → requirements → results, persisted across refresh (5.6s)
+  ✓  1 [chromium] › e2e/auth.spec.ts:20:1 › each user only sees their own profile (7.1s)
+  ✓  8 [chromium] › e2e/profile.spec.ts:28:1 › removing the last evidence never turns a skill into a confirmed gap (2.5s)
+  ✓  7 [chromium] › e2e/profile.spec.ts:4:1 › add a skill from the home page, refresh, and it is still there (3.2s)
+  ✓  9 [chromium] › e2e/resume-import.spec.ts:5:1 › resume import: review AI suggestions, add only the chosen ones (2.9s)
+
+  9 passed (10.7s)
+exit=0
+
+## node .claude/hooks/test-hooks.mjs
+
+20/20 cases behaved as expected
+exit=0

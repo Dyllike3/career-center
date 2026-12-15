@@ -12,6 +12,7 @@ import {
   type Profile,
   type Result,
 } from "./profile";
+import { PROFILE_LIMITS, validateProfileInput } from "./profileInput";
 
 function unwrap(r: Result<Profile>): Profile {
   if (!r.ok) throw new Error(`expected ok, got: ${r.error}`);
@@ -34,7 +35,11 @@ describe("addSkill", () => {
   });
 
   it("rejects duplicates case-insensitively after trimming", () => {
-    const r = addSkill(withSkill("TypeScript"), { name: "  typescript ", status: "unknown" }, "id2");
+    const r = addSkill(
+      withSkill("TypeScript"),
+      { name: "  typescript ", status: "unknown" },
+      "id2",
+    );
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.error).toMatch(/already in your profile/);
   });
@@ -165,7 +170,12 @@ describe("parseProfile / serializeProfile", () => {
   it("drops malformed skills and evidence but keeps valid ones", () => {
     const raw = JSON.stringify({
       skills: [
-        { id: "a", name: "Valid", status: "self-reported", evidence: [{ id: "e", text: "ok" }, { id: 1 }, "x"] },
+        {
+          id: "a",
+          name: "Valid",
+          status: "self-reported",
+          evidence: [{ id: "e", text: "ok" }, { id: 1 }, "x"],
+        },
         { id: "b", name: "   ", status: "unknown" },
         { name: "No id" },
         42,
@@ -173,17 +183,23 @@ describe("parseProfile / serializeProfile", () => {
       ],
     });
     expect(parseProfile(raw)).toEqual({
-      skills: [{ id: "a", name: "Valid", status: "self-reported", evidence: [{ id: "e", text: "ok" }] }],
+      skills: [
+        { id: "a", name: "Valid", status: "self-reported", evidence: [{ id: "e", text: "ok" }] },
+      ],
     });
   });
 
   it("treats unrecognized statuses as unknown, never as a gap", () => {
-    const raw = JSON.stringify({ skills: [{ id: "a", name: "X", status: "expert", evidence: [] }] });
+    const raw = JSON.stringify({
+      skills: [{ id: "a", name: "X", status: "expert", evidence: [] }],
+    });
     expect(parseProfile(raw).skills[0].status).toBe("unknown");
   });
 
   it("does not trust stored demonstrated without evidence", () => {
-    const raw = JSON.stringify({ skills: [{ id: "a", name: "X", status: "demonstrated", evidence: [] }] });
+    const raw = JSON.stringify({
+      skills: [{ id: "a", name: "X", status: "demonstrated", evidence: [] }],
+    });
     expect(parseProfile(raw).skills[0].status).toBe("self-reported");
   });
 
@@ -196,5 +212,125 @@ describe("parseProfile / serializeProfile", () => {
       ],
     });
     expect(parseProfile(raw).skills.map((s) => s.name)).toEqual(["React"]);
+  });
+});
+
+// PROF-1 (live QA 2026-12-14): the client must reject what the server's
+// validateProfileInput rejects, or one bad item blocks every later save.
+describe("client rules match the server (PROF-1)", () => {
+  const LINK_MESSAGE = "Link must start with http:// or https://.";
+
+  it.each([
+    "not a url",
+    "javascript:alert(1)",
+    "ftp://example.com/x",
+    "http:example.com",
+    "www.example.com",
+  ])("rejects the evidence link %j with the server's message", (url) => {
+    expect(addEvidence(withSkill(), "s1", { text: "Repo", url }, "e1")).toEqual({
+      ok: false,
+      error: LINK_MESSAGE,
+    });
+  });
+
+  it("accepts http and https links", () => {
+    let p = unwrap(addEvidence(withSkill(), "s1", { text: "A", url: "http://example.com" }, "e1"));
+    p = unwrap(addEvidence(p, "s1", { text: "B", url: "HTTPS://Example.com/path?q=1" }, "e2"));
+    expect(p.skills[0].evidence.map((e) => e.url)).toEqual([
+      "http://example.com",
+      "HTTPS://Example.com/path?q=1",
+    ]);
+  });
+
+  it("rejects a link longer than the server allows", () => {
+    const url = "https://example.com/" + "a".repeat(PROFILE_LIMITS.maxUrlLength);
+    expect(addEvidence(withSkill(), "s1", { text: "Repo", url }, "e1")).toEqual({
+      ok: false,
+      error: `Link must be at most ${PROFILE_LIMITS.maxUrlLength} characters.`,
+    });
+  });
+
+  it("rejects an evidence description longer than the server allows", () => {
+    const text = "x".repeat(PROFILE_LIMITS.maxEvidenceTextLength + 1);
+    expect(addEvidence(withSkill(), "s1", { text }, "e1")).toEqual({
+      ok: false,
+      error: `Evidence description must be at most ${PROFILE_LIMITS.maxEvidenceTextLength} characters.`,
+    });
+  });
+
+  it("rejects skill names longer than the server allows, on add and on rename", () => {
+    const name = "x".repeat(PROFILE_LIMITS.maxNameLength + 1);
+    const message = `Skill name must be at most ${PROFILE_LIMITS.maxNameLength} characters.`;
+    expect(addSkill(emptyProfile(), { name, status: "unknown" }, "s9")).toEqual({
+      ok: false,
+      error: message,
+    });
+    expect(updateSkill(withSkill(), "s1", { name, status: "unknown" })).toEqual({
+      ok: false,
+      error: message,
+    });
+  });
+
+  it("every profile the domain functions accept also passes the server validator", () => {
+    const S = "11111111-1111-4111-8111-111111111111";
+    const tries: Array<{ text: string; url?: string }> = [
+      { text: "Course project", url: "https://example.com/a" },
+      { text: "Bad link", url: "not a url" },
+      { text: "Script link", url: "javascript:alert(1)" },
+      { text: "x".repeat(PROFILE_LIMITS.maxEvidenceTextLength + 1) },
+      { text: "Plain" },
+    ];
+    let p = unwrap(addSkill(emptyProfile(), { name: "Python", status: "self-reported" }, S));
+    tries.forEach((input, i) => {
+      const r = addEvidence(p, S, input, `2222222${i}-2222-4222-8222-222222222222`);
+      if (r.ok) p = r.value;
+    });
+    expect(validateProfileInput({ skills: p.skills })).toMatchObject({ ok: true });
+    expect(p.skills[0].evidence.map((e) => e.text)).toEqual(["Course project", "Plain"]);
+  });
+});
+
+describe("client count limits match the server (review R3)", () => {
+  const SKILLS_MESSAGE = "A profile can have at most 200 skills.";
+  const EVIDENCE_MESSAGE = "A skill can have at most 50 evidence items.";
+
+  it("refuses a 201st skill with the server's message", () => {
+    const full: Profile = {
+      skills: Array.from({ length: 200 }, (_, i) => ({
+        id: `s${i}`,
+        name: `Skill ${i}`,
+        status: "unknown" as const,
+        evidence: [],
+      })),
+    };
+    expect(addSkill(full, { name: "One more", status: "unknown" }, "x")).toEqual({
+      ok: false,
+      error: SKILLS_MESSAGE,
+    });
+    const over = {
+      skills: [...full.skills, { id: "x", name: "One more", status: "unknown", evidence: [] }],
+    };
+    expect(validateProfileInput(over)).toMatchObject({
+      ok: false,
+      fields: { skills: SKILLS_MESSAGE },
+    });
+  });
+
+  it("refuses a 51st evidence item with the server's message", () => {
+    let p = withSkill();
+    for (let i = 0; i < 50; i++) p = unwrap(addEvidence(p, "s1", { text: `Item ${i}` }, `e${i}`));
+    expect(addEvidence(p, "s1", { text: "One more" }, "e50")).toEqual({
+      ok: false,
+      error: EVIDENCE_MESSAGE,
+    });
+    const over = {
+      skills: [
+        { ...p.skills[0], evidence: [...p.skills[0].evidence, { id: "e50", text: "One more" }] },
+      ],
+    };
+    expect(validateProfileInput(over)).toMatchObject({
+      ok: false,
+      fields: { "skills.0.evidence": EVIDENCE_MESSAGE },
+    });
   });
 });

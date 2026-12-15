@@ -1,0 +1,195 @@
+# RED — #11 JD requirement extraction (2026-12-13)
+# Command: npx vitest run   (full unit/integration/component suite, worktree ../career-center-wt/jd-extraction)
+# Written BEFORE any implementation. No stubs: the new modules do not exist yet, so five test files fail at import
+# ("Failed to resolve import ./jobRequirements", missing route modules) and the Supabase repository tests fail with
+# "addRequirements/removeRequirement is not a function" or a wrong result. These are the intended reasons
+# (missing behavior), not typos. 269 existing tests still pass. E2E (e2e/jobs.spec.ts) was extended but not run in RED.
+# One test in jobRequirementService.test.ts ("keeps requirements when the job is edited…") would already pass on
+# the memory repository; it is a regression guard for AC9, not a RED test.
+# Raw output follows, unedited.
+
+
+ RUN  v5.1.2 /Users/fiona/Desktop/career-center-wt/jd-extraction
+
+ ❯ src/server/services/jobRequirementService.test.ts (0 test)
+ ❯ src/server/llm/llm.test.ts (0 test)
+ ❯ src/server/db/jobs/supabase.test.ts (13 tests | 5 failed) 20ms
+   ❯ SupabaseJobRepository requirements (mocked client, issue #11) (5)
+     × reads requirements with the job, oldest first, and maps source_quote 6ms
+     × checks the job belongs to the user before inserting, then inserts with the session user 1ms
+     × returns false and inserts nothing when the user has no such job 2ms
+     × removes one requirement filtered by id, job, and user, and reports whether a row matched 0ms
+     × refuses a different user and leaks only the Postgres code on errors 0ms
+ ❯ src/app/api/jobs/requirements.test.ts (0 test)
+ ❯ src/lib/jobRequirements.test.ts (0 test)
+ ❯ src/app/jobs/page.test.tsx (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/jobRequirements.test.ts [ src/lib/jobRequirements.test.ts ]
+Error: Failed to resolve import "./jobRequirements" from "src/lib/jobRequirements.test.ts". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /Users/fiona/Desktop/career-center-wt/jd-extraction/src/lib/jobRequirements.test.ts:10:7
+  1  |  import { describe, expect, it } from "vitest";
+  2  |  ...equirementAcceptance, validateRequirementExtraction } from "./jobRequirements";
+     |                                                                 ^
+  3  |  const JD = [
+  4  |  	"Frontend Engineer at Example Corp",
+ ❯ TransformPluginContext._formatLog node_modules/vite/dist/node/chunks/node.js:8811:39
+ ❯ TransformPluginContext.error node_modules/vite/dist/node/chunks/node.js:8808:14
+ ❯ resolveId node_modules/vite/dist/node/chunks/node.js:27769:18
+ ❯ node_modules/vite/dist/node/chunks/node.js:27868:23
+ ❯ TransformPluginContext.transform node_modules/vite/dist/node/chunks/node.js:27841:4
+ ❯ EnvironmentPluginContainer.transform node_modules/vite/dist/node/chunks/node.js:8581:14
+ ❯ loadAndTransform node_modules/vite/dist/node/chunks/node.js:19126:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/10]⎯
+
+ FAIL  src/app/jobs/page.test.tsx [ src/app/jobs/page.test.tsx ]
+Error: Failed to resolve import "@/lib/jobRequirements" from "src/test/jobsApi.ts". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /Users/fiona/Desktop/career-center-wt/jd-extraction/src/test/jobsApi.ts:13:7
+  6  |  import { vi } from "vitest";
+  7  |  import { applyJobPatch, buildJob, validateJobInput, validateJobPatch } from "@/lib/jobs";
+  8  |  ...equirementAcceptance, validateRequirementExtraction } from "@/lib/jobRequirements";
+     |                                                                 ^
+  9  |  export function installJobsApi(initial = [], options = {}) {
+  10 |  	let jobs = structuredClone(initial);
+ ❯ TransformPluginContext._formatLog node_modules/vite/dist/node/chunks/node.js:8811:39
+ ❯ TransformPluginContext.error node_modules/vite/dist/node/chunks/node.js:8808:14
+ ❯ resolveId node_modules/vite/dist/node/chunks/node.js:27769:18
+ ❯ node_modules/vite/dist/node/chunks/node.js:27868:23
+ ❯ TransformPluginContext.transform node_modules/vite/dist/node/chunks/node.js:27841:4
+ ❯ EnvironmentPluginContainer.transform node_modules/vite/dist/node/chunks/node.js:8581:14
+ ❯ loadAndTransform node_modules/vite/dist/node/chunks/node.js:19126:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/10]⎯
+
+ FAIL  src/server/llm/llm.test.ts [ src/server/llm/llm.test.ts ]
+Error: Cannot find package '@/lib/jobRequirements' imported from /Users/fiona/Desktop/career-center-wt/jd-extraction/src/server/llm/llm.test.ts
+ ❯ src/server/llm/llm.test.ts:4:1
+      2| import { afterEach, describe, expect, it, vi } from "vitest";
+      3| import { ALEX_RIVERA_RESUME } from "@/lib/fixtures/resumes";
+      4| import { buildRequirementsPrompt, REQUIREMENTS_SCHEMA, validateRequire…
+       | ^
+      5| import { buildExtractionPrompt, EXTRACTION_SCHEMA, validateExtraction …
+      6| import { getLlmClient, LlmUnavailableError, resolveLlmProvider, setLlm…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/10]⎯
+
+ FAIL  src/server/services/jobRequirementService.test.ts [ src/server/services/jobRequirementService.test.ts ]
+Error: Cannot find package '@/lib/jobRequirements' imported from /Users/fiona/Desktop/career-center-wt/jd-extraction/src/server/services/jobRequirementService.test.ts
+ ❯ src/server/services/jobRequirementService.test.ts:4:1
+      2| import { beforeEach, describe, expect, it, vi } from "vitest";
+      3| import type { AuthUser, TargetJob } from "@/lib/contracts";
+      4| import { REQUIREMENT_LIMITS } from "@/lib/jobRequirements";
+       | ^
+      5| import { getMemoryJobRepository, resetMemoryJobs } from "@/server/db/j…
+      6| import { LlmUnavailableError, type JsonCompletionRequest, type LlmClie…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/10]⎯
+
+ FAIL  src/app/api/jobs/requirements.test.ts [ src/app/api/jobs/requirements.test.ts ]
+Error: Cannot find module '/src/app/api/jobs/[id]/extract-requirements/route' imported from /Users/fiona/Desktop/career-center-wt/jd-extraction/src/app/api/jobs/requirements.test.ts
+ ❯ src/app/api/jobs/requirements.test.ts:13:1
+     11| import { POST as CREATE } from "./route";
+     12| import { GET as GET_ONE } from "./[id]/route";
+     13| import { POST as EXTRACT } from "./[id]/extract-requirements/route";
+       | ^
+     14| import { POST as ACCEPT } from "./[id]/requirements/route";
+     15| import { DELETE as REMOVE } from "./[id]/requirements/[reqId]/route";
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/10]⎯
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/server/db/jobs/supabase.test.ts > SupabaseJobRepository requirements (mocked client, issue #11) > reads requirements with the job, oldest first, and maps source_quote
+AssertionError: expected [] to deeply equal [ { …(4) }, …(1) ]
+
+- Expected
++ Received
+
+- [
+-   {
+-     "id": "44444444-4444-4444-8444-444444444444",
+-     "importance": "required",
+-     "name": "React",
+-     "sourceQuote": "Required: React.",
+-   },
+-   {
+-     "id": "b",
+-     "importance": "preferred",
+-     "name": "Go",
+-   },
+- ]
++ []
+
+ ❯ src/server/db/jobs/supabase.test.ts:223:31
+    221|     });
+    222|     const got = await new SupabaseJobRepository(client, ALICE).get(ALI…
+    223|     expect(got?.requirements).toEqual([
+       |                               ^
+    224|       requirement,
+    225|       { id: "b", name: "Go", importance: "preferred" },
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/10]⎯
+
+ FAIL  src/server/db/jobs/supabase.test.ts > SupabaseJobRepository requirements (mocked client, issue #11) > checks the job belongs to the user before inserting, then inserts with the session user
+TypeError: (intermediate value).addRequirements is not a function
+ ❯ src/server/db/jobs/supabase.test.ts:237:59
+    235|   it("checks the job belongs to the user before inserting, then insert…
+    236|     const { client, queries } = fakeClient({ data: { id: ID } });
+    237|     expect(await new SupabaseJobRepository(client, ALICE).addRequireme…
+       |                                                           ^
+    238|     expect(queries).toHaveLength(2);
+    239|     expect(queries[0]).toContainEqual(["from", "target_jobs"]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/10]⎯
+
+ FAIL  src/server/db/jobs/supabase.test.ts > SupabaseJobRepository requirements (mocked client, issue #11) > returns false and inserts nothing when the user has no such job
+TypeError: (intermediate value).addRequirements is not a function
+ ❯ src/server/db/jobs/supabase.test.ts:262:59
+    260|   it("returns false and inserts nothing when the user has no such job"…
+    261|     const { client, queries } = fakeClient({ data: null });
+    262|     expect(await new SupabaseJobRepository(client, ALICE).addRequireme…
+       |                                                           ^
+    263|     expect(queries).toHaveLength(1);
+    264|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/10]⎯
+
+ FAIL  src/server/db/jobs/supabase.test.ts > SupabaseJobRepository requirements (mocked client, issue #11) > removes one requirement filtered by id, job, and user, and reports whether a row matched
+TypeError: (intermediate value).removeRequirement is not a function
+ ❯ src/server/db/jobs/supabase.test.ts:268:63
+    266|   it("removes one requirement filtered by id, job, and user, and repor…
+    267|     const hit = fakeClient({ data: [{ id: REQ }] });
+    268|     expect(await new SupabaseJobRepository(hit.client, ALICE).removeRe…
+       |                                                               ^
+    269|     expect(hit.queries[0]).toContainEqual(["from", "job_requirements"]…
+    270|     expect(hit.queries[0].map((c) => c[0])).toContain("delete");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/10]⎯
+
+ FAIL  src/server/db/jobs/supabase.test.ts > SupabaseJobRepository requirements (mocked client, issue #11) > refuses a different user and leaks only the Postgres code on errors
+TypeError: repo.addRequirements is not a function
+ ❯ src/server/db/jobs/supabase.test.ts:283:23
+    281|     const { client, queries } = fakeClient({ error: { code: "23514", m…
+    282|     const repo = new SupabaseJobRepository(client, ALICE);
+    283|     await expect(repo.addRequirements("other", ID, [requirement])).rej…
+       |                       ^
+    284|     await expect(repo.removeRequirement("other", ID, REQ)).rejects.toT…
+    285|     expect(queries).toHaveLength(0);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/10]⎯
+
+
+ Test Files  6 failed | 20 passed (26)
+      Tests  5 failed | 269 passed (274)
+   Start at  03:11:14
+   Duration  4.02s (environment 47%, tests 28%, setup 19%, import 4%, transform 2%, worker 1%)
+
+Environment  jsdom was created 26 times · 10.07s total, 47% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+

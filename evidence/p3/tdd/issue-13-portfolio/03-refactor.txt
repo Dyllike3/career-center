@@ -1,0 +1,13 @@
+
+> career-center@0.1.0 test
+> vitest run src/app/api/recommendations/route.test.ts
+
+
+ RUN  v5.1.2 /Users/fiona/.codex/worktrees/portfolio/career-center
+
+
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+   Start at  04:15:19
+   Duration  320ms (setup 43%, transform 25%, import 17%, tests 14%, worker 1%)
+

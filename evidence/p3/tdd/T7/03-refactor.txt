@@ -1,0 +1,13 @@
+# T7 REFACTOR — 2026-12-13T15:28:07-08:00
+# Added: mocked-client tests for SupabaseRecordRepository; E2E e2e/experience.spec.ts (npx playwright test e2e/experience.spec.ts -> 1 passed). No production code changed in this step: the GREEN code had no duplication worth removing (routes already share recordRoutes()).
+# Command: npx vitest run (whole suite). typecheck/lint clean.
+
+
+ RUN  v5.1.2 E:/career-center-wt/experiences-projects
+
+
+ Test Files  26 passed (26)
+      Tests  330 passed (330)
+   Start at  15:27:59
+   Duration  7.41s (environment 37%, tests 37%, setup 20%, import 3%, transform 2%, worker 1%)
+

@@ -1,0 +1,1446 @@
+
+ RUN  v5.1.2 E:/career-center-wt/qa-fixes
+
+ ❯ src/app/interview/page.test.tsx (14 tests | 5 failed) 2743ms
+   ❯ Interview page (14)
+     × 'I don't have this skill' creates a confirmed-gap proposal that still needs accepting 115ms
+     × shows pending proposals saved earlier and accepts one 13ms
+     × rejects a proposal without changing anything else 19ms
+     × names the skill on every Accept and Reject button (A11Y-2) 21ms
+     × says when accepting a proposal would not change the skill (INT-1) 1022ms
+ ❯ src/app/experience/page.test.tsx (14 tests | 1 failed) 5058ms
+   ❯ Experience & Projects page (14)
+     × ties each field error to its input for assistive technology (A11Y-1) 372ms
+ ❯ src/app/gap-analysis/page.test.tsx (9 tests | 1 failed) 5529ms
+   ❯ Gap Analysis page (6)
+     × has a main landmark (A11Y-3) 1032ms
+ ❯ src/app/login/LoginForm.test.tsx (10 tests | 1 failed) 7892ms
+   ❯ LoginForm landmarks (1)
+     × is the page's main landmark on /login and /signup (A11Y-3) 82ms
+ ❯ src/app/profile/page.test.tsx (17 tests | 1 failed) 8471ms
+   ❯ Career Profile page (17)
+     × has a main landmark (A11Y-3) 130ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 9 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/app/experience/page.test.tsx > Experience & Projects page > ties each field error to its input for assistive technology (A11Y-1)
+Error: [2mexpect([22m[31melement[39m[2m).toHaveAttribute([22m[32m[32m"aria-invalid"[32m[39m[2m, [22m[32m[32m"true"[32m[39m[2m) // element.getAttribute("aria-invalid") === "true"[22m
+
+Expected the element to have attribute:
+[32m  aria-invalid="true"[39m
+Received:
+[31m  null[39m
+ ❯ src/app/experience/page.test.tsx:177:17
+    175|     await user.click(within(form).getByRole("button", { name: "Add exp…
+    176|     await within(form).findByText("End date cannot be before the start…
+    177|     expect(end).toHaveAttribute("aria-invalid", "true");
+       |                 ^
+    178|     expect(end).toHaveAccessibleDescription(
+    179|       /Leave empty if you are still there\..*End date cannot be before…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/9]⎯
+
+ FAIL  src/app/login/LoginForm.test.tsx > LoginForm landmarks > is the page's main landmark on /login and /signup (A11Y-3)
+TestingLibraryElementError: Unable to find an accessible element with the role "main"
+
+Here are the accessible roles:
+
+  heading:
+
+  Name "Create account":
+  [36m<h1 />[39m
+
+  --------------------------------------------------
+  textbox:
+
+  Name "Email":
+  [36m<input[39m
+    [33mautocomplete[39m=[32m"email"[39m
+    [33mid[39m=[32m"email"[39m
+    [33mtype[39m=[32m"email"[39m
+    [33mvalue[39m=[32m""[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  button:
+
+  Name "Create account":
+  [36m<button[39m
+    [33mtype[39m=[32m"submit"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  paragraph:
+
+  Name "":
+  [36m<p />[39m
+
+  --------------------------------------------------
+  link:
+
+  Name "Sign in":
+  [36m<a[39m
+    [33mhref[39m=[32m"/login?next=%2Fprofile"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"page"[39m
+    [36m>[39m
+      [36m<h1>[39m
+        [0mCreate account[0m
+      [36m</h1>[39m
+      [36m<form[39m
+        [33mclass[39m=[32m"form"[39m
+        [33mnovalidate[39m=[32m""[39m
+      [36m>[39m
+        [36m<label[39m
+          [33mfor[39m=[32m"email"[39m
+        [36m>[39m
+          [0mEmail[0m
+        [36m</label>[39m
+        [36m<input[39m
+          [33mautocomplete[39m=[32m"email"[39m
+          [33mid[39m=[32m"email"[39m
+          [33mtype[39m=[32m"email"[39m
+          [33mvalue[39m=[32m""[39m
+        [36m/>[39m
+        [36m<label[39m
+          [33mfor[39m=[32m"password"[39m
+        [36m>[39m
+          [0mPassword[0m
+        [36m</label>[39m
+        [36m<input[39m
+          [33mautocomplete[39m=[32m"new-password"[39m
+          [33mid[39m=[32m"password"[39m
+          [33mtype[39m=[32m"password"[39m
+          [33mvalue[39m=[32m""[39m
+        [36m/>[39m
+        [36m<button[39m
+          [33mtype[39m=[32m"submit"[39m
+        [36m>[39m
+          [0mCreate account[0m
+        [36m</button>[39m
+      [36m</form>[39m
+      [36m<p>[39m
+        [0mAlready have an account?[0m
+        [0m [0m
+        [36m<a[39m
+          [33mhref[39m=[32m"/login?next=%2Fprofile"[39m
+        [36m>[39m
+          [0mSign in[0m
+        [36m</a>[39m
+      [36m</p>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/app/login/LoginForm.test.tsx:48:19
+     46|   it("is the page's main landmark on /login and /signup (A11Y-3)", () …
+     47|     render(<LoginForm mode="signup" next="/profile" devMode={false} />…
+     48|     expect(screen.getByRole("main")).toContainElement(
+       |                   ^
+     49|       screen.getByRole("heading", { level: 1 }),
+     50|     );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/9]⎯
+
+ FAIL  src/app/interview/page.test.tsx > Interview page > 'I don't have this skill' creates a confirmed-gap proposal that still needs accepting
+TestingLibraryElementError: Unable to find an accessible element with the role "button" and name "Accept Docker"
+
+Here are the accessible roles:
+
+  heading:
+
+  Name "Docker":
+  [36m<h3 />[39m
+
+  --------------------------------------------------paragraph:
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"muted"[39m
+  [36m/>[39m
+
+  --------------------------------------------------paragraph:
+
+  Name "":
+  [36m<p />[39m
+
+  --------------------------------------------------button:
+
+  Name "Accept":
+  [36m<button[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Reject":
+  [36m<button[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+[36m<li[39m
+  [33maria-label[39m=[32m"Proposal: Docker"[39m
+  [33mclass[39m=[32m"proposal"[39m
+[36m>[39m
+  [36m<h3>[39m
+    [0mDocker[0m
+  [36m</h3>[39m
+  [36m<p[39m
+    [33mclass[39m=[32m"muted"[39m
+  [36m>[39m
+    [0mYour answer: [0m
+    [0mI don't have this skill[0m
+  [36m</p>[39m
+  [36m<p>[39m
+    [0mStatus: [0m
+    [0mConfirmed gap[0m
+  [36m</p>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"choices"[39m
+  [36m>[39m
+    [36m<button[39m
+      [33mtype[39m=[32m"button"[39m
+    [36m>[39m
+      [0mAccept[0m
+    [36m</button>[39m
+    [36m<button[39m
+      [33mtype[39m=[32m"button"[39m
+    [36m>[39m
+      [0mReject[0m
+    [36m</button>[39m
+  [36m</div>[39m
+[36m</li>[39m
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/app/interview/page.test.tsx:195:29
+    193|     const proposal = await screen.findByRole("listitem", { name: "Prop…
+    194|     expect(within(proposal).getByText(/Confirmed gap/)).toBeInTheDocum…
+    195|     expect(within(proposal).getByRole("button", { name: "Accept Docker…
+       |                             ^
+    196|   });
+    197|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/9]⎯
+
+ FAIL  src/app/interview/page.test.tsx > Interview page > shows pending proposals saved earlier and accepts one
+TestingLibraryElementError: Unable to find an accessible element with the role "button" and name "Accept Docker"
+
+Here are the accessible roles:
+
+  heading:
+
+  Name "Docker":
+  [36m<h3 />[39m
+
+  --------------------------------------------------paragraph:
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"muted"[39m
+  [36m/>[39m
+
+  --------------------------------------------------paragraph:
+
+  Name "":
+  [36m<p />[39m
+
+  --------------------------------------------------paragraph:
+
+  Name "":
+  [36m<p />[39m
+
+  --------------------------------------------------button:
+
+  Name "Accept":
+  [36m<button[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Reject":
+  [36m<button[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+[36m<li[39m
+  [33maria-label[39m=[32m"Proposal: Docker"[39m
+  [33mclass[39m=[32m"proposal"[39m
+[36m>[39m
+  [36m<h3>[39m
+    [0mDocker[0m
+  [36m</h3>[39m
+  [36m<p[39m
+    [33mclass[39m=[32m"muted"[39m
+  [36m>[39m
+    [0mYour answer: [0m
+    [0mI've used it[0m
+  [36m</p>[39m
+  [36m<p>[39m
+    [0mStatus: [0m
+    [0mSelf-reported[0m
+  [36m</p>[39m
+  [36m<p>[39m
+    [0mAdd evidence: [0m
+    [0mRan CI in Docker[0m
+  [36m</p>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"choices"[39m
+  [36m>[39m
+    [36m<button[39m
+      [33mtype[39m=[32m"button"[39m
+    [36m>[39m
+      [0mAccept[0m
+    [36m</button>[39m
+    [36m<button[39m
+      [33mtype[39m=[32m"button"[39m
+    [36m>[39m
+      [0mReject[0m
+    [36m</button>[39m
+  [36m</div>[39m
+[36m</li>[39m
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/app/interview/page.test.tsx:204:39
+    202|     render(<InterviewPage />);
+    203|     const proposal = await screen.findByRole("listitem", { name: "Prop…
+    204|     await user.click(within(proposal).getByRole("button", { name: "Acc…
+       |                                       ^
+    205|     await waitFor(() =>
+    206|       expect(calls.some((c) => c.url === "/api/interview/answers/answe…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/9]⎯
+
+ FAIL  src/app/interview/page.test.tsx > Interview page > rejects a proposal without changing anything else
+TestingLibraryElementError: Unable to find an accessible element with the role "button" and name "Reject Docker"
+
+Here are the accessible roles:
+
+  heading:
+
+  Name "Docker":
+  [36m<h3 />[39m
+
+  --------------------------------------------------paragraph:
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"muted"[39m
+  [36m/>[39m
+
+  --------------------------------------------------paragraph:
+
+  Name "":
+  [36m<p />[39m
+
+  --------------------------------------------------button:
+
+  Name "Accept":
+  [36m<button[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Reject":
+  [36m<button[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+[36m<li[39m
+  [33maria-label[39m=[32m"Proposal: Docker"[39m
+  [33mclass[39m=[32m"proposal"[39m
+[36m>[39m
+  [36m<h3>[39m
+    [0mDocker[0m
+  [36m</h3>[39m
+  [36m<p[39m
+    [33mclass[39m=[32m"muted"[39m
+  [36m>[39m
+    [0mYour answer: [0m
+    [0mI don't have this skill[0m
+  [36m</p>[39m
+  [36m<p>[39m
+    [0mStatus: [0m
+    [0mConfirmed gap[0m
+  [36m</p>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"choices"[39m
+  [36m>[39m
+    [36m<button[39m
+      [33mtype[39m=[32m"button"[39m
+    [36m>[39m
+      [0mAccept[0m
+    [36m</button>[39m
+    [36m<button[39m
+      [33mtype[39m=[32m"button"[39m
+    [36m>[39m
+      [0mReject[0m
+    [36m</button>[39m
+  [36m</div>[39m
+[36m</li>[39m
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/app/interview/page.test.tsx:268:39
+    266|     render(<InterviewPage />);
+    267|     const proposal = await screen.findByRole("listitem", { name: "Prop…
+    268|     await user.click(within(proposal).getByRole("button", { name: "Rej…
+       |                                       ^
+    269|     await waitFor(() =>
+    270|       expect(calls.find((c) => c.url.endsWith("/decision"))?.body).toE…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/9]⎯
+
+ FAIL  src/app/interview/page.test.tsx > Interview page > names the skill on every Accept and Reject button (A11Y-2)
+TestingLibraryElementError: Unable to find an accessible element with the role "button" and name "Accept Docker"
+
+Here are the accessible roles:
+
+  main:
+
+  Name "":
+  [36m<main[39m
+    [33mclass[39m=[32m"page"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  banner:
+
+  Name "":
+  [36m<header />[39m
+
+  --------------------------------------------------
+  heading:
+
+  Name "Career Interview":
+  [36m<h1 />[39m
+
+  Name "Have you used Docker? If so, tell us where and what you did with it.":
+  [36m<h2 />[39m
+
+  Name "Waiting for your decision":
+  [36m<h2[39m
+    [33mid[39m=[32m"pending-heading"[39m
+  [36m/>[39m
+
+  Name "Docker":
+  [36m<h3 />[39m
+
+  Name "Go":
+  [36m<h3 />[39m
+
+  --------------------------------------------------
+  paragraph:
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"muted"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"muted"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"muted"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"muted"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<p />[39m
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"muted"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<p />[39m
+
+  --------------------------------------------------
+  region:
+
+  Name "Current question":
+  [36m<section[39m
+    [33maria-label[39m=[32m"Current question"[39m
+    [33mclass[39m=[32m"question"[39m
+  [36m/>[39m
+
+  Name "Waiting for your decision":
+  [36m<section[39m
+    [33maria-labelledby[39m=[32m"pending-heading"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  button:
+
+  Name "I've used it":
+  [36m<button[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "I know a little / no example yet":
+  [36m<button[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "I don't have this skill":
+  [36m<button[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Skip":
+  [36m<button[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Accept":
+  [36m<button[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Reject":
+  [36m<button[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Accept":
+  [36m<button[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Reject":
+  [36m<button[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  list:
+
+  Name "":
+  [36m<ul[39m
+    [33mclass[39m=[32m"proposals"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  listitem:
+
+  Name "Proposal: Docker":
+  [36m<li[39m
+    [33maria-label[39m=[32m"Proposal: Docker"[39m
+    [33mclass[39m=[32m"proposal"[39m
+  [36m/>[39m
+
+  Name "Proposal: Go":
+  [36m<li[39m
+    [33maria-label[39m=[32m"Proposal: Go"[39m
+    [33mclass[39m=[32m"proposal"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<main[39m
+      [33mclass[39m=[32m"page"[39m
+    [36m>[39m
+      [36m<header>[39m
+        [36m<h1>[39m
+          [0mCareer Interview[0m
+        [36m</h1>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"muted"[39m
+        [36m>[39m
+          [0mA few short questions about skills your profile does not show evidence for yet. Your answers become proposals: nothing in your profile changes until you accept one.[0m
+        [36m</p>[39m
+      [36m</header>[39m
+      [36m<section[39m
+        [33maria-label[39m=[32m"Current question"[39m
+        [33mclass[39m=[32m"question"[39m
+      [36m>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"muted"[39m
+        [36m>[39m
+          [0mQuestion [0m
+          [0m1[0m
+          [0m of [0m
+          [0m2[0m
+          [0m · status unknown[0m
+        [36m</p>[39m
+        [36m<h2>[39m
+          [0mHave you used Docker? If so, tell us where and what you did with it.[0m
+        [36m</h2>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"choices"[39m
+        [36m>[39m
+          [36m<button[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [0mI've used it[0m
+          [36m</button>[39m
+          [36m<button[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [0mI know a little / no example yet[0m
+          [36m</button>[39m
+          [36m<button[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [0mI don't have this skill[0m
+          [36m</button>[39m
+          [36m<button[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [0mSkip[0m
+          [36m</button>[39m
+        [36m</div>[39m
+      [36m</section>[39m
+      [36m<section[39m
+        [33maria-labelledby[39m=[32m"pending-heading"[39m
+      [36m>[39m
+        [36m<h2[39m
+          [33mid[39m=[32m"pending-heading"[39m
+        [36m>[39m
+          [0mWaiting for your decision[0m
+        [36m</h2>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"muted"[39m
+        [36m>[39m
+          [0mAccept a proposal to apply it to your profile, or reject it to leave your profile as it is.[0m
+        [36m</p>[39m
+        [36m<ul[39m
+          [33mclass[39m=[32m"proposals"[39m
+        [36m>[39m
+          [36m<li[39m
+            [33maria-label[39m=[32m"Proposal: Docker"[39m
+            [33mclass[39m=[32m"proposal"[39m
+          [36m>[39m
+            [36m<h3>[39m
+              [0mDocker[0m
+            [36m</h3>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"muted"[39m
+            [36m>[39m
+              [0mYour answer: [0m
+              [0mI know a little / no example yet[0m
+            [36m</p>[39m
+            [36m<p>[39m
+              [0mStatus: [0m
+              [0mSelf-reported[0m
+            [36m</p>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"choices"[39m
+            [36m>[39m
+              [36m<button[39m
+                [33mtype[39m=[32m"button"[39m
+              [36m>[39m
+                [0mAccept[0m
+              [36m</button>[39m
+              [36m<button[39m
+                [33mtype[39m=[32m"button"[39m
+              [36m>[39m
+                [0mReject[0m
+              [36m</button>[39m
+            [36m</div>[39m
+          [36m</li>[39m
+          [36m<li[39m
+            [33maria-label[39m=[32m"Proposal: Go"[39m
+            [33mclass[39m=[32m"proposal"[39m
+          [36m>[39m
+            [36m<h3>[39m
+              [0mGo[0m
+            [36m</h3>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"muted"[39m
+            [36m>[39m
+              [0mYour answer: [0m
+              [0mI don't have this skill[0m
+            [36m</p>[39m
+            [36m<p>[39m
+              [0mStatus: [0m
+              [0mConfirmed gap[0m
+            [36m</p>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"choices"[39m
+            [36m>[39m
+              [36m<button[39m
+                [33mtype[39m=[32m"button"[39m
+              [36m>[39m
+                [0mAccept[0m
+              [36m</button>[39m
+              [36m<button[39m
+                [33mtype[39m=[32m"button"[39m
+              [36m>[39m
+                [0mReject[0m
+              [36m</button>[39m
+            [36m</div>[39m
+          [36m</li>[39m
+        [36m</ul>[39m
+      [36m</section>[39m
+    [36m</main>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/app/interview/page.test.tsx:282:21
+    280|     await screen.findByRole("listitem", { name: "Proposal: Docker" });
+    281|     for (const name of ["Accept Docker", "Reject Docker", "Accept Go",…
+    282|       expect(screen.getByRole("button", { name })).toBeInTheDocument();
+       |                     ^
+    283|     }
+    284|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/9]⎯
+
+ FAIL  src/app/interview/page.test.tsx > Interview page > says when accepting a proposal would not change the skill (INT-1)
+TestingLibraryElementError: Unable to find an element with the text: /Go is already Self-reported, so accepting changes nothing/. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<li[39m
+  [33maria-label[39m=[32m"Proposal: Go"[39m
+  [33mclass[39m=[32m"proposal"[39m
+[36m>[39m
+  [36m<h3>[39m
+    [0mGo[0m
+  [36m</h3>[39m
+  [36m<p[39m
+    [33mclass[39m=[32m"muted"[39m
+  [36m>[39m
+    [0mYour answer: [0m
+    [0mI know a little / no example yet[0m
+  [36m</p>[39m
+  [36m<p>[39m
+    [0mStatus: [0m
+    [0mSelf-reported[0m
+  [36m</p>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"choices"[39m
+  [36m>[39m
+    [36m<button[39m
+      [33mtype[39m=[32m"button"[39m
+    [36m>[39m
+      [0mAccept[0m
+    [36m</button>[39m
+    [36m<button[39m
+      [33mtype[39m=[32m"button"[39m
+    [36m>[39m
+      [0mReject[0m
+    [36m</button>[39m
+  [36m</div>[39m
+[36m</li>[39m
+
+Ignored nodes: comments, script, style
+[36m<li[39m
+  [33maria-label[39m=[32m"Proposal: Go"[39m
+  [33mclass[39m=[32m"proposal"[39m
+[36m>[39m
+  [36m<h3>[39m
+    [0mGo[0m
+  [36m</h3>[39m
+  [36m<p[39m
+    [33mclass[39m=[32m"muted"[39m
+  [36m>[39m
+    [0mYour answer: [0m
+    [0mI know a little / no example yet[0m
+  [36m</p>[39m
+  [36m<p>[39m
+    [0mStatus: [0m
+    [0mSelf-reported[0m
+  [36m</p>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"choices"[39m
+  [36m>[39m
+    [36m<button[39m
+      [33mtype[39m=[32m"button"[39m
+    [36m>[39m
+      [0mAccept[0m
+    [36m</button>[39m
+    [36m<button[39m
+      [33mtype[39m=[32m"button"[39m
+    [36m>[39m
+      [0mReject[0m
+    [36m</button>[39m
+  [36m</div>[39m
+[36m</li>[39m
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/app/interview/page.test.tsx:295:24
+    293|     const go = await screen.findByRole("listitem", { name: "Proposal: …
+    294|     expect(
+    295|       await within(go).findByText(/Go is already Self-reported, so acc…
+       |                        ^
+    296|     ).toBeInTheDocument();
+    297|     const docker = screen.getByRole("listitem", { name: "Proposal: Doc…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/9]⎯
+
+ FAIL  src/app/gap-analysis/page.test.tsx > Gap Analysis page > has a main landmark (A11Y-3)
+TestingLibraryElementError: Unable to find role="main"
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"page"[39m
+    [36m>[39m
+      [36m<header>[39m
+        [36m<p>[39m
+          [36m<a[39m
+            [33mhref[39m=[32m"/"[39m
+          [36m>[39m
+            [0m← Career Center[0m
+          [36m</a>[39m
+        [36m</p>[39m
+        [36m<h1>[39m
+          [0mGap Analysis[0m
+        [36m</h1>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"muted"[39m
+        [36m>[39m
+          [0mCompare a target role's required skills with your[0m
+          [0m [0m
+          [36m<a[39m
+            [33mhref[39m=[32m"/profile"[39m
+          [36m>[39m
+            [0mCareer Profile[0m
+          [36m</a>[39m
+          [0m. A skill missing from your profile is unknown, not a gap.[0m
+        [36m</p>[39m
+      [36m</header>[39m
+      [36m<section[39m
+        [33maria-labelledby[39m=[32m"job-analysis-heading"[39m
+      [36m>[39m
+        [36m<h2[39m
+          [33mid[39m=[32m"job-analysis-heading"[39m
+        [36m>[39m
+          [0mAnalyze a saved job[0m
+        [36m</h2>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"muted"[39m
+        [36m>[39m
+          [0mCould not load your saved jobs.[0m
+        [36m</p>[39m
+        [36m<button[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [0mRetry loading jobs[0m
+        [36m</button>[39m
+      [36m</section>[39m
+      [36m<section[39m
+        [33maria-labelledby[39m=[32m"role-heading"[39m
+      [36m>[39m
+        [36m<h2[39m
+          [33mid[39m=[32m"role-heading"[39m
+        [36m>[39m
+          [0mTarget role[0m
+        [36m</h2>[39m
+        [36m<fieldset[39m
+          [33mclass[39m=[32m"fieldset"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"field"[39m
+          [36m>[39m
+            [36m<label[39m
+              [33mfor[39m=[32m"role-name"[39m
+            [36m>[39m
+              [0mRole name[0m
+            [36m</label>[39m
+            [36m<input[39m
+              [33mid[39m=[32m"role-name"[39m
+              [33mplaceholder[39m=[32m"e.g. Frontend Engineer"[39m
+              [33mvalue[39m=[32m""[39m
+            [36m/>[39m
+          [36m</div>[39m
+          [36m<form[39m
+            [33mclass[39m=[32m"form"[39m
+            [33mnovalidate[39m=[32m""[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"field"[39m
+            [36m>[39m
+              [36m<label[39m
+                [33mfor[39m=[32m"new-requirement"[39m
+              [36m>[39m
+                [0mRequired skill[0m
+              [36m</label>[39m
+              [36m<input[39m
+                [33mid[39m=[32m"new-requirement"[39m
+                [33mplaceholder[39m=[32m"e.g. TypeScript"[39m
+                [33mvalue[39m=[32m""[39m
+              [36m/>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"actions"[39m
+            [36m>[39m
+              [36m<button[39m
+                [33mtype[39m=[32m"submit"[39m
+              [36m>[39m
+                [0mAdd requirement[0m
+              [36m</button>[39m
+            [36m</div>[39m
+          [36m</form>[39m
+        [36m</fieldset>[39m
+      [36m</section>[39m
+      [36m<section[39m
+        [33maria-labelledby[39m=[32m"results-heading"[39m
+      [36m>[39m
+        [36m<h2[39m
+          [33mid[39m=[32m"results-heading"[39m
+        [36m>[39m
+          [0mResults[0m
+        [36m</h2>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"notice"[39m
+        [36m>[39m
+          [0mYour Career Profile is empty, so every requirement is Unknown. Add skills and evidence on the [0m
+          [36m<a[39m
+            [33mhref[39m=[32m"/profile"[39m
+          [36m>[39m
+            [0mCareer Profile[0m
+          [36m</a>[39m
+          [0m page.[0m
+        [36m</p>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"muted"[39m
+        [36m>[39m
+          [0mAdd a required skill to see how it matches your profile.[0m
+        [36m</p>[39m
+      [36m</section>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</body>[39m
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"page"[39m
+    [36m>[39m
+      [36m<header>[39m
+        [36m<p>[39m
+          [36m<a[39m
+            [33mhref[39m=[32m"/"[39m
+          [36m>[39m
+            [0m← Career Center[0m
+          [36m</a>[39m
+        [36m</p>[39m
+        [36m<h1>[39m
+          [0mGap Analysis[0m
+        [36m</h1>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"muted"[39m
+        [36m>[39m
+          [0mCompare a target role's required skills with your[0m
+          [0m [0m
+          [36m<a[39m
+            [33mhref[39m=[32m"/profile"[39m
+          [36m>[39m
+            [0mCareer Profile[0m
+          [36m</a>[39m
+          [0m. A skill missing from your profile is unknown, not a gap.[0m
+        [36m</p>[39m
+      [36m</header>[39m
+      [36m<section[39m
+        [33maria-labelledby[39m=[32m"job-analysis-heading"[39m
+      [36m>[39m
+        [36m<h2[39m
+          [33mid[39m=[32m"job-analysis-heading"[39m
+        [36m>[39m
+          [0mAnalyze a saved job[0m
+        [36m</h2>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"muted"[39m
+        [36m>[39m
+          [0mCould not load your saved jobs.[0m
+        [36m</p>[39m
+        [36m<button[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [0mRetry loading jobs[0m
+        [36m</button>[39m
+      [36m</section>[39m
+      [36m<section[39m
+        [33maria-labelledby[39m=[32m"role-heading"[39m
+      [36m>[39m
+        [36m<h2[39m
+          [33mid[39m=[32m"role-heading"[39m
+        [36m>[39m
+          [0mTarget role[0m
+        [36m</h2>[39m
+        [36m<fieldset[39m
+          [33mclass[39m=[32m"fieldset"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"field"[39m
+          [36m>[39m
+            [36m<label[39m
+              [33mfor[39m=[32m"role-name"[39m
+            [36m>[39m
+              [0mRole name[0m
+            [36m</label>[39m
+            [36m<input[39m
+              [33mid[39m=[32m"role-name"[39m
+              [33mplaceholder[39m=[32m"e.g. Frontend Engineer"[39m
+              [33mvalue[39m=[32m""[39m
+            [36m/>[39m
+          [36m</div>[39m
+          [36m<form[39m
+            [33mclass[39m=[32m"form"[39m
+            [33mnovalidate[39m=[32m""[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"field"[39m
+            [36m>[39m
+              [36m<label[39m
+                [33mfor[39m=[32m"new-requirement"[39m
+              [36m>[39m
+                [0mRequired skill[0m
+              [36m</label>[39m
+              [36m<input[39m
+                [33mid[39m=[32m"new-requirement"[39m
+                [33mplaceholder[39m=[32m"e.g. TypeScript"[39m
+                [33mvalue[39m=[32m""[39m
+              [36m/>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"actions"[39m
+            [36m>[39m
+              [36m<button[39m
+                [33mtype[39m=[32m"submit"[39m
+              [36m>[39m
+                [0mAdd requirement[0m
+              [36m</button>[39m
+            [36m</div>[39m
+          [36m</form>[39m
+        [36m</fieldset>[39m
+      [36m</section>[39m
+      [36m<section[39m
+        [33maria-labelledby[39m=[32m"results-heading"[39m
+      [36m>[39m
+        [36m<h2[39m
+          [33mid[39m=[32m"results-heading"[39m
+        [36m>[39m
+          [0mResults[0m
+        [36m</h2>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"notice"[39m
+        [36m>[39m
+          [0mYour Career Profile is empty, so every requirement is Unknown. Add skills and evidence on the [0m
+          [36m<a[39m
+            [33mhref[39m=[32m"/profile"[39m
+          [36m>[39m
+            [0mCareer Profile[0m
+          [36m</a>[39m
+          [0m page.[0m
+        [36m</p>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"muted"[39m
+        [36m>[39m
+          [0mAdd a required skill to see how it matches your profile.[0m
+        [36m</p>[39m
+      [36m</section>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/app/gap-analysis/page.test.tsx:51:25
+     49|   it("has a main landmark (A11Y-3)", async () => {
+     50|     render(<GapAnalysisPage />);
+     51|     expect(await screen.findByRole("main")).toBeInTheDocument();
+       |                         ^
+     52|   });
+     53|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/9]⎯
+
+ FAIL  src/app/profile/page.test.tsx > Career Profile page > has a main landmark (A11Y-3)
+TestingLibraryElementError: Unable to find an accessible element with the role "main"
+
+Here are the accessible roles:
+
+  banner:
+
+  Name "":
+  [36m<header />[39m
+
+  --------------------------------------------------
+  paragraph:
+
+  Name "":
+  [36m<p />[39m
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"muted"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"muted"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"muted"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  link:
+
+  Name "← Career Center":
+  [36m<a[39m
+    [33mhref[39m=[32m"/"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  heading:
+
+  Name "Career Profile":
+  [36m<h1 />[39m
+
+  Name "Statuses":
+  [36m<h2[39m
+    [33mid[39m=[32m"statuses-heading"[39m
+  [36m/>[39m
+
+  Name "Add a skill":
+  [36m<h2[39m
+    [33mid[39m=[32m"add-heading"[39m
+  [36m/>[39m
+
+  Name "Your skills":
+  [36m<h2[39m
+    [33mid[39m=[32m"skills-heading"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  region:
+
+  Name "Statuses":
+  [36m<section[39m
+    [33maria-labelledby[39m=[32m"statuses-heading"[39m
+  [36m/>[39m
+
+  Name "Add a skill":
+  [36m<section[39m
+    [33maria-labelledby[39m=[32m"add-heading"[39m
+  [36m/>[39m
+
+  Name "Your skills":
+  [36m<section[39m
+    [33maria-labelledby[39m=[32m"skills-heading"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  list:
+
+  Name "":
+  [36m<ul[39m
+    [33mclass[39m=[32m"legend"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  listitem:
+
+  Name "":
+  [36m<li />[39m
+
+  Name "":
+  [36m<li />[39m
+
+  Name "":
+  [36m<li />[39m
+
+  Name "":
+  [36m<li />[39m
+
+  --------------------------------------------------
+  group:
+
+  Name "":
+  [36m<fieldset[39m
+    [33mclass[39m=[32m"fieldset"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  textbox:
+
+  Name "Skill name":
+  [36m<input[39m
+    [33mid[39m=[32m"new-skill-name"[39m
+    [33mplaceholder[39m=[32m"e.g. TypeScript"[39m
+    [33mvalue[39m=[32m""[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  combobox:
+
+  Name "Status":
+  [36m<select[39m
+    [33mid[39m=[32m"new-skill-status"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  option:
+
+  Name "Demonstrated (needs evidence)":
+  [36m<option[39m
+    [33mdisabled[39m=[32m""[39m
+    [33mvalue[39m=[32m"demonstrated"[39m
+  [36m/>[39m
+
+  Name "Self-reported":
+  [36m<option[39m
+    [33mvalue[39m=[32m"self-reported"[39m
+  [36m/>[39m
+
+  Name "Confirmed gap":
+  [36m<option[39m
+    [33mvalue[39m=[32m"confirmed-gap"[39m
+  [36m/>[39m
+
+  Name "Unknown":
+  [36m<option[39m
+    [33mvalue[39m=[32m"unknown"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  button:
+
+  Name "Add skill":
+  [36m<button[39m
+    [33mtype[39m=[32m"submit"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  status:
+
+  Name "":
+  [36m<p[39m
+    [33mrole[39m=[32m"status"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"page"[39m
+    [36m>[39m
+      [36m<header>[39m
+        [36m<p>[39m
+          [36m<a[39m
+            [33mhref[39m=[32m"/"[39m
+          [36m>[39m
+            [0m← Career Center[0m
+          [36m</a>[39m
+        [36m</p>[39m
+        [36m<h1>[39m
+          [0mCareer Profile[0m
+        [36m</h1>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"muted"[39m
+        [36m>[39m
+          [0mRecord your skills and the evidence behind them. Missing evidence does not imply missing ability.[0m
+        [36m</p>[39m
+      [36m</header>[39m
+      [36m<section[39m
+        [33maria-labelledby[39m=[32m"statuses-heading"[39m
+      [36m>[39m
+        [36m<h2[39m
+          [33mid[39m=[32m"statuses-heading"[39m
+        [36m>[39m
+          [0mStatuses[0m
+        [36m</h2>[39m
+        [36m<ul[39m
+          [33mclass[39m=[32m"legend"[39m
+        [36m>[39m
+          [36m<li>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"badge status-demonstrated"[39m
+            [36m>[39m
+              [0mDemonstrated[0m
+            [36m</span>[39m
+            [0m [0m
+            [0mbacked by at least one evidence item.[0m
+          [36m</li>[39m
+          [36m<li>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"badge status-self-reported"[39m
+            [36m>[39m
+              [0mSelf-reported[0m
+            [36m</span>[39m
+            [0m [0m
+            [0myou say you have it; no evidence recorded yet.[0m
+          [36m</li>[39m
+          [36m<li>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"badge status-confirmed-gap"[39m
+            [36m>[39m
+              [0mConfirmed gap[0m
+            [36m</span>[39m
+            [0m [0m
+            [0myou have explicitly confirmed you lack it.[0m
+          [36m</li>[39m
+          [36m<li>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"badge status-unknown"[39m
+            [36m>[39m
+              [0mUnknown[0m
+            [36m</span>[39m
+            [0m [0m
+            [0mnot assessed yet.[0m
+          [36m</li>[39m
+        [36m</ul>[39m
+      [36m</section>[39m
+      [36m<section[39m
+        [33maria-labelledby[39m=[32m"add-heading"[39m
+      [36m>[39m
+        [36m<h2[39m
+          [33mid[39m=[32m"add-heading"[39m
+        [36m>[39m
+          [0mAdd a skill[0m
+        [36m</h2>[39m
+        [36m<form[39m
+          [33mclass[39m=[32m"form"[39m
+          [33mnovalidate[39m=[32m""[39m
+        [36m>[39m
+          [36m<fieldset[39m
+            [33mclass[39m=[32m"fieldset"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"field"[39m
+            [36m>[39m
+              [36m<label[39m
+                [33mfor[39m=[32m"new-skill-name"[39m
+              [36m>[39m
+                [0mSkill name[0m
+              [36m</label>[39m
+              [36m<input[39m
+                [33mid[39m=[32m"new-skill-name"[39m
+                [33mplaceholder[39m=[32m"e.g. TypeScript"[39m
+                [33mvalue[39m=[32m""[39m
+              [36m/>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"field"[39m
+            [36m>[39m
+              [36m<label[39m
+                [33mfor[39m=[32m"new-skill-status"[39m
+              [36m>[39m
+                [0mStatus[0m
+              [36m</label>[39m
+              [36m<select[39m
+                [33mid[39m=[32m"new-skill-status"[39m
+              [36m>[39m
+                [36m<option[39m
+                  [33mdisabled[39m=[32m""[39m
+                  [33mvalue[39m=[32m"demonstrated"[39m
+                [36m>[39m
+                  [0mDemonstrated[0m
+                  [0m (needs evidence)[0m
+                [36m</option>[39m
+                [36m<option[39m
+                  [33mvalue[39m=[32m"self-reported"[39m
+                [36m>[39m
+                  [0mSelf-reported[0m
+                [36m</option>[39m
+                [36m<option[39m
+                  [33mvalue[39m=[32m"confirmed-gap"[39m
+                [36m>[39m
+                  [0mConfirmed gap[0m
+                [36m</option>[39m
+                [36m<option[39m
+                  [33mvalue[39m=[32m"unknown"[39m
+                [36m>[39m
+                  [0mUnknown[0m
+                [36m</option>[39m
+              [36m</select>[39m
+            [36m</div>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"muted"[39m
+            [36m>[39m
+              [0mTo mark a skill Demonstrated, add it first, then attach evidence.[0m
+            [36m</p>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"actions"[39m
+            [36m>[39m
+              [36m<button[39m
+                [33mtype[39m=[32m"submit"[39m
+              [36m>[39m
+                [0mAdd skill[0m
+              [36m</button>[39m
+            [36m</div>[39m
+          [36m</fieldset>[39m
+        [36m</form>[39m
+      [36m</section>[39m
+      [36m<section[39m
+        [33maria-labelledby[39m=[32m"skills-heading"[39m
+      [36m>[39m
+        [36m<h2[39m
+          [33mid[39m=[32m"skills-heading"[39m
+        [36m>[39m
+          [0mYour skills[0m
+        [36m</h2>[39m
+        [36m<p[39m
+          [33mrole[39m=[32m"status"[39m
+        [36m/>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"muted"[39m
+        [36m>[39m
+          [0mNo skills yet. Add your first skill above.[0m
+        [36m</p>[39m
+      [36m</section>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/app/profile/page.test.tsx:43:19
+     41|   it("has a main landmark (A11Y-3)", async () => {
+     42|     await renderPage();
+     43|     expect(screen.getByRole("main")).toBeInTheDocument();
+       |                   ^
+     44|   });
+     45|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/9]⎯
+
+
+ Test Files  5 failed (5)
+      Tests  9 failed | 55 passed (64)
+   Start at  06:17:45
+   Duration  9.63s (tests 86%, environment 10%, setup 3%, import 1%)
+

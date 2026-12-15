@@ -1,0 +1,43 @@
+# Issue #3 Resume Import — GREEN run, 2026-12-12T16:59:40-08:00
+# Worktree E:/career-center-wt/resume-import, branch p3/3-resume-import
+
+$ npx vitest run
+
+ RUN  v5.1.2 E:/career-center-wt/resume-import
+
+
+ Test Files  18 passed (18)
+      Tests  206 passed (206)
+   Start at  16:59:41
+   Duration  6.68s (tests 40%, environment 37%, setup 18%, import 3%, transform 1%)
+
+
+$ npm run typecheck
+
+> career-center@0.1.0 typecheck
+> next typegen && tsc --noEmit
+
+Generating route types...
+✓ Types generated successfully
+
+$ npm run lint
+
+> career-center@0.1.0 lint
+> eslint
+
+
+$ npm run test:e2e (reporter: list)
+
+Running 9 tests using 9 workers
+
+  ok 4 [chromium] › e2e\auth.spec.ts:57:1 › the API rejects signed-out requests with a JSON 401 (340ms)
+  ok 6 [chromium] › e2e\home.spec.ts:3:1 › home page loads with the Career Center title (749ms)
+  ok 1 [chromium] › e2e\auth.spec.ts:4:1 › signed-out visitors are sent to sign in, then back to the page they wanted (2.0s)
+  ok 9 [chromium] › e2e\profile.spec.ts:28:1 › removing the last evidence never turns a skill into a confirmed gap (2.0s)
+  ok 2 [chromium] › e2e\auth.spec.ts:49:1 › sign out ends the session (2.5s)
+  ok 5 [chromium] › e2e\profile.spec.ts:4:1 › add a skill from the home page, refresh, and it is still there (2.4s)
+  ok 8 [chromium] › e2e\resume-import.spec.ts:5:1 › resume import: review AI suggestions, add only the chosen ones (2.6s)
+  ok 3 [chromium] › e2e\gap-analysis.spec.ts:11:1 › profile → requirements → results, persisted across refresh (2.9s)
+  ok 7 [chromium] › e2e\auth.spec.ts:20:1 › each user only sees their own profile (2.8s)
+
+  9 passed (6.0s)

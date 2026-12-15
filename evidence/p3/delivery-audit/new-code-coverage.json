@@ -1,0 +1,54 @@
+{
+  "12": {
+    "lines": 108,
+    "covered": 108,
+    "pct": 100.0,
+    "files": [
+      "/Users/fiona/.codex/worktrees/delivery-audit/career-center/src/app/api/jobs/[id]/gap-analysis/route.ts",
+      "/Users/fiona/.codex/worktrees/delivery-audit/career-center/src/app/gap-analysis/JobGapAnalysis.tsx",
+      "/Users/fiona/.codex/worktrees/delivery-audit/career-center/src/lib/jobAnalysisResponse.ts",
+      "/Users/fiona/.codex/worktrees/delivery-audit/career-center/src/lib/jobGapAnalysis.ts",
+      "/Users/fiona/.codex/worktrees/delivery-audit/career-center/src/server/services/jobGapAnalysisService.ts"
+    ]
+  },
+  "13": {
+    "lines": 153,
+    "covered": 146,
+    "pct": 95.42,
+    "files": [
+      "/Users/fiona/.codex/worktrees/delivery-audit/career-center/src/app/api/recommendations/route.ts",
+      "/Users/fiona/.codex/worktrees/delivery-audit/career-center/src/app/portfolio/Portfolio.tsx",
+      "/Users/fiona/.codex/worktrees/delivery-audit/career-center/src/app/portfolio/page.tsx",
+      "/Users/fiona/.codex/worktrees/delivery-audit/career-center/src/lib/portfolio.ts",
+      "/Users/fiona/.codex/worktrees/delivery-audit/career-center/src/server/db/portfolio/index.ts",
+      "/Users/fiona/.codex/worktrees/delivery-audit/career-center/src/server/services/portfolioService.ts"
+    ]
+  },
+  "14": {
+    "lines": 189,
+    "covered": 177,
+    "pct": 93.65,
+    "files": [
+      "/Users/fiona/.codex/worktrees/delivery-audit/career-center/src/app/api/plans/route.ts",
+      "/Users/fiona/.codex/worktrees/delivery-audit/career-center/src/app/api/plans/[id]/items/route.ts",
+      "/Users/fiona/.codex/worktrees/delivery-audit/career-center/src/app/planner/Planner.tsx",
+      "/Users/fiona/.codex/worktrees/delivery-audit/career-center/src/app/planner/page.tsx",
+      "/Users/fiona/.codex/worktrees/delivery-audit/career-center/src/lib/planner.ts",
+      "/Users/fiona/.codex/worktrees/delivery-audit/career-center/src/server/db/plans/index.ts",
+      "/Users/fiona/.codex/worktrees/delivery-audit/career-center/src/server/services/planService.ts"
+    ]
+  },
+  "15": {
+    "lines": 205,
+    "covered": 189,
+    "pct": 92.2,
+    "files": [
+      "/Users/fiona/.codex/worktrees/delivery-audit/career-center/src/app/api/applications/route.ts",
+      "/Users/fiona/.codex/worktrees/delivery-audit/career-center/src/app/applications/Applications.tsx",
+      "/Users/fiona/.codex/worktrees/delivery-audit/career-center/src/app/applications/page.tsx",
+      "/Users/fiona/.codex/worktrees/delivery-audit/career-center/src/lib/applications.ts",
+      "/Users/fiona/.codex/worktrees/delivery-audit/career-center/src/server/db/applications/index.ts",
+      "/Users/fiona/.codex/worktrees/delivery-audit/career-center/src/server/services/applicationService.ts"
+    ]
+  }
+}
