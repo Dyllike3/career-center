@@ -25,7 +25,7 @@ References: [Responses API](https://developers.openai.com/api/reference/resource
 Observed by Claude Code through Playwright MCP on the production alias, with an owner-signed-in account and fictional data ([QA record](../evidence/p3/final-qa/README.md)). Two of the four owner-authorized attempts were used, and both returned `200`:
 
 - **JD:** 5 validated suggestions, with 1 dropped by the validator as not in the description. Nothing was saved until 4 were selected; exactly those 4 were saved.
-- **Resume:** 9 proposals, 8 Demonstrated each with a verbatim quote and 1 Self-reported without a quote. No confirmed-gap. The page shows new proposals pre-selected; 7 were unticked, leaving 2, and nothing was saved until Add was clicked. Exactly those 2 were added.
+- **Resume:** 9 proposals, 8 Demonstrated each with a verbatim quote and 1 Self-reported without a quote. No confirmed-gap. At the time the page showed new proposals pre-selected; 7 were unticked, leaving 2, and nothing was saved until Add was clicked. Exactly those 2 were added. (Proposals have since been made opt-in, start unselected, in the final REVISE pass; that change is local and not yet deployed or re-checked with the real provider.)
 
 The quota database was not read. If the reported 0/30 starting point is correct, 2/30 global and 2/8 for that account are expected to be used.
 

@@ -59,6 +59,13 @@ Browser console errors during the run were all from the deliberate negative chec
 | QA-6 | info | A (resume) / B (JD) | The privacy notices say "When real AI is enabled…" although production now uses the real provider. | Rows 10, 19 |
 | QA-7 | info | B | Job Center, Gap Analysis saved jobs, Portfolio, Planner and Applications often stayed on "Loading…" past a 2–4 s wait on first load. Not measured precisely. | Rows 10–18 |
 
+### Later findings and fixes (2026-12-15)
+
+| ID | Severity | Owner | Finding | Status |
+| --- | --- | --- | --- | --- |
+| S1 (final-delivery review) | medium | A (resume) | Resume proposals were pre-selected (screenshot 08), so one click saved a planted Demonstrated claim. Found by the AI review of this branch, not by this QA run. | Fixed test-first: proposals start unselected (`evidence/p3/tdd/final-resume-opt-in/`). Local; not deployed and not re-run with the real provider |
+| PR34-1 (Partner B, PR #34 comment) | medium | A (profile) | Following an internal link discarded an unsaved skill-edit draft without warning. Reported by Partner B from their own live verification; not reproduced in this QA run. | Fixed test-first: the profile page asks before same-site navigation when an edit, evidence or new skill name is typed but not saved, or when a save failed (`evidence/p3/tdd/final-skill-edit-drafts/`). Local; not deployed |
+
 Suggested direction for QA-1, for Partner B to decide: ask the model for a short canonical skill name, with the original phrase kept in `sourceQuote`, and add a real-output-shaped fixture test. Do not loosen the rule that missing means Unknown.
 
 ## Blockers (not faked)
