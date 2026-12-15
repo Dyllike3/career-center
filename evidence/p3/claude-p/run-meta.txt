@@ -1,0 +1,6 @@
+# claude -p local run
+started: 2026-12-14T21:54:04-08:00
+command: git diff c7dea63...9475c2f | claude -p <workflow prompt> --allowedTools "Read,Grep,Glob" --max-turns 12 --output-format text
+cli: 2.1.346 (Claude Code)
+exit: 0
+ended: 2026-12-14T21:55:18-08:00

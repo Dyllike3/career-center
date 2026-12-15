@@ -63,8 +63,8 @@ security acceptance criteria every PR must meet.
 
 | Item | Status |
 | --- | --- |
-| Resume prompt-injection limitation: a planted sentence that the model quotes is verbatim in the user's own document and can pass the Demonstrated quote check. The user still has to tick it, and nothing is saved automatically. | **Open.** Needs a security review before the real AI provider is enabled. Details and options: `production-setup.md` §5. |
-| No rate limit on AI routes | Open. Required before paid AI is enabled (`production-setup.md` §4). |
+| Resume prompt-injection limitation: a planted sentence that the model quotes is verbatim in the user's own document and can pass the Demonstrated quote check. The user still has to tick it, and nothing is saved automatically. | **Open; no risk decision recorded.** The real OpenAI provider was enabled in production by PR #32 without a recorded review of this item (independent review of PR #32, finding S1, `evidence/p3/reviews/pr-32-summary.md`). Current mitigations: proposals only, verbatim-quote check, explicit user selection, lifetime quota. Accepting the risk for the fictional-data demo or adding a mitigation is a decision for both partners. Details and options: `production-setup.md` §5. |
+| No rate limit on AI routes | **Partially addressed** (PR #32): a lifetime quota of 30 attempts across all accounts and 8 per account is reserved atomically in Postgres before any provider call (`20261215051440_ai_demo_quota.sql`); exhaustion returns `429`. It bounds cost but is not a time-window rate limit, and four accounts (or direct RPC calls) can exhaust the shared pool, an availability risk. Regression tests for the 429 path: `evidence/p3/tdd/final-quota-429-tests/`. |
 | Supabase RLS and auth not yet run against a real project | Open. Verification steps: `production-setup.md` §1–3. |
 
 ## Local CodeQL remediation, remote clearance pending

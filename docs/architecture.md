@@ -61,7 +61,7 @@ flowchart LR
 | Server services | `src/server/services/` | Orchestrate domain + repository + LLM for one user. Always receive `userId` from the auth provider, never from request input. **[built]** |
 | Auth provider | `src/server/auth/` | `getCurrentUser()` → `{ id, email } \| null`. Supabase implementation uses `@supabase/ssr` + `auth.getClaims()`. **[built, supabase path unverified]** |
 | Repositories | `src/server/db/` | `ProfileRepository` with `memory` and `supabase` implementations. **[built, supabase path unverified]** |
-| LLM client | `src/server/llm/` | `LlmClient.completeJson()`; `fake` implementation (deterministic, dev/test only). The `anthropic` provider is a **stub that fails closed** (`LlmUnavailableError` → `503`) until the `@anthropic-ai/sdk` dependency is approved. **[built; anthropic not enabled]** |
+| LLM client | `src/server/llm/` | `LlmClient.completeJson()`; `fake` implementation (deterministic, dev/test only). `openai` provider (PR #32): Responses API over the built-in `fetch`, strict structured output, no tools, selected only by explicit `LLM_PROVIDER=openai`, and it reserves a lifetime demo quota slot (`reserve_ai_call` RPC) before every request; quota exhaustion → `429`, other failures → `503`. The `anthropic` provider remains a **stub that fails closed** (`LlmUnavailableError` → `503`). **[built; openai enabled in production, live extraction observed 2026-12-14 — `evidence/p3/final-qa/`; anthropic not enabled]** |
 | Route handlers | `src/app/api/**/route.ts` | Thin: authenticate → parse/validate → call service → JSON envelope (see `api-contracts.md`). **[built]** |
 | UI | `src/app/**` | Client components where state is interactive; accessible markup for tests and Playwright MCP. **[built]** |
 
@@ -114,10 +114,10 @@ A production deployment without Supabase configuration fails closed.
 | App shell + navigation | A | layout | built |
 | Auth (sign up / sign in / sign out, email confirmation) | A | `/login`, `/signup`, `/auth/confirm` | built (supabase unverified; `/auth/confirm` added in T8) |
 | Career Profile + Evidence | A | `/profile` | built (server persistence) |
-| AI Resume Import | A | `/resume-import` | built with fake LLM (anthropic provider not enabled) |
+| AI Resume Import | A | `/resume-import` | built; OpenAI demo provider enabled in production; one real extraction observed 2026-12-14 (`evidence/p3/final-qa/`) |
 | Experiences & Projects | A | `/experience` | built locally; Supabase live verification pending |
 | Adaptive Career Interview | A | `/interview` | built with deterministic proposals; Supabase live verification pending |
-| Job Center + JD requirement extraction | B | `/jobs` | built with fake LLM (#10, #11; Supabase path unverified; anthropic provider not enabled) |
+| Job Center + JD requirement extraction | B | `/jobs` | built (#10, #11); OpenAI demo provider enabled in production; one real extraction observed 2026-12-14, real requirement names do not match profile skills (QA-1, `evidence/p3/final-qa/`) |
 | Production Gap Analysis | B | `/gap-analysis` | built: saved-job server analysis plus preserved manual quick check |
 | Portfolio recommendations | B | `/portfolio` | built locally; Supabase live verification pending |
 | Career Planner | B | `/planner` | built locally; Supabase live verification pending |
@@ -134,3 +134,4 @@ A production deployment without Supabase configuration fails closed.
 | D5 | LLM behind `LlmClient`; the real provider will use the official `@anthropic-ai/sdk` (structured JSON output), **pending the user's dependency approval**. Until then the `anthropic` provider fails closed. | Small surface, easy to fake, provider-swappable. Supersedes the earlier "plain fetch, no SDK" plan: the project's API guidance is to use the official SDK rather than hand-rolled HTTP. |
 | D6 | Hand-written validators instead of a schema library | Matches existing code style; avoids another dependency. Revisit if validators grow. |
 | D7 | Gap Analysis computed on demand, not stored | Always consistent with the current profile; no sync problem. |
+| D8 | The OpenAI demo provider (PR #32) calls the Responses API with the built-in `fetch` rather than an SDK, and enforces a lifetime quota (30 global / 8 per account) in Postgres before each call. Recorded retroactively after the independent review of PR #32 (`evidence/p3/reviews/pr-32-summary.md`, S4). | No new dependency was approved (CLAUDE.md dependency rule; `docs/openai-demo-provider.md`: "No new dependencies"). This deviates from D5's official-SDK preference, which still applies to the Anthropic provider. Trade-off: request/response shapes are hand-validated and covered only by mocked transport tests in CI. |

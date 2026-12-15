@@ -19,3 +19,14 @@ References: [Responses API](https://developers.openai.com/api/reference/resource
 ## Implementation validation
 
 [Implementation run](https://github.com/Dyllike3/career-center/actions/runs/49469682650): 749/749 tests, 30/30 E2E, build, dependency/audit and secret checks passed. Coverage 94.91% lines, 92.89% statements. CodeQL and its separate security check passed. The quality job flagged three formatting issues; the locked formatter output was obtained in [read-only format run](https://github.com/Dyllike3/career-center/actions/runs/49469877477), and only those formatting corrections and documentation are applied here. Final PR CI and main CI passed; the owner-authorized OpenAI production release was merged and deployed. No live API request was made during automated validation.
+
+## Live authenticated extraction (2026-12-14 PT)
+
+Observed by Claude Code through Playwright MCP on the production alias, with an owner-signed-in account and fictional data ([QA record](../evidence/p3/final-qa/README.md)). Two of the four owner-authorized attempts were used, and both returned `200`:
+
+- **JD:** 5 validated suggestions, with 1 dropped by the validator as not in the description. Nothing was saved until 4 were selected; exactly those 4 were saved.
+- **Resume:** 9 proposals, 8 Demonstrated each with a verbatim quote and 1 Self-reported without a quote. No confirmed-gap. Nothing was saved until 2 were selected; exactly those 2 were added.
+
+The quota database was not read. If the reported 0/30 starting point is correct, 2/30 global and 2/8 for that account are expected to be used.
+
+Known issue QA-1 (Partner B): real requirement names are phrases ("Experience with React"), so saved-job Gap Analysis never matches profile skills ("React") and shows Unknown.
