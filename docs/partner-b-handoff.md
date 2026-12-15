@@ -1,3 +1,7 @@
+> **Security correction (2026-12-14):** CodeQL analysis completed successfully, but the separate [CodeQL security check 151541399257](https://github.com/Dyllike3/career-center/runs/151541399257) failed with a high-severity `js/incomplete-sanitization` finding in `e2e/helpers.ts`. PR #24 is **not security-green**. The finding must be fixed and the separate security check rerun successfully; workflow success alone is insufficient. Historical success snapshots below describe workflow execution, not absence of security alerts.
+
+> Historical handoff/delivery snapshot. Current status (2026-12-14): all eight B feature branches and draft integration PR #24 are published; #22/#24 CI and CodeQL passed, AI review skipped. B manually commented/approved A #1–#7 at current heads; A review of B #16–#24 is pending. Live services remain unverified. Use [current audit](p3-checklist.md) and [remote evidence](../evidence/p3/submission-readiness/README.md); older local-only/pending statements below describe their original date.
+
 # Partner B Handoff
 
 Self-contained guide for **Partner B** and for an AI coding agent working for

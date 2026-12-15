@@ -1,0 +1,83 @@
+
+> career-center@0.1.0 test:e2e
+> playwright test
+
+[WebServer] (node:18189) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:18190) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 22 tests using 4 workers
+
+(node:18195) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:18192) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:18193) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:18194) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   3 [chromium] › e2e/auth.spec.ts:4:1 › signed-out visitors are sent to sign in, then back to the page they wanted (2.6s)
+  ✓   5 [chromium] › e2e/auth.spec.ts:66:1 › the API rejects signed-out requests with a JSON 401 (172ms)
+  ✓   4 [chromium] › e2e/auth.spec.ts:58:1 › sign out ends the session (3.6s)
+  ✓   1 [chromium] › e2e/applications.spec.ts:3:1 › application stage, date and notes persist and filter (4.8s)
+  ✓   2 [chromium] › e2e/auth.spec.ts:29:1 › each user only sees their own profile (5.3s)
+  ✓   8 [chromium] › e2e/home.spec.ts:3:1 › home page loads with the Career Center title (548ms)
+  ✓   6 [chromium] › e2e/experience.spec.ts:4:1 › experience & projects: add an experience and a linked project, still there after refresh (2.9s)
+  ✓  11 [chromium] › e2e/jobs.spec.ts:4:1 › signed-out visitors are sent to sign in before the Job Center (570ms)
+  ✓   7 [chromium] › e2e/gap-analysis.spec.ts:22:1 › profile → requirements → results, persisted across refresh (3.0s)
+  ✓  13 [chromium] › e2e/jobs.spec.ts:45:1 › a rejected job keeps what the user typed (4.8s)
+[WebServer] (node:18240) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:18241) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:18242) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  10 [chromium] › e2e/interview.spec.ts:4:1 › interview: answer with an example, accept it, and the profile shows the evidence (9.8s)
+  ✓  14 [chromium] › e2e/jobs.spec.ts:55:1 › each user only sees their own jobs (4.9s)
+[WebServer] (node:18254) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:18253) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  12 [chromium] › e2e/jobs.spec.ts:9:1 › add, reload, edit, and delete a target job (10.8s)
+  ✓  15 [chromium] › e2e/jobs.spec.ts:75:1 › job description markup is shown as text, never executed (2.4s)
+[WebServer] (node:18259) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:18258) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:18260) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:18261) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:18262) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   9 [chromium] › e2e/job-gap-analysis.spec.ts:11:1 › analyze a saved job against the profile: every category, Unknown is not a gap, edits show up (22.0s)
+[WebServer] (node:18268) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:18270) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  16 [chromium] › e2e/jobs.spec.ts:90:1 › find, select, save, reload, and remove requirements (AI proposes, user confirms) (12.1s)
+[WebServer] (node:18271) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  18 [chromium] › e2e/portfolio.spec.ts:3:1 › portfolio suggestions require confirmation and survive reload (11.5s)
+[WebServer] (node:18273) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  17 [chromium] › e2e/planner.spec.ts:3:1 › budgeted plan persists task progress (13.6s)
+  ✓  21 [chromium] › e2e/profile.spec.ts:38:1 › removing the last evidence never turns a skill into a confirmed gap (2.7s)
+[WebServer] Error: aborted
+[WebServer]     at ignore-listed frames {
+[WebServer]   code: 'ECONNRESET'
+[WebServer] }
+[WebServer] ⨯ uncaughtException: Error: aborted
+[WebServer]     at ignore-listed frames {
+[WebServer]   code: 'ECONNRESET'
+[WebServer] }
+[WebServer] ⨯ uncaughtException:  Error: aborted
+[WebServer]     at ignore-listed frames {
+[WebServer]   code: 'ECONNRESET'
+[WebServer] }
+  ✓  19 [chromium] › e2e/portfolio.spec.ts:36:1 › portfolio improves the project created in Experience & Projects (4.7s)
+  ✓  20 [chromium] › e2e/profile.spec.ts:4:1 › add a skill from the home page, refresh, and it is still there (3.5s)
+  ✓  22 [chromium] › e2e/resume-import.spec.ts:5:1 › resume import: review AI suggestions, add only the chosen ones (2.5s)
+
+  22 passed (35.7s)

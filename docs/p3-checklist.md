@@ -1,125 +1,100 @@
-# P3 Checklist
+> **Security correction (2026-12-14):** CodeQL analysis completed successfully, but the separate [CodeQL security check 151541399257](https://github.com/Dyllike3/career-center/runs/151541399257) failed with a high-severity `js/incomplete-sanitization` finding in `e2e/helpers.ts`. PR #24 is **not security-green**. The finding must be fixed and the separate security check rerun successfully; workflow success alone is insufficient. Historical success snapshots below describe workflow execution, not absence of security alerts.
 
-Status of each rubric item in [`p3-rubric.md`](p3-rubric.md). Updated
-2026-12-12 (after Q2 was resolved and the repository was prepared for Partner B).
-**P3 is not finished.** Consolidated local audit: `docs/partner-b-delivery-report.md` (2026-12-13). All statuses distinguish local implementation from human/remote verification. Items stay open until verified with evidence.
+# P3 checklist — final submission audit, 2026-12-14 Pacific
 
-Key: ✅ done with evidence · 🟡 partly done · ⬜ not started · 🔒 blocked
-(credentials or approval) · **B** = Partner B's responsibility.
-"Local" means committed on a local branch and not yet pushed, reviewed by a
-human, or merged.
+All **200 rubric points** are covered below; this is a readiness audit, not a predicted grade. [Stable rubric](p3-rubric.md) is a transcription; verify the original Canvas handout. ✅ evidenced · 🟡 partial · ⬜ outstanding. Historical test/failure evidence remains intact.
 
-## 1. Application Quality (40)
+Current candidate: [draft PR #24](https://github.com/Dyllike3/career-center/pull/24), `p3/ab-integration` at `7caa91851f64ceeda48b951a4345bd965f2cbec9`, base `p3/8-release-readiness`. [Remote and human-review snapshot](../evidence/p3/submission-readiness/README.md). Local validation: 647 tests, 22 parallel E2E, 94.47% lines. PR #22 attempt 2 and PR #24 CI/CodeQL succeeded; AI review skipped. No live deployment is claimed.
 
-| Item | Status | Evidence / next step |
+## Application quality — 40 points
+
+| Item | Status | Evidence / remaining requirement |
 | --- | --- | --- |
-| A1.1 Real problem | 🟡 | Evidence-based career profile, AI resume import with human approval. B's jobs, extraction, gap, portfolio, planner and tracker are implemented locally on issue branches and combined-tested; see delivery report. |
-| A1.2 Roles or feature areas | 🟡 | Distinct feature areas (A: profile, import, interview; B: jobs, gap, portfolio, planner, tracker). **Q1 open** with the professor. |
-| A1.3 Portfolio quality | 🟡 | Accessible UI, validated APIs,508 combined tests. Human visual/portfolio sign-off remains open. |
-| A1.4 Public deployment | 🔒 | **Required, open.** Needs Supabase and Vercel accounts (#5). Steps: [`production-setup.md`](production-setup.md). |
-| A1.5 Next.js + DB + auth + Vercel | 🟡 | Written:<br>- Next.js 16 full stack<br>- Supabase auth/DB code, including the email-confirmation route `/auth/confirm`<br>- migrations `0001`/`0002`<br>- three RLS isolation scripts<br>**Unverified** against a real project. Production auth and isolation stay open until `production-setup.md` §1–§3 is run (manual steps in §6). Vercel is not linked. |
+| A1.1 Real problem | 🟡 | Complete integrated career workflow; production AI is unavailable, release scope decision remains. |
+| A1.2 Roles or feature areas | 🟡 | Profile/import/interview/history/jobs/gap/portfolio/planner/tracker exist. Q1 Excellent-band interpretation remains open; no invented admin role. |
+| A1.3 Portfolio quality | 🟡 | Tested UI/APIs and domain rules; personal visual/accessibility/performance sign-off pending. |
+| A1.4 Public production deployment | ⬜ | No verified public production URL. Follow production setup. |
+| A1.5 Next full stack + DB/auth + hosting | 🟡 | Next 16, Supabase adapters, seven migrations/eight RLS scripts written; live auth/SQL/RLS/Vercel unverified. |
 
-## 2. Claude Code Mastery (55)
+## Claude Code mastery — 55 points
 
-| Item | Status | Evidence / next step |
+| Item | Status | Evidence / remaining requirement |
 | --- | --- | --- |
-| C2.1 Modular `CLAUDE.md` | ✅ | `CLAUDE.md` `@imports` five `docs/` modules (commit `9c7b0cf`). |
-| C2.2 Auto-memory use | ✅ | `evidence/p3/memory/`:<br>- `01-…`: memories written at kickoff<br>- `02-recall-2026-12-13.md`: a later session (`7015c6de…`) loaded and read them and acted on them, and added its own<br>- `03-…`: the snapshot<br>Optional extra check that only the user can run: ask a fresh session a probing question. |
-| C2.3 `CLAUDE.md` evolution | ✅ | `git log -p CLAUDE.md` shows the homework version, then the P3 rewrite. |
-| C2.4 Architecture/conventions/testing for Claude | ✅ | `docs/architecture.md`, `conventions.md`, `testing.md`, `security.md`, `claude-workflow.md`. |
-| C2.5 Two custom skills | ✅ definitions | `/implement-feature` and `/review-pr` V3 definitions exist. Actual invocation evidence is assessed separately in C2.6. |
-| C2.6 Both partners use skills | ⬜ | A T6 invocation and B #11 invocation evidence exist in their original Claude transcripts; Codex execution is separate. Actual /review-pr invocation remains pending. |
-| C2.7 Skill iterated from real use | ✅ | V1→V2→V3 with observation tables in `docs/skill-iteration.md`. Archived versions are in `docs/skill-versions/`. |
-| C2.8 ≥ 2 hooks | ✅ | `.claude/settings.json`: `protect-files`, `guard-bash`, `lint-changed`. |
-| C2.9 Pre/PostToolUse hook | ✅ | All three. Live firings are in `evidence/p3/hooks/03-…`. |
-| C2.10 Quality hook | ✅ | `lint-changed.mjs` (PostToolUse ESLint, exit 2). |
-| C2.11 MCP via `.mcp.json` | ✅ | Playwright MCP. P3 check: `evidence/p3/mcp-checks/`. |
-| C2.12 Custom agent / SDK feature with usage | 🟡 | Reviewer/security definitions and genuine Claude sub-agent simulations on #17; fresh-session registration/invocation open. Separate Codex reviews do not prove Claude custom-agent use. |
-| C2.13 Worktree parallel dev (≥ 2 features) | 🟡 | Worktrees for #3 and #4 exist (`evidence/p3/worktrees/log.md`). A completed #3/#4/#6/#8 sequentially in worktrees; B worktrees and separate AI reviews are recorded. Simultaneous human work is not claimed. |
-| C2.14 ≥ 2 PRs with writer/reviewer workflow | 🟡 local | Separate writer/reviewer/revision evidence for #12–#15; published draft PRs #16–#23. Human reviews remain open. |
-| C2.15 C.L.E.A.R. in PR comments | 🟡 | Q2 resolved (Context, Logic, Evidence, Architecture, Risk) from course lecture 11. Added to `conventions.md` and the PR template. First C.L.E.A.R. AI review: `pr-1-clear-review.md`. **Open:** C.L.E.A.R. comments on GitHub PRs. |
-| C2.16 AI disclosure in PRs | 🟡 | Template has % AI-generated, tools, human review, security check. Drafts are in `docs/prs/`; the author fills in % and their own review. |
+| C2.1 Modular CLAUDE | ✅ | Five imported guidance modules, commit `9c7b0cf`. |
+| C2.2 Auto-memory actual use | ✅ | `evidence/p3/memory/02-recall-2026-12-13.md` and original snapshots. |
+| C2.3 CLAUDE evolution | ✅ | Git history retains homework and P3 versions. |
+| C2.4 Architecture/conventions/testing | ✅ | Imported guidance and Mermaid architecture. |
+| C2.5 Two custom skills | ✅ definitions | `/implement-feature` and `/review-pr` V3. Definition is not invocation. |
+| C2.6 Both partners use skills | ✅ recorded runs | A T6 and B local task #11 original Claude transcripts in `evidence/p3/skills/`. Codex is not counted. Fresh `/review-pr` invocation still separate/open. |
+| C2.7 Iteration from real use | 🟡 | `/implement-feature` V1–V3 real-use evidence; second-skill simulations/iterations exist, fresh actual invocation and Excellent-band target need honest verification. |
+| C2.8 At least two hooks | ✅ | protect-files, guard-bash, lint-changed. |
+| C2.9 Pre/PostToolUse | ✅ | Settings and genuine hook firing evidence. |
+| C2.10 Quality-enforcement hook | ✅ | ESLint PostToolUse and negative checks. |
+| C2.11 MCP server | ✅ | `.mcp.json`, genuine Playwright MCP transcripts/screenshots. |
+| C2.12 Custom agent actual use | 🟡 | Definitions/reviewer simulations exist; fresh Claude registration and real invocation not established. Codex separate contexts do not prove this. |
+| C2.13 Parallel features in worktrees | 🟡 | Worktrees/histories recorded; sequential feature work does not prove simultaneous development. Clarify course interpretation or supply genuine external evidence. |
+| C2.14 Independent writer/reviewer PRs | ✅ | Published PRs #16–#24 link separate AI reviews and resolution records; human review assessed separately. |
+| C2.15 C.L.E.A.R. PR comments | 🟡 | B's comments on A PRs #1–#7 verified, followed by manual approvals; A's comments/reviews of B pending. |
+| C2.16 AI disclosure | 🟡 | Tools/takeover and pending review accurately disclosed; each author must confirm their own estimated percentages. |
 
-## 3. Testing and TDD (30)
+## Testing and TDD — 30 points
 
-| Item | Status | Evidence / next step |
+| Item | Status | Evidence / remaining requirement |
 | --- | --- | --- |
-| T3.1 RED→GREEN→REFACTOR × 3 | ✅ local | Locally verified ≥3:#2,#3,#10,#11 and#12–#15 retain RED/GREEN/REFACTOR commits; delivery report lists new hashes. |
-| T3.2 Failing tests committed first | ✅ | `69bb0ef`, `1fb251f`, with failing output in `01-red.txt`. |
-| T3.3 Unit + integration | ✅ | Pure validators, services, route handlers with real `Request`s, proxy tests. |
-| T3.4 Playwright E2E | ✅ local | 19 combined E2E pass with default parallel workers; historical flakiness remains a risk. |
-| T3.5 ≥ 70 % coverage | ✅ | 92.32% combined lines;#16 gate enforced locally,≥70% all metrics. Remote Actions unverified. |
-| T3.6 Meaningful edge cases | ✅ | Isolation, prompt injection, confirmed-gap refusal, size limits, failed-save recovery. |
+| T3.1 Three genuine cycles | ✅ | Auth, resume and multiple B features retain RED/GREEN/REFACTOR; see evidence indexes. A T7 third commit is tests-only; A T8 has no refactor. |
+| T3.2 RED committed first | ✅ | `69bb0ef`, `1fb251f`, `3e0977d` and original logs. |
+| T3.3 Unit/integration | ✅ | 647 local tests, service/route/component/script behavior; remote test job succeeded. |
+| T3.4 Playwright | ✅ | 22 local E2E; integrated remote E2E job succeeded. |
+| T3.5 Coverage ≥70% | ✅ | 94.47% local lines, 70% gate on all metrics; remote coverage job succeeded. |
+| T3.6 Meaningful edge cases | ✅ | Isolation, injection, stale proposals, capacity, atomicity adapters, failed saves and cross-feature paths; live database verification remains separate. |
 
-## 4. CI/CD and Production (35): mostly B (#16)
+## CI/CD and production — 35 points
 
-| Item | Status | Notes |
+| Requirement | Status | Evidence / remaining requirement |
 | --- | --- | --- |
-| Lint + Prettier, typecheck, tests, E2E in Actions | 🟡 B | Workflow `ci.yml` written on local branch `p3/16-ci-cd`; each command passes locally (`evidence/p3/ci/`). **Not yet run on GitHub Actions** (nothing pushed). Prettier checks changed files only until a later `style:` commit. |
-| Dependency/security scanning | 🟡 B | `audit` and `dependency-review` jobs written; local `npm audit` shows 0 vulnerabilities. **Not run on GitHub.** |
-| AI PR review in CI | 🟡 B | `ai-review.yml` written and **disabled by default** (needs an approved API key and budget). Never run. |
-| Vercel preview + prod deploy | 🔒 | Needs accounts (#5, A with B). |
-| S4.1 Pre-commit secrets detection | 🟡 | Claude Code hooks block `.env*` writes and secret-looking commits. `.githooks/pre-commit` + `scripts/scan-secrets.mjs` verified locally with negative tests; gitleaks in CI **not run yet**. |
-| S4.2 `npm audit` | 🟡 B | Job written; local run found 0 vulnerabilities. **Not run on GitHub.** |
-| S4.3 SAST / security sub-agent | 🟡 B | CodeQL workflow written, **not run on GitHub**. Security sub-agent is #17 (not built). |
-| S4.4 Security criteria in DoD | ✅ | `docs/security.md` SA1–SA8, `conventions.md` DoD. |
-| S4.5 OWASP in `CLAUDE.md` | ✅ | `security.md` (imported) maps OWASP Top 10. |
+| ESLint/Prettier | ✅ | PR #22/#24 quality jobs succeeded. |
+| Typecheck | ✅ | Same quality jobs. |
+| Unit/integration | ✅ | Both CI runs succeeded. |
+| E2E | ✅ | Both CI runs succeeded. |
+| Dependency/security scanning | ✅ | Dependency Review, audit, full-history Gitleaks and CodeQL succeeded; earlier failure preserved. |
+| AI PR review execution | ⬜ | Workflow skipped, not passed; requires approved provider/budget or professor-approved alternative. No paid activation authorized. |
+| Vercel preview | ⬜ | Use published `p3/ab-integration`; no deployment evidence. |
+| Production on main | ⬜ | No authorized merge performed or verified production deployment. |
+| S4.1 Pre-commit secret detection | ✅ | Hook self-tests and repository scan; remote Gitleaks also passed. |
+| S4.2 npm audit | ✅ | Local zero findings and remote audit success. |
+| S4.3 SAST/security review | 🟡 | Analysis workflow succeeded but separate CodeQL security check failed high severity. Exact-URL fix passes local regression/full validation; remote clearance pending. [Remediation](../evidence/p3/security-codeql/README.md). |
+| S4.4 Security DoD | ✅ | SA1–SA8 in security/conventions and PR criteria. |
+| S4.5 OWASP awareness | ✅ | Imported security module maps Top 10. |
 
-## 5. Pair Process (25)
+## Pair process — 25 points
 
-| Item | Status | Notes |
+| Item | Status | Evidence / remaining requirement |
 | --- | --- | --- |
-| P5.1 Two sprints with planning + retro | 🟡 | `docs/sprints/sprint-1/`, `sprint-2/` templates. Both partners must fill them in. |
-| P5.2 GitHub Issues with ACs | 🟡 | Local specs in `docs/issue-plan.md` (local numbers). No GitHub Issues created yet. |
-| P5.3 Branch per issue | ✅ local | A and B issue branches; actual base/head mapping in delivery report. |
-| P5.4 Authentic PR reviews | ⬜ | Needs Partner B as a human reviewer. None exist yet. |
-| P5.5 ≥ 3 standups/sprint/partner | ⬜ | Each partner writes their own. None are fabricated. |
-| P5.6 C.L.E.A.R. + AI disclosure | 🟡 | Definition and template ready; needs real PR reviews by both partners. |
-| P5.7 Balanced contributions | ⬜ | Depends on B's work. Partner B participation is not yet verified. |
+| P5.1 Two sprint plans/retrospectives | 🟡 | Templates and factual evidence summary exist; actual participant dates/decisions and both sprint retrospectives need confirmation. |
+| P5.2 Issues with ACs | ✅ B | GitHub Issues #8–#15 and draft PR links; verify any A-specific Issue requirement separately. |
+| P5.3 Branch per issue | ✅ | Preserved A/B issue branches and stack mapping. |
+| P5.4 Authentic PR reviews | 🟡 | B manually approved A #1–#7 at current heads; A review of B #16–#24 pending. |
+| P5.5 Standups | ⬜ | Three per sprint per partner = 12 authentic updates; templates are not evidence. Supply genuine external links if available; do not backdate. |
+| P5.6 C.L.E.A.R./disclosure | 🟡 | B comments complete; reciprocal comments and author percentage confirmation pending. |
+| P5.7 Meaningful contributions | 🟡 | Both implementation histories exist; contribution balance and personal attribution need human assessment, not fabricated percentages. |
 
-## 6. Documentation and Demo (15)
+## Documentation/demo — 15 points
 
-| Item | Status | Notes |
+| Item | Status | Evidence / remaining requirement |
 | --- | --- | --- |
-| D6.1 README | 🟡 | Updated through `p3/8-release-readiness`. Finalize after deployment. |
-| D6.2 Mermaid diagram | ✅ | `docs/architecture.md`. |
-| D6.3 Blog post (pair) | ⬜ | Both. |
-| D6.4 Demo video | 🟡 | Preliminary outline: `docs/demo-outline.md` (A's segments drafted; B adds theirs). Recording: both. |
-| D6.5 Individual reflections | ⬜ | Each partner, their own. |
-| D6.6 Showcase submission | ⬜ | After deployment. |
+| D6.1 README | 🟡 | Current integrated status and setup links; add verified production URL after deployment. |
+| D6.2 Mermaid architecture | ✅ | `docs/architecture.md`. |
+| D6.3 Paired published blog | 🟡 | `technical-blog-draft.md` prepared; both authors must edit/confirm and publish. |
+| D6.4 5–10 minute video | 🟡 | Detailed A/B outline; no recording or final URL verified. |
+| D6.5 Separate 500-word reflections | ⬜ | Each partner writes their own; factual retrospective is not a personal reflection. |
+| D6.6 Showcase | 🟡 | Template prepared; deployed URL, thumbnail, video, blog and final submission receipt missing. |
 
-## Human verification items
+## Human gates and prioritized blockers
 
-| Item | Status |
-| --- | --- |
-| H1 Slack `#projects` approval (professor approval) | **Open, not claimed.** Needs a screenshot or link from the user. |
-| H2 Canvas deadline | Unconfirmed (exact time open). Working deadline is Tue 2026-12-15 evening PT. |
-| H3 Q1 / Q2 answered | Q2 resolved 2026-12-12 (course slides). **Q1 open** (professor). |
+1. A reviews B PRs #16–#24; confirm author AI disclosures, protected-branch settings and review freshness before any separately authorized merge.
+2. Run all seven migrations/eight isolation scripts in a disposable Supabase project, deploy integration preview, verify two-user persistence/auth/RLS, then separately authorize and verify production. No service-role key in app.
+3. Resolve real-provider and skipped AI-review rubric scope with explicit dependency/cost approval or professor-accepted limitation. Current stub 503 is not working production extraction.
+4. Complete genuine sprint/process evidence, fresh Claude invocation/agent evidence where required, paired blog/video and personal reflections/showcase.
+5. H1: real Slack project approval link/date, at least a week before deadline, remains unverified. H2: exact Canvas deadline/timezone remains unconfirmed (working date Dec 15 evening Pacific is not a verified deadline). H3: roles vs feature areas Q1 remains open; C.L.E.A.R. Q2 was resolved.
 
-## Security review items (open)
-
-Partner A's security review: `docs/security-review.md` (2026-12-13; not a human review).
-
-
-- Resume prompt-injection limitation: needs a review before the real AI provider is enabled (`security.md`, `production-setup.md` §5).
-- Hooks are accident guards (PR 1 review). Whether they should protect their own config is the user's decision.
-
-## Partner B Codex recovery — 2026-12-13
-
-Issue #12 recovered from Claude Code's existing RED commit and uncommitted GREEN work. OpenAI Codex independently rechecked it, committed GREEN, and addressed a separate Codex review. This is not Claude Code skill usage. See `docs/prs/pr-12-gap-analysis.md` and `evidence/p3/tdd/issue-12-gap-analysis/`. Existing Claude evidence preserved. Human review, live services and remote workflows remain unverified. Initial parallel E2E sign-in failures are preserved; serial E2E passes all 16 tests.
-
-Issue #13 locally verified: 445 tests, 92.14% lines, 17 serial E2E; draft and review evidence in `docs/prs/pr-13-portfolio.md`. Human review and live Supabase remain open.
-
-Issue #14 locally verified:459 tests,92.19% lines,18 serial E2E; see `docs/prs/pr-14-planner.md`. Human/live SQL review remains open.
-
-Issue #15 locally verified:475 tests,92.21% lines,19 serial E2E. See `docs/prs/pr-15-applications.md`; human/live SQL remain open.
-
-## Latest combined local validation
-
-`p3/b-delivery-audit` combines all B branches without modifying main.508 tests,92.32%lines,19 parallel E2E,strictlint,typecheck,format,build,audit0,secret scan/hooks pass. Original feature heads do not contain sibling CI or integration formatting. See delivery report for conflicts,scope,all200rubric points and remaining human/remote work. Earlier per-feature snapshots below/above remain historical evidence.
-
-## A/B publication and integration
-
-All eight B feature branches are published with Issues #8–#15 and draft PRs #16–#23. A Interview/Experience/Release work is now imported into a local candidate. The user explicitly approved the existing Interview contract refinement for local integration; no human PR approval or merge to main is implied. See `docs/ab-integration-report.md` for current validation and CI results.
-
-Latest A/B candidate:647tests,94.47%lines,22parallelE2E pass locally. CI/CD PR#22 remotely passed quality/tests/E2E/build/audit/secrets and CodeQL, but Dependency Review is unsupported and the overall required check failed. See `docs/ab-integration-report.md`. No human review, deployed success or AI percentage inferred.
+No numerical score is awarded. The separate CodeQL security check remains a release blocker at `7caa918`; documentation changes after that SHA need their own review/checks. Historical local-only counts and failed attempts remain in evidence and the dated delivery reports, not current status.

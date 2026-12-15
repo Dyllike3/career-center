@@ -1,123 +1,65 @@
-# CI/CD and security gates (issue #16)
+> **Security correction (2026-12-14):** CodeQL analysis completed successfully, but the separate [CodeQL security check 151541399257](https://github.com/Dyllike3/career-center/runs/151541399257) failed with a high-severity `js/incomplete-sanitization` finding in `e2e/helpers.ts`. PR #24 is **not security-green**. The finding must be fixed and the separate security check rerun successfully; workflow success alone is insufficient. Historical success snapshots below describe workflow execution, not absence of security alerts.
 
-Owner: Partner B. Reviewer: Partner A (`.github/workflows/**` rule in `team-ownership.md`).
+# CI/CD and security gates — current verified status
 
-**Status key:** **[verified locally]** the command or script was run on a developer
-machine and the output is saved in `evidence/p3/ci/`. **[not run on GitHub]** the
-workflow file exists but has never executed on GitHub Actions, because nothing has been
-pushed yet. Treat every such item as unverified until a real Actions run is linked in
-`evidence/p3/ci/`.
+Owner B; human reviewer A. Updated 2026-12-14 Pacific. [Exact runs, jobs and attempts](../evidence/p3/submission-readiness/README.md).
 
-## Pipeline overview
+| Workflow/job | Behavior | Actual remote result |
+| --- | --- | --- |
+| CI quality | Changed-code Prettier, zero-warning ESLint, TypeScript | Passed #22/#24 |
+| CI test | Unit/integration/component/script tests, ≥70% lines/statements/branches/functions | Passed #22/#24 |
+| CI E2E | Playwright memory backend/fake LLM | Passed #22/#24; not live Supabase |
+| CI build | Production compilation/build | Passed #22/#24; not deployment |
+| CI audit | npm audit high/critical gate, production and dev packages | Passed #22/#24 |
+| CI Dependency Review | Dependency diff high-severity gate | Passed #22 attempt 2 and #24 attempt 1 |
+| CI secrets | Repository scanner plus full-history pinned Gitleaks | Passed #22/#24 |
+| CI required checks | Fail-closed summary of required jobs | Passed #22/#24 |
+| CodeQL Analyze (javascript-typescript) | Advanced security-extended analysis workflow | Passed #22/#24; inspect Security alerts separately |
+| CodeQL security check (separate) | Reports newly introduced security alerts | Failed high severity on #24; locally fixed, remote rerun pending |
+| AI PR Review | Disabled unless approved repository variable/provider setup | Skipped, not passed; rubric execution still open |
+| deploy-check smoke | Successful external deployment → home 200 and signed-out /api/me 401 | No live deployment/smoke evidence |
+| Dependabot | Weekly dependency/action update configuration | Configuration exists; no execution inferred from CI |
 
-| Workflow           | Job                 | What it checks                                                                  | Fails when                                                                                                                                                | Status                                                             |
-| ------------------ | ------------------- | ------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| `ci.yml`           | `quality`           | Prettier on changed files, ESLint (`--max-warnings 0`), TypeScript              | formatting, any lint warning or error, any type error                                                                                                     | commands verified locally; workflow **not run on GitHub**          |
-| `ci.yml`           | `test`              | `npm run test:coverage` (Vitest, unit + integration + component + script tests) | a test fails, or lines / statements / functions / branches < 70 %                                                                                         | verified locally; **not run on GitHub**                            |
-| `ci.yml`           | `e2e`               | `npm run test:e2e` (Playwright, memory backend, fake LLM, no secrets)           | an E2E test fails (traces uploaded)                                                                                                                       | verified locally; **not run on GitHub**                            |
-| `ci.yml`           | `build`             | `npm run build`                                                                 | the production build fails                                                                                                                                | verified locally; **not run on GitHub**                            |
-| `ci.yml`           | `audit`             | `npm audit --audit-level=high` (production and dev dependencies)                | a high or critical advisory exists. A newly published advisory can turn unrelated PRs red; fix it by updating the package, or decide to add `--omit=dev`. | verified locally (0 vulnerabilities); **not run on GitHub**        |
-| `ci.yml`           | `dependency-review` | new or changed dependencies in a PR                                             | a new dependency has a high-severity advisory                                                                                                             | **not run anywhere** (needs the GitHub dependency graph)           |
-| `ci.yml`           | `secrets`           | `scripts/scan-secrets.mjs --tracked`, then gitleaks over the full history       | a secret-looking value or `.env*` file is tracked                                                                                                         | repository scanner verified locally; gitleaks **not run anywhere** |
-| `ci.yml`           | `required`          | one summary check for branch protection                                         | any job above failed or was cancelled                                                                                                                     | **not run on GitHub**                                              |
-| `codeql.yml`       | `analyze`           | CodeQL SAST, `security-extended` queries, weekly schedule                       | CodeQL reports an alert (visible in the Security tab)                                                                                                     | **not run on GitHub**                                              |
-| `ai-review.yml`    | `review`            | AI PR review with the C.L.E.A.R. headings                                       | never fails the build; **disabled by default**                                                                                                            | **not run anywhere**                                               |
-| `deploy-check.yml` | `smoke`             | deployed URL: `/` is 200, `/api/me` is 401 `unauthorized`                       | the deployment is unhealthy                                                                                                                               | script verified with unit tests; workflow blocked on #5            |
-| `dependabot.yml`   | n/a                 | weekly npm and GitHub Actions update PRs                                        | n/a                                                                                                                                                       | **not run on GitHub**                                              |
+PR #22 head `70c986e8b989a382f1e784974aadf1e7f4b0f953`: [CI attempt 2](https://github.com/Dyllike3/career-center/actions/runs/49234319637), [CodeQL](https://github.com/Dyllike3/career-center/actions/runs/49234319666).
+PR #24 head `7caa91851f64ceeda48b951a4345bd965f2cbec9`: [CI attempt 1](https://github.com/Dyllike3/career-center/actions/runs/49256894337), [CodeQL](https://github.com/Dyllike3/career-center/actions/runs/49256894328).
 
-Triggers: `pull_request` with no branch filter (our PRs are stacked, so their base is not
-`main`) and `push` to `main`. Workflow permissions default to `contents: read`.
-Third-party actions are pinned to commit SHAs (the tag is in a comment); Dependabot keeps
-them current.
+## Preserved failure and successful recovery
 
-## Decisions (D1–D8) as implemented
+#22 attempt 1 failed Dependency Review on the pinned action's HTTP 403 access/capability path. Its required summary correctly failed. Attempt 2 passed without a code/history rewrite; #24 also passed. The old failed logs remain in publication evidence; this update does not replace them. No administrator setting change was observed by Codex, so do not claim an exact owner-side toggle or paid upgrade. No CI gate was disabled, bypassed or weakened by this documentation update.
 
-| #   | Decision                               | Implementation                                                                                                                                                                                                                                                                                                                                                                                                          |
-| --- | -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| D1  | Prettier without a whole-repo reformat | `.prettierrc.json` (width 100, trailing commas). CI checks only files changed by the PR (`scripts/format-check-changed.mjs`, base = PR base SHA). A single `style:` commit that runs `npx prettier --write .` should follow once the stacked PRs have merged. There is deliberately no `npm run format` script until then, because it would rewrite Partner A's files. Markdown, TOML, and `evidence/` are not checked. |
-| D2  | Public repository                      | CodeQL and dependency review are used.                                                                                                                                                                                                                                                                                                                                                                                  |
-| D3  | AI review off by default               | `ai-review.yml` is skipped unless the repository variable `AI_REVIEW_ENABLED` is `true`. See below.                                                                                                                                                                                                                                                                                                                     |
-| D4  | Vercel via Git integration             | No Vercel token, no `vercel.json`, no deploy job. `deploy-check.yml` only reacts to the deployment Partner A connects in #5.                                                                                                                                                                                                                                                                                            |
-| D5  | Branch base                            | `p3/16-ci-cd` is based on `p3/7-partner-b-handoff`. The workflows only apply to PRs once they are in the PR's head branch. PRs 1–4 will not run CI until this branch (or a rebase onto it) reaches them.                                                                                                                                                                                                                |
-| D6  | Pre-commit secrets                     | `.githooks/pre-commit` runs `scripts/scan-secrets.mjs --staged`. Enable once per clone: `git config core.hooksPath .githooks`.                                                                                                                                                                                                                                                                                          |
-| D7  | Dependabot                             | Weekly, npm (minor and patch grouped) and GitHub Actions.                                                                                                                                                                                                                                                                                                                                                               |
-| D8  | Shared config                          | `vitest.config.mts` (coverage thresholds, script tests) and `eslint.config.mjs` (`coverage/**` ignored). Partner A reviews these in the PR.                                                                                                                                                                                                                                                                             |
+## Implementation decisions retained
 
-## Local commands
+- PR trigger has no base-branch filter for stacked PRs; push-to-main is also configured. Workflow must be present in the relevant head; passing integrated CI does not imply every isolated sibling PR ran CI.
+- Third-party Actions use pinned commit SHAs. Token default is contents-read, with narrowly scoped job exceptions such as CodeQL security-events write.
+- Prettier checks changed code/config, not a whole-repository reformat. Markdown/evidence are excluded by the CI script. Negative formatter/lint/typecheck/coverage/E2E checks are genuine **local** evidence in `evidence/p3/ci/`; no remote fault injection is invented.
+- `.githooks/pre-commit` invokes the staged repository scanner. Enable per clone with `git config core.hooksPath .githooks`; never bypass hooks. Gitleaks is checksum-pinned in CI.
+- Coverage gate is 70% on all four metrics. Local integration measured 647 tests, 94.47% lines and 22 parallel E2E; remote job success is independently recorded without inventing exact remote counts.
+- AI review remains off; no key, dependency, paid service or percentage is added by this update. Separate AI code review evidence is not an execution of the skipped Actions workflow.
+- Vercel uses an owner-configured Git connection. `deploy-check.yml` **does not deploy or enforce promotion**. A successful CI build is not proof that Vercel waits for CI; the owner must configure/verify the intended release process.
 
-| Purpose                                      | Command                                                   |
-| -------------------------------------------- | --------------------------------------------------------- |
-| Prettier on files changed since a base       | `BASE_REF=<ref> npm run format:check:changed`             |
-| Verify pinned action SHAs                    | see `evidence/p3/ci/06-action-pins.txt` (git ls-remote)   |
-| Lint exactly as CI does                      | `npm run lint -- --max-warnings 0`                        |
-| Coverage gate (70 %)                         | `npm run test:coverage`                                   |
-| Scan all tracked files for secrets           | `npm run scan:secrets`                                    |
-| Scan the staged files (what pre-commit runs) | `node scripts/scan-secrets.mjs --staged`                  |
-| Smoke-test a deployed URL                    | `DEPLOY_URL=https://<host> node scripts/deploy-smoke.mjs` |
+## Owner verification (not performed here)
 
-`scripts/scan-secrets.mjs` prints the file, line, and rule only, never the matched value.
-A harmless fixture line can carry `secret-scan:allow`. Rules cover well-known token shapes, `.env*` files, credential-like quoted literals (case-insensitive, JSON too), and passwords inside URLs. gitleaks (CI) uses `.gitleaks.toml`
-and allowlists only `package-lock.json` (anchored); fixtures are scanned like everything else, so the first gitleaks run may need a targeted allowlist entry for a harmless fixture string.
+Require a PR, genuine cross-partner review, stale/latest-push review handling, conversation resolution and up-to-date checks on main. Required contexts must include the relevant `CI required checks`, analysis and separate `CodeQL` security check; a successful `Analyze (javascript-typescript)` does not imply the separate security check passed. Owner verification is pending; no setting change is made. Preserve merge commits/TDD history; do not force push, squash or require linear history. Apply equivalent discipline to stacked bases. Classic branch protection could not be read by the integration account; no setting is inferred from a green run.
 
-## Security gates (rubric S4)
+Keep Dependency Graph, available secret scanning/push protection and Dependabot alerts/security updates enabled as appropriate for this public repository. Retain advanced CodeQL rather than accidentally replacing it with default setup. No repository setting is changed here.
 
-| Gate                              | Control                                                                                     | Status                                                                                                                                                                                    |
-| --------------------------------- | ------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| S4.1 Pre-commit secrets detection | `.githooks/pre-commit` plus gitleaks in CI. The Claude Code hooks remain an accident guard. | local scanner verified (`evidence/p3/ci/04-negative-secrets.txt`); gitleaks **not run** (the binary was not executed locally because the sandbox blocked running a downloaded executable) |
-| S4.2 `npm audit`                  | `audit` job, threshold high                                                                 | local run: 0 vulnerabilities; **not run on GitHub**                                                                                                                                       |
-| S4.3 SAST or security sub-agent   | CodeQL now; the security-reviewer sub-agent is issue #17                                    | CodeQL **not run on GitHub**; sub-agent not built                                                                                                                                         |
-| S4.4 Security criteria in DoD     | `security.md` + `conventions.md`                                                            | built earlier                                                                                                                                                                             |
-| S4.5 OWASP in `CLAUDE.md`         | `security.md` mapping                                                                       | built earlier                                                                                                                                                                             |
+## Reproduce locally
 
-Known limits: the scanner is regex-based and misses secrets without a recognizable
-shape. Anything bypassing the local hook is still caught by CI after a push, not before.
+```bash
+npm run typecheck
+npm run lint -- --max-warnings 0
+npm run test:coverage
+npm run test:e2e
+npm run build
+npm audit --audit-level=high
+node scripts/scan-secrets.mjs --tracked
+node .claude/hooks/test-hooks.mjs
+```
 
-## Enabling AI review (needs the owner's approval)
+Deployment: follow [all seven migrations/eight RLS scripts and integration-preview runbook](production-setup.md). Smoke command after an actual deployment:
 
-Not enabled. To enable it, the repository owner must decide on the cost and then, in the
-GitHub UI only:
+```bash
+DEPLOY_URL=https://YOUR-VERIFIED-DEPLOYMENT.vercel.app node scripts/deploy-smoke.mjs
+```
 
-1. Add the repository secret `ANTHROPIC_API_KEY` (paid API; budget approval required).
-2. Add the repository variable `AI_REVIEW_ENABLED` = `true`.
-
-The job is skipped for fork PRs and Dependabot PRs. The reviewer has read-only file tools and no shell, because the diff is untrusted input and a shell could be steered to read and post files from outside the repository. How much of the diff it can see without a shell is untested and must be checked on a throwaway PR before it is relied on. After #17, replace the
-inline prompt with the project's reviewer sub-agent.
-
-## Approvals and deferrals
-
-- **New dependency `prettier` (devDependency):** approved by the user in the D1–D8 decision message
-  (recorded here at the independent review's request; the approval was originally given in conversation only).
-  SA8: `npm audit` clean locally.
-- **Dependabot weekly updates, AI review kept disabled until credentials and costs are approved:** same message.
-- **Rubric items 7 and 8 (Vercel preview and production deployment):** not implemented as Actions jobs.
-  They depend on the Vercel Git integration set up in #5 (Partner A). `deploy-check.yml` only smoke-tests a
-  deployment once one exists; it has never run. Do not count items 7 and 8 as done.
-
-## Settings the owner must apply in GitHub (not done)
-
-- Branch protection on `main`: require the checks `CI required checks` and `Analyze (javascript-typescript)` (the CodeQL job name; the workflow name `CodeQL` is not a check), require
-  a review from the other partner, block force pushes.
-- Confirm that Actions is enabled and that the dependency graph is on (default for public repos).
-- Dependabot security updates (optional).
-- If the Vercel preview uses Vercel Authentication, `deploy-check.yml` will receive a login
-  redirect instead of the app. Coordinate with Partner A in #5 (protection bypass or an
-  unprotected preview).
-
-## Acceptance criteria and where each is proven
-
-| #   | Criterion                                                      | Local proof                     | GitHub proof       |
-| --- | -------------------------------------------------------------- | ------------------------------- | ------------------ |
-| 1   | Clean PR is green on quality, test, e2e, build, audit, secrets | `01-…`, `02-…`                  | pending first push |
-| 2   | Lint or format error turns `quality` red                       | `03-negative-gates.txt` (2b, 4) | pending            |
-| 3   | Coverage under 70 % turns `test` red                           | `03-negative-gates.txt` (1)     | pending            |
-| 4   | A fake secret is blocked                                       | `04-negative-secrets.txt`       | pending (gitleaks) |
-| 5   | A failing E2E turns `e2e` red                                  | `03-negative-gates.txt` (5)     | pending            |
-| 6   | CodeQL produces results                                        | n/a                             | pending            |
-| 7   | AI review is skipped when disabled                             | by workflow condition only      | pending            |
-| 8   | Type error turns `quality` red                                 | `03-negative-gates.txt` (3)     | pending            |
-
-## Independent review (C.L.E.A.R.)
-
-Reviewed in a separate context; the verbatim review and the resolution of every finding are in
-`evidence/p3/reviews/pr-16-clear-review.md` and `evidence/p3/reviews/pr-16-resolutions.md`.
-Partner A's human review is still required and has not happened.
+Independent AI review/resolutions: `evidence/p3/reviews/pr-16-clear-review.md`, `pr-16-resolutions.md`. Partner A human review of #16–#24 is pending; B's approvals of A #1–#7 do not satisfy it. New documentation changes after `7caa918` require their own review/checks; no automatic CI result is assigned to unpushed files.

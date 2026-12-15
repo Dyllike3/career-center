@@ -1,3 +1,5 @@
+> **Security correction (2026-12-14):** CodeQL analysis completed successfully, but the separate [CodeQL security check 151541399257](https://github.com/Dyllike3/career-center/runs/151541399257) failed with a high-severity `js/incomplete-sanitization` finding in `e2e/helpers.ts`. PR #24 is **not security-green**. The finding must be fixed and the separate security check rerun successfully; workflow success alone is insufficient. Historical success snapshots below describe workflow execution, not absence of security alerts.
+
 # Security
 
 Career Center stores sensitive career information (skills, history, resume
@@ -43,9 +45,9 @@ security acceptance criteria every PR must meet.
 
 | Gate | Owner | Status |
 | --- | --- | --- |
-| Pre-commit secrets detection | A (local hook) / B (CI) | Claude Code PreToolUse hook blocks writes to `.env*` and staged-secret patterns in `git commit` (built); a git pre-commit scanner (`.githooks/pre-commit`, verified locally) and gitleaks in CI (written, not yet run on GitHub) are Partner B's (`ci-cd.md`). **Limit:** Claude Code hooks are accident guards. Shell commands can bypass the file protection, and the hooks do not protect their own config (see `claude-workflow.md`). |
-| `npm audit` | B | job written (`ci.yml`); local run clean; not yet run on GitHub |
-| SAST or security sub-agent | B | CodeQL workflow written, not yet run; sub-agent is #17 |
+| Pre-commit secrets detection | A (local hook) / B (CI) | Claude Code PreToolUse hook blocks writes to `.env*` and staged-secret patterns in `git commit` (built); a git pre-commit scanner (`.githooks/pre-commit`, verified locally) and gitleaks in CI (passed on PR #22/#24) are Partner B's (`ci-cd.md`). **Limit:** Claude Code hooks are accident guards. Shell commands can bypass the file protection, and the hooks do not protect their own config (see `claude-workflow.md`). |
+| `npm audit` | B | local audit clean; remote audit passed on PR #22/#24 |
+| SAST or security sub-agent | B | CodeQL analysis workflow succeeded, but separate security check failed high-severity `js/incomplete-sanitization`; remediation and remote clearance required. Independent reviewer/security evidence exists on local task #17 |
 | Security acceptance criteria in DoD | A | built (this file + `conventions.md`) |
 | OWASP awareness in CLAUDE.md | A | built (`CLAUDE.md` imports this file) |
 
@@ -64,3 +66,7 @@ security acceptance criteria every PR must meet.
 | Resume prompt-injection limitation: a planted sentence that the model quotes is verbatim in the user's own document and can pass the Demonstrated quote check. The user still has to tick it, and nothing is saved automatically. | **Open.** Needs a security review before the real AI provider is enabled. Details and options: `production-setup.md` §5. |
 | No rate limit on AI routes | Open. Required before paid AI is enabled (`production-setup.md` §4). |
 | Supabase RLS and auth not yet run against a real project | Open. Verification steps: `production-setup.md` §1–3. |
+
+## Local CodeQL remediation, remote clearance pending
+
+Both unsafe regex expressions in the E2E sign-in helper were replaced with exact full-URL verification. Six regression tests and full validation pass locally (653 tests, 22 E2E, 94.47% lines). The separate remote CodeQL security check must pass after publication; analysis workflow success is insufficient. [Exact alert, TDD and evidence](../evidence/p3/security-codeql/README.md).

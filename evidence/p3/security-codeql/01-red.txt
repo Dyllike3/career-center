@@ -1,0 +1,58 @@
+
+ RUN  v5.1.2 /Users/fiona/.codex/worktrees/ab-integration/career-center
+
+ ❯ scripts/e2e-sign-in.test.mjs (4 tests | 2 failed) 8ms
+   ❯ sign-in destination verification (4)
+     × rejects a different path with the expected suffix 5ms
+     × rejects a different origin with the expected path 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  scripts/e2e-sign-in.test.mjs > sign-in destination verification > rejects a different path with the expected suffix
+AssertionError: promise resolved "undefined" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+undefined
+
+ ❯ scripts/e2e-sign-in.test.mjs:60:6
+     58|     await expect(
+     59|       signIn(pageAt("http://localhost:3100/other/profile"), "test@exam…
+     60|     ).rejects.toThrow("Unexpected navigation URL");
+       |      ^
+     61|   });
+     62|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  scripts/e2e-sign-in.test.mjs > sign-in destination verification > rejects a different origin with the expected path
+AssertionError: promise resolved "undefined" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+undefined
+
+ ❯ scripts/e2e-sign-in.test.mjs:66:6
+     64|     await expect(
+     65|       signIn(pageAt("https://untrusted.example/profile"), "test@exampl…
+     66|     ).rejects.toThrow("Unexpected navigation URL");
+       |      ^
+     67|   });
+     68| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 2 passed (4)
+   Start at  04:23:15
+   Duration  1.09s (environment 74%, setup 20%, transform 5%, tests 1%, import 1%)
+

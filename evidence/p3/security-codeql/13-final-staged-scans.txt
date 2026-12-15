@@ -1,0 +1,5 @@
+secret-scan: 18 file(s) clean
+12:54PM INF scanned ~75520 bytes (75.52 KB) in 95.4ms
+12:54PM INF no leaks found
+
+Staged source/docs whitespace check excluding raw command logs: PASS. Raw log whitespace retained. Pre-commit scanner runs again on all final staged evidence.
