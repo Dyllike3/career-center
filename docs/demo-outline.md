@@ -1,4 +1,4 @@
-> **Security correction (2026-12-14):** CodeQL analysis completed successfully, but the separate [CodeQL security check 151541399257](https://github.com/Dyllike3/career-center/runs/151541399257) failed with a high-severity `js/incomplete-sanitization` finding in `e2e/helpers.ts`. PR #24 is **not security-green**. The finding must be fixed and the separate security check rerun successfully; workflow success alone is insufficient. Historical success snapshots below describe workflow execution, not absence of security alerts.
+> Historical planning outline. Use the [current 9-minute recording script](demo-recording-script.md) and [production release record](../evidence/p3/deploy/production-release-2026-12-14.md) for current claims. No video is yet recorded.
 
 # Paired demo and Partner B recording outline — draft
 
