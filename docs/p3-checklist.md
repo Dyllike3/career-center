@@ -1,12 +1,16 @@
 # P3 rubric audit — December 14, 2026 Pacific (post-release)
 
+> **Latest verified status (Dec 14, 2026 PT):** OpenAI demo release: `9475c2f`, [PR #32](https://github.com/Dyllike3/career-center/pull/32), [main CI](https://github.com/Dyllike3/career-center/actions/runs/49470260911), [CodeQL](https://github.com/Dyllike3/career-center/actions/runs/49470260907). Production alias verified READY on deployment `dpl_ED6a6fWxKnLXG8WDgi3UJYp93dxk`. 749 tests and 30 Playwright E2E passed; 94.91% lines, 92.89% statements. The real OpenAI provider is explicitly enabled with a shared lifetime limit of 30 attempts and 8 per account. Read-only quota audit showed zero reservations. Real authenticated extraction remains unverified. The owner reports Site URL corrected and successful public access/login; fresh signup email and the complete two-account browser matrix remain pending.
+
+See [final execution handoff](final-execution-handoff.md) for the outstanding gates. Historical candidate counts below are retained as evidence.
+
 This is evidence-based readiness, not a predicted score. See the [stable rubric](p3-rubric.md), original course handout on Canvas, and the [previous audit](https://github.com/Dyllike3/career-center/blob/71f6503a96de8e09962fa6fc48a9147092b4232b/docs/p3-checklist.md). Historical evidence and failures remain in Git. Candidate `d1e1512`; production release `71f6503`. [PR #26](https://github.com/Dyllike3/career-center/pull/26), [production record](../evidence/p3/deploy/production-release-2026-12-14.md).
 
 ## Application Quality (40)
 
 | Requirement | Evidence / open work |
 | --- | --- |
-| A1.1 Real problem | Evidence-based career planning; production extraction intentionally unavailable |
+| A1.1 Real problem | Evidence-based career planning; OpenAI provider deployed, live authenticated extraction pending |
 | A1.2 Roles or feature areas | Multiple distinct modules; one user role; Excellent-band interpretation unresolved |
 | A1.3 Portfolio quality | Integrated UI, regression fixes, CI, staging and HTTP evidence; personal live QA/visual sign-off remains |
 | A1.4 Production | Vercel READY at https://career-center-xi.vercel.app; independent public browser access and new signup verification outstanding |
@@ -39,7 +43,7 @@ All six rubric items have repository evidence: at least three real RED/GREEN/REF
 | Unit/integration/coverage/E2E/build | Passed |
 | Dependency review, secrets/Gitleaks, npm audit | Candidate passed; dependency review skipped on main push as expected |
 | CodeQL/SAST | B's prior high-severity finding fixed; separate candidate check passed; main CodeQL succeeded |
-| AI PR review | **Skipped, not passed**; no approved paid provider |
+| AI PR review | **Skipped, not passed**; OpenAI app key is not a Claude credential |
 | Vercel preview | READY; 20 HTTP checks |
 | Production on main | PR #26 merged; automatic Vercel production deployment READY at exact merge SHA |
 | Security gates S4.1–5 | Hooks/scanning, npm audit, SAST and independent security reviews, security DoD, OWASP guidance evidenced |

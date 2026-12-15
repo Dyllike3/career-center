@@ -1,5 +1,9 @@
 # Career Center
 
+> **Latest verified status (Dec 14, 2026 PT):** OpenAI demo release: `9475c2f`, [PR #32](https://github.com/Dyllike3/career-center/pull/32), [main CI](https://github.com/Dyllike3/career-center/actions/runs/49470260911), [CodeQL](https://github.com/Dyllike3/career-center/actions/runs/49470260907). Production alias verified READY on deployment `dpl_ED6a6fWxKnLXG8WDgi3UJYp93dxk`. 749 tests and 30 Playwright E2E passed; 94.91% lines, 92.89% statements. The real OpenAI provider is explicitly enabled with a shared lifetime limit of 30 attempts and 8 per account. Read-only quota audit showed zero reservations. Real authenticated extraction remains unverified. The owner reports Site URL corrected and successful public access/login; fresh signup email and the complete two-account browser matrix remain pending.
+
+[Final execution handoff](docs/final-execution-handoff.md).
+
 An evidence-based career planning tool. Career Center helps you record what you
 can do, what backs it up, and how that compares to a target role — without
 assuming that a resume (or the lack of a line on it) tells the whole story.
@@ -9,7 +13,7 @@ assuming that a resume (or the lack of a line on it) tells the whole story.
 It began as a single-person homework project (*Project 3 — Custom Skill and MCP
 Integration*) and is now the **P3 production project, built by two partners**.
 The A/B integration and QA revisions are merged in [release PR #26](https://github.com/Dyllike3/career-center/pull/26).
-**Production:** [Career Center](https://career-center-xi.vercel.app) (Vercel READY at `71f6503`).
+**Production:** [Career Center](https://career-center-xi.vercel.app) (Vercel READY at `9475c2f`).
 See the [production release record](evidence/p3/deploy/production-release-2026-12-14.md) and [current rubric checklist](docs/p3-checklist.md).
 
 ## Status (P3)
@@ -17,13 +21,13 @@ See the [production release record](evidence/p3/deploy/production-release-2026-1
 | Area | State |
 | --- | --- |
 | Auth and per-user profile | Supabase Auth verified in A-only staging; live SQL isolation passed; fresh production signup/email and two-user browser flows pending |
-| AI Resume Import and JD extraction | OpenAI Responses provider implemented and mock-tested; explicit `LLM_PROVIDER=openai` and server-only key required; 30 global/8 per-account demo attempts, real signed-in smoke pending |
+| AI Resume Import and JD extraction | OpenAI Responses provider implemented and mock-tested; explicit `LLM_PROVIDER=openai` and server-only key required; 30 global/8 per-account demo attempts, real signed-in smoke pending (OpenAI enabled in Production) |
 | Career Profile, Adaptive Interview, Experiences & Projects | Implemented; A-only live QA and integrated regression evidence recorded |
 | Gap Analysis, Job Center, Portfolio, Planner, Applications | Integrated; memory/fake E2E, live SQL/RLS and signed-out HTTP checks passed; authenticated integrated live UI validation remains |
 | Database | All eight migrations applied, 11 RLS tables/44 policies; eight isolation groups and client-grant regression passed |
 | CI/CD | Both release-candidate required CI summaries and CodeQL security check passed; main CI/CodeQL passed; paid AI PR review skipped |
 | Deployment | Main-triggered Vercel production READY; 20 application-session-free HTTP checks passed via authenticated Vercel connector; independent public browser check remains |
-| Tests | 737 tests, 30 Playwright E2E, 94.98% lines / 92.93% statements on integrated candidate |
+| Tests | 749 tests, 30 Playwright E2E, 94.91% lines / 92.89% statements on latest main CI |
 | Peer review | B approved A #1–#7; nine A-directed AI-assisted C.L.E.A.R. COMMENT reviews published on B #16–#24; genuine remaining personal sign-offs separate |
 
 Architecture (with Mermaid diagram): [docs/architecture.md](docs/architecture.md).
