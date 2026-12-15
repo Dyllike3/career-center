@@ -15,14 +15,13 @@ test("resume import: review AI suggestions, add only the chosen ones", async ({ 
   const python = page.getByRole("group", { name: "Proposed skill: Python" });
   await expect(python.getByLabel("Status")).toHaveValue("self-reported");
 
-  // Untick everything except TypeScript and Python.
+  // Proposals start unselected (opt-in): nothing is ticked for the user.
   const groups = page.getByRole("group", { name: /^Proposed skill: / });
   const count = await groups.count();
-  for (let i = 0; i < count; i++) {
-    const g = groups.nth(i);
-    const name = (await g.getAttribute("aria-label")) ?? "";
-    if (!/: (TypeScript|Python)$/.test(name)) await g.getByRole("checkbox").uncheck();
-  }
+  for (let i = 0; i < count; i++)
+    await expect(groups.nth(i).getByRole("checkbox")).not.toBeChecked();
+  await ts.getByRole("checkbox").check();
+  await python.getByRole("checkbox").check();
 
   await page.getByRole("button", { name: "Add selected skills to profile" }).click();
   await expect(page.getByRole("status").filter({ hasText: "Added 2 skills" })).toBeVisible();
