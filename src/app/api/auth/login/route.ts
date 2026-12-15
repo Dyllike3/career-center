@@ -38,7 +38,9 @@ export const POST = withErrors(async (request) => {
       return ok({ user: null, needsConfirmation: true });
     }
     if (failure.kind === "field") {
-      return fail(400, "validation_failed", "Check the highlighted fields.", { [failure.field]: failure.message });
+      return fail(400, "validation_failed", "Check the highlighted fields.", {
+        [failure.field]: failure.message,
+      });
     }
     return fail(failure.status, "unauthorized", failure.message);
   }

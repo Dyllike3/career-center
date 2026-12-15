@@ -17,7 +17,9 @@ async function readError(res: Response, fallback: string, sent?: Profile): Promi
       // Name the skill and evidence item the server rejected (PROF-1).
       return `${fallback} (${describeProfileFieldErrors(sent, fields as Record<string, string>).join("; ")})`;
     }
-    return typeof body?.error?.message === "string" ? `${fallback} (${body.error.message})` : fallback;
+    return typeof body?.error?.message === "string"
+      ? `${fallback} (${body.error.message})`
+      : fallback;
   } catch {
     return fallback;
   }

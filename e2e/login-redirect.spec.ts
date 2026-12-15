@@ -11,7 +11,7 @@ import { signIn, testEmail } from "./helpers";
  * `next dev` (no prefetching) they guard the behavior.
  */
 
-async function submitSignIn(page: Page, email: string, password = "correct-horse-battery") {
+async function submitSignIn(page: Page, email: string, password: string = crypto.randomUUID()) {
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill(password);
   const login = page.waitForResponse(

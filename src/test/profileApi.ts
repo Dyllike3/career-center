@@ -43,9 +43,11 @@ export function installProfileApi(
           ? json(200, { data: user })
           : json(401, { error: { code: "unauthorized", message: "Please sign in." } });
       }
-      if (!url.endsWith("/api/profile")) return json(404, { error: { code: "not_found", message: "Not found." } });
+      if (!url.endsWith("/api/profile"))
+        return json(404, { error: { code: "not_found", message: "Not found." } });
       if (method === "GET") {
-        if (options.failLoad) return json(500, { error: { code: "internal", message: "Something went wrong." } });
+        if (options.failLoad)
+          return json(500, { error: { code: "internal", message: "Something went wrong." } });
         return json(200, { data: stored });
       }
       if (method === "PUT") {
@@ -57,12 +59,16 @@ export function installProfileApi(
         if (rejectFields) {
           const fields = rejectFields;
           rejectFields = null;
-          return json(400, { error: { code: "validation_failed", message: "Some fields are invalid.", fields } });
+          return json(400, {
+            error: { code: "validation_failed", message: "Some fields are invalid.", fields },
+          });
         }
         // Validate like the real route handler, so tests catch client/server drift (PROF-1).
         const checked = validateProfileInput(JSON.parse(String(init?.body)).profile);
         if (!checked.ok) {
-          return json(400, { error: { code: "validation_failed", message: checked.error, fields: checked.fields } });
+          return json(400, {
+            error: { code: "validation_failed", message: checked.error, fields: checked.fields },
+          });
         }
         stored = checked.value;
         return json(200, { data: stored });

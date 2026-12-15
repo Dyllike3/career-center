@@ -49,7 +49,9 @@ describe("Career Profile page", () => {
     const item = skillItem("TypeScript");
     expect(within(item).getByText("Self-reported")).toBeInTheDocument();
     await waitFor(() =>
-      expect(storedProfile().skills).toMatchObject([{ name: "TypeScript", status: "self-reported" }]),
+      expect(storedProfile().skills).toMatchObject([
+        { name: "TypeScript", status: "self-reported" },
+      ]),
     );
   });
 
@@ -105,7 +107,10 @@ describe("Career Profile page", () => {
     await renderPage();
     const user = await addSkill("Docker");
     const item = skillItem("Docker");
-    await user.type(within(item).getByLabelText("Evidence description"), "Containerized a side project");
+    await user.type(
+      within(item).getByLabelText("Evidence description"),
+      "Containerized a side project",
+    );
     await user.click(within(item).getByRole("button", { name: "Add evidence" }));
     await waitFor(() => expect(storedProfile().skills[0].evidence).toHaveLength(1));
 
@@ -147,7 +152,14 @@ describe("Career Profile page", () => {
 
   it("loads existing skills from the server", async () => {
     const existing: Profile = {
-      skills: [{ id: "11111111-1111-4111-8111-111111111111", name: "SQL", status: "unknown", evidence: [] }],
+      skills: [
+        {
+          id: "11111111-1111-4111-8111-111111111111",
+          name: "SQL",
+          status: "unknown",
+          evidence: [],
+        },
+      ],
     };
     api = installProfileApi(existing);
     await renderPage();
@@ -173,7 +185,9 @@ describe("Career Profile page", () => {
     expect(storedProfile().skills.map((s) => s.name)).toEqual(["TypeScript"]);
 
     await user.click(screen.getByRole("button", { name: "Retry saving" }));
-    await waitFor(() => expect(storedProfile().skills.map((s) => s.name)).toEqual(["TypeScript", "Docker"]));
+    await waitFor(() =>
+      expect(storedProfile().skills.map((s) => s.name)).toEqual(["TypeScript", "Docker"]),
+    );
     await waitFor(() => expect(screen.queryByRole("alert")).not.toBeInTheDocument());
   });
 
@@ -206,14 +220,18 @@ describe("Career Profile page", () => {
     await user.type(within(item).getByLabelText("Link (optional)"), "javascript:alert(1)");
     await user.click(within(item).getByRole("button", { name: "Add evidence" }));
 
-    expect(within(item).getByRole("alert")).toHaveTextContent("Link must start with http:// or https://.");
+    expect(within(item).getByRole("alert")).toHaveTextContent(
+      "Link must start with http:// or https://.",
+    );
     expect(within(item).getByLabelText("Link (optional)")).toHaveValue("javascript:alert(1)");
     expect(within(item).getByLabelText("Link (optional)")).toHaveAttribute("aria-invalid", "true");
     expect(within(item).getByText("No evidence yet.")).toBeInTheDocument();
     expect(api.saves()).toBe(1);
 
     await addSkill("Docker");
-    await waitFor(() => expect(storedProfile().skills.map((s) => s.name)).toEqual(["TypeScript", "Docker"]));
+    await waitFor(() =>
+      expect(storedProfile().skills.map((s) => s.name)).toEqual(["TypeScript", "Docker"]),
+    );
     expect(screen.queryByText(/not saved/)).not.toBeInTheDocument();
   });
 

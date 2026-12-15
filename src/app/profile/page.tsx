@@ -77,8 +77,8 @@ export default function ProfilePage() {
         </p>
         <h1>Career Profile</h1>
         <p className={styles.muted}>
-          Record your skills and the evidence behind them. Missing evidence
-          does not imply missing ability.
+          Record your skills and the evidence behind them. Missing evidence does not imply missing
+          ability.
         </p>
       </header>
 
@@ -87,9 +87,7 @@ export default function ProfilePage() {
         <ul className={styles.legend}>
           {SKILL_STATUSES.map((s) => (
             <li key={s}>
-              <span className={`${styles.badge} ${styles[`status-${s}`]}`}>
-                {STATUS_LABELS[s]}
-              </span>{" "}
+              <span className={`${styles.badge} ${styles[`status-${s}`]}`}>{STATUS_LABELS[s]}</span>{" "}
               {STATUS_DESCRIPTIONS[s]}
             </li>
           ))}
@@ -164,12 +162,8 @@ export default function ProfilePage() {
                   setNotice(null);
                   save(removeSkill(profile, skill.id));
                 }}
-                onAddEvidence={(input) =>
-                  apply(addEvidence(profile, skill.id, input, newId()))
-                }
-                onRemoveEvidence={(evidenceId) =>
-                  handleRemoveEvidence(skill.id, evidenceId)
-                }
+                onAddEvidence={(input) => apply(addEvidence(profile, skill.id, input, newId()))}
+                onRemoveEvidence={(evidenceId) => handleRemoveEvidence(skill.id, evidenceId)}
               />
             ))}
           </ul>

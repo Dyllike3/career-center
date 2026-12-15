@@ -58,10 +58,7 @@ export function emptyProfile(): Profile {
 }
 
 export function isSkillStatus(value: unknown): value is SkillStatus {
-  return (
-    typeof value === "string" &&
-    (SKILL_STATUSES as readonly string[]).includes(value)
-  );
+  return typeof value === "string" && (SKILL_STATUSES as readonly string[]).includes(value);
 }
 
 export function normalizeSkillName(name: string): string {
@@ -74,9 +71,7 @@ export function findDuplicate(
   excludeId?: string,
 ): Skill | undefined {
   const key = normalizeSkillName(name);
-  return profile.skills.find(
-    (s) => s.id !== excludeId && normalizeSkillName(s.name) === key,
-  );
+  return profile.skills.find((s) => s.id !== excludeId && normalizeSkillName(s.name) === key);
 }
 
 function validateSkill(
@@ -122,21 +117,13 @@ export function updateSkill(
 ): Result<Profile> {
   const skill = profile.skills.find((s) => s.id === skillId);
   if (!skill) return { ok: false, error: "Skill not found." };
-  const error = validateSkill(
-    profile,
-    input.name,
-    input.status,
-    skill.evidence.length,
-    skillId,
-  );
+  const error = validateSkill(profile, input.name, input.status, skill.evidence.length, skillId);
   if (error) return { ok: false, error };
   return {
     ok: true,
     value: {
       skills: profile.skills.map((s) =>
-        s.id === skillId
-          ? { ...s, name: input.name.trim(), status: input.status }
-          : s,
+        s.id === skillId ? { ...s, name: input.name.trim(), status: input.status } : s,
       ),
     },
   };

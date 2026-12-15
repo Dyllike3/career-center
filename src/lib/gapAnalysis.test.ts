@@ -42,7 +42,10 @@ describe("requirements editing", () => {
   it("adds trimmed requirements and sets the role name", () => {
     let role = setRoleName(emptyTargetRole(), "Frontend Engineer");
     role = unwrap(addRequirement(role, "  TypeScript ", "r1"));
-    expect(role).toEqual({ name: "Frontend Engineer", requirements: [{ id: "r1", name: "TypeScript" }] });
+    expect(role).toEqual({
+      name: "Frontend Engineer",
+      requirements: [{ id: "r1", name: "TypeScript" }],
+    });
   });
 
   it.each(["", "   "])("rejects blank requirement %j", (name) => {

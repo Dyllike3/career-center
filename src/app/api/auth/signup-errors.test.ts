@@ -26,8 +26,8 @@ function post(body: unknown) {
   );
 }
 
-const signup = (email = "new.person@example.org") =>
-  post({ email, password: "a-long-test-passphrase", mode: "signup" });
+const password = crypto.randomUUID();
+const signup = (email = "new.person@example.org") => post({ email, password, mode: "signup" });
 
 function failWith(code: string) {
   signUp.mockResolvedValueOnce({
@@ -133,7 +133,7 @@ describe("signup error messages (AUTH-1)", () => {
     });
     const res = await post({
       email: "a@example.org",
-      password: "a-long-test-passphrase",
+      password,
       mode: "signin",
     });
     expect(res.status).toBe(401);

@@ -14,13 +14,7 @@ interface Props {
   onRemoveEvidence: (evidenceId: string) => void;
 }
 
-export function SkillItem({
-  skill,
-  onUpdate,
-  onRemove,
-  onAddEvidence,
-  onRemoveEvidence,
-}: Props) {
+export function SkillItem({ skill, onUpdate, onRemove, onAddEvidence, onRemoveEvidence }: Props) {
   const uid = useId();
   const headingId = `${uid}-heading`;
 

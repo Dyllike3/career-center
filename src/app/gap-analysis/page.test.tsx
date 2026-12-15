@@ -12,7 +12,12 @@ import GapAnalysisPage from "./page";
 function seedProfile() {
   installProfileApi({
     skills: [
-      { id: "1", name: "TypeScript", status: "demonstrated", evidence: [{ id: "e", text: "Built Career Center" }] },
+      {
+        id: "1",
+        name: "TypeScript",
+        status: "demonstrated",
+        evidence: [{ id: "e", text: "Built Career Center" }],
+      },
       { id: "2", name: "React", status: "self-reported", evidence: [] },
       { id: "3", name: "Kubernetes", status: "confirmed-gap", evidence: [] },
     ],
@@ -63,18 +68,21 @@ describe("Gap Analysis page", () => {
     expect(within(region("Confirmed gap")).queryByText("Docker")).not.toBeInTheDocument();
 
     const summary = screen.getByRole("list", { name: "Summary" });
-    expect(within(summary).getAllByRole("listitem").map((li) => li.textContent)).toEqual([
-      "Demonstrated 1",
-      "Self-reported 1",
-      "Confirmed gap 1",
-      "Unknown 1",
-    ]);
+    expect(
+      within(summary)
+        .getAllByRole("listitem")
+        .map((li) => li.textContent),
+    ).toEqual(["Demonstrated 1", "Self-reported 1", "Confirmed gap 1", "Unknown 1"]);
 
     const clarify = region("Needs clarification");
     expect(
-      within(clarify).getByText("Do you have experience with Docker? Add it to your profile with evidence."),
+      within(clarify).getByText(
+        "Do you have experience with Docker? Add it to your profile with evidence.",
+      ),
     ).toBeInTheDocument();
-    expect(within(clarify).getByText(/You report React but have no evidence yet/)).toBeInTheDocument();
+    expect(
+      within(clarify).getByText(/You report React but have no evidence yet/),
+    ).toBeInTheDocument();
     expect(within(clarify).queryByText(/Kubernetes/)).not.toBeInTheDocument();
   });
 
@@ -93,7 +101,9 @@ describe("Gap Analysis page", () => {
     expect(screen.getByRole("alert")).toHaveTextContent("Enter a required skill.");
     await addRequirements(" docker ");
     expect(screen.getByRole("alert")).toHaveTextContent(/already a requirement/);
-    expect(parseTargetRole(window.localStorage.getItem(targetRoleStorageKey(TEST_USER.id))).requirements).toHaveLength(1);
+    expect(
+      parseTargetRole(window.localStorage.getItem(targetRoleStorageKey(TEST_USER.id))).requirements,
+    ).toHaveLength(1);
   });
 
   it("persists the role name and removes requirements", async () => {
@@ -104,7 +114,9 @@ describe("Gap Analysis page", () => {
 
     const list = screen.getByRole("list", { name: "Requirements" });
     expect(within(list).queryByText("Docker")).not.toBeInTheDocument();
-    expect(parseTargetRole(window.localStorage.getItem(targetRoleStorageKey(TEST_USER.id)))).toMatchObject({
+    expect(
+      parseTargetRole(window.localStorage.getItem(targetRoleStorageKey(TEST_USER.id))),
+    ).toMatchObject({
       name: "SRE",
       requirements: [{ name: "Linux" }],
     });

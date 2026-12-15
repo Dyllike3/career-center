@@ -22,8 +22,7 @@ import {
 export { PROFILE_LIMITS, isHttpUrl } from "./profileRules";
 
 export type ValidationResult<T> =
-  | { ok: true; value: T }
-  | { ok: false; error: string; fields: Record<string, string> };
+  { ok: true; value: T } | { ok: false; error: string; fields: Record<string, string> };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -159,7 +158,11 @@ export function validateProfileInput(raw: unknown): ValidationResult<Profile> {
   const tooMany = skillCountError(raw.skills.length);
   if (tooMany) return invalid({ skills: tooMany });
   const fields: Record<string, string> = {};
-  const seen = { skillIds: new Set<string>(), names: new Map<string, string>(), evidenceIds: new Set<string>() };
+  const seen = {
+    skillIds: new Set<string>(),
+    names: new Map<string, string>(),
+    evidenceIds: new Set<string>(),
+  };
   const skills = raw.skills.map((s, i) => validateSkill(s, `skills.${i}`, fields, seen));
   if (Object.keys(fields).length > 0) return invalid(fields);
   return { ok: true, value: { skills: skills as Skill[] } };

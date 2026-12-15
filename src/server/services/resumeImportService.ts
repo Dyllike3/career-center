@@ -39,7 +39,9 @@ export async function acceptResumeSkills(
   accepted: AcceptedSkill[],
 ): Promise<{ profile: Profile; added: string[]; skipped: string[] }> {
   let applied: ReturnType<typeof applyAcceptedSkills> | undefined;
-  const result = await (await getProfileService(user)).update((current) => {
+  const result = await (
+    await getProfileService(user)
+  ).update((current) => {
     // Check before applying: addSkill itself now refuses the 201st skill (review R3).
     const existing = new Set(current.skills.map((s) => normalizeSkillName(s.name)));
     const added = new Set(
