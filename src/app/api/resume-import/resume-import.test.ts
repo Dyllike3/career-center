@@ -7,7 +7,7 @@ vi.mock("next/headers", () => cookiesMock);
 import { ALEX_RIVERA_RESUME, INJECTION_RESUME } from "@/lib/fixtures/resumes";
 import { DEV_SESSION_COOKIE } from "@/server/auth";
 import { getMemoryProfileRepository, resetMemoryBackend } from "@/server/db/memory";
-import { LlmUnavailableError, setLlmClientForTests } from "@/server/llm";
+import { LlmQuotaExceededError, LlmUnavailableError, setLlmClientForTests } from "@/server/llm";
 import { POST as accept } from "./accept/route";
 import { POST as extract } from "./extract/route";
 
@@ -90,6 +90,26 @@ describe("/api/resume-import", () => {
     const res = await post(extract, { text: ALEX_RIVERA_RESUME });
     expect(res.status).toBe(503);
     expect((await res.json()).error.code).toBe("ai_unavailable");
+    expect(await getMemoryProfileRepository().load(aliceId)).toEqual({ skills: [] });
+  });
+
+  it("demo quota exhausted → 429 ai_unavailable, generic message, no upstream detail, nothing saved", async () => {
+    const errorLog = vi.spyOn(console, "error").mockImplementation(() => {});
+    setLlmClientForTests({
+      completeJson: async () => {
+        const error = new LlmQuotaExceededError();
+        // Simulate an upstream detail riding on the error; it must never reach the client.
+        error.message = "upstream-detail: reserve_ai_call row 42 for dev:alice@example.com";
+        throw error;
+      },
+    });
+    const res = await post(extract, { text: ALEX_RIVERA_RESUME });
+    expect(res.status).toBe(429);
+    const body = await res.json();
+    expect(body.error.code).toBe("ai_unavailable");
+    expect(body.error.message).toBe("The demo AI request limit has been reached.");
+    expect(JSON.stringify(body)).not.toMatch(/upstream-detail|reserve_ai_call|alice/);
+    expect(JSON.stringify(errorLog.mock.calls)).not.toMatch(/upstream-detail/);
     expect(await getMemoryProfileRepository().load(aliceId)).toEqual({ skills: [] });
   });
 
