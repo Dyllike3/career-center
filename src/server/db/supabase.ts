@@ -40,7 +40,9 @@ export class SupabaseProfileRepository implements ProfileRepository {
       status: row.status,
       evidence: [...(row.evidence ?? [])]
         .sort((a, b) => a.position - b.position)
-        .map((e): Evidence => (e.url ? { id: e.id, text: e.text, url: e.url } : { id: e.id, text: e.text })),
+        .map((e): Evidence =>
+          e.url ? { id: e.id, text: e.text, url: e.url } : { id: e.id, text: e.text },
+        ),
     }));
     return { skills };
   }

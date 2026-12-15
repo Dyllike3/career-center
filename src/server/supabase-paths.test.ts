@@ -39,7 +39,10 @@ beforeEach(() => {
 
 describe("getCurrentUser (supabase backend)", () => {
   it("returns the user from verified JWT claims", async () => {
-    getClaims.mockResolvedValue({ data: { claims: { sub: USER, email: "alice@example.com" } }, error: null });
+    getClaims.mockResolvedValue({
+      data: { claims: { sub: USER, email: "alice@example.com" } },
+      error: null,
+    });
     expect(await getCurrentUser()).toEqual({ id: USER, email: "alice@example.com" });
   });
 
@@ -106,7 +109,10 @@ describe("SupabaseProfileRepository", () => {
       ],
     });
 
-    order.mockResolvedValue({ data: null, error: { code: "42501", message: "skill Secret Project denied" } });
+    order.mockResolvedValue({
+      data: null,
+      error: { code: "42501", message: "skill Secret Project denied" },
+    });
     const err = await repo.load(USER).catch((e: Error) => e);
     expect(String(err)).toMatch(/42501/);
     expect(String(err)).not.toMatch(/Secret Project/);

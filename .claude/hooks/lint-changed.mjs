@@ -30,7 +30,9 @@ const r = spawnSync(process.execPath, [eslint, "--no-warn-ignored", "--format", 
   timeout: 60_000,
 });
 if (r.status === 1) {
-  process.stderr.write(`ESLint errors in ${rel} (lint-changed hook) — fix before continuing:\n${r.stdout}`);
+  process.stderr.write(
+    `ESLint errors in ${rel} (lint-changed hook) — fix before continuing:\n${r.stdout}`,
+  );
   process.exit(2);
 }
 process.exit(0);

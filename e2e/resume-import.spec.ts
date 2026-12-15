@@ -27,7 +27,10 @@ test("resume import: review AI suggestions, add only the chosen ones", async ({ 
   await page.getByRole("button", { name: "Add selected skills to profile" }).click();
   await expect(page.getByRole("status").filter({ hasText: "Added 2 skills" })).toBeVisible();
 
-  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Profile" }).click();
+  await page
+    .getByRole("navigation", { name: "Main" })
+    .getByRole("link", { name: "Profile" })
+    .click();
   await expect(page.getByRole("listitem", { name: "TypeScript", exact: true })).toBeVisible();
   await expect(page.getByRole("listitem", { name: "Python", exact: true })).toBeVisible();
   await expect(page.getByRole("listitem", { name: "Docker", exact: true })).toHaveCount(0);

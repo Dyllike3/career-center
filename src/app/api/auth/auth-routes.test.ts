@@ -26,10 +26,17 @@ describe("auth routes (memory backend)", () => {
   });
 
   it("signs in with a valid email and password and sets the dev session cookie", async () => {
-    const res = await loginWith({ email: " Alice@Example.com ", password: "correct-horse", mode: "signin" });
+    const res = await loginWith({
+      email: " Alice@Example.com ",
+      password: "correct-horse",
+      mode: "signin",
+    });
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({
-      data: { user: { id: expect.any(String), email: "alice@example.com" }, needsConfirmation: false },
+      data: {
+        user: { id: expect.any(String), email: "alice@example.com" },
+        needsConfirmation: false,
+      },
     });
     expect(cookieJar.get(DEV_SESSION_COOKIE)).toBe("alice@example.com");
   });
@@ -59,7 +66,10 @@ describe("auth routes (memory backend)", () => {
     const form = (url: string, body: string) =>
       new Request(url, { method: "POST", headers: { "content-type": "text/plain" }, body });
     const res = await login(
-      form("http://localhost/api/auth/login", '{"email":"evil@example.com","password":"correct-horse","mode":"signin","x":"="}'),
+      form(
+        "http://localhost/api/auth/login",
+        '{"email":"evil@example.com","password":"correct-horse","mode":"signin","x":"="}',
+      ),
     );
     expect(res.status).toBe(415);
     expect(cookieJar.has(DEV_SESSION_COOKIE)).toBe(false);

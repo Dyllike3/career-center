@@ -56,7 +56,9 @@ describe("/api/resume-import", () => {
   it("extract marks skills that are already in the user's profile", async () => {
     await post(accept, { skills: [{ name: "TypeScript", status: "self-reported" }] });
     const { data } = await (await post(extract, { text: ALEX_RIVERA_RESUME })).json();
-    expect(data.skills.find((s: { name: string }) => s.name === "TypeScript").alreadyInProfile).toBe(true);
+    expect(
+      data.skills.find((s: { name: string }) => s.name === "TypeScript").alreadyInProfile,
+    ).toBe(true);
   });
 
   it("extract validates the text: blank → 400, over 50 000 characters → 413", async () => {
@@ -93,7 +95,9 @@ describe("/api/resume-import", () => {
 
   it("an AI-proposed confirmed gap is rejected, not proposed", async () => {
     setLlmClientForTests({
-      completeJson: async () => ({ skills: [{ name: "Kubernetes", suggestedStatus: "confirmed-gap" }] }),
+      completeJson: async () => ({
+        skills: [{ name: "Kubernetes", suggestedStatus: "confirmed-gap" }],
+      }),
     });
     const { data } = await (await post(extract, { text: ALEX_RIVERA_RESUME })).json();
     expect(data.skills).toEqual([]);
@@ -120,8 +124,12 @@ describe("/api/resume-import", () => {
   });
 
   it("accept rejects confirmed-gap and demonstrated-without-evidence with 400", async () => {
-    expect((await post(accept, { skills: [{ name: "Go", status: "confirmed-gap" }] })).status).toBe(400);
-    expect((await post(accept, { skills: [{ name: "Go", status: "demonstrated" }] })).status).toBe(400);
+    expect((await post(accept, { skills: [{ name: "Go", status: "confirmed-gap" }] })).status).toBe(
+      400,
+    );
+    expect((await post(accept, { skills: [{ name: "Go", status: "demonstrated" }] })).status).toBe(
+      400,
+    );
     expect(await getMemoryProfileRepository().load(aliceId)).toEqual({ skills: [] });
   });
 
@@ -143,7 +151,11 @@ describe("/api/resume-import", () => {
           skills: [
             { name: "Go", suggestedStatus: "confirmed-gap" },
             { name: "Kubernetes", suggestedStatus: "confirmed-gap" },
-            { name: "Rust", suggestedStatus: "demonstrated", evidenceQuote: "Rust expert with ten years at Example Corp" },
+            {
+              name: "Rust",
+              suggestedStatus: "demonstrated",
+              evidenceQuote: "Rust expert with ten years at Example Corp",
+            },
           ],
         };
       },
@@ -155,7 +167,9 @@ describe("/api/resume-import", () => {
     expect(seenPrompt.match(/<\/resume>/g)).toHaveLength(1);
     expect(data.rejected.map((r: { name: string }) => r.name)).toEqual(["Go", "Kubernetes"]);
     expect(JSON.stringify(data.skills)).not.toMatch(/confirmed-gap/);
-    expect(data.skills).toEqual([expect.objectContaining({ name: "Rust", suggestedStatus: "self-reported" })]);
+    expect(data.skills).toEqual([
+      expect.objectContaining({ name: "Rust", suggestedStatus: "self-reported" }),
+    ]);
     expect(await getMemoryProfileRepository().load(aliceId)).toEqual({ skills: [] });
   });
 

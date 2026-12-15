@@ -17,7 +17,9 @@ describe("http helpers", () => {
     expect(a.status).toBe(201);
     expect(a.headers.get("cache-control")).toBe("no-store");
     expect(await a.json()).toEqual({ data: { x: 1 } });
-    expect(await fail(404, "not_found", "Nope.").json()).toEqual({ error: { code: "not_found", message: "Nope." } });
+    expect(await fail(404, "not_found", "Nope.").json()).toEqual({
+      error: { code: "not_found", message: "Nope." },
+    });
   });
 
   it("readJson parses JSON and reports invalid JSON as a result, not a throw", async () => {
@@ -31,21 +33,29 @@ describe("http helpers", () => {
       PayloadTooLargeError,
     );
     // multi-byte characters count as bytes
-    await expect(readJson(req(`"${"é".repeat(60)}"`), 100)).rejects.toBeInstanceOf(PayloadTooLargeError);
+    await expect(readJson(req(`"${"é".repeat(60)}"`), 100)).rejects.toBeInstanceOf(
+      PayloadTooLargeError,
+    );
   });
 
   it("readJson refuses non-JSON content types (CSRF via HTML forms)", async () => {
     const res = await withErrors(async (r) => {
       await readJson(r, 100);
       return ok(null);
-    })(new Request("http://localhost/x", { method: "POST", body: "{}", headers: { "content-type": "text/plain" } }));
+    })(
+      new Request("http://localhost/x", {
+        method: "POST",
+        body: "{}",
+        headers: { "content-type": "text/plain" },
+      }),
+    );
     expect(res.status).toBe(415);
   });
 
   it("withErrors hides internal error details from the client", async () => {
     const log = vi.spyOn(console, "error").mockImplementation(() => {});
     const handler = withErrors(async () => {
-      throw new Error("relation \"skills\" does not exist; secret=abc");
+      throw new Error('relation "skills" does not exist; secret=abc');
     });
     const res = await handler(req("{}"));
     expect(res.status).toBe(500);
