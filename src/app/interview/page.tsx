@@ -31,12 +31,18 @@ async function api<T>(url: string, method: "GET" | "POST", body?: unknown): Prom
     const res = await fetch(url, {
       method,
       cache: "no-store",
-      ...(method === "POST" ? { headers: { "content-type": "application/json" }, body: JSON.stringify(body ?? {}) } : {}),
+      ...(method === "POST"
+        ? { headers: { "content-type": "application/json" }, body: JSON.stringify(body ?? {}) }
+        : {}),
     });
     const json = await res.json().catch(() => ({}));
     if (res.ok) return { ok: true, data: json.data as T };
-    if (res.status === 401) return { ok: false, message: "Your session has expired. Please sign in again." };
-    return { ok: false, message: json?.error?.message ?? "Something went wrong. Please try again." };
+    if (res.status === 401)
+      return { ok: false, message: "Your session has expired. Please sign in again." };
+    return {
+      ok: false,
+      message: json?.error?.message ?? "Something went wrong. Please try again.",
+    };
   } catch {
     return { ok: false, message: "Could not reach the server. Please try again." };
   }
@@ -161,8 +167,8 @@ export default function InterviewPage() {
       <header>
         <h1>Career Interview</h1>
         <p className={styles.muted}>
-          A few short questions about skills your profile does not show evidence for yet. Your answers become
-          proposals: nothing in your profile changes until you accept one.
+          A few short questions about skills your profile does not show evidence for yet. Your
+          answers become proposals: nothing in your profile changes until you accept one.
         </p>
       </header>
 
@@ -183,9 +189,9 @@ export default function InterviewPage() {
         <section aria-labelledby="empty-heading" className={styles.empty}>
           <h2 id="empty-heading">Nothing to ask right now</h2>
           <p>
-            The interview asks about skills marked Unknown, or Self-reported without evidence. Add skills on your{" "}
-            <Link href="/profile">Career Profile</Link> or import them with <Link href="/resume-import">Resume Import</Link>,
-            then come back.
+            The interview asks about skills marked Unknown, or Self-reported without evidence. Add
+            skills on your <Link href="/profile">Career Profile</Link> or import them with{" "}
+            <Link href="/resume-import">Resume Import</Link>, then come back.
           </p>
         </section>
       )}
@@ -194,14 +200,21 @@ export default function InterviewPage() {
         <section aria-label="Current question" className={styles.question}>
           <p className={styles.muted}>
             Question {session.index + 1} of {session.questions.length}
-            {step.question.reason === "unknown" ? " · status unknown" : " · self-reported, no evidence yet"}
+            {step.question.reason === "unknown"
+              ? " · status unknown"
+              : " · self-reported, no evidence yet"}
           </p>
           {step.kind === "question" ? (
             <>
               <h2>{step.question.prompt}</h2>
               <div className={styles.choices}>
                 {(Object.keys(CHOICE_LABELS) as AnswerChoice[]).map((choice) => (
-                  <button key={choice} type="button" disabled={busy} onClick={() => onChoice(choice)}>
+                  <button
+                    key={choice}
+                    type="button"
+                    disabled={busy}
+                    onClick={() => onChoice(choice)}
+                  >
                     {CHOICE_LABELS[choice]}
                   </button>
                 ))}
@@ -222,8 +235,12 @@ export default function InterviewPage() {
                 aria-describedby="interview-example-count"
                 aria-invalid={exampleError ? true : undefined}
               />
-              <p id="interview-example-count" className={example.length > MAX_CHARS ? styles.error : styles.muted}>
-                {example.length.toLocaleString("en-US")} / {MAX_CHARS.toLocaleString("en-US")} characters
+              <p
+                id="interview-example-count"
+                className={example.length > MAX_CHARS ? styles.error : styles.muted}
+              >
+                {example.length.toLocaleString("en-US")} / {MAX_CHARS.toLocaleString("en-US")}{" "}
+                characters
               </p>
               {exampleError && <p className={styles.error}>{exampleError}</p>}
               <div className={styles.choices}>
@@ -253,7 +270,10 @@ export default function InterviewPage() {
       {pending.length > 0 && (
         <section aria-labelledby="pending-heading">
           <h2 id="pending-heading">Waiting for your decision</h2>
-          <p className={styles.muted}>Accept a proposal to apply it to your profile, or reject it to leave your profile as it is.</p>
+          <p className={styles.muted}>
+            Accept a proposal to apply it to your profile, or reject it to leave your profile as it
+            is.
+          </p>
           <ul className={styles.proposals}>
             {pending.map((a) => (
               <li key={a.id} aria-label={`Proposal: ${a.skillName}`} className={styles.proposal}>

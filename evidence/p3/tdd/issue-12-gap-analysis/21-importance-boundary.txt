@@ -1,0 +1,13 @@
+
+> career-center@0.1.0 test
+> vitest run src/lib/jobAnalysisResponse.test.ts
+
+
+ RUN  v5.1.2 /Users/fiona/Desktop/career-center-wt/gap-analysis
+
+
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+   Start at  04:09:24
+   Duration  658ms (environment 76%, setup 16%, transform 6%, tests 1%, import 1%, worker 1%)
+

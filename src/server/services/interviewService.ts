@@ -27,7 +27,10 @@ export async function generateQuestions(user: AuthUser): Promise<InterviewQuesti
     (await getProfileService(user)).load(),
     (await getInterviewRepository(user)).listPending(user.id),
   ]);
-  return selectQuestions(profile, pending.map((a) => a.skillId));
+  return selectQuestions(
+    profile,
+    pending.map((a) => a.skillId),
+  );
 }
 
 export async function listPendingAnswers(user: AuthUser): Promise<InterviewAnswer[]> {
@@ -44,7 +47,9 @@ export async function submitAnswer(user: AuthUser, input: AnswerInput): Promise<
   const answer = input.choice === "used" ? input.answer : "";
   const proposal = proposalFor(input.choice, answer) ?? {};
   try {
-    return await (await getInterviewRepository(user)).insert(user.id, {
+    return await (
+      await getInterviewRepository(user)
+    ).insert(user.id, {
       questionId: input.questionId,
       skillId: skill.id,
       skillName: skill.name,
@@ -56,7 +61,9 @@ export async function submitAnswer(user: AuthUser, input: AnswerInput): Promise<
     });
   } catch (error) {
     if (error instanceof PendingAnswerExistsError) {
-      throw new InterviewConflictError(`You already answered about ${skill.name}. Accept or reject that answer first.`);
+      throw new InterviewConflictError(
+        `You already answered about ${skill.name}. Accept or reject that answer first.`,
+      );
     }
     throw error;
   }
@@ -93,7 +100,9 @@ export async function decideAnswer(
 
   let result: Awaited<ReturnType<typeof profileService.update>>;
   try {
-    result = await profileService.update((current) => applyInterviewAnswer(current, answer, crypto.randomUUID()));
+    result = await profileService.update((current) =>
+      applyInterviewAnswer(current, answer, crypto.randomUUID()),
+    );
   } catch (error) {
     await repo.reopen(user.id, answerId); // the profile was not saved; let the user try again
     throw error;

@@ -1,7 +1,9 @@
 import { expect, test } from "@playwright/test";
 import { signIn, testEmail } from "./helpers";
 
-test("interview: answer with an example, accept it, and the profile shows the evidence", async ({ page }, info) => {
+test("interview: answer with an example, accept it, and the profile shows the evidence", async ({
+  page,
+}, info) => {
   await signIn(page, testEmail(info));
 
   // A skill the profile cannot show yet.
@@ -20,7 +22,10 @@ test("interview: answer with an example, accept it, and the profile shows the ev
   await expect(page.getByRole("listitem", { name: "Docker" }).getByText("Unknown")).toBeVisible();
   await saved;
 
-  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Interview" }).click();
+  await page
+    .getByRole("navigation", { name: "Main" })
+    .getByRole("link", { name: "Interview" })
+    .click();
   await expect(page.getByRole("heading", { level: 1, name: "Career Interview" })).toBeVisible();
 
   const current = page.getByRole("region", { name: "Current question" });
@@ -34,14 +39,21 @@ test("interview: answer with an example, accept it, and the profile shows the ev
 
   // The answer is a pending proposal; it survives a refresh.
   const proposal = page.getByRole("listitem", { name: "Proposal: Docker" });
-  await expect(proposal.getByText("Add evidence: Containerized the Example Corp test runner")).toBeVisible();
+  await expect(
+    proposal.getByText("Add evidence: Containerized the Example Corp test runner"),
+  ).toBeVisible();
   await page.reload();
   await expect(proposal).toBeVisible();
 
   await proposal.getByRole("button", { name: "Accept", exact: true }).click();
-  await expect(page.getByRole("status").filter({ hasText: "Docker updated in your profile." })).toBeVisible();
+  await expect(
+    page.getByRole("status").filter({ hasText: "Docker updated in your profile." }),
+  ).toBeVisible();
 
-  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Profile", exact: true }).click();
+  await page
+    .getByRole("navigation", { name: "Main" })
+    .getByRole("link", { name: "Profile", exact: true })
+    .click();
   const docker = page.getByRole("listitem", { name: "Docker", exact: true });
   await expect(docker.getByText("Self-reported")).toBeVisible();
   await expect(docker.getByText("Containerized the Example Corp test runner")).toBeVisible();

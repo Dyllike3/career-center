@@ -1,4 +1,8 @@
+> **Security correction (2026-12-14):** CodeQL analysis completed successfully, but the separate [CodeQL security check 151541399257](https://github.com/Dyllike3/career-center/runs/151541399257) failed with a high-severity `js/incomplete-sanitization` finding in `e2e/helpers.ts`. PR #24 is **not security-green**. The finding must be fixed and the separate security check rerun successfully; workflow success alone is insufficient. Historical success snapshots below describe workflow execution, not absence of security alerts.
+
 # Architecture
+
+Current integrated candidate: PR #24 at `7caa918` passed CI and CodeQL; live database/deployment remains unverified. [Current evidence](../evidence/p3/submission-readiness/README.md).
 
 Status key: **[built]** exists and is tested in this repo · **[planned]** agreed
 design, not built yet · **[unverified]** built, but not yet exercised against
@@ -111,13 +115,13 @@ A production deployment without Supabase configuration fails closed.
 | Auth (sign up / sign in / sign out, email confirmation) | A | `/login`, `/signup`, `/auth/confirm` | built (supabase unverified; `/auth/confirm` added in T8) |
 | Career Profile + Evidence | A | `/profile` | built (server persistence) |
 | AI Resume Import | A | `/resume-import` | built with fake LLM (anthropic provider not enabled) |
-| Experiences & Projects | A | `/experience` | built (T7, #6; supabase path unverified) |
-| Adaptive Career Interview | A | `/interview` | built (T6; deterministic questions, no LLM; supabase path unverified) |
-| Job Center + JD parsing | B | `/jobs` | planned |
-| Production Gap Analysis | B | `/gap-analysis` | homework version (localStorage target role) |
-| Portfolio recommendations | B | `/portfolio` | planned |
-| Career Planner | B | `/planner` | planned |
-| Application Tracker | B | `/applications` | planned |
+| Experiences & Projects | A | `/experience` | built locally; Supabase live verification pending |
+| Adaptive Career Interview | A | `/interview` | built with deterministic proposals; Supabase live verification pending |
+| Job Center + JD requirement extraction | B | `/jobs` | built with fake LLM (#10, #11; Supabase path unverified; anthropic provider not enabled) |
+| Production Gap Analysis | B | `/gap-analysis` | built: saved-job server analysis plus preserved manual quick check |
+| Portfolio recommendations | B | `/portfolio` | built locally; Supabase live verification pending |
+| Career Planner | B | `/planner` | built locally; Supabase live verification pending |
+| Application Tracker | B | `/applications` | built locally; Supabase live verification pending |
 
 ## Key decisions
 

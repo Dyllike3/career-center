@@ -48,7 +48,10 @@ describe("GET /auth/confirm", () => {
   });
 
   it("an invalid or expired link sends the user to sign in with a generic notice", async () => {
-    verifyOtp.mockResolvedValue({ data: { user: null, session: null }, error: { message: "Token has expired or is invalid", code: "otp_expired" } });
+    verifyOtp.mockResolvedValue({
+      data: { user: null, session: null },
+      error: { message: "Token has expired or is invalid", code: "otp_expired" },
+    });
     const res = await get(`?token_hash=${HASH}&type=email`);
     expect(res.status).toBe(303);
     expect(location(res)).toBe("http://localhost:3000/login?error=confirm");
@@ -56,7 +59,12 @@ describe("GET /auth/confirm", () => {
   });
 
   it("malformed parameters never reach Supabase", async () => {
-    for (const q of ["", "?type=email", `?token_hash=${HASH}&type=recovery`, "?token_hash=a%20b&type=email"]) {
+    for (const q of [
+      "",
+      "?type=email",
+      `?token_hash=${HASH}&type=recovery`,
+      "?token_hash=a%20b&type=email",
+    ]) {
       const res = await get(q);
       expect(location(res)).toBe("http://localhost:3000/login?error=confirm");
     }

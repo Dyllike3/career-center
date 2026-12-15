@@ -1,0 +1,13 @@
+
+> career-center@0.1.0 test
+> vitest run src/lib/planner.test.ts src/app/api/plans/route.test.ts
+
+
+ RUN  v5.1.2 /Users/fiona/.codex/worktrees/planner/career-center
+
+
+ Test Files  2 passed (2)
+      Tests  8 passed (8)
+   Start at  11:34:01
+   Duration  682ms (environment 62%, setup 23%, transform 6%, import 6%, tests 3%)
+

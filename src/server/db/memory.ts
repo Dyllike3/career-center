@@ -41,16 +41,29 @@ export class MemoryInterviewRepository implements InterviewRepository {
     return found ? structuredClone(found) : null;
   }
 
-  async insert(userId: string, answer: Omit<InterviewAnswer, "id" | "createdAt">): Promise<InterviewAnswer> {
-    if (this.forUser(userId).some((a) => a.skillId === answer.skillId && a.decision === "pending")) {
+  async insert(
+    userId: string,
+    answer: Omit<InterviewAnswer, "id" | "createdAt">,
+  ): Promise<InterviewAnswer> {
+    if (
+      this.forUser(userId).some((a) => a.skillId === answer.skillId && a.decision === "pending")
+    ) {
       throw new PendingAnswerExistsError();
     }
-    const stored: InterviewAnswer = { ...structuredClone(answer), id: crypto.randomUUID(), createdAt: new Date().toISOString() };
+    const stored: InterviewAnswer = {
+      ...structuredClone(answer),
+      id: crypto.randomUUID(),
+      createdAt: new Date().toISOString(),
+    };
     this.forUser(userId).push(stored);
     return structuredClone(stored);
   }
 
-  async decide(userId: string, id: string, decision: "accepted" | "rejected"): Promise<InterviewAnswer | null> {
+  async decide(
+    userId: string,
+    id: string,
+    decision: "accepted" | "rejected",
+  ): Promise<InterviewAnswer | null> {
     const found = this.forUser(userId).find((a) => a.id === id);
     if (!found || found.decision !== "pending") return null;
     found.decision = decision;

@@ -95,12 +95,23 @@ describe("SupabaseInterviewRepository", () => {
     });
     const insert = calls.find((c) => c[0] === "insert")!;
     expect(insert[1]).not.toHaveProperty("user_id");
-    expect(insert[1]).toMatchObject({ choice: "used", decision: "pending", proposed_status: "self-reported" });
+    expect(insert[1]).toMatchObject({
+      choice: "used",
+      decision: "pending",
+      proposed_status: "self-reported",
+    });
   });
 
   it("decide() only updates a pending answer of this user", async () => {
-    const { client, calls } = fakeClient({ data: { ...row, decision: "accepted", decided_at: "2026-12-13T11:00:00.000Z" }, error: null });
-    const decided = await new SupabaseInterviewRepository(client, USER).decide(USER, ANSWER, "accepted");
+    const { client, calls } = fakeClient({
+      data: { ...row, decision: "accepted", decided_at: "2026-12-13T11:00:00.000Z" },
+      error: null,
+    });
+    const decided = await new SupabaseInterviewRepository(client, USER).decide(
+      USER,
+      ANSWER,
+      "accepted",
+    );
     expect(calls).toContainEqual(["eq", "user_id", USER]);
     expect(calls).toContainEqual(["eq", "id", ANSWER]);
     expect(calls).toContainEqual(["eq", "decision", "pending"]);
@@ -109,7 +120,9 @@ describe("SupabaseInterviewRepository", () => {
 
   it("decide() returns null when nothing matched (already decided or another user's id)", async () => {
     const { client } = fakeClient({ data: null, error: null });
-    expect(await new SupabaseInterviewRepository(client, USER).decide(USER, ANSWER, "rejected")).toBeNull();
+    expect(
+      await new SupabaseInterviewRepository(client, USER).decide(USER, ANSWER, "rejected"),
+    ).toBeNull();
   });
 
   it("reopen() only resets an accepted answer of this user back to pending", async () => {
@@ -147,14 +160,19 @@ describe("SupabaseInterviewRepository", () => {
 
   it("refuses to act for a different user than the session user", async () => {
     const { client } = fakeClient({ data: [], error: null });
-    await expect(new SupabaseInterviewRepository(client, USER).listPending("someone-else")).rejects.toThrow(
-      /different user/,
-    );
+    await expect(
+      new SupabaseInterviewRepository(client, USER).listPending("someone-else"),
+    ).rejects.toThrow(/different user/);
   });
 
   it("errors carry only the Postgres code, never the message", async () => {
-    const { client } = fakeClient({ data: null, error: { code: "42501", message: "secret detail Alice" } });
-    const error = await new SupabaseInterviewRepository(client, USER).listPending(USER).catch((e: Error) => e);
+    const { client } = fakeClient({
+      data: null,
+      error: { code: "42501", message: "secret detail Alice" },
+    });
+    const error = await new SupabaseInterviewRepository(client, USER)
+      .listPending(USER)
+      .catch((e: Error) => e);
     expect(String(error)).toMatch(/code 42501/);
     expect(String(error)).not.toMatch(/Alice/);
   });

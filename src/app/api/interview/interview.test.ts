@@ -7,7 +7,11 @@ vi.mock("next/headers", () => cookiesMock);
 import type { InterviewAnswer, InterviewQuestion } from "@/lib/contracts";
 import type { Profile } from "@/lib/profile";
 import { DEV_SESSION_COOKIE } from "@/server/auth";
-import { getMemoryInterviewRepository, getMemoryProfileRepository, resetMemoryBackend } from "@/server/db/memory";
+import {
+  getMemoryInterviewRepository,
+  getMemoryProfileRepository,
+  resetMemoryBackend,
+} from "@/server/db/memory";
 import { GET as listAnswers, POST as answer } from "./answers/route";
 import { POST as decide } from "./answers/[id]/decision/route";
 import { POST as questions } from "./questions/route";
@@ -56,7 +60,11 @@ async function postAnswer(body: unknown): Promise<Response> {
   return answer(req("POST", body));
 }
 
-async function answerFor(skillName: string, choice: string, text?: string): Promise<InterviewAnswer> {
+async function answerFor(
+  skillName: string,
+  choice: string,
+  text?: string,
+): Promise<InterviewAnswer> {
   const q = (await getQuestions()).find((x) => x.skillName === skillName)!;
   const res = await postAnswer({ questionId: q.id, choice, answer: text });
   expect(res.status).toBe(200);
@@ -143,7 +151,14 @@ describe("/api/interview", () => {
 
   it("answering about a skill that is not askable (demonstrated, or not in the profile) → 404", async () => {
     expect((await postAnswer({ questionId: `skill:${TS}`, choice: "none" })).status).toBe(404);
-    expect((await postAnswer({ questionId: "skill:55555555-5555-4555-8555-555555555555", choice: "none" })).status).toBe(404);
+    expect(
+      (
+        await postAnswer({
+          questionId: "skill:55555555-5555-4555-8555-555555555555",
+          choice: "none",
+        })
+      ).status,
+    ).toBe(404);
     expect((await postAnswer({ questionId: "garbage", choice: "none" })).status).toBe(404);
   });
 
@@ -256,7 +271,11 @@ describe("/api/interview", () => {
 
   it("a second answer for a skill that already has a pending answer → 409, nothing stored", async () => {
     await answerFor("Docker", "none");
-    const res = await postAnswer({ questionId: `skill:${DOCKER}`, choice: "used", answer: "Ran CI in Docker" });
+    const res = await postAnswer({
+      questionId: `skill:${DOCKER}`,
+      choice: "used",
+      answer: "Ran CI in Docker",
+    });
     expect(res.status).toBe(409);
     expect((await res.json()).error.code).toBe("conflict");
     expect((await (await listAnswers(req("GET"))).json()).data.answers).toHaveLength(1);
@@ -266,11 +285,17 @@ describe("/api/interview", () => {
     const a = await answerFor("Docker", "none");
     await decide(req("POST", { decision: "rejected" }), ctx(a.id));
     expect((await getQuestions()).map((q) => q.skillName)).toContain("Docker");
-    expect((await postAnswer({ questionId: `skill:${DOCKER}`, choice: "little" })).status).toBe(200);
+    expect((await postAnswer({ questionId: `skill:${DOCKER}`, choice: "little" })).status).toBe(
+      200,
+    );
   });
 
   it("text sent with 'little' or 'none' is not stored (only 'used' carries an example)", async () => {
-    const res = await postAnswer({ questionId: `skill:${DOCKER}`, choice: "none", answer: "some text" });
+    const res = await postAnswer({
+      questionId: `skill:${DOCKER}`,
+      choice: "none",
+      answer: "some text",
+    });
     expect((await res.json()).data.answer).toBe("");
   });
 

@@ -13,7 +13,11 @@ const EXP: Experience = {
   startDate: "2025-06-01",
   endDate: "2025-08-31",
 };
-const PROJ: Project = { id: "p1111111-1111-4111-8111-111111111111", name: "Career Center", skillNames: ["TypeScript"] };
+const PROJ: Project = {
+  id: "p1111111-1111-4111-8111-111111111111",
+  name: "Career Center",
+  skillNames: ["TypeScript"],
+};
 
 let calls: Call[];
 let serverExperiences: Experience[];
@@ -54,10 +58,14 @@ beforeEach(() => {
           },
         });
       }
-      if (url === "/api/experiences" && method === "GET") return json(200, { data: { experiences: serverExperiences } });
-      if (url === "/api/projects" && method === "GET") return json(200, { data: { projects: serverProjects } });
-      if (url === "/api/experiences" && method === "POST") return json(200, { data: { id: "e-new", ...body } });
-      if (url === "/api/projects" && method === "POST") return json(200, { data: { id: "p-new", ...body } });
+      if (url === "/api/experiences" && method === "GET")
+        return json(200, { data: { experiences: serverExperiences } });
+      if (url === "/api/projects" && method === "GET")
+        return json(200, { data: { projects: serverProjects } });
+      if (url === "/api/experiences" && method === "POST")
+        return json(200, { data: { id: "e-new", ...body } });
+      if (url === "/api/projects" && method === "POST")
+        return json(200, { data: { id: "p-new", ...body } });
       const m = url.match(/^\/api\/(experiences|projects)\/([^/]+)$/);
       if (m && method === "PUT") return json(200, { data: { id: m[2], ...body } });
       if (m && method === "DELETE") return json(200, { data: { id: m[2] } });
@@ -75,7 +83,9 @@ const writes = () => calls.filter((c) => c.method !== "GET");
 describe("Experience & Projects page", () => {
   it("lists the user's experiences and projects", async () => {
     render(<ExperiencePage />);
-    const exp = await screen.findByRole("listitem", { name: "Experience: Software Engineering Intern, Example Corp" });
+    const exp = await screen.findByRole("listitem", {
+      name: "Experience: Software Engineering Intern, Example Corp",
+    });
     expect(within(exp).getByText(/2025-06-01 – 2025-08-31/)).toBeInTheDocument();
     const proj = screen.getByRole("listitem", { name: "Project: Career Center" });
     expect(within(proj).getByText(/Skills: TypeScript/)).toBeInTheDocument();
@@ -112,14 +122,24 @@ describe("Experience & Projects page", () => {
         description: "Ran weekly labs.",
       },
     });
-    expect(await screen.findByRole("listitem", { name: "Experience: Teaching Assistant, Example University" })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("listitem", {
+        name: "Experience: Teaching Assistant, Example University",
+      }),
+    ).toBeInTheDocument();
     expect(within(form).getByLabelText("Job title")).toHaveValue("");
   });
 
   it("shows the server's field messages and keeps the input when saving fails", async () => {
     nextError = {
       status: 400,
-      body: { error: { code: "validation_failed", message: "Some fields are invalid.", fields: { endDate: "End date cannot be before the start date." } } },
+      body: {
+        error: {
+          code: "validation_failed",
+          message: "Some fields are invalid.",
+          fields: { endDate: "End date cannot be before the start date." },
+        },
+      },
     };
     const user = userEvent.setup();
     render(<ExperiencePage />);
@@ -127,23 +147,36 @@ describe("Experience & Projects page", () => {
     await user.type(within(form).getByLabelText("Job title"), "Intern");
     await user.type(within(form).getByLabelText("Organization"), "Example Corp");
     await user.click(within(form).getByRole("button", { name: "Add experience" }));
-    expect(await within(form).findByText("End date cannot be before the start date.")).toBeInTheDocument();
+    expect(
+      await within(form).findByText("End date cannot be before the start date."),
+    ).toBeInTheDocument();
     expect(within(form).getByLabelText("Job title")).toHaveValue("Intern");
   });
 
   it("edits an experience in the same form", async () => {
     const user = userEvent.setup();
     render(<ExperiencePage />);
-    const item = await screen.findByRole("listitem", { name: "Experience: Software Engineering Intern, Example Corp" });
-    await user.click(within(item).getByRole("button", { name: "Edit experience: Software Engineering Intern" }));
+    const item = await screen.findByRole("listitem", {
+      name: "Experience: Software Engineering Intern, Example Corp",
+    });
+    await user.click(
+      within(item).getByRole("button", { name: "Edit experience: Software Engineering Intern" }),
+    );
     const form = screen.getByRole("form", { name: "Edit experience" });
     expect(within(form).getByLabelText("Job title")).toHaveValue("Software Engineering Intern");
     await user.clear(within(form).getByLabelText("Job title"));
     await user.type(within(form).getByLabelText("Job title"), "Software Engineer");
     await user.click(within(form).getByRole("button", { name: "Save experience" }));
-    await waitFor(() => expect(writes()[0]).toMatchObject({ url: `/api/experiences/${EXP.id}`, method: "PUT" }));
-    expect(writes()[0].body).toMatchObject({ title: "Software Engineer", organization: "Example Corp" });
-    expect(await screen.findByRole("listitem", { name: "Experience: Software Engineer, Example Corp" })).toBeInTheDocument();
+    await waitFor(() =>
+      expect(writes()[0]).toMatchObject({ url: `/api/experiences/${EXP.id}`, method: "PUT" }),
+    );
+    expect(writes()[0].body).toMatchObject({
+      title: "Software Engineer",
+      organization: "Example Corp",
+    });
+    expect(
+      await screen.findByRole("listitem", { name: "Experience: Software Engineer, Example Corp" }),
+    ).toBeInTheDocument();
     expect(screen.getByRole("form", { name: "Add experience" })).toBeInTheDocument();
   });
 
@@ -160,9 +193,16 @@ describe("Experience & Projects page", () => {
     expect(writes()[0]).toEqual({
       url: "/api/projects",
       method: "POST",
-      body: { name: "Portfolio site", description: "", url: "https://example.com/portfolio", skillNames: ["React"] },
+      body: {
+        name: "Portfolio site",
+        description: "",
+        url: "https://example.com/portfolio",
+        skillNames: ["React"],
+      },
     });
-    expect(await screen.findByRole("listitem", { name: "Project: Portfolio site" })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("listitem", { name: "Project: Portfolio site" }),
+    ).toBeInTheDocument();
   });
 
   it("explains that linking a project does not change a skill's status", async () => {
@@ -176,8 +216,18 @@ describe("Experience & Projects page", () => {
     render(<ExperiencePage />);
     const item = await screen.findByRole("listitem", { name: "Project: Career Center" });
     await user.click(within(item).getByRole("button", { name: "Delete project: Career Center" }));
-    await waitFor(() => expect(writes()[0]).toEqual({ url: `/api/projects/${PROJ.id}`, method: "DELETE", body: undefined }));
-    await waitFor(() => expect(screen.queryByRole("listitem", { name: "Project: Career Center" })).not.toBeInTheDocument());
+    await waitFor(() =>
+      expect(writes()[0]).toEqual({
+        url: `/api/projects/${PROJ.id}`,
+        method: "DELETE",
+        body: undefined,
+      }),
+    );
+    await waitFor(() =>
+      expect(
+        screen.queryByRole("listitem", { name: "Project: Career Center" }),
+      ).not.toBeInTheDocument(),
+    );
   });
 
   it("deletes an experience (review E2)", async () => {
@@ -185,8 +235,16 @@ describe("Experience & Projects page", () => {
     render(<ExperiencePage />);
     const name = "Experience: Software Engineering Intern, Example Corp";
     const item = await screen.findByRole("listitem", { name });
-    await user.click(within(item).getByRole("button", { name: "Delete experience: Software Engineering Intern" }));
-    await waitFor(() => expect(writes()[0]).toEqual({ url: `/api/experiences/${EXP.id}`, method: "DELETE", body: undefined }));
+    await user.click(
+      within(item).getByRole("button", { name: "Delete experience: Software Engineering Intern" }),
+    );
+    await waitFor(() =>
+      expect(writes()[0]).toEqual({
+        url: `/api/experiences/${EXP.id}`,
+        method: "DELETE",
+        body: undefined,
+      }),
+    );
     await waitFor(() => expect(screen.queryByRole("listitem", { name })).not.toBeInTheDocument());
   });
 
@@ -218,11 +276,18 @@ describe("Experience & Projects page", () => {
     await user.type(within(form).getByLabelText("Project name"), "One too many");
     nextError = {
       status: 400,
-      body: { error: { code: "validation_failed", message: "You can store at most 100 projects. Delete one first." } },
+      body: {
+        error: {
+          code: "validation_failed",
+          message: "You can store at most 100 projects. Delete one first.",
+        },
+      },
     };
     await user.click(within(form).getByRole("button", { name: "Add project" }));
     const projectsRegion = screen.getByRole("region", { name: "Projects" });
-    expect(await within(projectsRegion).findByRole("alert")).toHaveTextContent(/at most 100 projects/);
+    expect(await within(projectsRegion).findByRole("alert")).toHaveTextContent(
+      /at most 100 projects/,
+    );
     expect(within(form).getByLabelText("Project name")).toHaveValue("One too many");
   });
 

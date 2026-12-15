@@ -6,18 +6,26 @@ import type { Experience, Project } from "@/lib/contracts";
 import type { Profile } from "@/lib/profile";
 import styles from "./page.module.css";
 
-type ApiResult<T> = { ok: true; data: T } | { ok: false; message: string; fields?: Record<string, string> };
+type ApiResult<T> =
+  { ok: true; data: T } | { ok: false; message: string; fields?: Record<string, string> };
 
-async function api<T>(url: string, method: "GET" | "POST" | "PUT" | "DELETE", body?: unknown): Promise<ApiResult<T>> {
+async function api<T>(
+  url: string,
+  method: "GET" | "POST" | "PUT" | "DELETE",
+  body?: unknown,
+): Promise<ApiResult<T>> {
   try {
     const res = await fetch(url, {
       method,
       cache: "no-store",
-      ...(body !== undefined ? { headers: { "content-type": "application/json" }, body: JSON.stringify(body) } : {}),
+      ...(body !== undefined
+        ? { headers: { "content-type": "application/json" }, body: JSON.stringify(body) }
+        : {}),
     });
     const json = await res.json().catch(() => ({}));
     if (res.ok) return { ok: true, data: json.data as T };
-    if (res.status === 401) return { ok: false, message: "Your session has expired. Please sign in again." };
+    if (res.status === 401)
+      return { ok: false, message: "Your session has expired. Please sign in again." };
     return {
       ok: false,
       message: json?.error?.message ?? "Something went wrong. Please try again.",
@@ -28,7 +36,13 @@ async function api<T>(url: string, method: "GET" | "POST" | "PUT" | "DELETE", bo
   }
 }
 
-const EMPTY_EXPERIENCE = { title: "", organization: "", startDate: "", endDate: "", description: "" };
+const EMPTY_EXPERIENCE = {
+  title: "",
+  organization: "",
+  startDate: "",
+  endDate: "",
+  description: "",
+};
 const EMPTY_PROJECT = { name: "", description: "", url: "", skillNames: [] as string[] };
 
 function period(e: Experience): string | null {
@@ -81,7 +95,9 @@ function ExperienceSection() {
       return;
     }
     setItems((current) =>
-      editingId ? (current ?? []).map((e) => (e.id === editingId ? result.data : e)) : [...(current ?? []), result.data],
+      editingId
+        ? (current ?? []).map((e) => (e.id === editingId ? result.data : e))
+        : [...(current ?? []), result.data],
     );
     reset();
   }
@@ -100,7 +116,10 @@ function ExperienceSection() {
 
   async function onDelete(e: Experience) {
     setError(null);
-    const result = await api<{ id: string }>(`/api/experiences/${encodeURIComponent(e.id)}`, "DELETE");
+    const result = await api<{ id: string }>(
+      `/api/experiences/${encodeURIComponent(e.id)}`,
+      "DELETE",
+    );
     if (!result.ok) return setError(result.message);
     setItems((current) => (current ?? []).filter((x) => x.id !== e.id));
     if (editingId === e.id) reset();
@@ -121,17 +140,29 @@ function ExperienceSection() {
       {items && items.length > 0 && (
         <ul className={styles.list}>
           {items.map((e) => (
-            <li key={e.id} aria-label={`Experience: ${e.title}, ${e.organization}`} className={styles.item}>
+            <li
+              key={e.id}
+              aria-label={`Experience: ${e.title}, ${e.organization}`}
+              className={styles.item}
+            >
               <h3>
                 {e.title} · {e.organization}
               </h3>
               {period(e) && <p className={styles.muted}>{period(e)}</p>}
               {e.description && <p>{e.description}</p>}
               <div className={styles.actions}>
-                <button type="button" onClick={() => startEdit(e)} aria-label={`Edit experience: ${e.title}`}>
+                <button
+                  type="button"
+                  onClick={() => startEdit(e)}
+                  aria-label={`Edit experience: ${e.title}`}
+                >
                   Edit
                 </button>
-                <button type="button" onClick={() => onDelete(e)} aria-label={`Delete experience: ${e.title}`}>
+                <button
+                  type="button"
+                  onClick={() => onDelete(e)}
+                  aria-label={`Delete experience: ${e.title}`}
+                >
                   Delete
                 </button>
               </div>
@@ -143,7 +174,11 @@ function ExperienceSection() {
       <form aria-label={formName} onSubmit={onSubmit} className={styles.form} noValidate>
         <h3>{formName}</h3>
         <label htmlFor="exp-title">Job title</label>
-        <input id="exp-title" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
+        <input
+          id="exp-title"
+          value={form.title}
+          onChange={(e) => setForm({ ...form, title: e.target.value })}
+        />
         <FieldError message={fields.title} />
         <label htmlFor="exp-org">Organization</label>
         <input
@@ -256,7 +291,9 @@ function ProjectSection() {
       return;
     }
     setItems((current) =>
-      editingId ? (current ?? []).map((p) => (p.id === editingId ? result.data : p)) : [...(current ?? []), result.data],
+      editingId
+        ? (current ?? []).map((p) => (p.id === editingId ? result.data : p))
+        : [...(current ?? []), result.data],
     );
     reset();
   }
@@ -264,7 +301,12 @@ function ProjectSection() {
   function startEdit(p: Project) {
     setEditingId(p.id);
     setFields({});
-    setForm({ name: p.name, description: p.description ?? "", url: p.url ?? "", skillNames: [...p.skillNames] });
+    setForm({
+      name: p.name,
+      description: p.description ?? "",
+      url: p.url ?? "",
+      skillNames: [...p.skillNames],
+    });
   }
 
   async function onDelete(p: Project) {
@@ -302,12 +344,22 @@ function ProjectSection() {
                   </a>
                 </p>
               )}
-              {p.skillNames.length > 0 && <p className={styles.muted}>Skills: {p.skillNames.join(", ")}</p>}
+              {p.skillNames.length > 0 && (
+                <p className={styles.muted}>Skills: {p.skillNames.join(", ")}</p>
+              )}
               <div className={styles.actions}>
-                <button type="button" onClick={() => startEdit(p)} aria-label={`Edit project: ${p.name}`}>
+                <button
+                  type="button"
+                  onClick={() => startEdit(p)}
+                  aria-label={`Edit project: ${p.name}`}
+                >
                   Edit
                 </button>
-                <button type="button" onClick={() => onDelete(p)} aria-label={`Delete project: ${p.name}`}>
+                <button
+                  type="button"
+                  onClick={() => onDelete(p)}
+                  aria-label={`Delete project: ${p.name}`}
+                >
                   Delete
                 </button>
               </div>
@@ -319,7 +371,11 @@ function ProjectSection() {
       <form aria-label={formName} onSubmit={onSubmit} className={styles.form} noValidate>
         <h3>{formName}</h3>
         <label htmlFor="proj-name">Project name</label>
-        <input id="proj-name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+        <input
+          id="proj-name"
+          value={form.name}
+          onChange={(e) => setForm({ ...form, name: e.target.value })}
+        />
         <FieldError message={fields.name} />
         <label htmlFor="proj-desc">Project description</label>
         <textarea
@@ -341,11 +397,13 @@ function ProjectSection() {
         <fieldset className={styles.skills}>
           <legend>Skills this project shows</legend>
           <p className={styles.muted}>
-            Linking a skill records where you used it; it does not change its status. Add evidence on your{" "}
-            <Link href="/profile">Career Profile</Link> to mark a skill Demonstrated.
+            Linking a skill records where you used it; it does not change its status. Add evidence
+            on your <Link href="/profile">Career Profile</Link> to mark a skill Demonstrated.
           </p>
           {skillsFailed && (
-            <p className={styles.error}>Could not load your skills. Reload the page to link skills.</p>
+            <p className={styles.error}>
+              Could not load your skills. Reload the page to link skills.
+            </p>
           )}
           {!skillsFailed && skillOptions.length === 0 && (
             <p className={styles.muted}>Add skills to your profile to link them here.</p>
@@ -383,8 +441,8 @@ export default function ExperiencePage() {
       <header>
         <h1>Experience &amp; Projects</h1>
         <p className={styles.muted}>
-          Record where you worked and what you built. This is context for your skills; it never changes a
-          skill&apos;s status on its own.
+          Record where you worked and what you built. This is context for your skills; it never
+          changes a skill&apos;s status on its own.
         </p>
       </header>
       <ExperienceSection />

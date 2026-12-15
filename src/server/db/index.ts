@@ -24,9 +24,15 @@ export async function getInterviewRepository(user: AuthUser): Promise<InterviewR
   return new SupabaseInterviewRepository(await createSupabaseServerClient(), user.id);
 }
 
-export async function getExperienceRepository(user: AuthUser): Promise<RecordRepository<Experience>> {
+export async function getExperienceRepository(
+  user: AuthUser,
+): Promise<RecordRepository<Experience>> {
   if (resolveBackend() === "memory") return getMemoryExperienceRepository();
-  return new SupabaseRecordRepository(await createSupabaseServerClient(), user.id, EXPERIENCE_MAPPING);
+  return new SupabaseRecordRepository(
+    await createSupabaseServerClient(),
+    user.id,
+    EXPERIENCE_MAPPING,
+  );
 }
 
 export async function getProjectRepository(user: AuthUser): Promise<RecordRepository<Project>> {

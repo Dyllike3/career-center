@@ -1,0 +1,1 @@
+Prettier adjusted source formatting only. TypeScript compiler AST (node kinds, identifier/literal values and child structure, excluding trivia/positions) matches Partner A 04ab7e2 exactly. No type/API field/signature changed beyond the explicitly approved A contract import.

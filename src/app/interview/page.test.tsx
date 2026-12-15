@@ -19,7 +19,11 @@ const GO_Q: InterviewQuestion = {
   prompt: "Have you used Go? If so, tell us where and what you did with it.",
 };
 
-function answerFrom(q: InterviewQuestion, choice: InterviewAnswer["choice"], text: string): InterviewAnswer {
+function answerFrom(
+  q: InterviewQuestion,
+  choice: InterviewAnswer["choice"],
+  text: string,
+): InterviewAnswer {
   return {
     id: `answer-${q.skillName}`,
     questionId: q.id,
@@ -52,15 +56,22 @@ beforeEach(() => {
       const method = (init?.method ?? "GET").toUpperCase();
       const body = init?.body ? JSON.parse(String(init.body)) : undefined;
       calls.push({ url, method, body });
-      if (url === "/api/interview/questions") return json(200, { data: { questions: serverQuestions } });
-      if (url === "/api/interview/answers" && method === "GET") return json(200, { data: { answers: serverPending } });
+      if (url === "/api/interview/questions")
+        return json(200, { data: { questions: serverQuestions } });
+      if (url === "/api/interview/answers" && method === "GET")
+        return json(200, { data: { answers: serverPending } });
       if (url === "/api/interview/answers" && method === "POST") {
         const q = [DOCKER_Q, GO_Q].find((x) => x.id === body.questionId)!;
         return json(200, { data: answerFrom(q, body.choice, body.answer ?? "") });
       }
       const m = url.match(/^\/api\/interview\/answers\/([^/]+)\/decision$/);
       if (m) {
-        return json(200, { data: { profile: { skills: [] }, answer: { id: decodeURIComponent(m[1]), decision: body.decision } } });
+        return json(200, {
+          data: {
+            profile: { skills: [] },
+            answer: { id: decodeURIComponent(m[1]), decision: body.decision },
+          },
+        });
       }
       return json(404, { error: { code: "not_found", message: "Not found." } });
     }),
@@ -71,22 +82,34 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-const answerPosts = () => calls.filter((c) => c.url === "/api/interview/answers" && c.method === "POST");
+const answerPosts = () =>
+  calls.filter((c) => c.url === "/api/interview/answers" && c.method === "POST");
 
 describe("Interview page", () => {
   it("shows a helpful empty state linking to Profile and Resume Import when there is nothing to ask", async () => {
     serverQuestions = [];
     render(<InterviewPage />);
     expect(await screen.findByText(/nothing to ask/i)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Career Profile" })).toHaveAttribute("href", "/profile");
-    expect(screen.getByRole("link", { name: "Resume Import" })).toHaveAttribute("href", "/resume-import");
+    expect(screen.getByRole("link", { name: "Career Profile" })).toHaveAttribute(
+      "href",
+      "/profile",
+    );
+    expect(screen.getByRole("link", { name: "Resume Import" })).toHaveAttribute(
+      "href",
+      "/resume-import",
+    );
   });
 
   it("asks the first question with the four explicit choices", async () => {
     render(<InterviewPage />);
     const current = await screen.findByRole("region", { name: "Current question" });
     expect(within(current).getByRole("heading", { name: DOCKER_Q.prompt })).toBeInTheDocument();
-    for (const name of ["I've used it", "I know a little / no example yet", "I don't have this skill", "Skip"]) {
+    for (const name of [
+      "I've used it",
+      "I know a little / no example yet",
+      "I don't have this skill",
+      "Skip",
+    ]) {
       // A string name matches the whole accessible name exactly.
       expect(within(current).getByRole("button", { name })).toBeInTheDocument();
     }
@@ -99,8 +122,13 @@ describe("Interview page", () => {
     await user.click(within(current).getByRole("button", { name: "I've used it" }));
 
     expect(answerPosts()).toHaveLength(0);
-    expect(within(current).getByRole("heading", { name: /example of using Docker/i })).toBeInTheDocument();
-    await user.type(within(current).getByLabelText("Your example"), "Containerized our test runner");
+    expect(
+      within(current).getByRole("heading", { name: /example of using Docker/i }),
+    ).toBeInTheDocument();
+    await user.type(
+      within(current).getByLabelText("Your example"),
+      "Containerized our test runner",
+    );
     await user.click(within(current).getByRole("button", { name: "Save example" }));
 
     await waitFor(() => expect(answerPosts()).toHaveLength(1));
@@ -171,7 +199,9 @@ describe("Interview page", () => {
     const proposal = await screen.findByRole("listitem", { name: "Proposal: Docker" });
     await user.click(within(proposal).getByRole("button", { name: "Accept" }));
     await waitFor(() =>
-      expect(calls.some((c) => c.url === "/api/interview/answers/answer-Docker/decision")).toBe(true),
+      expect(calls.some((c) => c.url === "/api/interview/answers/answer-Docker/decision")).toBe(
+        true,
+      ),
     );
     expect(calls.find((c) => c.url.endsWith("/decision"))!.body).toEqual({ decision: "accepted" });
     expect(await screen.findByRole("status")).toHaveTextContent(/Docker.*profile/i);
@@ -181,7 +211,11 @@ describe("Interview page", () => {
   it("shows an error, not an empty state, when the questions cannot be loaded", async () => {
     vi.stubGlobal(
       "fetch",
-      vi.fn(async () => json(500, { error: { code: "internal", message: "Something went wrong. Please try again." } })),
+      vi.fn(async () =>
+        json(500, {
+          error: { code: "internal", message: "Something went wrong. Please try again." },
+        }),
+      ),
     );
     render(<InterviewPage />);
     expect(await screen.findByRole("alert")).toHaveTextContent("Something went wrong");
@@ -198,11 +232,15 @@ describe("Interview page", () => {
       "fetch",
       vi.fn(async (url: string, init?: RequestInit) =>
         url === "/api/interview/answers" && init?.method === "POST"
-          ? json(404, { error: { code: "not_found", message: "This question is no longer available." } })
+          ? json(404, {
+              error: { code: "not_found", message: "This question is no longer available." },
+            })
           : okFetch(url, init),
       ),
     );
-    await user.click(within(current).getByRole("button", { name: "I know a little / no example yet" }));
+    await user.click(
+      within(current).getByRole("button", { name: "I know a little / no example yet" }),
+    );
     expect(await screen.findByRole("alert")).toHaveTextContent("no longer available");
     expect(within(current).getByRole("heading", { name: DOCKER_Q.prompt })).toBeInTheDocument();
     expect(screen.queryByRole("listitem", { name: "Proposal: Docker" })).not.toBeInTheDocument();
@@ -224,7 +262,11 @@ describe("Interview page", () => {
     render(<InterviewPage />);
     const proposal = await screen.findByRole("listitem", { name: "Proposal: Docker" });
     await user.click(within(proposal).getByRole("button", { name: "Reject" }));
-    await waitFor(() => expect(calls.find((c) => c.url.endsWith("/decision"))?.body).toEqual({ decision: "rejected" }));
+    await waitFor(() =>
+      expect(calls.find((c) => c.url.endsWith("/decision"))?.body).toEqual({
+        decision: "rejected",
+      }),
+    );
     expect(await screen.findByRole("status")).toHaveTextContent(/rejected/i);
   });
 });

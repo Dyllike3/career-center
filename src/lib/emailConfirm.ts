@@ -24,7 +24,8 @@ function isConfirmType(value: unknown): value is ConfirmType {
 export function parseConfirmParams(params: URLSearchParams): Result<ConfirmParams> {
   const tokenHash = params.get("token_hash");
   const type = params.get("type");
-  if (!tokenHash || !TOKEN_HASH.test(tokenHash)) return { ok: false, error: "Invalid confirmation link." };
+  if (!tokenHash || !TOKEN_HASH.test(tokenHash))
+    return { ok: false, error: "Invalid confirmation link." };
   if (!isConfirmType(type)) return { ok: false, error: "Invalid confirmation link." };
   return { ok: true, value: { tokenHash, type, next: safeNextPath(params.get("next")) } };
 }

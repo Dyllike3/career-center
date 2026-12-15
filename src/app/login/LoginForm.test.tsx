@@ -15,11 +15,23 @@ describe("LoginForm notice", () => {
   it("shows the page's notice until the first submit, then never again (review L1)", async () => {
     const responses = [
       json(401, { error: { code: "unauthorized", message: "Email or password is incorrect." } }),
-      json(200, { data: { user: { id: "u1", email: "alex.rivera@example.com" }, needsConfirmation: true } }),
+      json(200, {
+        data: { user: { id: "u1", email: "alex.rivera@example.com" }, needsConfirmation: true },
+      }),
     ];
-    vi.stubGlobal("fetch", vi.fn(async () => responses.shift()!));
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => responses.shift()!),
+    );
     const user = userEvent.setup();
-    render(<LoginForm mode="signin" next="/profile" devMode={false} notice="That confirmation link is invalid or has expired." />);
+    render(
+      <LoginForm
+        mode="signin"
+        next="/profile"
+        devMode={false}
+        notice="That confirmation link is invalid or has expired."
+      />,
+    );
     expect(screen.getByRole("alert")).toHaveTextContent(/confirmation link/);
 
     await user.type(screen.getByLabelText("Email"), "alex.rivera@example.com");

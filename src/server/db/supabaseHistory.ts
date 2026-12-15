@@ -74,7 +74,10 @@ export const PROJECT_MAPPING: TableMapping<Project, ProjectRow> = {
   }),
 };
 
-export class SupabaseRecordRepository<T extends { id: string }, Row> implements RecordRepository<T> {
+export class SupabaseRecordRepository<
+  T extends { id: string },
+  Row,
+> implements RecordRepository<T> {
   constructor(
     private readonly client: SupabaseClient,
     private readonly sessionUserId: string,

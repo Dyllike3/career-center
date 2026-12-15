@@ -1,0 +1,505 @@
+diff --git a/e2e/job-gap-analysis.spec.ts b/e2e/job-gap-analysis.spec.ts
+index bbac3ee..5a2243d 100644
+--- a/e2e/job-gap-analysis.spec.ts
++++ b/e2e/job-gap-analysis.spec.ts
+@@ -8,11 +8,15 @@ async function addSkill(page: Page, name: string, status: string) {
+   await expect(page.getByRole("listitem", { name, exact: true })).toBeVisible();
+ }
+ 
+-test("analyze a saved job against the profile: every category, Unknown is not a gap, edits show up", async ({ page }, info) => {
++test("analyze a saved job against the profile: every category, Unknown is not a gap, edits show up", async ({
++  page,
++}, info) => {
+   await signIn(page, testEmail(info));
+   await addSkill(page, "TypeScript", "self-reported");
+   const ts = page.getByRole("listitem", { name: "TypeScript", exact: true });
+-  await ts.getByLabel("Evidence description", { exact: true }).fill("Built Career Center in TypeScript");
++  await ts
++    .getByLabel("Evidence description", { exact: true })
++    .fill("Built Career Center in TypeScript");
+   await ts.getByRole("button", { name: "Add evidence", exact: true }).click();
+   await ts.getByRole("button", { name: "Edit TypeScript", exact: true }).click();
+   await ts.getByLabel("Status", { exact: true }).selectOption("demonstrated");
+@@ -23,7 +27,9 @@ test("analyze a saved job against the profile: every category, Unknown is not a
+   // Save a job and its (user-confirmed) requirements from the AI proposals.
+   await page.goto("/jobs");
+   await page.getByLabel("Job title").fill("Platform Engineer");
+-  await page.getByLabel("Job description").fill("Required: TypeScript, React.\nNice to have: Docker.\nWe use Kubernetes.");
++  await page
++    .getByLabel("Job description")
++    .fill("Required: TypeScript, React.\nNice to have: Docker.\nWe use Kubernetes.");
+   await page.getByRole("button", { name: "Add job" }).click();
+   const item = page.getByRole("listitem", { name: "Platform Engineer" });
+   await item.getByRole("button", { name: "Find requirements" }).click();
+@@ -34,8 +40,9 @@ test("analyze a saved job against the profile: every category, Unknown is not a
+   await expect(item.getByRole("list", { name: "Saved requirements" })).toBeVisible();
+ 
+   await page.goto("/gap-analysis");
+-  await page.getByLabel("Saved job").selectOption({ label: "Platform Engineer" });
+-  const region = (name: string) => page.getByRole("region", { name: `Job requirements: ${name}`, exact: true });
++  await page.getByLabel("Saved job", { exact: true }).selectOption({ label: "Platform Engineer" });
++  const region = (name: string) =>
++    page.getByRole("region", { name: `Job requirements: ${name}`, exact: true });
+   await expect(region("Demonstrated").getByText("TypeScript", { exact: true })).toBeVisible();
+   await expect(region("Self-reported").getByText("React", { exact: true })).toBeVisible();
+   await expect(region("Confirmed gap").getByText("Kubernetes", { exact: true })).toBeVisible();
+@@ -47,7 +54,7 @@ test("analyze a saved job against the profile: every category, Unknown is not a
+   await page.goto("/profile");
+   await addSkill(page, "Docker", "self-reported");
+   await page.goto("/gap-analysis");
+-  await page.getByLabel("Saved job").selectOption({ label: "Platform Engineer" });
++  await page.getByLabel("Saved job", { exact: true }).selectOption({ label: "Platform Engineer" });
+   await expect(region("Self-reported").getByText("Docker", { exact: true })).toBeVisible();
+   await expect(region("Unknown").getByText("Docker", { exact: true })).toHaveCount(0);
+ });
+diff --git a/src/app/api/jobs/gap-analysis.test.ts b/src/app/api/jobs/gap-analysis.test.ts
+index 40faf52..431de29 100644
+--- a/src/app/api/jobs/gap-analysis.test.ts
++++ b/src/app/api/jobs/gap-analysis.test.ts
+@@ -57,13 +57,20 @@ describe("GET /api/jobs/:id/gap-analysis", () => {
+   it("returns 401 with the error envelope when signed out (AC1)", async () => {
+     const res = await analyze("11111111-1111-4111-8111-111111111111");
+     expect(res.status).toBe(401);
+-    expect(await res.json()).toEqual({ error: { code: "unauthorized", message: expect.any(String) } });
++    expect(await res.json()).toEqual({
++      error: { code: "unauthorized", message: expect.any(String) },
++    });
+   });
+ 
+   it("classifies every saved requirement against the signed-in user's profile (AC2, AC3, AC4)", async () => {
+     signInAs("alice@example.com");
+     await putProfile([
+-      { id: S1, name: "TypeScript", status: "demonstrated", evidence: [{ id: E1, text: "Built Career Center" }] },
++      {
++        id: S1,
++        name: "TypeScript",
++        status: "demonstrated",
++        evidence: [{ id: E1, text: "Built Career Center" }],
++      },
+       { id: S2, name: "React", status: "self-reported", evidence: [] },
+       { id: S3, name: "Kubernetes", status: "confirmed-gap", evidence: [] },
+     ]);
+@@ -78,8 +85,15 @@ describe("GET /api/jobs/:id/gap-analysis", () => {
+     const { data } = await res.json();
+     expect(data.targetJobId).toBe(id);
+     expect(new Date(data.generatedAt).toString()).not.toBe("Invalid Date");
+-    expect(data.counts).toEqual({ demonstrated: 1, "self-reported": 1, "confirmed-gap": 1, unknown: 1 });
+-    const byName = Object.fromEntries(data.items.map((i: { requirementName: string }) => [i.requirementName, i]));
++    expect(data.counts).toEqual({
++      demonstrated: 1,
++      "self-reported": 1,
++      "confirmed-gap": 1,
++      unknown: 1,
++    });
++    const byName = Object.fromEntries(
++      data.items.map((i: { requirementName: string }) => [i.requirementName, i]),
++    );
+     expect(byName.Docker).toMatchObject({ category: "unknown", importance: "required" });
+     expect(byName.Docker.clarification).toMatch(/Docker/);
+     expect(byName.React.category).toBe("self-reported");
+@@ -97,7 +111,10 @@ describe("GET /api/jobs/:id/gap-analysis", () => {
+ 
+   it("never reports a confirmed gap for an empty profile (AC3)", async () => {
+     signInAs("alice@example.com");
+-    const id = await createJobWithRequirements([["TypeScript", "required"], ["Go", "preferred"]]);
++    const id = await createJobWithRequirements([
++      ["TypeScript", "required"],
++      ["Go", "preferred"],
++    ]);
+     const { data } = await (await analyze(id)).json();
+     expect(data.items.every((i: { category: string }) => i.category === "unknown")).toBe(true);
+     expect(data.counts["confirmed-gap"]).toBe(0);
+@@ -108,7 +125,12 @@ describe("GET /api/jobs/:id/gap-analysis", () => {
+     const id = await createJobWithRequirements([["TypeScript", "required"]]);
+     signInAs("bob@example.com");
+     await putProfile([
+-      { id: S1, name: "TypeScript", status: "demonstrated", evidence: [{ id: E1, text: "Bob's project" }] },
++      {
++        id: S1,
++        name: "TypeScript",
++        status: "demonstrated",
++        evidence: [{ id: E1, text: "Bob's project" }],
++      },
+     ]);
+     expect((await analyze(id)).status).toBe(404);
+     signInAs("alice@example.com");
+@@ -121,9 +143,17 @@ describe("GET /api/jobs/:id/gap-analysis", () => {
+     const id = await createJobWithRequirements([["TypeScript", "required"]]);
+     expect((await (await analyze(id)).json()).data.counts.unknown).toBe(1);
+     await putProfile([
+-      { id: S1, name: "TypeScript", status: "demonstrated", evidence: [{ id: E1, text: "Built it" }] },
++      {
++        id: S1,
++        name: "TypeScript",
++        status: "demonstrated",
++        evidence: [{ id: E1, text: "Built it" }],
++      },
+     ]);
+-    expect((await (await analyze(id)).json()).data.counts).toMatchObject({ unknown: 0, demonstrated: 1 });
++    expect((await (await analyze(id)).json()).data.counts).toMatchObject({
++      unknown: 0,
++      demonstrated: 1,
++    });
+   });
+ 
+   it("returns 200 with no items for a job without requirements (AC8)", async () => {
+diff --git a/src/app/gap-analysis/JobGapAnalysis.test.tsx b/src/app/gap-analysis/JobGapAnalysis.test.tsx
+index dca0608..a3b54ef 100644
+--- a/src/app/gap-analysis/JobGapAnalysis.test.tsx
++++ b/src/app/gap-analysis/JobGapAnalysis.test.tsx
+@@ -7,7 +7,13 @@ import { JobGapAnalysis } from "./JobGapAnalysis";
+ const JOB_A = "00000000-0000-4000-8000-000000000001";
+ const JOB_B = "00000000-0000-4000-8000-000000000002";
+ const jobs: TargetJob[] = [
+-  { id: JOB_A, title: "Frontend Engineer", company: "Example Corp", requirements: [], createdAt: "2026-12-13T10:00:00.000Z" },
++  {
++    id: JOB_A,
++    title: "Frontend Engineer",
++    company: "Example Corp",
++    requirements: [],
++    createdAt: "2026-12-13T10:00:00.000Z",
++  },
+   { id: JOB_B, title: "Backend Engineer", requirements: [], createdAt: "2026-12-13T09:00:00.000Z" },
+ ];
+ 
+@@ -16,10 +22,35 @@ const analysis = (over: Partial<GapAnalysisResult> = {}): GapAnalysisResult => (
+   generatedAt: "2026-12-13T12:00:00.000Z",
+   counts: { demonstrated: 1, "self-reported": 1, "confirmed-gap": 1, unknown: 1 },
+   items: [
+-    { requirementId: "r1", requirementName: "Docker", importance: "required", category: "unknown", clarification: "Do you have experience with Docker? Add it to your profile with evidence." },
+-    { requirementId: "r2", requirementName: "React", importance: "required", category: "self-reported", matchedSkillId: "s2", clarification: "You report React but have no evidence yet." },
+-    { requirementId: "r3", requirementName: "Kubernetes", importance: "preferred", category: "confirmed-gap", matchedSkillId: "s3" },
+-    { requirementId: "r4", requirementName: "TypeScript", importance: "required", category: "demonstrated", matchedSkillId: "s1" },
++    {
++      requirementId: "r1",
++      requirementName: "Docker",
++      importance: "required",
++      category: "unknown",
++      clarification: "Do you have experience with Docker? Add it to your profile with evidence.",
++    },
++    {
++      requirementId: "r2",
++      requirementName: "React",
++      importance: "required",
++      category: "self-reported",
++      matchedSkillId: "s2",
++      clarification: "You report React but have no evidence yet.",
++    },
++    {
++      requirementId: "r3",
++      requirementName: "Kubernetes",
++      importance: "preferred",
++      category: "confirmed-gap",
++      matchedSkillId: "s3",
++    },
++    {
++      requirementId: "r4",
++      requirementName: "TypeScript",
++      importance: "required",
++      category: "demonstrated",
++      matchedSkillId: "s1",
++    },
+   ],
+   ...over,
+ });
+@@ -30,7 +61,10 @@ function stubApi(handler: Handler, jobList: TargetJob[] = jobs) {
+   vi.stubGlobal(
+     "fetch",
+     vi.fn(async (input: RequestInfo | URL) => {
+-      const path = new URL(typeof input === "string" ? input : input instanceof URL ? input.href : input.url, "http://localhost").pathname;
++      const path = new URL(
++        typeof input === "string" ? input : input instanceof URL ? input.href : input.url,
++        "http://localhost",
++      ).pathname;
+       requests.push(path);
+       const custom = handler(path);
+       if (custom) return custom;
+@@ -60,14 +94,18 @@ describe("JobGapAnalysis (AC10)", () => {
+   it("lists the saved jobs and analyzes nothing until one is chosen", async () => {
+     const requests = stubApi(() => undefined);
+     render(<JobGapAnalysis />);
+-    expect(screen.getByRole("heading", { level: 2, name: "Analyze a saved job" })).toBeInTheDocument();
++    expect(
++      screen.getByRole("heading", { level: 2, name: "Analyze a saved job" }),
++    ).toBeInTheDocument();
+     const select = await screen.findByLabelText("Saved job");
+     await waitFor(() => expect(within(select).getAllByRole("option")).toHaveLength(3));
+     expect(requests.filter((p) => p.includes("gap-analysis"))).toEqual([]);
+   });
+ 
+   it("shows counts, grouped results, importance, and clarification prompts for the chosen job", async () => {
+-    stubApi((p) => (p === `/api/jobs/${JOB_A}/gap-analysis` ? json(200, { data: analysis() }) : undefined));
++    stubApi((p) =>
++      p === `/api/jobs/${JOB_A}/gap-analysis` ? json(200, { data: analysis() }) : undefined,
++    );
+     render(<JobGapAnalysis />);
+     await choose("Frontend Engineer — Example Corp");
+     const summary = await screen.findByRole("list", { name: "Job analysis summary" });
+@@ -78,16 +116,23 @@ describe("JobGapAnalysis (AC10)", () => {
+     expect(within(unknown).getByText("Docker")).toBeInTheDocument();
+     expect(within(unknown).getByText(/required/i)).toBeInTheDocument();
+     expect(within(unknown).getByText(/Do you have experience with Docker/)).toBeInTheDocument();
+-    expect(within(unknown).getByRole("link", { name: /Update your profile/ })).toHaveAttribute("href", "/profile");
++    expect(within(unknown).getByRole("link", { name: /Update your profile/ })).toHaveAttribute(
++      "href",
++      "/profile",
++    );
+ 
+     const demonstrated = screen.getByRole("region", { name: "Job requirements: Demonstrated" });
+     expect(within(demonstrated).getByText("TypeScript")).toBeInTheDocument();
+     expect(within(demonstrated).queryByRole("link")).not.toBeInTheDocument();
+-    expect(screen.getByRole("region", { name: "Job requirements: Confirmed gap" })).toHaveTextContent("Kubernetes");
++    expect(
++      screen.getByRole("region", { name: "Job requirements: Confirmed gap" }),
++    ).toHaveTextContent("Kubernetes");
+   });
+ 
+   it("explains that Unknown is not a gap", async () => {
+-    stubApi((p) => (p === `/api/jobs/${JOB_A}/gap-analysis` ? json(200, { data: analysis() }) : undefined));
++    stubApi((p) =>
++      p === `/api/jobs/${JOB_A}/gap-analysis` ? json(200, { data: analysis() }) : undefined,
++    );
+     render(<JobGapAnalysis />);
+     await choose("Frontend Engineer — Example Corp");
+     expect(await screen.findByText(/not enough information, not a gap/i)).toBeInTheDocument();
+@@ -96,7 +141,12 @@ describe("JobGapAnalysis (AC10)", () => {
+   it("says so when the job has no saved requirements, and points to the Job Center", async () => {
+     stubApi((p) =>
+       p === `/api/jobs/${JOB_A}/gap-analysis`
+-        ? json(200, { data: analysis({ items: [], counts: { demonstrated: 0, "self-reported": 0, "confirmed-gap": 0, unknown: 0 } }) })
++        ? json(200, {
++            data: analysis({
++              items: [],
++              counts: { demonstrated: 0, "self-reported": 0, "confirmed-gap": 0, unknown: 0 },
++            }),
++          })
+         : undefined,
+     );
+     render(<JobGapAnalysis />);
+@@ -117,18 +167,29 @@ describe("JobGapAnalysis (AC10)", () => {
+     [401, /session has expired/i],
+     [404, /no longer exists/i],
+     [500, /could not analyze this job/i],
+-  ] as const)("shows a plain message for a %s from the analysis (not an alert)", async (status, message) => {
+-    stubApi((p) => (p === `/api/jobs/${JOB_A}/gap-analysis` ? json(status, { error: { code: "x", message: "Nope." } }) : undefined));
+-    render(<JobGapAnalysis />);
+-    await choose("Frontend Engineer — Example Corp");
+-    expect(await screen.findByText(message)).toBeInTheDocument();
+-    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+-    expect(screen.queryByRole("list", { name: "Job analysis summary" })).not.toBeInTheDocument();
+-  });
++  ] as const)(
++    "shows a plain message for a %s from the analysis (not an alert)",
++    async (status, message) => {
++      stubApi((p) =>
++        p === `/api/jobs/${JOB_A}/gap-analysis`
++          ? json(status, { error: { code: "x", message: "Nope." } })
++          : undefined,
++      );
++      render(<JobGapAnalysis />);
++      await choose("Frontend Engineer — Example Corp");
++      expect(await screen.findByText(message)).toBeInTheDocument();
++      expect(screen.queryByRole("alert")).not.toBeInTheDocument();
++      expect(screen.queryByRole("list", { name: "Job analysis summary" })).not.toBeInTheDocument();
++    },
++  );
+ 
+   it("shows a plain message and a retry when the job list cannot be loaded", async () => {
+     let fail = true;
+-    stubApi((p) => (p === "/api/jobs" && fail ? json(500, { error: { code: "internal", message: "x" } }) : undefined));
++    stubApi((p) =>
++      p === "/api/jobs" && fail
++        ? json(500, { error: { code: "internal", message: "x" } })
++        : undefined,
++    );
+     render(<JobGapAnalysis />);
+     expect(await screen.findByText(/could not load your saved jobs/i)).toBeInTheDocument();
+     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+@@ -140,17 +201,24 @@ describe("JobGapAnalysis (AC10)", () => {
+   it("keeps the latest choice when an earlier analysis arrives late", async () => {
+     let releaseA!: () => void;
+     const gateA = new Promise<void>((r) => (releaseA = r));
+-    stubApi(async (p) => {
++    stubApi((p) => {
+       if (p === `/api/jobs/${JOB_A}/gap-analysis`) {
+-        await gateA;
+-        return json(200, { data: analysis({ targetJobId: JOB_A }) });
++        return gateA.then(() => json(200, { data: analysis({ targetJobId: JOB_A }) }));
+       }
+       if (p === `/api/jobs/${JOB_B}/gap-analysis`) {
+         return json(200, {
+           data: analysis({
+             targetJobId: JOB_B,
+             counts: { demonstrated: 0, "self-reported": 0, "confirmed-gap": 0, unknown: 1 },
+-            items: [{ requirementId: "x", requirementName: "Rust", importance: "required", category: "unknown", clarification: "Do you have experience with Rust?" }],
++            items: [
++              {
++                requirementId: "x",
++                requirementName: "Rust",
++                importance: "required",
++                category: "unknown",
++                clarification: "Do you have experience with Rust?",
++              },
++            ],
+           }),
+         });
+       }
+diff --git a/src/app/gap-analysis/page.tsx b/src/app/gap-analysis/page.tsx
+index 04498d3..8ac70df 100644
+--- a/src/app/gap-analysis/page.tsx
++++ b/src/app/gap-analysis/page.tsx
+@@ -16,6 +16,7 @@ import {
+ } from "@/lib/gapAnalysis";
+ import { STATUS_LABELS } from "@/lib/profile";
+ import { newId, useProfile } from "../profile/useProfile";
++import { JobGapAnalysis } from "./JobGapAnalysis";
+ import { useStoredString } from "../useStoredString";
+ import shared from "../profile/page.module.css";
+ import styles from "./page.module.css";
+@@ -73,6 +74,8 @@ export default function GapAnalysisPage() {
+         )}
+       </header>
+ 
++      <JobGapAnalysis />
++
+       <section aria-labelledby="role-heading">
+         <h2 id="role-heading">Target role</h2>
+         <fieldset disabled={!loaded} className={shared.fieldset}>
+diff --git a/src/lib/jobGapAnalysis.test.ts b/src/lib/jobGapAnalysis.test.ts
+index 74398e2..d22fc7c 100644
+--- a/src/lib/jobGapAnalysis.test.ts
++++ b/src/lib/jobGapAnalysis.test.ts
+@@ -26,17 +26,33 @@ const proof = [{ id: "e1", text: "Built Career Center in TypeScript" }];
+ 
+ describe("analyzeJobGaps", () => {
+   it("returns the job id, the generation time, and one item per requirement (AC2)", () => {
+-    const result = analyzeJobGaps(job([req("r1", "TypeScript"), req("r2", "React")]), { skills: [] }, NOW);
++    const result = analyzeJobGaps(
++      job([req("r1", "TypeScript"), req("r2", "React")]),
++      { skills: [] },
++      NOW,
++    );
+     expect(result.targetJobId).toBe("11111111-1111-4111-8111-111111111111");
+     expect(result.generatedAt).toBe(NOW);
+     expect(result.items.map((i) => i.requirementId).sort()).toEqual(["r1", "r2"]);
+-    expect(result.items[0]).toMatchObject({ requirementName: expect.any(String), importance: "required" });
++    expect(result.items[0]).toMatchObject({
++      requirementName: expect.any(String),
++      importance: "required",
++    });
+   });
+ 
+   it("classifies a requirement with no profile skill as unknown, never a confirmed gap (AC3)", () => {
+-    const result = analyzeJobGaps(job([req("r1", "Kubernetes"), req("r2", "Docker")]), { skills: [] }, NOW);
++    const result = analyzeJobGaps(
++      job([req("r1", "Kubernetes"), req("r2", "Docker")]),
++      { skills: [] },
++      NOW,
++    );
+     expect(result.items.map((i) => i.category)).toEqual(["unknown", "unknown"]);
+-    expect(result.counts).toEqual({ demonstrated: 0, "self-reported": 0, "confirmed-gap": 0, unknown: 2 });
++    expect(result.counts).toEqual({
++      demonstrated: 0,
++      "self-reported": 0,
++      "confirmed-gap": 0,
++      unknown: 2,
++    });
+   });
+ 
+   it("carries the matched skill's status and id (AC3)", () => {
+@@ -71,7 +87,11 @@ describe("analyzeJobGaps", () => {
+ 
+   it("matches names ignoring case and surrounding spaces, but not different words (AC3)", () => {
+     const profile: Profile = { skills: [skill("s1", "  typescript ", "demonstrated", proof)] };
+-    const result = analyzeJobGaps(job([req("r1", "TypeScript"), req("r2", "Type Script")]), profile, NOW);
++    const result = analyzeJobGaps(
++      job([req("r1", "TypeScript"), req("r2", "Type Script")]),
++      profile,
++      NOW,
++    );
+     expect(result.items.map((i) => i.category)).toEqual(["unknown", "demonstrated"]);
+   });
+ 
+@@ -84,7 +104,12 @@ describe("analyzeJobGaps", () => {
+       ],
+     };
+     const result = analyzeJobGaps(
+-      job([req("r1", "TypeScript"), req("r2", "React"), req("r3", "Kubernetes"), req("r4", "Docker")]),
++      job([
++        req("r1", "TypeScript"),
++        req("r2", "React"),
++        req("r3", "Kubernetes"),
++        req("r4", "Docker"),
++      ]),
+       profile,
+       NOW,
+     );
+@@ -97,10 +122,23 @@ describe("analyzeJobGaps", () => {
+ 
+   it("counts every category and the counts add up to the number of items (AC2)", () => {
+     const profile: Profile = {
+-      skills: [skill("s1", "A", "demonstrated", proof), skill("s2", "B", "self-reported", proof), skill("s3", "C", "confirmed-gap")],
++      skills: [
++        skill("s1", "A", "demonstrated", proof),
++        skill("s2", "B", "self-reported", proof),
++        skill("s3", "C", "confirmed-gap"),
++      ],
+     };
+-    const result = analyzeJobGaps(job([req("1", "A"), req("2", "B"), req("3", "C"), req("4", "D"), req("5", "E")]), profile, NOW);
+-    expect(result.counts).toEqual({ demonstrated: 1, "self-reported": 1, "confirmed-gap": 1, unknown: 2 });
++    const result = analyzeJobGaps(
++      job([req("1", "A"), req("2", "B"), req("3", "C"), req("4", "D"), req("5", "E")]),
++      profile,
++      NOW,
++    );
++    expect(result.counts).toEqual({
++      demonstrated: 1,
++      "self-reported": 1,
++      "confirmed-gap": 1,
++      unknown: 2,
++    });
+     expect(Object.values(result.counts).reduce((a, b) => a + b, 0)).toBe(result.items.length);
+   });
+ 
+@@ -137,9 +175,18 @@ describe("analyzeJobGaps", () => {
+   });
+ 
+   it("returns no items and zero counts when the job has no requirements (AC8)", () => {
+-    const result = analyzeJobGaps(job([]), { skills: [skill("s1", "React", "demonstrated", proof)] }, NOW);
++    const result = analyzeJobGaps(
++      job([]),
++      { skills: [skill("s1", "React", "demonstrated", proof)] },
++      NOW,
++    );
+     expect(result.items).toEqual([]);
+-    expect(result.counts).toEqual({ demonstrated: 0, "self-reported": 0, "confirmed-gap": 0, unknown: 0 });
++    expect(result.counts).toEqual({
++      demonstrated: 0,
++      "self-reported": 0,
++      "confirmed-gap": 0,
++      unknown: 0,
++    });
+   });
+ 
+   it("does not change its inputs", () => {
+diff --git a/src/server/services/jobGapAnalysisService.test.ts b/src/server/services/jobGapAnalysisService.test.ts
+index 5a97794..4336bc7 100644
+--- a/src/server/services/jobGapAnalysisService.test.ts
++++ b/src/server/services/jobGapAnalysisService.test.ts
+@@ -47,8 +47,14 @@ describe("jobGapAnalysisService", () => {
+ 
+   it("answers not_found for a missing job, a non-UUID id, and another user's job (AC6)", async () => {
+     await getMemoryJobRepository().create(alice.id, job);
+-    expect(await serviceFor(bob, profileWith("TypeScript")).analyze(JOB_ID)).toEqual({ ok: false, kind: "not_found" });
+-    expect(await serviceFor(alice, profileWith()).analyze("nope")).toEqual({ ok: false, kind: "not_found" });
++    expect(await serviceFor(bob, profileWith("TypeScript")).analyze(JOB_ID)).toEqual({
++      ok: false,
++      kind: "not_found",
++    });
++    expect(await serviceFor(alice, profileWith()).analyze("nope")).toEqual({
++      ok: false,
++      kind: "not_found",
++    });
+     expect(
+       await serviceFor(alice, profileWith()).analyze("33333333-3333-4333-8333-333333333333"),
+     ).toEqual({ ok: false, kind: "not_found" });

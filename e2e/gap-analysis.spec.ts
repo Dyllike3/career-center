@@ -24,7 +24,9 @@ test("profile → requirements → results, persisted across refresh", async ({ 
   await signIn(page, testEmail(info));
   await addSkill(page, "TypeScript", "self-reported");
   const ts = page.getByRole("listitem", { name: "TypeScript", exact: true });
-  await ts.getByLabel("Evidence description", { exact: true }).fill("Built Career Center in TypeScript");
+  await ts
+    .getByLabel("Evidence description", { exact: true })
+    .fill("Built Career Center in TypeScript");
   await ts.getByRole("button", { name: "Add evidence", exact: true }).click();
   await ts.getByRole("button", { name: "Edit TypeScript", exact: true }).click();
   await ts.getByLabel("Status", { exact: true }).selectOption("demonstrated");
@@ -34,7 +36,10 @@ test("profile → requirements → results, persisted across refresh", async ({ 
 
   // Gap Analysis, reached from the home page.
   await page.goto("/");
-  await page.getByRole("list", { name: "Modules" }).getByRole("link", { name: "Gap Analysis", exact: true }).click();
+  await page
+    .getByRole("list", { name: "Modules" })
+    .getByRole("link", { name: "Gap Analysis", exact: true })
+    .click();
   await expect(page.getByRole("heading", { level: 1, name: "Gap Analysis" })).toBeVisible();
   await page.getByLabel("Role name", { exact: true }).fill("Frontend Engineer");
   for (const name of ["TypeScript", "React", "Kubernetes", "Docker"]) {

@@ -1,9 +1,16 @@
 import { validateDecisionInput } from "@/lib/interview";
 import { fail, ok, readJson, withUser } from "@/server/http";
-import { decideAnswer, InterviewConflictError, InterviewNotFoundError } from "@/server/services/interviewService";
+import {
+  decideAnswer,
+  InterviewConflictError,
+  InterviewNotFoundError,
+} from "@/server/services/interviewService";
 
 /** Accept (apply to the profile) or reject one of the signed-in user's pending answers. */
-export async function POST(request: Request, ctx: { params: Promise<{ id: string }> }): Promise<Response> {
+export async function POST(
+  request: Request,
+  ctx: { params: Promise<{ id: string }> },
+): Promise<Response> {
   const { id } = await ctx.params;
   return withUser(async (user, req) => {
     const body = await readJson(req, 4 * 1024);

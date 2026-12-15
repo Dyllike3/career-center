@@ -62,8 +62,8 @@ export function LoginForm({ mode, next, devMode, notice }: Props) {
       <h1>{title}</h1>
       {devMode && (
         <p className={styles.dev}>
-          Development mode: no real accounts. Any email and a password of 8+
-          characters signs you in; data is kept in server memory only.
+          Development mode: no real accounts. Any email and a password of 8+ characters signs you
+          in; data is kept in server memory only.
         </p>
       )}
       <form onSubmit={submit} noValidate className={styles.form}>
@@ -77,7 +77,11 @@ export function LoginForm({ mode, next, devMode, notice }: Props) {
           aria-invalid={fields.email ? true : undefined}
           aria-describedby={fields.email ? "email-error" : undefined}
         />
-        {fields.email && <span id="email-error" className={styles.fieldError}>{fields.email}</span>}
+        {fields.email && (
+          <span id="email-error" className={styles.fieldError}>
+            {fields.email}
+          </span>
+        )}
         <label htmlFor="password">Password</label>
         <input
           id="password"
@@ -89,7 +93,9 @@ export function LoginForm({ mode, next, devMode, notice }: Props) {
           aria-describedby={fields.password ? "password-error" : undefined}
         />
         {fields.password && (
-          <span id="password-error" className={styles.fieldError}>{fields.password}</span>
+          <span id="password-error" className={styles.fieldError}>
+            {fields.password}
+          </span>
         )}
         {(error ?? (showNotice ? notice : null)) && (
           <p role="alert" className={styles.error}>
@@ -104,11 +110,13 @@ export function LoginForm({ mode, next, devMode, notice }: Props) {
       <p>
         {mode === "signin" ? (
           <>
-            New here? <Link href={`/signup?next=${encodeURIComponent(next)}`}>Create an account</Link>
+            New here?{" "}
+            <Link href={`/signup?next=${encodeURIComponent(next)}`}>Create an account</Link>
           </>
         ) : (
           <>
-            Already have an account? <Link href={`/login?next=${encodeURIComponent(next)}`}>Sign in</Link>
+            Already have an account?{" "}
+            <Link href={`/login?next=${encodeURIComponent(next)}`}>Sign in</Link>
           </>
         )}
       </p>

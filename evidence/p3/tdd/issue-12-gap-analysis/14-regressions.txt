@@ -1,0 +1,13 @@
+
+> career-center@0.1.0 test
+> vitest run src/app/api/jobs/gap-analysis.test.ts src/app/gap-analysis/JobGapAnalysis.test.tsx
+
+
+ RUN  v5.1.2 /Users/fiona/Desktop/career-center-wt/gap-analysis
+
+
+ Test Files  2 passed (2)
+      Tests  25 passed (25)
+   Start at  04:07:53
+   Duration  1.61s (environment 42%, tests 27%, setup 17%, import 7%, transform 6%)
+

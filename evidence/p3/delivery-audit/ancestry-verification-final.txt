@@ -1,0 +1,8 @@
+p3/16-ci-cd 70c986e -> p3/7-partner-b-handoff (verified ancestor)
+p3/10-job-center 58195b7 -> p3/7-partner-b-handoff (verified ancestor)
+p3/11-jd-extraction 9ba0202 -> p3/10-job-center (verified ancestor)
+p3/17-review-pr 4b2aa29 -> p3/7-partner-b-handoff (verified ancestor)
+p3/12-gap-analysis 44ac106 -> p3/11-jd-extraction (verified ancestor)
+p3/13-portfolio 5b33641 -> p3/12-gap-analysis (verified ancestor)
+p3/14-planner 7e53dff -> p3/13-portfolio (verified ancestor)
+p3/15-applications d5f0086 -> p3/14-planner (verified ancestor)

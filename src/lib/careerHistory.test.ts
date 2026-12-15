@@ -41,7 +41,10 @@ describe("validateExperienceInput", () => {
 
   it("requires title and organization", () => {
     const r = validateExperienceInput({ title: " ", organization: "" });
-    expect(r).toMatchObject({ ok: false, fields: { title: expect.any(String), organization: expect.any(String) } });
+    expect(r).toMatchObject({
+      ok: false,
+      fields: { title: expect.any(String), organization: expect.any(String) },
+    });
   });
 
   it("enforces length limits", () => {
@@ -51,19 +54,28 @@ describe("validateExperienceInput", () => {
       fields: { title: expect.stringMatching(/200/) },
     });
     const desc = "x".repeat(HISTORY_LIMITS.maxDescriptionLength + 1);
-    expect(validateExperienceInput({ title: "Intern", organization: "Example Corp", description: desc })).toMatchObject({
+    expect(
+      validateExperienceInput({ title: "Intern", organization: "Example Corp", description: desc }),
+    ).toMatchObject({
       ok: false,
       fields: { description: expect.stringMatching(/4000/) },
     });
   });
 
   it("rejects invalid dates and an end date before the start date", () => {
-    expect(validateExperienceInput({ title: "A", organization: "B", startDate: "2026-02-30" })).toMatchObject({
+    expect(
+      validateExperienceInput({ title: "A", organization: "B", startDate: "2026-02-30" }),
+    ).toMatchObject({
       ok: false,
       fields: { startDate: expect.any(String) },
     });
     expect(
-      validateExperienceInput({ title: "A", organization: "B", startDate: "2026-05-01", endDate: "2026-04-30" }),
+      validateExperienceInput({
+        title: "A",
+        organization: "B",
+        startDate: "2026-05-01",
+        endDate: "2026-04-30",
+      }),
     ).toMatchObject({ ok: false, fields: { endDate: expect.stringMatching(/start/i) } });
   });
 
@@ -74,7 +86,12 @@ describe("validateExperienceInput", () => {
   });
 
   it("ignores fields it does not know (e.g. id, userId)", () => {
-    const r = validateExperienceInput({ id: "x", userId: "someone", title: "A", organization: "B" });
+    const r = validateExperienceInput({
+      id: "x",
+      userId: "someone",
+      title: "A",
+      organization: "B",
+    });
     expect(r).toEqual({ ok: true, value: { title: "A", organization: "B" } });
   });
 });
@@ -107,9 +124,20 @@ describe("validateProjectInput", () => {
   });
 
   it("requires a name and an http(s) URL when a URL is given", () => {
-    expect(validateProjectInput({ name: "" })).toMatchObject({ ok: false, fields: { name: expect.any(String) } });
-    for (const url of ["javascript:alert(1)", "http:evil.com", "ftp://example.com", "x".repeat(2001)]) {
-      expect(validateProjectInput({ name: "P", url })).toMatchObject({ ok: false, fields: { url: expect.any(String) } });
+    expect(validateProjectInput({ name: "" })).toMatchObject({
+      ok: false,
+      fields: { name: expect.any(String) },
+    });
+    for (const url of [
+      "javascript:alert(1)",
+      "http:evil.com",
+      "ftp://example.com",
+      "x".repeat(2001),
+    ]) {
+      expect(validateProjectInput({ name: "P", url })).toMatchObject({
+        ok: false,
+        fields: { url: expect.any(String) },
+      });
     }
   });
 
@@ -128,13 +156,26 @@ describe("validateProjectInput", () => {
 describe("resolveSkillLinks", () => {
   const profile: Profile = {
     skills: [
-      { id: "11111111-1111-4111-8111-111111111111", name: "TypeScript", status: "unknown", evidence: [] },
-      { id: "22222222-2222-4222-8222-222222222222", name: "React", status: "self-reported", evidence: [] },
+      {
+        id: "11111111-1111-4111-8111-111111111111",
+        name: "TypeScript",
+        status: "unknown",
+        evidence: [],
+      },
+      {
+        id: "22222222-2222-4222-8222-222222222222",
+        name: "React",
+        status: "self-reported",
+        evidence: [],
+      },
     ],
   };
 
   it("maps links to the profile's spelling of each skill", () => {
-    expect(resolveSkillLinks(["typescript", "REACT"], profile)).toEqual({ ok: true, value: ["TypeScript", "React"] });
+    expect(resolveSkillLinks(["typescript", "REACT"], profile)).toEqual({
+      ok: true,
+      value: ["TypeScript", "React"],
+    });
   });
 
   it("fails when a linked skill is not in the user's profile", () => {

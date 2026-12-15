@@ -9,7 +9,14 @@
  *   `demonstrated`.
  */
 import type { InterviewAnswer, InterviewChoice, InterviewQuestion } from "./contracts";
-import { addEvidence, updateSkill, type Profile, type Result, type Skill, type SkillStatus } from "./profile";
+import {
+  addEvidence,
+  updateSkill,
+  type Profile,
+  type Result,
+  type Skill,
+  type SkillStatus,
+} from "./profile";
 import { isUuid, type ValidationResult } from "./profileInput";
 
 export const INTERVIEW_LIMITS = {
@@ -77,7 +84,10 @@ function reasonFor(skill: Skill): InterviewQuestion["reason"] | null {
  * Questions for a profile: unknown skills first, then self-reported skills
  * without evidence; ties keep profile order. At most INTERVIEW_LIMITS.maxQuestions.
  */
-export function selectQuestions(profile: Profile, excludeSkillIds: Iterable<string> = []): InterviewQuestion[] {
+export function selectQuestions(
+  profile: Profile,
+  excludeSkillIds: Iterable<string> = [],
+): InterviewQuestion[] {
   const excluded = new Set(excludeSkillIds);
   const candidates = profile.skills.flatMap((skill) => {
     const reason = reasonFor(skill);
@@ -104,7 +114,10 @@ export function findAskableSkill(profile: Profile, skillId: string): Skill | nul
 // Adaptive session (client-side state machine)
 // ---------------------------------------------------------------------------
 
-export function startSession(questions: InterviewQuestion[], skipped: string[] = []): InterviewSession {
+export function startSession(
+  questions: InterviewQuestion[],
+  skipped: string[] = [],
+): InterviewSession {
   const skip = new Set(skipped);
   return {
     questions: questions.filter((q) => !skip.has(q.id)).slice(0, INTERVIEW_LIMITS.maxQuestions),
@@ -131,7 +144,8 @@ export function chooseAnswer(session: InterviewSession, choice: InterviewChoice)
   const step = currentStep(session);
   if (!step || step.kind !== "question") return session;
   if (choice === "used") return { ...session, awaitingExample: true };
-  if (choice === "skip") return advance({ ...session, skipped: [...session.skipped, step.question.id] });
+  if (choice === "skip")
+    return advance({ ...session, skipped: [...session.skipped, step.question.id] });
   return advance(session);
 }
 
@@ -168,7 +182,12 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 export function validateAnswerInput(raw: unknown): ValidationResult<AnswerInput> {
-  if (!isRecord(raw)) return { ok: false, error: "Some fields are invalid.", fields: { body: "Expected an object." } };
+  if (!isRecord(raw))
+    return {
+      ok: false,
+      error: "Some fields are invalid.",
+      fields: { body: "Expected an object." },
+    };
   const fields: Record<string, string> = {};
   const { questionId, choice, answer } = raw;
 
@@ -178,8 +197,10 @@ export function validateAnswerInput(raw: unknown): ValidationResult<AnswerInput>
     fields.questionId = "Question id is too long.";
   }
 
-  const validChoice = typeof choice === "string" && (ANSWER_CHOICES as readonly string[]).includes(choice);
-  if (!validChoice) fields.choice = "Choose one of: I've used it, I know a little, I don't have this skill.";
+  const validChoice =
+    typeof choice === "string" && (ANSWER_CHOICES as readonly string[]).includes(choice);
+  if (!validChoice)
+    fields.choice = "Choose one of: I've used it, I know a little, I don't have this skill.";
 
   let text = "";
   if (answer !== undefined && answer !== null) {
@@ -194,14 +215,22 @@ export function validateAnswerInput(raw: unknown): ValidationResult<AnswerInput>
     }
   }
 
-  if (Object.keys(fields).length > 0) return { ok: false, error: "Some fields are invalid.", fields };
-  return { ok: true, value: { questionId: questionId as string, choice: choice as AnswerChoice, answer: text } };
+  if (Object.keys(fields).length > 0)
+    return { ok: false, error: "Some fields are invalid.", fields };
+  return {
+    ok: true,
+    value: { questionId: questionId as string, choice: choice as AnswerChoice, answer: text },
+  };
 }
 
 export function validateDecisionInput(raw: unknown): ValidationResult<"accepted" | "rejected"> {
   const decision = isRecord(raw) ? raw.decision : undefined;
   if (decision === "accepted" || decision === "rejected") return { ok: true, value: decision };
-  return { ok: false, error: "Some fields are invalid.", fields: { decision: "Decision must be accepted or rejected." } };
+  return {
+    ok: false,
+    error: "Some fields are invalid.",
+    fields: { decision: "Decision must be accepted or rejected." },
+  };
 }
 
 // ---------------------------------------------------------------------------
@@ -234,5 +263,8 @@ export function applyInterviewAnswer(
     if (!added.ok) return added;
     next = added.value;
   }
-  return updateSkill(next, skill.id, { name: skill.name, status: nextStatus(skill.status, answer.choice) });
+  return updateSkill(next, skill.id, {
+    name: skill.name,
+    status: nextStatus(skill.status, answer.choice),
+  });
 }

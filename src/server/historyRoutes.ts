@@ -21,7 +21,8 @@ type Ctx = { params: Promise<{ id: string }> };
 
 function mapErrors(error: unknown): Response {
   if (error instanceof HistoryNotFoundError) return fail(404, "not_found", "Not found.");
-  if (error instanceof HistoryRejectedError) return fail(400, "validation_failed", error.message, error.fields);
+  if (error instanceof HistoryRejectedError)
+    return fail(400, "validation_failed", error.message, error.fields);
   throw error;
 }
 
@@ -45,8 +46,12 @@ export function recordRoutes<In, Out>(
     POST: withInput(async (user, input) => ok(await service.create(user, input))),
     // ctx.params is awaited inside the wrapped handler so a failure still gets the JSON envelope (review L5).
     PUT: (request: Request, ctx: Ctx) =>
-      withInput(async (user, input) => ok(await service.update(user, (await ctx.params).id, input)))(request),
+      withInput(async (user, input) =>
+        ok(await service.update(user, (await ctx.params).id, input)),
+      )(request),
     DELETE: (request: Request, ctx: Ctx) =>
-      withUser(async (user) => service.remove(user, (await ctx.params).id).then(ok, mapErrors))(request),
+      withUser(async (user) => service.remove(user, (await ctx.params).id).then(ok, mapErrors))(
+        request,
+      ),
   };
 }

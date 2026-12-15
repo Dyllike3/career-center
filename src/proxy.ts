@@ -8,7 +8,17 @@ import { NextResponse, type NextRequest } from "next/server";
 import { devUserFromCookie, DEV_SESSION_COOKIE } from "@/server/auth/devSession";
 import { resolveBackend, supabaseEnv } from "@/server/config";
 
-const PRIVATE_PREFIXES = ["/profile", "/experience", "/gap-analysis", "/resume-import", "/interview"];
+const PRIVATE_PREFIXES = [
+  "/profile",
+  "/experience",
+  "/gap-analysis",
+  "/resume-import",
+  "/jobs",
+  "/interview",
+  "/portfolio",
+  "/planner",
+  "/applications",
+];
 
 export function isPrivatePath(pathname: string): boolean {
   return PRIVATE_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
@@ -42,7 +52,8 @@ export async function proxy(request: NextRequest) {
       setAll(cookiesToSet, headers) {
         for (const { name, value } of cookiesToSet) request.cookies.set(name, value);
         response = NextResponse.next({ request });
-        for (const { name, value, options } of cookiesToSet) response.cookies.set(name, value, options);
+        for (const { name, value, options } of cookiesToSet)
+          response.cookies.set(name, value, options);
         for (const [key, value] of Object.entries(headers ?? {})) response.headers.set(key, value);
       },
     },

@@ -1,0 +1,17 @@
+# GREEN: unit/integration/component (full suite)
+ Test Files  30 passed (30)
+      Tests  414 passed (414)
+
+# GREEN: new E2E
+Running 1 test using 1 worker
+
+  ✓  1 [chromium] › e2e/job-gap-analysis.spec.ts:11:1 › analyze a saved job against the profile: every category, Unknown is not a gap, edits show up (7.1s)
+
+  1 passed (11.2s)
+
+# typecheck + eslint (--max-warnings 0)
+Generating route types...
+✓ Types generated successfully
+eslint-clean
+
+NOTE: one test-side bug fixed during GREEN: the stale-response test used an async stub that returned an empty promise for /api/jobs; and the E2E locator getByLabel('Saved job') matched the section named 'Analyze a saved job' (substring) -> exact:true.

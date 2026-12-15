@@ -6,7 +6,9 @@ const HASH = "pkce_0123456789abcdef0123456789abcdef0123456789abcdef01234567";
 
 describe("parseConfirmParams", () => {
   it("accepts a token hash, an email confirmation type and a safe next path", () => {
-    expect(parseConfirmParams(params({ token_hash: HASH, type: "email", next: "/interview" }))).toEqual({
+    expect(
+      parseConfirmParams(params({ token_hash: HASH, type: "email", next: "/interview" })),
+    ).toEqual({
       ok: true,
       value: { tokenHash: HASH, type: "email", next: "/interview" },
     });
@@ -26,7 +28,9 @@ describe("parseConfirmParams", () => {
   it("rejects a missing, oversized or malformed token hash", () => {
     expect(parseConfirmParams(params({ type: "email" })).ok).toBe(false);
     expect(parseConfirmParams(params({ token_hash: "", type: "email" })).ok).toBe(false);
-    expect(parseConfirmParams(params({ token_hash: "a".repeat(513), type: "email" })).ok).toBe(false);
+    expect(parseConfirmParams(params({ token_hash: "a".repeat(513), type: "email" })).ok).toBe(
+      false,
+    );
     expect(parseConfirmParams(params({ token_hash: "abc def", type: "email" })).ok).toBe(false);
     expect(parseConfirmParams(params({ token_hash: "abc<script>", type: "email" })).ok).toBe(false);
   });

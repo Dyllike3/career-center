@@ -25,7 +25,10 @@ export async function GET(request: Request) {
     if (!params.ok) return redirectTo(request, "/login?error=confirm");
 
     const supabase = await createSupabaseServerClient();
-    const { error } = await supabase.auth.verifyOtp({ type: params.value.type, token_hash: params.value.tokenHash });
+    const { error } = await supabase.auth.verifyOtp({
+      type: params.value.type,
+      token_hash: params.value.tokenHash,
+    });
     if (error) return redirectTo(request, "/login?error=confirm");
     return redirectTo(request, params.value.next);
   } catch (error) {

@@ -1,0 +1,10 @@
+# REFACTOR — #11 (2026-12-13)
+# Change: FakeLlmClient's resume branch now reuses findSkillLines() (the duplicated skill-finding loop that GREEN introduced was removed).
+# Added 4 boundary tests (name 100/101, quote 15/14 chars, null/empty quote, regex characters in names). No behavior change.
+$ npx vitest run
+ Test Files  26 passed (26)
+      Tests  370 passed (370)
+$ npm run typecheck
+✓ Types generated successfully
+$ npx eslint src e2e
+exit=0

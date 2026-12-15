@@ -39,13 +39,24 @@ function fakeClient(result: { data: unknown; error: unknown }) {
 describe("SupabaseRecordRepository", () => {
   it("list() scopes to the user and maps experience rows (nulls dropped)", async () => {
     const { client, calls } = fakeClient({
-      data: [{ id: ID, title: "Intern", organization: "Example Corp", start_date: "2025-06-01", end_date: null, description: null }],
+      data: [
+        {
+          id: ID,
+          title: "Intern",
+          organization: "Example Corp",
+          start_date: "2025-06-01",
+          end_date: null,
+          description: null,
+        },
+      ],
       error: null,
     });
     const rows = await new SupabaseRecordRepository(client, USER, EXPERIENCE_MAPPING).list(USER);
     expect(calls).toContainEqual(["from", "experiences"]);
     expect(calls).toContainEqual(["eq", "user_id", USER]);
-    expect(rows).toEqual([{ id: ID, title: "Intern", organization: "Example Corp", startDate: "2025-06-01" }]);
+    expect(rows).toEqual([
+      { id: ID, title: "Intern", organization: "Example Corp", startDate: "2025-06-01" },
+    ]);
   });
 
   it("insert() writes snake_case columns and never a user id", async () => {
@@ -56,7 +67,13 @@ describe("SupabaseRecordRepository", () => {
       skillNames: ["TypeScript"],
     });
     const insert = calls.find((c) => c[0] === "insert")!;
-    expect(insert[1]).toEqual({ id: ID, name: "Career Center", description: null, url: null, skill_names: ["TypeScript"] });
+    expect(insert[1]).toEqual({
+      id: ID,
+      name: "Career Center",
+      description: null,
+      url: null,
+      skill_names: ["TypeScript"],
+    });
   });
 
   it("update()/remove() are scoped to the user and report whether a row matched", async () => {
@@ -66,7 +83,9 @@ describe("SupabaseRecordRepository", () => {
     expect(hit.calls).toContainEqual(["eq", "user_id", USER]);
     expect(hit.calls).toContainEqual(["eq", "id", ID]);
     const miss = fakeClient({ data: null, error: null });
-    expect(await new SupabaseRecordRepository(miss.client, USER, PROJECT_MAPPING).remove(USER, ID)).toBe(false);
+    expect(
+      await new SupabaseRecordRepository(miss.client, USER, PROJECT_MAPPING).remove(USER, ID),
+    ).toBe(false);
   });
 
   it("malformed ids return false without querying", async () => {
@@ -78,7 +97,10 @@ describe("SupabaseRecordRepository", () => {
   });
 
   it("refuses another user and reports only the error code", async () => {
-    const { client } = fakeClient({ data: null, error: { code: "42501", message: "secret Alice detail" } });
+    const { client } = fakeClient({
+      data: null,
+      error: { code: "42501", message: "secret Alice detail" },
+    });
     const repo = new SupabaseRecordRepository(client, USER, EXPERIENCE_MAPPING);
     await expect(repo.list("someone-else")).rejects.toThrow(/different user/);
     const error = await repo.list(USER).catch((e: Error) => e);

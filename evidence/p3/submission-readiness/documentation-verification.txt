@@ -1,0 +1,29 @@
+Changed/new files: 19
+Broken relative Markdown links: []
+All 45 named rubric IDs and all six categories/200 points present; eight pipeline requirements also listed.
+All seven migration and eight RLS filenames match actual repository files; integration preview specified.
+Snapshot: both CI job sets succeeded; seven approvals match current heads; AI workflow remains skipped.
+Historical execution evidence unchanged; only evidence index modified plus new snapshot files.
+git diff --check: PASS
+Integration HEAD: 7caa91851f64ceeda48b951a4345bd965f2cbec9
+README.md
+docs/ab-integration-report.md
+docs/architecture.md
+docs/ci-cd.md
+docs/claude-workflow.md
+docs/demo-outline.md
+docs/issue-plan.md
+docs/p3-checklist.md
+docs/partner-b-delivery-report.md
+docs/partner-b-handoff.md
+docs/production-setup.md
+docs/prs/README.md
+docs/release-checklist.md
+docs/retrospective-evidence-summary.md
+docs/showcase-submission-template.md
+docs/technical-blog-draft.md
+evidence/p3/README.md
+evidence/p3/submission-readiness/2026-12-14-github-results.json
+evidence/p3/submission-readiness/README.md
+
+Additional verification: tracked secret scan 572 files clean; new snapshot/blog/showcase/retrospective scan 4 files clean; snapshot JSON Prettier check passed. These commands were executed after documentation updates. No application tests rerun: only documentation and new metadata evidence changed. The 647/22/94.47% measurements and remote CI refer to tested commit 7caa918, not to the uncommitted documentation edits. No push, merge, paid service, setting or review modification performed.

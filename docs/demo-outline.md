@@ -1,61 +1,31 @@
-# Demo video: preliminary outline
+> **Security correction (2026-12-14):** CodeQL analysis completed successfully, but the separate [CodeQL security check 151541399257](https://github.com/Dyllike3/career-center/runs/151541399257) failed with a high-severity `js/incomplete-sanitization` finding in `e2e/helpers.ts`. PR #24 is **not security-green**. The finding must be fixed and the separate security check rerun successfully; workflow success alone is insufficient. Historical success snapshots below describe workflow execution, not absence of security alerts.
 
-Status: **draft for both partners, 2026-12-13.**
-- Partner A drafted it with Claude Code. Partner B adds their segments.
-- Record against the **deployed** app once `production-setup.md` §3 is verified. Until then, use `npm run dev` (memory backend), and say so on screen.
-- Use only fictional data: Alex Rivera, Example Corp. Never show keys, `.env` files, or real email inboxes.
+# Paired demo and Partner B recording outline — draft
 
-Target length is about 8–10 minutes. Times are suggestions.
+Target **9 minutes**, within the 5–10 minute requirement. This is a script, not a recording or claim of execution. Both partners verify their own statements before recording. Use only synthetic data and never show credentials, token links or real resumes. If the app is local, label “local memory backend / fake extraction”; do not present it as production. A deployed AI-unavailable response is not a working live-model demo.
 
-## 1. Problem and idea (0:00–0:45, both)
-
-- Career advice usually assumes that missing evidence means missing skill.
-- Career Center separates *demonstrated*, *self-reported*, *confirmed gap* and *unknown*.
-- The AI only proposes; the user decides.
-- Show the home page and the architecture diagram (`docs/architecture.md`, Mermaid).
-
-## 2. Partner A features (0:45–4:30)
-
-| Time | Feature | What to show |
+| Time | Speaker | Demonstration and exact point |
 | --- | --- | --- |
-| 0:45 | Sign-up / sign-in | Sign up as `alex.rivera@example.com`. If shown on the deployed app: the email-confirmation link lands on `/profile` (T8). Mention that private pages redirect when signed out. |
-| 1:15 | Career Profile | Add "TypeScript" (Unknown). Add evidence → it can become Demonstrated. Remove the evidence → it is *never* turned into a confirmed gap. |
-| 2:00 | Resume Import | Paste the fictional resume → review the proposals → tick two → only those are added. Point out the quote shown for each Demonstrated proposal. On the deployed app the AI is deliberately off; show the "unavailable, nothing saved" message and explain why (§4 of `production-setup.md`). |
-| 2:45 | Adaptive Interview | Questions come only from Unknown / unproven skills. Answer "I've used it" with an example → it becomes a pending proposal → reload → Accept → the Profile shows the evidence. Reject another proposal → nothing changes. |
-| 3:30 | Experience & Projects | Add an internship and a project linked to TypeScript → reload. TypeScript's status is unchanged: linking is context, not evidence. |
-| 4:00 | Isolation | A second browser shows user B with an empty profile. |
+| 0:00–0:35 | Both | Problem: missing evidence is not missing ability. Show four statuses and architecture diagram. State actual environment/commit on screen. |
+| 0:35–1:40 | A | Auth/profile: Unknown skill, evidence, explicit status; removing last evidence never infers a gap. Resume proposals require selection. Deployed stub returns unavailable; local fake extraction must be labeled. |
+| 1:40–2:30 | A | Interview pending proposal survives reload; Accept applies, Reject does not. Experience/project links supply context without changing skill status. |
+| 2:30–3:10 | B | Job Center: create synthetic Platform Engineer role, edit description, reload. Explain saved requirements versus transient extraction proposals. In local fake demo generate requirements, select only React, save; GraphQL remains unsaved. On deployment show honest 503/no mutation if provider unavailable. |
+| 3:10–3:50 | B | Saved-job Gap Analysis: use Demonstrated TypeScript, Self-reported React, explicitly Confirmed-gap Docker and absent GraphQL. Show status/counts and clarification for Unknown. Edit profile and recompute; no missing-evidence→gap inference. |
+| 3:50–4:30 | B | Portfolio: create/use A's project, select target job and generate grounded improvement/clarification/practice suggestions. Generation does not save. Select one, save and reload. Explain canonical project source and stale-proposal rejection. |
+| 4:30–5:10 | B | Planner: choose saved recommendations, hours/week and weeks; preserve total effort and show feasible weekly allocation. Change one task's status, reload. Show over-capacity validation without dropping work silently. |
+| 5:10–5:40 | B | Applications: add linked owned job, stage/date/notes; edit stage, filter and reload. Show second user cannot see first user's records if actually verified. |
+| 5:40–6:35 | Both | Actual TDD: show auth `69bb0ef→1b88bdb→ce43ad7`, resume `1fb251f→b8416ae→687335c` and B gap RED `3e0977d` plus actual GREEN/refactor hashes from its PR/evidence. Do not claim T7's tests-only third commit or T8's absent refactor as full cycles. |
+| 6:35–7:25 | A/B | Claude modular imports, real auto-memory recall, A `/implement-feature T6` and B #11 original transcripts, hook and Playwright MCP evidence. `/review-pr` V3 definition/simulation is not a fresh invocation; label that limitation unless genuine evidence is added. Worktrees existed; do not claim simultaneous work without proof. |
+| 7:25–8:15 | B | PR #24 and real CI/CodeQL green; AI PR Review skipped. Show independent writer/reviewer resolution record and B's actual manual C.L.E.A.R./approval links on A PRs. A's B reviews remain pending until genuinely completed. |
+| 8:15–9:00 | Both | Honest limitations, actual public URL if verified, AI cost/security decisions, next steps and contribution attribution. Earlier work Claude Code; Codex takeover after usage limit; no invented percentages. |
 
-## 3. Partner B features (4:30–7:00, Partner B fills in)
+## Recording acceptance checklist
 
-These are placeholders. Partner B writes and records their own segments.
-- Job Center and JD parsing
-- Gap Analysis per target job
-- Portfolio recommendations, which can read A's projects (`projectService.list`)
-- Career Planner
-- Application Tracker
+- [ ] Rehearse the exact seeded data so UI status matches narration; do not edit footage to imply tests/services ran when they did not.
+- [ ] Both record their own feature explanations and confirm attribution. A/B handoffs may be edited together honestly.
+- [ ] Verify environment/SHA, two-user live behavior and public URL before claiming them. Label all local-only sections.
+- [ ] Hide notifications, cookies, secrets, account inboxes and personal machine paths where practical.
+- [ ] Verify 5–10 minute duration, readable captions, working video URL and thumbnail.
+- [ ] Both approve final factual wording; add final video URL to showcase only after publication.
 
-## 4. How we built it with Claude Code (7:00–9:00)
-
-| Topic | Partner A material (evidence) |
-| --- | --- |
-| Modular `CLAUDE.md` + auto-memory | `CLAUDE.md` `@imports`. `evidence/p3/memory/02-recall-2026-12-13.md`: a later session recalled the approval and ownership memories. |
-| Skill `/implement-feature` V1→V3 | `docs/skill-iteration.md`. The T6 run: `evidence/p3/skills/T6/` (report, transcript). |
-| Hooks | `guard-bash` blocking a push, and a false positive caught on 2026-12-13 (described in `claude-workflow.md`). `lint-changed` feedback. |
-| TDD | Commit history RED → GREEN → REFACTOR for #2, #3, #4 and #6 (`evidence/p3/README.md`). |
-| Writer/reviewer + C.L.E.A.R. | An independent review and its resolution table (`evidence/p3/reviews/T7-ai-review.md`). |
-| MCP | Playwright MCP browser checks (`evidence/p3/skills/T6/browser-check.md`, `evidence/p3/tdd/T7/browser-check.md`). |
-| Worktrees | `evidence/p3/worktrees/log.md`: parallel worktrees per feature. |
-| Partner B | `/review-pr` skill, reviewer/security agents, CI/CD with its gates. |
-
-## 5. Wrap-up (9:00–9:30, both)
-
-- What we would do next:
-  - the real AI provider, once approved, with rate limiting;
-  - a review of the planted-quote limitation.
-- The deployed URL.
-
-## Before recording
-
-- [ ] Deployment verified (`production-setup.md` §3), or the video says "local dev".
-- [ ] Fresh fictional accounts. Browser zoom ~125%. Notifications off.
-- [ ] No terminal shows `.env*` or keys.
+Evidence navigation: [integration report](ab-integration-report.md), [remote/human reviews](../evidence/p3/submission-readiness/README.md), [original skill evidence](../evidence/p3/skills/), [TDD index](../evidence/p3/README.md). No demo has been recorded by creating this outline.

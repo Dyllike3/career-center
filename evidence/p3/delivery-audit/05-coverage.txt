@@ -1,0 +1,116 @@
+
+> career-center@0.1.0 test:coverage
+> vitest run --coverage
+
+
+ RUN  v5.1.2 /Users/fiona/.codex/worktrees/delivery-audit/career-center
+      Coverage enabled with v8
+
+
+ Test Files  46 passed (46)
+      Tests  508 passed (508)
+   Start at  11:27:37
+   Duration  9.15s (environment 39%, tests 33%, setup 15%, transform 5%, import 4%, worker 3%)
+
+Environment  jsdom was created 46 times · 19.47s total, 39% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+
+ % Coverage report from v8
+
+=============================== Coverage summary ===============================
+Statements   : 90.81% ( 2265/2494 )
+Branches     : 85.94% ( 1590/1850 )
+Functions    : 92.38% ( 570/617 )
+Lines        : 92.31% ( 1969/2133 )
+================================================================================
+-------------------|---------|----------|---------|---------|-------------------
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-------------------|---------|----------|---------|---------|-------------------
+All files          |   90.81 |    85.94 |   92.38 |   92.31 |                   
+ src               |   72.72 |    85.71 |   66.66 |   78.57 |                   
+  proxy.ts         |   72.72 |    85.71 |   66.66 |   78.57 | 40-47             
+ src/app           |   50.94 |     12.5 |   56.25 |      50 |                   
+  AppHeader.tsx    |       0 |        0 |       0 |       0 | 7-41              
+  ...OutButton.tsx |       0 |      100 |       0 |       0 | 1-24              
+  layout.tsx       |       0 |      100 |       0 |       0 | 5-12              
+  ...oredString.ts |   82.75 |    33.33 |   77.77 |   84.61 | 13,29,44,55       
+ ...api/auth/login |   58.82 |       25 |     100 |      60 |                   
+  route.ts         |   58.82 |       25 |     100 |      60 | 26-36             
+ ...pi/auth/logout |   83.33 |       50 |     100 |   83.33 |                   
+  route.ts         |   83.33 |       50 |     100 |   83.33 | 12                
+ ...t-requirements |   85.71 |    66.66 |     100 |    92.3 |                   
+  route.ts         |   85.71 |    66.66 |     100 |    92.3 | 36                
+ ...ans/[id]/items |    87.5 |       75 |     100 |     100 |                   
+  route.ts         |    87.5 |       75 |     100 |     100 | 14                
+ ...-import/accept |   83.33 |    66.66 |     100 |   88.88 |                   
+  route.ts         |   83.33 |    66.66 |     100 |   88.88 | 15                
+ ...import/extract |    87.5 |       80 |     100 |   93.33 |                   
+  route.ts         |    87.5 |       80 |     100 |   93.33 | 28                
+ ...p/applications |   80.89 |    77.96 |   72.22 |      84 |                   
+  Applications.tsx |    84.7 |     80.7 |   74.28 |    87.5 | 77,163-196,238    
+  page.tsx         |       0 |        0 |       0 |       0 | 4-7               
+ ...p/gap-analysis |   97.47 |    91.89 |     100 |     100 |                   
+  ...pAnalysis.tsx |   96.38 |     91.3 |     100 |     100 | 51,57,83,87       
+  page.tsx         |     100 |    92.85 |     100 |     100 | 44,55             
+ src/app/jobs      |   94.11 |    86.33 |   98.59 |   95.25 |                   
+  ...entsPanel.tsx |     100 |    91.66 |     100 |     100 | 37,105-106        
+  page.tsx         |      96 |    96.49 |   95.23 |    98.5 | 162               
+  useJobs.ts       |   94.93 |       80 |     100 |   95.16 | 58,104,136        
+  ...quirements.ts |   91.17 |       76 |     100 |   92.13 | ...44,162-163,172 
+ src/app/login     |       0 |        0 |       0 |       0 |                   
+  LoginForm.tsx    |       0 |        0 |       0 |       0 | 1-82              
+  page.tsx         |       0 |      100 |       0 |       0 | 6-10              
+ src/app/planner   |   82.02 |    63.88 |   71.87 |   85.89 |                   
+  Planner.tsx      |   85.88 |    67.64 |   74.19 |   89.33 | 83,102,121-156    
+  page.tsx         |       0 |        0 |       0 |       0 | 4-7               
+ src/app/portfolio |   83.95 |    69.04 |   81.81 |   89.85 |                   
+  Portfolio.tsx    |   88.31 |     72.5 |   85.71 |   93.93 | 63-64,83,102      
+  page.tsx         |       0 |        0 |       0 |       0 | 4-7               
+ src/app/profile   |   94.95 |     80.3 |   94.44 |   97.22 |                   
+  SkillItem.tsx    |   96.87 |    71.42 |      90 |   96.77 | 97                
+  page.tsx         |     100 |       95 |     100 |     100 | 60                
+  useProfile.ts    |   90.38 |    69.23 |    90.9 |   95.45 | 16,90             
+ .../resume-import |   85.39 |       75 |   95.65 |   87.34 |                   
+  page.tsx         |   85.39 |       75 |   95.65 |   87.34 | ...08-109,128-129 
+ src/app/signup    |       0 |      100 |       0 |       0 |                   
+  page.tsx         |       0 |      100 |       0 |       0 | 6-10              
+ src/lib           |   96.51 |    95.75 |     100 |   96.78 |                   
+  applications.ts  |   94.44 |    97.61 |     100 |   93.65 | 66-67,71-72       
+  ...quirements.ts |     100 |    97.05 |     100 |     100 | 157,221           
+  jobs.ts          |   98.71 |    96.49 |     100 |   98.41 | 149               
+  planner.ts       |     100 |    97.72 |     100 |     100 | 131,158           
+  portfolio.ts     |     100 |    96.66 |     100 |     100 | 72                
+  profile.ts       |   96.15 |    95.23 |     100 |     100 | 82,145,173,190    
+  profileInput.ts  |   89.62 |    88.31 |     100 |   88.77 | ...09-110,146-147 
+  resumeImport.ts  |   95.27 |    92.15 |     100 |   95.68 | ...60-261,265,279 
+ src/server        |   97.87 |       94 |     100 |   97.61 |                   
+  config.ts        |   93.75 |    96.55 |     100 |   93.33 | 42                
+  http.ts          |     100 |    90.47 |     100 |     100 | 32,67             
+ src/server/auth   |     100 |    88.57 |     100 |     100 |                   
+  credentials.ts   |     100 |       85 |     100 |     100 | 13-16             
+  index.ts         |     100 |    88.88 |     100 |     100 | 29                
+ src/server/db     |   92.59 |       65 |     100 |   95.45 |                   
+  index.ts         |   66.66 |       50 |     100 |      50 | 12                
+  supabase.ts      |   94.11 |     62.5 |     100 |     100 | 36-41,52          
+ ...b/applications |   97.87 |    82.69 |     100 |     100 |                   
+  index.ts         |   97.87 |    82.69 |     100 |     100 | 21,49-51,117-133  
+ ...server/db/jobs |   89.56 |    72.36 |     100 |   98.85 |                   
+  index.ts         |   66.66 |       50 |     100 |      50 | 12                
+  memory.ts        |   95.34 |     87.5 |     100 |     100 | 35,54             
+  supabase.ts      |   86.95 |    68.96 |     100 |     100 | ...61,170,175,189 
+ ...erver/db/plans |   97.56 |     87.5 |   93.75 |   96.87 |                   
+  index.ts         |   97.56 |     87.5 |   93.75 |   96.87 | 63                
+ ...r/db/portfolio |   97.77 |    88.57 |     100 |     100 |                   
+  index.ts         |   97.77 |    88.57 |     100 |     100 | 61-68,107,115     
+ src/server/llm    |   97.22 |    96.77 |     100 |     100 |                   
+  fake.ts          |   95.65 |    91.66 |     100 |     100 | 63                
+ ...erver/services |   97.59 |    94.26 |     100 |     100 |                   
+  ...ionService.ts |   96.29 |       95 |     100 |     100 | 38                
+  ...entService.ts |   97.29 |    92.59 |     100 |     100 | 80,93             
+  jobService.ts    |   94.73 |    90.47 |     100 |     100 | 92,99             
+  ...ileService.ts |     100 |     87.5 |     100 |     100 | 30                
+  ...ortService.ts |   94.44 |     87.5 |     100 |     100 | 53                
+ ...erver/supabase |       0 |      100 |       0 |       0 |                   
+  server.ts        |       0 |      100 |       0 |       0 | 12-22             
+-------------------|---------|----------|---------|---------|-------------------

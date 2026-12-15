@@ -84,7 +84,10 @@ export class SupabaseInterviewRepository implements InterviewRepository {
     return data ? fromRow(data as AnswerRow) : null;
   }
 
-  async insert(userId: string, answer: Omit<InterviewAnswer, "id" | "createdAt">): Promise<InterviewAnswer> {
+  async insert(
+    userId: string,
+    answer: Omit<InterviewAnswer, "id" | "createdAt">,
+  ): Promise<InterviewAnswer> {
     this.assertSessionUser(userId);
     const { data, error } = await this.client
       .from("interview_answers")
@@ -108,7 +111,11 @@ export class SupabaseInterviewRepository implements InterviewRepository {
     return fromRow(data as AnswerRow);
   }
 
-  async decide(userId: string, id: string, decision: "accepted" | "rejected"): Promise<InterviewAnswer | null> {
+  async decide(
+    userId: string,
+    id: string,
+    decision: "accepted" | "rejected",
+  ): Promise<InterviewAnswer | null> {
     this.assertSessionUser(userId);
     if (!isUuid(id)) return null;
     // Conditional update: only a still-pending answer changes, so a decision is final.

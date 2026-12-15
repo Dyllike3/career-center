@@ -27,7 +27,10 @@ function skill(name: string, status: SkillStatus, evidence = 0): Skill {
     id: uuid(),
     name,
     status,
-    evidence: Array.from({ length: evidence }, (_, i) => ({ id: uuid(), text: `${name} evidence ${i + 1}` })),
+    evidence: Array.from({ length: evidence }, (_, i) => ({
+      id: uuid(),
+      text: `${name} evidence ${i + 1}`,
+    })),
   };
 }
 
@@ -238,8 +241,14 @@ describe("validateAnswerInput", () => {
 
 describe("validateDecisionInput", () => {
   it("accepts accepted / rejected only", () => {
-    expect(validateDecisionInput({ decision: "accepted" })).toEqual({ ok: true, value: "accepted" });
-    expect(validateDecisionInput({ decision: "rejected" })).toEqual({ ok: true, value: "rejected" });
+    expect(validateDecisionInput({ decision: "accepted" })).toEqual({
+      ok: true,
+      value: "accepted",
+    });
+    expect(validateDecisionInput({ decision: "rejected" })).toEqual({
+      ok: true,
+      value: "rejected",
+    });
     expect(validateDecisionInput({ decision: "pending" }).ok).toBe(false);
     expect(validateDecisionInput({}).ok).toBe(false);
     expect(validateDecisionInput("accepted").ok).toBe(false);
@@ -253,12 +262,21 @@ describe("applyInterviewAnswer", () => {
     const docker = skill("Docker", "unknown");
     const r = applyInterviewAnswer(
       profileOf(docker),
-      { skillId: docker.id, choice: "used", proposedStatus: "self-reported", proposedEvidence: "Ran CI in Docker" },
+      {
+        skillId: docker.id,
+        choice: "used",
+        proposedStatus: "self-reported",
+        proposedEvidence: "Ran CI in Docker",
+      },
       evId,
     );
     expect(r).toEqual({
       ok: true,
-      value: profileOf({ ...docker, status: "self-reported", evidence: [{ id: evId, text: "Ran CI in Docker" }] }),
+      value: profileOf({
+        ...docker,
+        status: "self-reported",
+        evidence: [{ id: evId, text: "Ran CI in Docker" }],
+      }),
     });
   });
 
@@ -266,7 +284,12 @@ describe("applyInterviewAnswer", () => {
     const ts = skill("TypeScript", "demonstrated", 1);
     const r = applyInterviewAnswer(
       profileOf(ts),
-      { skillId: ts.id, choice: "used", proposedStatus: "self-reported", proposedEvidence: "Another project" },
+      {
+        skillId: ts.id,
+        choice: "used",
+        proposedStatus: "self-reported",
+        proposedEvidence: "Another project",
+      },
       evId,
     );
     expect(r.ok && r.value.skills[0]).toMatchObject({ status: "demonstrated" });
@@ -275,19 +298,34 @@ describe("applyInterviewAnswer", () => {
 
   it("'little' makes an unknown skill self-reported without adding evidence", () => {
     const go = skill("Go", "unknown");
-    const r = applyInterviewAnswer(profileOf(go), { skillId: go.id, choice: "little", proposedStatus: "self-reported" }, evId);
+    const r = applyInterviewAnswer(
+      profileOf(go),
+      { skillId: go.id, choice: "little", proposedStatus: "self-reported" },
+      evId,
+    );
     expect(r).toEqual({ ok: true, value: profileOf({ ...go, status: "self-reported" }) });
   });
 
   it("'none' confirms the gap the user stated", () => {
     const rust = skill("Rust", "self-reported");
-    const r = applyInterviewAnswer(profileOf(rust), { skillId: rust.id, choice: "none", proposedStatus: "confirmed-gap" }, evId);
+    const r = applyInterviewAnswer(
+      profileOf(rust),
+      { skillId: rust.id, choice: "none", proposedStatus: "confirmed-gap" },
+      evId,
+    );
     expect(r.ok && r.value.skills[0].status).toBe("confirmed-gap");
   });
 
   it("fails (nothing applied) when the skill is no longer in the profile", () => {
-    const r = applyInterviewAnswer(profileOf(), { skillId: uuid(), choice: "little", proposedStatus: "self-reported" }, evId);
-    expect(r).toMatchObject({ ok: false, error: expect.stringMatching(/no longer in your profile/i) });
+    const r = applyInterviewAnswer(
+      profileOf(),
+      { skillId: uuid(), choice: "little", proposedStatus: "self-reported" },
+      evId,
+    );
+    expect(r).toMatchObject({
+      ok: false,
+      error: expect.stringMatching(/no longer in your profile/i),
+    });
   });
 
   it("never sets confirmed-gap unless the stored choice was 'none'", () => {

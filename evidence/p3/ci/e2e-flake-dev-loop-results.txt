@@ -1,0 +1,12 @@
+run 1:   15 passed (19.6s) 
+run 2:   1 failed   14 passed (24.0s) 
+    [chromium] › e2e/jobs.spec.ts:9:1 › add, reload, edit, and delete a target job ─────────────────
+run 3:   15 passed (23.4s) 
+run 4:   15 passed (18.3s) 
+run 5:   15 passed (17.1s) 
+run 6:   15 passed (20.4s) 
+run 7:   15 passed (18.3s) 
+run 8:   15 passed (19.9s) 
+run 9:   15 passed (18.0s) 
+run 10:   15 passed (21.0s) 
+DONE

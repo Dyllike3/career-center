@@ -31,7 +31,8 @@ applied to a real Supabase project** (no credentials available on
 | --- | --- | --- |
 | `0001_profile` | A | `skills`, `evidence`, `experiences`, `projects` (used by T7 since 2026-12-13), `replace_profile()` |
 | `0002_interview` | A | `interview_answers` (T6) |
-| `0010_jobs` … | B | `target_jobs`, `job_requirements` |
+| `0010_jobs` | B | `target_jobs` (written, unapplied) |
+| `0011_job_requirements` | B | `job_requirements` (written, unapplied) |
 | `0020_planning` … | B | `recommendations`, `action_plans`, `action_items` |
 | `0030_applications` … | B | `applications` |
 
@@ -127,8 +128,8 @@ partial **unique** index on `(user_id, skill_id) where decision = 'pending'`
 
 | Table | Key columns |
 | --- | --- |
-| `target_jobs` | `id, user_id, title, company, url, description, created_at` |
-| `job_requirements` | `id, user_id, target_job_id → target_jobs, name, importance ('required'/'preferred'), source_quote` |
+| `target_jobs` | **Written in `0010_jobs.sql`, not applied to a real project, RLS script `supabase/tests/rls_jobs.sql` never run.** `id, user_id, title (1–150), company (≤150), url (http(s), ≤2000), description (≤20 000), created_at, updated_at`; `unique (id, user_id)`; index `(user_id, created_at desc)`; trigger `target_jobs_limit` caps 100 rows per user. |
+| `job_requirements` | **Written in `0011_job_requirements.sql`, not applied to a real project, RLS script `supabase/tests/rls_job_requirements.sql` never run.** `id, user_id, target_job_id, name (1–100), importance ('required'/'preferred'), source_quote (≤300), created_at`; composite FK `(target_job_id, user_id) → target_jobs (id, user_id)` on delete cascade; unique `(target_job_id, lower(btrim(name)))`; trigger `job_requirements_limit` caps 50 rows per job. |
 | `recommendations` | `id, user_id, kind, title, rationale, skill_names text[], project_id → projects null, estimated_hours` |
 | `action_plans` | `id, user_id, target_job_id null, hours_per_week, weeks, created_at` |
 | `action_items` | `id, user_id, plan_id → action_plans, recommendation_id null, title, estimated_hours, due_date, status` |

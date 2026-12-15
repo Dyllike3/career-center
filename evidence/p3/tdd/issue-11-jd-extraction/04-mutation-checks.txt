@@ -1,0 +1,14 @@
+# Mutation checks for #11 (2026-12-13). Each mutation is applied to a copy of the source, the named tests are run, then the file is restored.
+# M1 and M2 were reported as SURVIVING by the independent review (issue-11-pr-reviewer.md, finding 1 and 3) and I reproduced both
+# before fixing: M1 -> 'Tests 27 passed (27)', M2 -> 'Tests 30 passed (30)'. Results after the new tests:
+
+M1 drop trailing word boundary in mentions(): ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 28 passed (29)
+M2 drop the busy guard in find(): ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 35 passed (36)
+M3 narrow the tag neutralizer back to closing tags only: ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 28 passed (29)
+M4 stop moving focus after removal (drop second focus tick): ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 35 passed (36)
+M5 treat FK error 23503 as a generic failure: ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 13 passed (14)

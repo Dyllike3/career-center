@@ -16,6 +16,7 @@ import {
 } from "@/lib/gapAnalysis";
 import { STATUS_LABELS } from "@/lib/profile";
 import { newId, useProfile } from "../profile/useProfile";
+import { JobGapAnalysis } from "./JobGapAnalysis";
 import { useStoredString } from "../useStoredString";
 import shared from "../profile/page.module.css";
 import styles from "./page.module.css";
@@ -63,8 +64,8 @@ export default function GapAnalysisPage() {
         <h1>Gap Analysis</h1>
         <p className={shared.muted}>
           Compare a target role&apos;s required skills with your{" "}
-          <Link href="/profile">Career Profile</Link>. A skill missing from
-          your profile is unknown, not a gap.
+          <Link href="/profile">Career Profile</Link>. A skill missing from your profile is unknown,
+          not a gap.
         </p>
         {profileError && (
           <p role="alert" className={shared.error}>
@@ -72,6 +73,8 @@ export default function GapAnalysisPage() {
           </p>
         )}
       </header>
+
+      <JobGapAnalysis />
 
       <section aria-labelledby="role-heading">
         <h2 id="role-heading">Target role</h2>
@@ -131,9 +134,8 @@ export default function GapAnalysisPage() {
           <>
             {profile.skills.length === 0 && (
               <p className={shared.notice}>
-                Your Career Profile is empty, so every requirement is Unknown.
-                Add skills and evidence on the{" "}
-                <Link href="/profile">Career Profile</Link> page.
+                Your Career Profile is empty, so every requirement is Unknown. Add skills and
+                evidence on the <Link href="/profile">Career Profile</Link> page.
               </p>
             )}
             {role.requirements.length === 0 ? (

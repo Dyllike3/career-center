@@ -1,0 +1,10 @@
+title = "Career Center gitleaks config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Lockfile integrity hashes only. Fixtures are scanned like all other files."
+paths = [
+  '''^package-lock\.json$''',
+]

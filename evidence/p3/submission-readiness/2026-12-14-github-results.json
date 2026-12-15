@@ -1,0 +1,368 @@
+{
+  "date": "2026-12-14",
+  "timezone": "America/Los_Angeles",
+  "tested_integration_sha": "7caa91851f64ceeda48b951a4345bd965f2cbec9",
+  "runs22": [
+    {
+      "id": 49234319671,
+      "name": "AI PR review",
+      "attempt": 1,
+      "status": "completed",
+      "conclusion": "skipped",
+      "sha": "70c986e8b989a382f1e784974aadf1e7f4b0f953",
+      "url": "https://github.com/Dyllike3/career-center/actions/runs/49234319671"
+    },
+    {
+      "id": 49234319666,
+      "name": "CodeQL",
+      "attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "sha": "70c986e8b989a382f1e784974aadf1e7f4b0f953",
+      "url": "https://github.com/Dyllike3/career-center/actions/runs/49234319666"
+    },
+    {
+      "id": 49234319637,
+      "name": "CI",
+      "attempt": 2,
+      "status": "completed",
+      "conclusion": "success",
+      "sha": "70c986e8b989a382f1e784974aadf1e7f4b0f953",
+      "url": "https://github.com/Dyllike3/career-center/actions/runs/49234319637"
+    }
+  ],
+  "runs24": [
+    {
+      "id": 49256894320,
+      "name": "AI PR review",
+      "attempt": 1,
+      "status": "completed",
+      "conclusion": "skipped",
+      "sha": "7caa91851f64ceeda48b951a4345bd965f2cbec9",
+      "url": "https://github.com/Dyllike3/career-center/actions/runs/49256894320"
+    },
+    {
+      "id": 49256894328,
+      "name": "CodeQL",
+      "attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "sha": "7caa91851f64ceeda48b951a4345bd965f2cbec9",
+      "url": "https://github.com/Dyllike3/career-center/actions/runs/49256894328"
+    },
+    {
+      "id": 49256894337,
+      "name": "CI",
+      "attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "sha": "7caa91851f64ceeda48b951a4345bd965f2cbec9",
+      "url": "https://github.com/Dyllike3/career-center/actions/runs/49256894337"
+    }
+  ],
+  "ci_jobs": [
+    {
+      "run": 49256894337,
+      "jobs": [
+        {
+          "name": "Unit and integration tests, coverage gate",
+          "conclusion": "success",
+          "url": "https://github.com/Dyllike3/career-center/actions/runs/49256894337/job/151540737057"
+        },
+        {
+          "name": "Dependency review (new vulnerable or risky packages)",
+          "conclusion": "success",
+          "url": "https://github.com/Dyllike3/career-center/actions/runs/49256894337/job/151540737580"
+        },
+        {
+          "name": "npm audit",
+          "conclusion": "success",
+          "url": "https://github.com/Dyllike3/career-center/actions/runs/49256894337/job/151540737650"
+        },
+        {
+          "name": "Playwright E2E",
+          "conclusion": "success",
+          "url": "https://github.com/Dyllike3/career-center/actions/runs/49256894337/job/151540737809"
+        },
+        {
+          "name": "Secrets scan",
+          "conclusion": "success",
+          "url": "https://github.com/Dyllike3/career-center/actions/runs/49256894337/job/151540737839"
+        },
+        {
+          "name": "Production build",
+          "conclusion": "success",
+          "url": "https://github.com/Dyllike3/career-center/actions/runs/49256894337/job/151540737878"
+        },
+        {
+          "name": "Format, lint, typecheck",
+          "conclusion": "success",
+          "url": "https://github.com/Dyllike3/career-center/actions/runs/49256894337/job/151540737947"
+        },
+        {
+          "name": "CI required checks",
+          "conclusion": "success",
+          "url": "https://github.com/Dyllike3/career-center/actions/runs/49256894337/job/151541631488"
+        }
+      ]
+    },
+    {
+      "run": 49234319637,
+      "jobs": [
+        {
+          "name": "Dependency review (new vulnerable or risky packages)",
+          "conclusion": "success",
+          "url": "https://github.com/Dyllike3/career-center/actions/runs/49234319637/job/151538225344"
+        },
+        {
+          "name": "Playwright E2E",
+          "conclusion": "success",
+          "url": "https://github.com/Dyllike3/career-center/actions/runs/49234319637/job/151538227518"
+        },
+        {
+          "name": "Unit and integration tests, coverage gate",
+          "conclusion": "success",
+          "url": "https://github.com/Dyllike3/career-center/actions/runs/49234319637/job/151538228530"
+        },
+        {
+          "name": "npm audit",
+          "conclusion": "success",
+          "url": "https://github.com/Dyllike3/career-center/actions/runs/49234319637/job/151538278146"
+        },
+        {
+          "name": "Secrets scan",
+          "conclusion": "success",
+          "url": "https://github.com/Dyllike3/career-center/actions/runs/49234319637/job/151538300716"
+        },
+        {
+          "name": "Format, lint, typecheck",
+          "conclusion": "success",
+          "url": "https://github.com/Dyllike3/career-center/actions/runs/49234319637/job/151538319992"
+        },
+        {
+          "name": "CI required checks",
+          "conclusion": "success",
+          "url": "https://github.com/Dyllike3/career-center/actions/runs/49234319637/job/151538320090"
+        },
+        {
+          "name": "Production build",
+          "conclusion": "success",
+          "url": "https://github.com/Dyllike3/career-center/actions/runs/49234319637/job/151538323204"
+        }
+      ]
+    }
+  ],
+  "partner_b_reviews_of_a": [
+    {
+      "pr": 1,
+      "head": "c99522e743eb12221d11ad8daf9e897199f87da1",
+      "url": "https://github.com/Dyllike3/career-center/pull/1",
+      "reviews": [
+        {
+          "id": 6329705756,
+          "state": "COMMENTED",
+          "reviewer": "yunmengzefang",
+          "commit_id": "c99522e743eb12221d11ad8daf9e897199f87da1",
+          "submitted_at": "2026-12-14T11:30:57Z",
+          "url": "https://github.com/Dyllike3/career-center/pull/1#pullrequestreview-6329705756"
+        },
+        {
+          "id": 6329787607,
+          "state": "APPROVED",
+          "reviewer": "yunmengzefang",
+          "commit_id": "c99522e743eb12221d11ad8daf9e897199f87da1",
+          "submitted_at": "2026-12-14T11:37:02Z",
+          "url": "https://github.com/Dyllike3/career-center/pull/1#pullrequestreview-6329787607"
+        }
+      ]
+    },
+    {
+      "pr": 2,
+      "head": "9366b007b31f39db21b5f0899ebfae86c307604f",
+      "url": "https://github.com/Dyllike3/career-center/pull/2",
+      "reviews": [
+        {
+          "id": 6329708527,
+          "state": "COMMENTED",
+          "reviewer": "yunmengzefang",
+          "commit_id": "9366b007b31f39db21b5f0899ebfae86c307604f",
+          "submitted_at": "2026-12-14T11:31:09Z",
+          "url": "https://github.com/Dyllike3/career-center/pull/2#pullrequestreview-6329708527"
+        },
+        {
+          "id": 6329793673,
+          "state": "APPROVED",
+          "reviewer": "yunmengzefang",
+          "commit_id": "9366b007b31f39db21b5f0899ebfae86c307604f",
+          "submitted_at": "2026-12-14T11:37:29Z",
+          "url": "https://github.com/Dyllike3/career-center/pull/2#pullrequestreview-6329793673"
+        }
+      ]
+    },
+    {
+      "pr": 3,
+      "head": "02da0c03883087625483f449b8a34912ef9fac15",
+      "url": "https://github.com/Dyllike3/career-center/pull/3",
+      "reviews": [
+        {
+          "id": 6329708920,
+          "state": "COMMENTED",
+          "reviewer": "yunmengzefang",
+          "commit_id": "02da0c03883087625483f449b8a34912ef9fac15",
+          "submitted_at": "2026-12-14T11:31:11Z",
+          "url": "https://github.com/Dyllike3/career-center/pull/3#pullrequestreview-6329708920"
+        },
+        {
+          "id": 6329798754,
+          "state": "APPROVED",
+          "reviewer": "yunmengzefang",
+          "commit_id": "02da0c03883087625483f449b8a34912ef9fac15",
+          "submitted_at": "2026-12-14T11:37:52Z",
+          "url": "https://github.com/Dyllike3/career-center/pull/3#pullrequestreview-6329798754"
+        }
+      ]
+    },
+    {
+      "pr": 4,
+      "head": "0cc1341cbc2a40bc3bf87d71150e96ee44fbb462",
+      "url": "https://github.com/Dyllike3/career-center/pull/4",
+      "reviews": [
+        {
+          "id": 6329709249,
+          "state": "COMMENTED",
+          "reviewer": "yunmengzefang",
+          "commit_id": "0cc1341cbc2a40bc3bf87d71150e96ee44fbb462",
+          "submitted_at": "2026-12-14T11:31:13Z",
+          "url": "https://github.com/Dyllike3/career-center/pull/4#pullrequestreview-6329709249"
+        },
+        {
+          "id": 6329802725,
+          "state": "APPROVED",
+          "reviewer": "yunmengzefang",
+          "commit_id": "0cc1341cbc2a40bc3bf87d71150e96ee44fbb462",
+          "submitted_at": "2026-12-14T11:38:10Z",
+          "url": "https://github.com/Dyllike3/career-center/pull/4#pullrequestreview-6329802725"
+        }
+      ]
+    },
+    {
+      "pr": 5,
+      "head": "04ab7e2bbf09fc2a19ec7a39bccbb8985b6143d3",
+      "url": "https://github.com/Dyllike3/career-center/pull/5",
+      "reviews": [
+        {
+          "id": 6329710437,
+          "state": "COMMENTED",
+          "reviewer": "yunmengzefang",
+          "commit_id": "04ab7e2bbf09fc2a19ec7a39bccbb8985b6143d3",
+          "submitted_at": "2026-12-14T11:31:18Z",
+          "url": "https://github.com/Dyllike3/career-center/pull/5#pullrequestreview-6329710437"
+        },
+        {
+          "id": 6329811195,
+          "state": "APPROVED",
+          "reviewer": "yunmengzefang",
+          "commit_id": "04ab7e2bbf09fc2a19ec7a39bccbb8985b6143d3",
+          "submitted_at": "2026-12-14T11:38:49Z",
+          "url": "https://github.com/Dyllike3/career-center/pull/5#pullrequestreview-6329811195"
+        }
+      ]
+    },
+    {
+      "pr": 6,
+      "head": "449f80ea18a32214e849c3859bf57130ad996345",
+      "url": "https://github.com/Dyllike3/career-center/pull/6",
+      "reviews": [
+        {
+          "id": 6329709697,
+          "state": "COMMENTED",
+          "reviewer": "yunmengzefang",
+          "commit_id": "449f80ea18a32214e849c3859bf57130ad996345",
+          "submitted_at": "2026-12-14T11:31:15Z",
+          "url": "https://github.com/Dyllike3/career-center/pull/6#pullrequestreview-6329709697"
+        },
+        {
+          "id": 6329816207,
+          "state": "APPROVED",
+          "reviewer": "yunmengzefang",
+          "commit_id": "449f80ea18a32214e849c3859bf57130ad996345",
+          "submitted_at": "2026-12-14T11:39:12Z",
+          "url": "https://github.com/Dyllike3/career-center/pull/6#pullrequestreview-6329816207"
+        }
+      ]
+    },
+    {
+      "pr": 7,
+      "head": "df2d0fb68f2cdbbdca3c96da561eb4fd14402834",
+      "url": "https://github.com/Dyllike3/career-center/pull/7",
+      "reviews": [
+        {
+          "id": 6329710073,
+          "state": "COMMENTED",
+          "reviewer": "yunmengzefang",
+          "commit_id": "df2d0fb68f2cdbbdca3c96da561eb4fd14402834",
+          "submitted_at": "2026-12-14T11:31:16Z",
+          "url": "https://github.com/Dyllike3/career-center/pull/7#pullrequestreview-6329710073"
+        },
+        {
+          "id": 6329820951,
+          "state": "APPROVED",
+          "reviewer": "yunmengzefang",
+          "commit_id": "df2d0fb68f2cdbbdca3c96da561eb4fd14402834",
+          "submitted_at": "2026-12-14T11:39:34Z",
+          "url": "https://github.com/Dyllike3/career-center/pull/7#pullrequestreview-6329820951"
+        }
+      ]
+    }
+  ],
+  "reviews_of_b": [
+    {
+      "pr": 16,
+      "reviews": []
+    },
+    {
+      "pr": 17,
+      "reviews": []
+    },
+    {
+      "pr": 18,
+      "reviews": []
+    },
+    {
+      "pr": 19,
+      "reviews": []
+    },
+    {
+      "pr": 20,
+      "reviews": []
+    },
+    {
+      "pr": 21,
+      "reviews": []
+    },
+    {
+      "pr": 22,
+      "reviews": []
+    },
+    {
+      "pr": 23,
+      "reviews": []
+    },
+    {
+      "pr": 24,
+      "reviews": [
+        {
+          "state": "COMMENTED",
+          "reviewer": "github-advanced-security[bot]",
+          "commit_id": "7caa91851f64ceeda48b951a4345bd965f2cbec9",
+          "url": "https://github.com/Dyllike3/career-center/pull/24#pullrequestreview-6328003083"
+        }
+      ]
+    }
+  ],
+  "limits": [
+    "No live Supabase/RLS/Vercel result",
+    "No personal percentages inferred",
+    "Documentation edits after tested integration SHA require later review/CI"
+  ]
+}

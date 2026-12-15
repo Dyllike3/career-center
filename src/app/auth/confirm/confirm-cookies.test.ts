@@ -20,7 +20,9 @@ vi.mock("@supabase/ssr", () => ({
     return {
       auth: {
         verifyOtp: async () => {
-          opts.cookies.setAll([{ name: "sb-example-auth-token", value: "session-value", options: { path: "/" } }]);
+          opts.cookies.setAll([
+            { name: "sb-example-auth-token", value: "session-value", options: { path: "/" } },
+          ]);
           return { data: { user: { id: "u1" }, session: {} }, error: null };
         },
       },
@@ -41,7 +43,9 @@ describe("GET /auth/confirm session cookies", () => {
 
   it("writes the session cookies set during verifyOtp into the request cookie store", async () => {
     const res = await GET(
-      new Request("http://localhost:3000/auth/confirm?token_hash=0123456789abcdef&type=email&next=%2Fprofile"),
+      new Request(
+        "http://localhost:3000/auth/confirm?token_hash=0123456789abcdef&type=email&next=%2Fprofile",
+      ),
     );
     expect(lastCookies).not.toBeNull();
     expect(res.headers.get("location")).toBe("http://localhost:3000/profile");

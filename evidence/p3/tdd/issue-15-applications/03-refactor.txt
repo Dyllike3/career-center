@@ -1,0 +1,17 @@
+
+> career-center@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.2 /Users/fiona/.codex/worktrees/applications/career-center
+
+
+ Test Files  43 passed (43)
+      Tests  475 passed (475)
+   Start at  11:24:26
+   Duration  5.42s (environment 45%, tests 28%, setup 16%, import 6%, transform 4%, worker 1%)
+
+Environment  jsdom was created 43 times · 14.63s total, 45% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+

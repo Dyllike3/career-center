@@ -1,7 +1,9 @@
 import { expect, test } from "@playwright/test";
 import { signIn, testEmail } from "./helpers";
 
-test("signed-out visitors are sent to sign in, then back to the page they wanted", async ({ page }, info) => {
+test("signed-out visitors are sent to sign in, then back to the page they wanted", async ({
+  page,
+}, info) => {
   await page.goto("/gap-analysis");
   await expect(page).toHaveURL(/\/login\?next=%2Fgap-analysis$/);
   await expect(page.getByRole("heading", { level: 1, name: "Sign in" })).toBeVisible();
@@ -9,12 +11,19 @@ test("signed-out visitors are sent to sign in, then back to the page they wanted
   const email = testEmail(info);
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill("correct-horse-battery");
+  const login = page.waitForResponse(
+    (r) => new URL(r.url()).pathname === "/api/auth/login" && r.request().method() === "POST",
+  );
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  expect((await login).ok()).toBe(true);
+  await page.waitForURL("**/gap-analysis");
 
   await expect(page).toHaveURL(/\/gap-analysis$/);
   const header = page.getByRole("banner").first();
   await expect(header.getByText(email)).toBeVisible();
-  await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Profile" })).toBeVisible();
+  await expect(
+    page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Profile" }),
+  ).toBeVisible();
 });
 
 test("each user only sees their own profile", async ({ browser }, info) => {

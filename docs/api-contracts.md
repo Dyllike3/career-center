@@ -191,13 +191,31 @@ the body is ignored).
 
 | Method | Path | Data |
 | --- | --- | --- |
-| `GET/POST` | `/api/jobs` | `TargetJob[]` / create `TargetJob` |
-| `GET/PATCH/DELETE` | `/api/jobs/:id` | `TargetJob` |
-| `POST` | `/api/jobs/:id/extract-requirements` | `{ requirements: JobRequirement[] }` proposal (not saved until confirmed) |
+| `GET/POST` | `/api/jobs` | `TargetJob[]` newest first / create `TargetJob` (`201`) |
+| `GET/PATCH/DELETE` | `/api/jobs/:id` | `TargetJob`; `DELETE` returns `{ id }` |
+| `POST` | `/api/jobs/:id/extract-requirements` | `{ requirements: ProposedRequirement[], rejected: { name, reason }[] }` proposal; **saves nothing** (body `{}`, JSON) |
+| `POST` | `/api/jobs/:id/requirements` | body `{ requirements: [{ name, importance, sourceQuote? }] }` → `{ job, added: JobRequirement[], skipped: string[] }`; saves only what the user selected |
+| `DELETE` | `/api/jobs/:id/requirements/:reqId` | `{ id }` |
 | `GET` | `/api/jobs/:id/gap-analysis` | `GapAnalysisResult` (computed on demand) |
 | `GET/POST` | `/api/recommendations` | `CareerRecommendation[]` |
 | `GET/POST` | `/api/plans`, `/api/plans/:id/items` | `ActionPlan`, `ActionItem` |
 | `GET/POST/PATCH` | `/api/applications` | `ApplicationRecord` |
+
+**Job endpoints [built in #10; Supabase path unverified]**
+
+- Body limit 128 KiB (`413 payload_too_large`); non-JSON content type `415`; invalid JSON or fields `400 validation_failed` with `fields` keyed `title`, `company`, `url`, `description`.
+- Limits: title 1–150, company ≤ 150, url `http(s)://` ≤ 2000, description ≤ 20 000 characters (counted as JavaScript string length). Leading and trailing whitespace is trimmed; the inside of the description is stored exactly.
+- A user may save 100 jobs; the 101st `POST` returns `409 conflict`.
+- An id that belongs to another user, does not exist, or is not a UUID returns `404 not_found` (never `403`). Upper-case UUIDs are accepted and treated as lower case.
+- `PATCH` changes only the supplied fields; `null` or `""` clears `company`, `url`, or `description`.
+
+**Requirement endpoints [built in #11, memory backend and mocked Supabase only]**
+
+- `extract-requirements`: `404` for a missing, non-UUID, or other user's job; `400 validation_failed` with `fields.description` when the job has no description; `502 ai_invalid_output` when the model output fails validation (the raw output is never returned or logged); `503 ai_unavailable` when no LLM is available. The `anthropic` provider still fails closed, so only the fake provider answers today.
+- `ProposedRequirement` = `{ name, importance: "required" | "preferred", sourceQuote?, alreadySaved }`. A name must appear in the description (whole word, case-insensitive); a `sourceQuote` is kept only if verbatim (15–300 characters, whitespace may differ) and is returned in the description's own wording.
+- `POST /requirements`: 1–50 items, `name` 1–100, `importance` required or preferred, `sourceQuote` optional but must be verbatim in the job's current description. A name already saved (any case) is skipped, never overwritten. At most 50 requirements per job (`409 conflict`). Body limit 128 KiB, `415`/`413`/`400` as for jobs. `id` or `userId` in the body is ignored.
+- Known limitation (accepted): editing a job's description does not re-check the `sourceQuote` of requirements saved earlier, so a saved quote can quote text that has since been edited out. New saves are always checked against the current description.
+- `TargetJob.requirements` (unchanged type) now carries the saved requirements in `GET /api/jobs` and `GET /api/jobs/:id`.
 
 Partner B features read the profile server-side through
 `getProfileService(user).load()` rather than calling `/api/profile`.

@@ -1,0 +1,13 @@
+
+> career-center@0.1.0 test
+> vitest run src/lib/portfolio.test.ts
+
+
+ RUN  v5.1.2 /Users/fiona/.codex/worktrees/portfolio/career-center
+
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  04:12:11
+   Duration  921ms (environment 71%, setup 20%, transform 7%, import 1%, tests 1%)
+

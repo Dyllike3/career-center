@@ -184,12 +184,7 @@ export interface ActionPlan {
 // ---------------------------------------------------------------------------
 
 export type ApplicationStage =
-  | "saved"
-  | "applied"
-  | "interviewing"
-  | "offer"
-  | "rejected"
-  | "withdrawn";
+  "saved" | "applied" | "interviewing" | "offer" | "rejected" | "withdrawn";
 
 export interface ApplicationRecord {
   id: string;

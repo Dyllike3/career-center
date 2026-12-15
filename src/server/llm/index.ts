@@ -14,7 +14,7 @@ export type LlmProvider = "anthropic" | "fake";
 
 export interface JsonCompletionRequest {
   /** Identifies the task so the fake provider can answer deterministically. */
-  task: "resume-extraction";
+  task: "resume-extraction" | "jd-extraction";
   system: string;
   user: string;
   /** JSON Schema the output must follow. */
@@ -36,11 +36,20 @@ type Env = Record<string, string | undefined>;
 
 export function resolveLlmProvider(env: Env = process.env): LlmProvider {
   const explicit = env.LLM_PROVIDER;
-  if (explicit !== undefined && explicit !== "" && explicit !== "anthropic" && explicit !== "fake") {
+  if (
+    explicit !== undefined &&
+    explicit !== "" &&
+    explicit !== "anthropic" &&
+    explicit !== "fake"
+  ) {
     throw new Error(`Unknown LLM_PROVIDER "${explicit}" (use "anthropic" or "fake").`);
   }
   const provider: LlmProvider =
-    explicit === "anthropic" || explicit === "fake" ? explicit : env.ANTHROPIC_API_KEY ? "anthropic" : "fake";
+    explicit === "anthropic" || explicit === "fake"
+      ? explicit
+      : env.ANTHROPIC_API_KEY
+        ? "anthropic"
+        : "fake";
   if (provider === "fake") assertTestBackendAllowed("The fake LLM provider", env);
   return provider;
 }

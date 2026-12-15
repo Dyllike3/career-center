@@ -1,0 +1,349 @@
+
+> career-center@0.1.0 test:e2e
+> playwright test
+
+[WebServer] (node:3190) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:3191) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 21 tests using 4 workers
+
+(node:3196) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:3194) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:3195) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:3193) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘   1 [chromium] › e2e/auth.spec.ts:49:1 › sign out ends the session (7.7s)
+  ✘   3 [chromium] › e2e/auth.spec.ts:20:1 › each user only sees their own profile (7.2s)
+  ✘   4 [chromium] › e2e/auth.spec.ts:4:1 › signed-out visitors are sent to sign in, then back to the page they wanted (7.6s)
+  ✘   2 [chromium] › e2e/applications.spec.ts:3:1 › application stage, date and notes persist and filter (7.7s)
+(node:3234) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:3233) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:3232) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:3235) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   7 [chromium] › e2e/auth.spec.ts:57:1 › the API rejects signed-out requests with a JSON 401 (285ms)
+  ✓   8 [chromium] › e2e/home.spec.ts:3:1 › home page loads with the Career Center title (1.4s)
+[WebServer] Error: aborted
+[WebServer]     at ignore-listed frames {
+[WebServer]   code: 'ECONNRESET'
+[WebServer] }
+[WebServer] ⨯ uncaughtException: Error: aborted
+[WebServer]     at ignore-listed frames {
+[WebServer]   code: 'ECONNRESET'
+[WebServer] }
+[WebServer] ⨯ uncaughtException:  Error: aborted
+[WebServer]     at ignore-listed frames {
+[WebServer]   code: 'ECONNRESET'
+[WebServer] }
+[WebServer] Error: aborted
+[WebServer]     at ignore-listed frames {
+[WebServer]   code: 'ECONNRESET'
+[WebServer] }
+[WebServer] ⨯ uncaughtException: Error: aborted
+[WebServer]     at ignore-listed frames {
+[WebServer]   code: 'ECONNRESET'
+[WebServer] }
+[WebServer] ⨯ uncaughtException:  Error: aborted
+[WebServer]     at ignore-listed frames {
+[WebServer]   code: 'ECONNRESET'
+[WebServer] }
+  ✘   9 [chromium] › e2e/interview.spec.ts:4:1 › interview: answer with an example, accept it, and the profile shows the evidence (8.5s)
+  ✘   6 [chromium] › e2e/experience.spec.ts:4:1 › experience & projects: add an experience and a linked project, still there after refresh (12.0s)
+  ✓   5 [chromium] › e2e/gap-analysis.spec.ts:22:1 › profile → requirements → results, persisted across refresh (16.0s)
+(node:3256) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:3257) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:3260) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  12 [chromium] › e2e/jobs.spec.ts:4:1 › signed-out visitors are sent to sign in before the Job Center (1.4s)
+  ✓  11 [chromium] › e2e/jobs.spec.ts:45:1 › a rejected job keeps what the user typed (2.3s)
+[WebServer] (node:3270) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  15 [chromium] › e2e/jobs.spec.ts:75:1 › job description markup is shown as text, never executed (3.7s)
+[WebServer] (node:3272) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:3274) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  13 [chromium] › e2e/jobs.spec.ts:9:1 › add, reload, edit, and delete a target job (6.9s)
+  ✓  14 [chromium] › e2e/jobs.spec.ts:55:1 › each user only sees their own jobs (5.9s)
+[WebServer] (node:3275) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:3278) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:3279) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:3281) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  10 [chromium] › e2e/job-gap-analysis.spec.ts:11:1 › analyze a saved job against the profile: every category, Unknown is not a gap, edits show up (27.9s)
+[WebServer] (node:3282) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:3283) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  16 [chromium] › e2e/jobs.spec.ts:90:1 › find, select, save, reload, and remove requirements (AI proposes, user confirms) (11.3s)
+(node:3286) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  18 [chromium] › e2e/portfolio.spec.ts:3:1 › portfolio suggestions require confirmation and survive reload (10.9s)
+  ✓  19 [chromium] › e2e/profile.spec.ts:4:1 › add a skill from the home page, refresh, and it is still there (6.3s)
+[WebServer] (node:3288) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  17 [chromium] › e2e/planner.spec.ts:3:1 › budgeted plan persists task progress (13.1s)
+  ✓  20 [chromium] › e2e/profile.spec.ts:38:1 › removing the last evidence never turns a skill into a confirmed gap (2.1s)
+  ✓  21 [chromium] › e2e/resume-import.spec.ts:5:1 › resume import: review AI suggestions, add only the chosen ones (3.4s)
+
+
+  1) [chromium] › e2e/applications.spec.ts:3:1 › application stage, date and notes persist and filter 
+
+    Error: expect(page).toHaveURL(expected) failed
+
+    Expected pattern: /\/profile$/
+    Received string:  "http://localhost:3100/login?next=%2Fprofile"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toHaveURL" with timeout 5000ms
+        13 × locator resolved to <html lang="en">…</html>
+           - unexpected value "http://localhost:3100/login?next=%2Fprofile"
+
+
+       at helpers.ts:18
+
+      16 |   await page.getByLabel("Password").fill("correct-horse-battery");
+      17 |   await page.getByRole("button", { name: "Sign in", exact: true }).click();
+    > 18 |   await expect(page).toHaveURL(new RegExp(`${next.replace(/[/]/g, "\\/")}$`));
+         |                      ^
+      19 | }
+      20 |
+        at signIn (/Users/fiona/.codex/worktrees/ab-integration/career-center/e2e/helpers.ts:18:22)
+        at /Users/fiona/.codex/worktrees/ab-integration/career-center/e2e/applications.spec.ts:4:3
+
+    Error Context: test-results/applications-application-s-6b122-nd-notes-persist-and-filter-chromium/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/applications-application-s-6b122-nd-notes-persist-and-filter-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/applications-application-s-6b122-nd-notes-persist-and-filter-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [chromium] › e2e/auth.spec.ts:4:1 › signed-out visitors are sent to sign in, then back to the page they wanted 
+
+    Error: expect(page).toHaveURL(expected) failed
+
+    Expected pattern: /\/gap-analysis$/
+    Received string:  "http://localhost:3100/login?next=%2Fgap-analysis"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toHaveURL" with timeout 5000ms
+        13 × locator resolved to <html lang="en">…</html>
+           - unexpected value "http://localhost:3100/login?next=%2Fgap-analysis"
+
+
+      12 |   await page.getByRole("button", { name: "Sign in", exact: true }).click();
+      13 |
+    > 14 |   await expect(page).toHaveURL(/\/gap-analysis$/);
+         |                      ^
+      15 |   const header = page.getByRole("banner").first();
+      16 |   await expect(header.getByText(email)).toBeVisible();
+      17 |   await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Profile" })).toBeVisible();
+        at /Users/fiona/.codex/worktrees/ab-integration/career-center/e2e/auth.spec.ts:14:22
+
+    Error Context: test-results/auth-signed-out-visitors-a-db30b-ack-to-the-page-they-wanted-chromium/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/auth-signed-out-visitors-a-db30b-ack-to-the-page-they-wanted-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/auth-signed-out-visitors-a-db30b-ack-to-the-page-they-wanted-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) [chromium] › e2e/auth.spec.ts:20:1 › each user only sees their own profile ────────────────────
+
+    Error: expect(page).toHaveURL(expected) failed
+
+    Expected pattern: /\/profile$/
+    Received string:  "http://localhost:3100/login?next=%2Fprofile"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toHaveURL" with timeout 5000ms
+        13 × locator resolved to <html lang="en">…</html>
+           - unexpected value "http://localhost:3100/login?next=%2Fprofile"
+
+
+       at helpers.ts:18
+
+      16 |   await page.getByLabel("Password").fill("correct-horse-battery");
+      17 |   await page.getByRole("button", { name: "Sign in", exact: true }).click();
+    > 18 |   await expect(page).toHaveURL(new RegExp(`${next.replace(/[/]/g, "\\/")}$`));
+         |                      ^
+      19 | }
+      20 |
+        at signIn (/Users/fiona/.codex/worktrees/ab-integration/career-center/e2e/helpers.ts:18:22)
+        at /Users/fiona/.codex/worktrees/ab-integration/career-center/e2e/auth.spec.ts:26:3
+
+    Error Context: test-results/auth-each-user-only-sees-their-own-profile-chromium/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/auth-each-user-only-sees-their-own-profile-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/auth-each-user-only-sees-their-own-profile-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4) [chromium] › e2e/auth.spec.ts:49:1 › sign out ends the session ────────────────────────────────
+
+    Error: expect(page).toHaveURL(expected) failed
+
+    Expected pattern: /\/profile$/
+    Received string:  "http://localhost:3100/login?next=%2Fprofile"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toHaveURL" with timeout 5000ms
+        13 × locator resolved to <html lang="en">…</html>
+           - unexpected value "http://localhost:3100/login?next=%2Fprofile"
+
+
+       at helpers.ts:18
+
+      16 |   await page.getByLabel("Password").fill("correct-horse-battery");
+      17 |   await page.getByRole("button", { name: "Sign in", exact: true }).click();
+    > 18 |   await expect(page).toHaveURL(new RegExp(`${next.replace(/[/]/g, "\\/")}$`));
+         |                      ^
+      19 | }
+      20 |
+        at signIn (/Users/fiona/.codex/worktrees/ab-integration/career-center/e2e/helpers.ts:18:22)
+        at /Users/fiona/.codex/worktrees/ab-integration/career-center/e2e/auth.spec.ts:50:3
+
+    Error Context: test-results/auth-sign-out-ends-the-session-chromium/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/auth-sign-out-ends-the-session-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/auth-sign-out-ends-the-session-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  5) [chromium] › e2e/experience.spec.ts:4:1 › experience & projects: add an experience and a linked project, still there after refresh 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('heading', { name: 'Experience & Projects', level: 1 })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('heading', { name: 'Experience & Projects', level: 1 }) with timeout 5000ms
+      - waiting for getByRole('heading', { name: 'Experience & Projects', level: 1 })
+
+
+      18 |
+      19 |   await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Experience & Projects" }).click();
+    > 20 |   await expect(page.getByRole("heading", { level: 1, name: "Experience & Projects" })).toBeVisible();
+         |                                                                                        ^
+      21 |
+      22 |   const expForm = page.getByRole("form", { name: "Add experience" });
+      23 |   await expForm.getByLabel("Job title", { exact: true }).fill("Software Engineering Intern");
+        at /Users/fiona/.codex/worktrees/ab-integration/career-center/e2e/experience.spec.ts:20:88
+
+    Error Context: test-results/experience-experience-proj-a27be-t-still-there-after-refresh-chromium/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/experience-experience-proj-a27be-t-still-there-after-refresh-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/experience-experience-proj-a27be-t-still-there-after-refresh-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  6) [chromium] › e2e/interview.spec.ts:4:1 › interview: answer with an example, accept it, and the profile shows the evidence 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('heading', { name: 'Career Interview', level: 1 })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('heading', { name: 'Career Interview', level: 1 }) with timeout 5000ms
+      - waiting for getByRole('heading', { name: 'Career Interview', level: 1 })
+
+
+      22 |
+      23 |   await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Interview" }).click();
+    > 24 |   await expect(page.getByRole("heading", { level: 1, name: "Career Interview" })).toBeVisible();
+         |                                                                                   ^
+      25 |
+      26 |   const current = page.getByRole("region", { name: "Current question" });
+      27 |   await expect(current.getByRole("heading", { name: /Have you used Docker\?/ })).toBeVisible();
+        at /Users/fiona/.codex/worktrees/ab-integration/career-center/e2e/interview.spec.ts:24:83
+
+    Error Context: test-results/interview-interview-answer-dbeb2--profile-shows-the-evidence-chromium/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/interview-interview-answer-dbeb2--profile-shows-the-evidence-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/interview-interview-answer-dbeb2--profile-shows-the-evidence-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  7) [chromium] › e2e/jobs.spec.ts:90:1 › find, select, save, reload, and remove requirements (AI proposes, user confirms) 
+
+    Error: expect(locator).toHaveCount(expected) failed
+
+    Locator:  getByRole('listitem', { name: 'Platform Engineer' }).getByRole('list', { name: 'Saved requirements' })
+    Expected: 0
+    Received: 1
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveCount" getByRole('listitem', { name: 'Platform Engineer' }).getByRole('list', { name: 'Saved requirements' }) with timeout 5000ms
+      - waiting for getByRole('listitem', { name: 'Platform Engineer' }).getByRole('list', { name: 'Saved requirements' })
+        13 × locator resolved to 1 element
+           - unexpected value "1"
+
+
+      121 |
+      122 |   await again.getByRole("button", { name: "Remove React" }).click();
+    > 123 |   await expect(again.getByRole("list", { name: "Saved requirements" })).toHaveCount(0);
+          |                                                                         ^
+      124 | });
+      125 |
+        at /Users/fiona/.codex/worktrees/ab-integration/career-center/e2e/jobs.spec.ts:123:73
+
+    Error Context: test-results/jobs-find-select-save-relo-a978e--AI-proposes-user-confirms--chromium/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/jobs-find-select-save-relo-a978e--AI-proposes-user-confirms--chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/jobs-find-select-save-relo-a978e--AI-proposes-user-confirms--chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  7 failed
+    [chromium] › e2e/applications.spec.ts:3:1 › application stage, date and notes persist and filter 
+    [chromium] › e2e/auth.spec.ts:4:1 › signed-out visitors are sent to sign in, then back to the page they wanted 
+    [chromium] › e2e/auth.spec.ts:20:1 › each user only sees their own profile ─────────────────────
+    [chromium] › e2e/auth.spec.ts:49:1 › sign out ends the session ─────────────────────────────────
+    [chromium] › e2e/experience.spec.ts:4:1 › experience & projects: add an experience and a linked project, still there after refresh 
+    [chromium] › e2e/interview.spec.ts:4:1 › interview: answer with an example, accept it, and the profile shows the evidence 
+    [chromium] › e2e/jobs.spec.ts:90:1 › find, select, save, reload, and remove requirements (AI proposes, user confirms) 
+  14 passed (50.8s)

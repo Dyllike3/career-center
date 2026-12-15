@@ -41,7 +41,13 @@ function invalid<T>(fields: Record<string, string>): ValidationResult<T> {
 }
 
 /** Required text, trimmed, 1..max chars. Records a field message on failure. */
-function requiredText(raw: unknown, field: string, label: string, max: number, fields: Record<string, string>): string {
+function requiredText(
+  raw: unknown,
+  field: string,
+  label: string,
+  max: number,
+  fields: Record<string, string>,
+): string {
   if (typeof raw !== "string" || raw.trim() === "") {
     fields[field] = `${label} is required.`;
     return "";
@@ -70,7 +76,12 @@ function optionalText(
   return text;
 }
 
-function optionalDate(raw: unknown, field: string, label: string, fields: Record<string, string>): string | undefined {
+function optionalDate(
+  raw: unknown,
+  field: string,
+  label: string,
+  fields: Record<string, string>,
+): string | undefined {
   if (raw === undefined || raw === null || raw === "") return undefined;
   if (!isIsoDate(raw)) {
     fields[field] = `${label} must be a valid date (YYYY-MM-DD).`;
@@ -84,12 +95,25 @@ export function validateExperienceInput(raw: unknown): ValidationResult<Experien
   const { maxTitleLength, maxDescriptionLength } = HISTORY_LIMITS;
   const fields: Record<string, string> = {};
   const title = requiredText(raw.title, "title", "Job title", maxTitleLength, fields);
-  const organization = requiredText(raw.organization, "organization", "Organization", maxTitleLength, fields);
+  const organization = requiredText(
+    raw.organization,
+    "organization",
+    "Organization",
+    maxTitleLength,
+    fields,
+  );
   const startDate = optionalDate(raw.startDate, "startDate", "Start date", fields);
   const endDate = optionalDate(raw.endDate, "endDate", "End date", fields);
-  const description = optionalText(raw.description, "description", "Description", maxDescriptionLength, fields);
+  const description = optionalText(
+    raw.description,
+    "description",
+    "Description",
+    maxDescriptionLength,
+    fields,
+  );
   // ISO dates compare correctly as strings.
-  if (startDate && endDate && endDate < startDate) fields.endDate = "End date cannot be before the start date.";
+  if (startDate && endDate && endDate < startDate)
+    fields.endDate = "End date cannot be before the start date.";
   if (Object.keys(fields).length > 0) return invalid(fields);
 
   return {
@@ -124,7 +148,8 @@ function validateSkillLinks(raw: unknown, fields: Record<string, string>): strin
       names.push(item.trim());
     }
   }
-  if (names.length > maxSkillLinks) fields.skillNames = `A project can link at most ${maxSkillLinks} skills.`;
+  if (names.length > maxSkillLinks)
+    fields.skillNames = `A project can link at most ${maxSkillLinks} skills.`;
   return names;
 }
 
@@ -133,7 +158,13 @@ export function validateProjectInput(raw: unknown): ValidationResult<ProjectInpu
   const { maxTitleLength, maxDescriptionLength, maxUrlLength } = HISTORY_LIMITS;
   const fields: Record<string, string> = {};
   const name = requiredText(raw.name, "name", "Project name", maxTitleLength, fields);
-  const description = optionalText(raw.description, "description", "Description", maxDescriptionLength, fields);
+  const description = optionalText(
+    raw.description,
+    "description",
+    "Description",
+    maxDescriptionLength,
+    fields,
+  );
 
   let url: string | undefined;
   if (raw.url !== undefined && raw.url !== null && raw.url !== "") {
@@ -160,10 +191,15 @@ export function validateProjectInput(raw: unknown): ValidationResult<ProjectInpu
  * edit is not blocked (T7 review L1). Readers of `Project.skillNames` must
  * therefore tolerate names that are no longer in the profile.
  */
-export function resolveSkillLinks(skillNames: string[], profile: Profile, alreadyLinked: string[] = []): Result<string[]> {
+export function resolveSkillLinks(
+  skillNames: string[],
+  profile: Profile,
+  alreadyLinked: string[] = [],
+): Result<string[]> {
   const byKey = new Map(profile.skills.map((s) => [normalizeSkillName(s.name), s.name]));
   const kept = new Map(alreadyLinked.map((n) => [normalizeSkillName(n), n]));
-  const resolve = (n: string) => byKey.get(normalizeSkillName(n)) ?? kept.get(normalizeSkillName(n));
+  const resolve = (n: string) =>
+    byKey.get(normalizeSkillName(n)) ?? kept.get(normalizeSkillName(n));
   const missing = skillNames.filter((n) => resolve(n) === undefined);
   if (missing.length > 0) {
     return {

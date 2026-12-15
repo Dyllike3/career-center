@@ -11,7 +11,8 @@ const modules = [
   {
     name: "Experience & Projects",
     href: "/experience",
-    summary: "Record where you worked and what you built, and link projects to the skills they show.",
+    summary:
+      "Record where you worked and what you built, and link projects to the skills they show.",
   },
   {
     name: "Resume Import",
@@ -39,8 +40,7 @@ export default function Home() {
       <header className={styles.header}>
         <h1>Career Center</h1>
         <p className={styles.tagline}>
-          Evidence-based career planning: understand where you stand and what to
-          work on next.
+          Evidence-based career planning: understand where you stand and what to work on next.
         </p>
       </header>
 
@@ -57,9 +57,7 @@ export default function Home() {
         </ul>
       </main>
 
-      <p className={styles.principle}>
-        Missing evidence does not imply missing ability.
-      </p>
+      <p className={styles.principle}>Missing evidence does not imply missing ability.</p>
     </div>
   );
 }

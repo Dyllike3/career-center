@@ -35,7 +35,9 @@ test("add a skill from the home page, refresh, and it is still there", async ({ 
   await expect(reloaded.getByText("Built Career Center in TypeScript")).toBeVisible();
 });
 
-test("removing the last evidence never turns a skill into a confirmed gap", async ({ page }, info) => {
+test("removing the last evidence never turns a skill into a confirmed gap", async ({
+  page,
+}, info) => {
   await signIn(page, testEmail(info));
   await page.getByLabel("Skill name").fill("Docker");
   await page.getByRole("button", { name: "Add skill" }).click();
@@ -53,5 +55,7 @@ test("removing the last evidence never turns a skill into a confirmed gap", asyn
   await expect(item.getByText("Self-reported", { exact: true })).toBeVisible();
   await expect(item.getByText("Confirmed gap")).toHaveCount(0);
   // Scoped by text: during a cold compile the Next dev indicator also renders role="status" ("Compiling...").
-  await expect(page.getByRole("status").filter({ hasText: "no longer Demonstrated" })).toBeVisible();
+  await expect(
+    page.getByRole("status").filter({ hasText: "no longer Demonstrated" }),
+  ).toBeVisible();
 });
