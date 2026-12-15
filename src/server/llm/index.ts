@@ -3,14 +3,19 @@
  * browser. Providers:
  * - "fake": deterministic, offline; for development, tests, and E2E. Refused
  *   in production and on Vercel.
+ * - "openai": explicitly selected, real Responses API with persistent demo quota.
  * - "anthropic": NOT ENABLED YET. Using the official @anthropic-ai/sdk needs
  *   the user's approval for a new dependency (requested 2026-12-12). Until
  *   then it fails with LlmUnavailableError and nothing is called or billed.
  */
 import { assertTestBackendAllowed } from "../config";
 import { FakeLlmClient } from "./fake";
+import { LlmUnavailableError } from "./errors";
+import { OpenAiClient } from "./openai";
 
-export type LlmProvider = "anthropic" | "fake";
+export { LlmUnavailableError, LlmQuotaExceededError } from "./errors";
+
+export type LlmProvider = "anthropic" | "fake" | "openai";
 
 export interface JsonCompletionRequest {
   /** Identifies the task so the fake provider can answer deterministically. */
@@ -29,9 +34,6 @@ export interface LlmClient {
   completeJson(request: JsonCompletionRequest): Promise<unknown>;
 }
 
-/** The provider failed or is not configured. Nothing was saved. */
-export class LlmUnavailableError extends Error {}
-
 type Env = Record<string, string | undefined>;
 
 export function resolveLlmProvider(env: Env = process.env): LlmProvider {
@@ -40,12 +42,13 @@ export function resolveLlmProvider(env: Env = process.env): LlmProvider {
     explicit !== undefined &&
     explicit !== "" &&
     explicit !== "anthropic" &&
-    explicit !== "fake"
+    explicit !== "fake" &&
+    explicit !== "openai"
   ) {
-    throw new Error(`Unknown LLM_PROVIDER "${explicit}" (use "anthropic" or "fake").`);
+    throw new Error(`Unknown LLM_PROVIDER "${explicit}" (use "anthropic", "openai" or "fake").`);
   }
   const provider: LlmProvider =
-    explicit === "anthropic" || explicit === "fake"
+    explicit === "anthropic" || explicit === "fake" || explicit === "openai"
       ? explicit
       : env.ANTHROPIC_API_KEY
         ? "anthropic"
@@ -66,7 +69,9 @@ let override: LlmClient | null = null;
 
 export function getLlmClient(): LlmClient {
   if (override) return override;
-  return resolveLlmProvider() === "fake" ? new FakeLlmClient() : new AnthropicNotEnabledClient();
+  const provider = resolveLlmProvider();
+  if (provider === "openai") return new OpenAiClient();
+  return provider === "fake" ? new FakeLlmClient() : new AnthropicNotEnabledClient();
 }
 
 /** Tests only: replace the client (pass null to restore). */

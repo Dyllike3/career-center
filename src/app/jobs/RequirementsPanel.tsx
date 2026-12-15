@@ -55,6 +55,10 @@ export function RequirementsPanel({
           Find requirements
         </button>
       </div>
+      <p className={styles.muted}>
+        When real AI is enabled, the job title, company and description are processed by OpenAI. Do
+        not include confidential information.
+      </p>
       {noDescription && (
         <p className={styles.muted}>Add a job description to find its requirements.</p>
       )}

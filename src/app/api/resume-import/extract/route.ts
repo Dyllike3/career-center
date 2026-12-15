@@ -1,6 +1,6 @@
 import { RESUME_LIMITS, validateResumeText } from "@/lib/resumeImport";
 import { fail, ok, readJson, withUser } from "@/server/http";
-import { LlmUnavailableError } from "@/server/llm";
+import { LlmQuotaExceededError, LlmUnavailableError } from "@/server/llm";
 import { AiInvalidOutputError, extractResumeSkills } from "@/server/services/resumeImportService";
 
 export const POST = withUser(async (user, request) => {
@@ -24,6 +24,9 @@ export const POST = withUser(async (user, request) => {
         "ai_invalid_output",
         "The AI returned something we could not use. Nothing was saved; please try again.",
       );
+    }
+    if (error instanceof LlmQuotaExceededError) {
+      return fail(429, "ai_unavailable", "The demo AI request limit has been reached.");
     }
     if (error instanceof LlmUnavailableError) {
       console.error("[resume-import] LLM unavailable:", error.message);

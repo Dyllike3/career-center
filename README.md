@@ -17,7 +17,7 @@ See the [production release record](evidence/p3/deploy/production-release-2026-1
 | Area | State |
 | --- | --- |
 | Auth and per-user profile | Supabase Auth verified in A-only staging; live SQL isolation passed; fresh production signup/email and two-user browser flows pending |
-| AI Resume Import and JD extraction | Deterministic fake-provider tests pass; real Anthropic client is not enabled; production explicitly returns 503, never fake results |
+| AI Resume Import and JD extraction | OpenAI Responses provider implemented and mock-tested; explicit `LLM_PROVIDER=openai` and server-only key required; 30 global/8 per-account demo attempts, real signed-in smoke pending |
 | Career Profile, Adaptive Interview, Experiences & Projects | Implemented; A-only live QA and integrated regression evidence recorded |
 | Gap Analysis, Job Center, Portfolio, Planner, Applications | Integrated; memory/fake E2E, live SQL/RLS and signed-out HTTP checks passed; authenticated integrated live UI validation remains |
 | Database | All eight migrations applied, 11 RLS tables/44 policies; eight isolation groups and client-grant regression passed |
@@ -153,7 +153,7 @@ evidence/           Real execution evidence (homework + evidence/p3)
 ## Limitations
 
 - Production uses real Supabase, not the memory backend. New signup email configuration and two-user authenticated live QA remain to verify. Preview protection is retained.
-- The real LLM provider is a fail-closed stub. Adding an API key alone is insufficient; neither extraction nor the skipped AI PR-review action is claimed as live-model success.
+- The OpenAI demo provider is explicitly selected and quota-limited. Real authenticated extraction needs a live smoke test; the Anthropic stub and Claude-specific AI PR-review action remain unavailable/skipped. See [provider setup and limits](docs/openai-demo-provider.md).
 - Profile saves are last-write-wins; skill rename and project-link update are not atomic. The manual quick-check role is scoped per account in browser storage, not synchronized between devices.
 - Resume Import takes plain text only (no PDF/DOCX); skill matching is exact and case-insensitive. Missing skills stay Unknown, not inferred gaps.
 - Historical Windows symlink errors, E2E timing issues, and CodeQL/CI failures remain in the evidence. The CodeQL finding was fixed and the separate candidate security check passed.
