@@ -1,0 +1,42 @@
+
+> career-center@0.1.0 test:coverage
+> vitest run --coverage
+
+
+ RUN  v5.1.2 /Users/fiona/.codex/worktrees/issue-35/career-center
+      Coverage enabled with v8
+
+Not implemented: navigation to another Document
+Not implemented: navigation to another Document
+Not implemented: navigation to another Document
+Not implemented: navigation to another Document
+Not implemented: navigation to another Document
+ ❯ scripts/cli.test.mjs (9 tests | 1 failed) 21836ms
+   ❯ format-check-changed.mjs (4)
+     × fails on an unformatted changed file whose name has spaces, passes once formatted 9093ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  scripts/cli.test.mjs > format-check-changed.mjs > fails on an unformatted changed file whose name has spaces, passes once formatted
+TestTimeoutError: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ scripts/cli.test.mjs:110:3
+    108|   });
+    109|
+    110|   it("fails on an unformatted changed file whose name has spaces, pass…
+       |   ^
+    111|     const b = base();
+    112|     mkdirSync(join(dir, "src"));
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 64 passed (65)
+      Tests  1 failed | 791 passed (792)
+   Start at  12:54:23
+   Duration  54.25s (tests 38%, environment 37%, setup 16%, import 4%, worker 3%, transform 2%)
+
+Environment  jsdom was created 65 times · 116.80s total, 37% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+

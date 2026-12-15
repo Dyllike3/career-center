@@ -1,0 +1,74 @@
+
+> career-center@0.1.0 build
+> next build
+
+▲ Next.js 16.5.0 (Turbopack)
+✓ Running next.config.ts took 94ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 1948ms
+  Running TypeScript ...
+  Finished TypeScript in 3.6s ...
+  Collecting page data using 7 workers ...
+  Generating static pages using 7 workers (0/27) ...
+  Generating static pages using 7 workers (6/27) 
+[header] could not resolve user: The memory backend is for development and tests only and is refused in production. Configure the real service.
+[header] could not resolve user: The memory backend is for development and tests only and is refused in production. Configure the real service.
+[header] could not resolve user: The memory backend is for development and tests only and is refused in production. Configure the real service.
+[header] could not resolve user: The memory backend is for development and tests only and is refused in production. Configure the real service.
+[header] could not resolve user: The memory backend is for development and tests only and is refused in production. Configure the real service.
+  Generating static pages using 7 workers (13/27) 
+  Generating static pages using 7 workers (20/27) 
+[header] could not resolve user: The memory backend is for development and tests only and is refused in production. Configure the real service.
+[header] could not resolve user: The memory backend is for development and tests only and is refused in production. Configure the real service.
+[header] could not resolve user: The memory backend is for development and tests only and is refused in production. Configure the real service.
+[header] could not resolve user: The memory backend is for development and tests only and is refused in production. Configure the real service.
+[header] could not resolve user: The memory backend is for development and tests only and is refused in production. Configure the real service.
+✓ Generating static pages using 7 workers (27/27) in 185ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ƒ /api/applications
+├ ƒ /api/auth/login
+├ ƒ /api/auth/logout
+├ ƒ /api/experiences
+├ ƒ /api/experiences/[id]
+├ ƒ /api/interview/answers
+├ ƒ /api/interview/answers/[id]/decision
+├ ƒ /api/interview/questions
+├ ƒ /api/jobs
+├ ƒ /api/jobs/[id]
+├ ƒ /api/jobs/[id]/extract-requirements
+├ ƒ /api/jobs/[id]/gap-analysis
+├ ƒ /api/jobs/[id]/requirements
+├ ƒ /api/jobs/[id]/requirements/[reqId]
+├ ƒ /api/me
+├ ƒ /api/plans
+├ ƒ /api/plans/[id]/items
+├ ƒ /api/profile
+├ ƒ /api/projects
+├ ƒ /api/projects/[id]
+├ ƒ /api/recommendations
+├ ƒ /api/resume-import/accept
+├ ƒ /api/resume-import/extract
+├ ƒ /applications
+├ ƒ /auth/confirm
+├ ○ /experience
+├ ○ /gap-analysis
+├ ○ /interview
+├ ○ /jobs
+├ ƒ /login
+├ ƒ /planner
+├ ƒ /portfolio
+├ ○ /profile
+├ ○ /resume-import
+└ ƒ /signup
+
+
+ƒ Proxy (Middleware)
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+

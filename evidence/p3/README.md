@@ -53,3 +53,7 @@ Note on #6: the third commit added tests (Supabase repository paths and the E2E)
 ## CodeQL security correction and remediation
 
 The analysis workflow succeeded but separate security check failed. [Alert metadata, genuine RED/GREEN regression and full local validation](security-codeql/README.md). Remote clearance remains pending after manual publication. Historical workflow-success snapshots are preserved and are not proof of a security-green PR.
+
+## Issue #35 / QA-1 follow-up
+
+[Concise grounded JD names and explicit legacy corrections](issue-35/README.md): genuine RED/GREEN/REFACTOR, 792 tests, 32 parallel E2E, 94.83% lines, security checks and separate-context C.L.E.A.R. review. Local evidence only; live model/deployment and human review remain pending.
