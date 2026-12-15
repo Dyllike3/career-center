@@ -195,7 +195,9 @@ describe("OpenAI demo provider", () => {
   });
 
   it("masks upstream failures and does not retry", async () => {
-    send.mockResolvedValueOnce(jsonResponse({ error: { message: "private upstream detail" } }, 429));
+    send.mockResolvedValueOnce(
+      jsonResponse({ error: { message: "private upstream detail" } }, 429),
+    );
     await expect(getLlmClient().completeJson(resumeRequest())).rejects.toThrow(
       /^OpenAI request failed\.$/,
     );

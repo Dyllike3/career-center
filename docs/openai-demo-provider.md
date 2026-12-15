@@ -13,3 +13,7 @@ Live DB migration and rollback fixture check completed on Dec 14, 2026 Pacific: 
 The first test-only commit `2df486a` genuinely failed on the unimplemented provider ([RED run](https://github.com/Dyllike3/career-center/actions/runs/49469388220)). CI uses mocked provider transport, not the real key. Confirm real extraction in an authenticated browser with fictional data before claiming live provider success. Existing Anthropic stub and Claude-specific AI PR Review are separate and not enabled by this change.
 
 References: [Responses API](https://developers.openai.com/api/reference/resources/responses/methods/create), [structured outputs](https://developers.openai.com/api/docs/guides/structured-outputs), [model](https://developers.openai.com/api/docs/models/gpt-6-luna).
+
+## Implementation validation
+
+[Implementation run](https://github.com/Dyllike3/career-center/actions/runs/49469682650): 749/749 tests, 30/30 E2E, build, dependency/audit and secret checks passed. Coverage 94.91% lines, 92.89% statements. CodeQL and its separate security check passed. The quality job flagged three formatting issues; the locked formatter output was obtained in [read-only format run](https://github.com/Dyllike3/career-center/actions/runs/49469877477), and only those formatting corrections and documentation are applied here. Final PR CI still must pass. No live API request was made during automated validation.

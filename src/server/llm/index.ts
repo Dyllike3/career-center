@@ -34,7 +34,6 @@ export interface LlmClient {
   completeJson(request: JsonCompletionRequest): Promise<unknown>;
 }
 
-
 type Env = Record<string, string | undefined>;
 
 export function resolveLlmProvider(env: Env = process.env): LlmProvider {
