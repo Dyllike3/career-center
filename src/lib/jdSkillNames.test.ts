@@ -116,3 +116,50 @@ describe("QA-1 concise skill names without fuzzy matching", () => {
     expect(r.ok && r.value.rejected).toHaveLength(4);
   });
 });
+
+// Corrected proposals are a separate explicit human action, grounded again after edits.
+import { validateRequirementCorrection } from "./jobRequirements";
+describe("QA-1 corrected name and quote validation", () => {
+  it.each(["Java", "Script", "R", "Kubernetes"])(
+    "rejects invented/partial correction %s",
+    (name) => {
+      expect(
+        validateRequirementCorrection(
+          { name, importance: "required", sourceQuote: description },
+          description,
+        ).ok,
+      ).toBe(false);
+    },
+  );
+  it("preserves actual multiword skills without a word-count heuristic", () => {
+    for (const name of [
+      "React Native",
+      "machine learning",
+      "project management",
+      "knowledge management",
+      "experience design",
+    ]) {
+      const source = `Required: ${name}.`;
+      expect(
+        validateRequirementCorrection(
+          { name, importance: "required", sourceQuote: source },
+          source,
+        ),
+      ).toEqual({ ok: true, value: { name, importance: "required", sourceQuote: source } });
+    }
+  });
+  it("rejects absent/nonverbatim quotes, and source quotes that do not mention the corrected name", () => {
+    for (const sourceQuote of [
+      undefined,
+      "EXPERIENCE WITH REACT.",
+      "1+ year of experience with TypeScript.",
+    ]) {
+      expect(
+        validateRequirementCorrection(
+          { name: "React", importance: "required", sourceQuote },
+          description,
+        ).ok,
+      ).toBe(false);
+    }
+  });
+});

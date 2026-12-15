@@ -3,6 +3,8 @@
 import { useEffect, useRef } from "react";
 import type { TargetJob } from "@/lib/contracts";
 import { useRequirements } from "./useRequirements";
+import { requirementNameError, REQUIREMENT_LIMITS } from "@/lib/jobRequirements";
+import { RequirementCorrection } from "./RequirementCorrection";
 import styles from "./page.module.css";
 
 /** Requirements of one job: saved ones, plus the AI-suggest-then-confirm workflow. */
@@ -35,10 +37,16 @@ export function RequirementsPanel({
             <li key={req.id}>
               <span>{req.name}</span> <span className={styles.muted}>({req.importance})</span>
               {req.sourceQuote && <q className={styles.muted}>{req.sourceQuote}</q>}{" "}
+              <RequirementCorrection
+                requirement={req}
+                description={job.description ?? ""}
+                busy={r.saving || r.finding || r.removingId !== null}
+                onConfirm={r.correct}
+              />
               <button
                 type="button"
                 aria-label={`Remove ${req.name}`}
-                disabled={r.removingId !== null}
+                disabled={r.removingId !== null || r.saving || r.finding}
                 onClick={() => r.remove(req.id)}
               >
                 Remove
@@ -76,7 +84,10 @@ export function RequirementsPanel({
         <fieldset className={styles.proposals}>
           <legend>Suggested requirements</legend>
           <p className={styles.muted}>
-            Suggested by AI. These are not saved until you select them and choose Save.
+            Suggested by AI. These are not saved until you select them and choose Save. Use one
+            concise skill name from the description, keeping multiword skills intact. Review
+            qualifications in the source quote; an exact skill match does not prove an experience
+            threshold.
           </p>
           <ul className={styles.requirementList}>
             {r.proposals.map((p) => (
@@ -100,7 +111,27 @@ export function RequirementsPanel({
                   <option value="preferred">preferred</option>
                 </select>
                 {p.alreadySaved && <span className={styles.muted}> Already saved</span>}
-                {p.sourceQuote && <q className={styles.muted}>{p.sourceQuote}</q>}
+                <label>
+                  Skill name for {p.name}
+                  <input
+                    value={p.correctedName ?? p.name}
+                    maxLength={REQUIREMENT_LIMITS.maxName}
+                    disabled={p.alreadySaved || r.saving}
+                    onChange={(e) => r.editProposal(p.name, { correctedName: e.target.value })}
+                  />
+                </label>
+                {requirementNameError(p.correctedName ?? p.name) && (
+                  <p className={styles.muted}>{requirementNameError(p.correctedName ?? p.name)}</p>
+                )}
+                <label>
+                  Source quote for {p.name}
+                  <textarea
+                    value={p.correctedQuote ?? p.sourceQuote ?? ""}
+                    maxLength={300}
+                    disabled={p.alreadySaved || r.saving}
+                    onChange={(e) => r.editProposal(p.name, { correctedQuote: e.target.value })}
+                  />
+                </label>
               </li>
             ))}
           </ul>

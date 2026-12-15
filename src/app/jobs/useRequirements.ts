@@ -2,13 +2,20 @@
 
 import { useCallback, useMemo, useRef, useState } from "react";
 import type { RequirementImportance, TargetJob } from "@/lib/contracts";
-import type { ProposedRequirement } from "@/lib/jobRequirements";
+import {
+  requirementNameError,
+  validateRequirementCorrection,
+  type AcceptedRequirement,
+  type ProposedRequirement,
+} from "@/lib/jobRequirements";
 import { normalizeSkillName } from "@/lib/profile";
 
 const SESSION_EXPIRED = "Your session has expired. Sign in again, then retry.";
 
 export interface Proposal extends ProposedRequirement {
   selected: boolean;
+  correctedName?: string;
+  correctedQuote?: string;
 }
 
 async function failureMessage(res: Response, fallback: string): Promise<string> {
@@ -99,6 +106,55 @@ export function useRequirements(job: TargetJob, onJobChange: (job: TargetJob) =>
     setProposals((list) => list?.map((p) => (p.name === name ? { ...p, importance } : p)) ?? null);
   }, []);
 
+  const editProposal = useCallback(
+    (name: string, edit: { correctedName?: string; correctedQuote?: string }) => {
+      setProposals((list) => list?.map((p) => (p.name === name ? { ...p, ...edit } : p)) ?? null);
+      setError(null);
+    },
+    [],
+  );
+
+  const correct = useCallback(
+    async (input: AcceptedRequirement): Promise<boolean> => {
+      if (busy.current || removingId) return false;
+      const checked = validateRequirementCorrection(input, job.description ?? "");
+      if (!checked.ok) {
+        setError(checked.error);
+        return false;
+      }
+      busy.current = true;
+      setSaving(true);
+      setError(null);
+      try {
+        const res = await fetch(`/api/jobs/${job.id}/requirements`, {
+          method: "POST",
+          headers: JSON_HEADERS,
+          body: JSON.stringify({ requirements: [checked.value] }),
+        });
+        if (!res.ok) {
+          setError(await failureMessage(res, "Could not save the corrected requirement."));
+          return false;
+        }
+        const { data } = (await res.json()) as { data: { job: TargetJob; added: unknown[] } };
+        onJobChange(data.job);
+        setFocusTick((n) => n + 1);
+        setMessage(
+          data.added.length
+            ? "Corrected requirement added. The original is unchanged; remove it separately only after reviewing the correction."
+            : "That skill is already saved. The original requirement is unchanged.",
+        );
+        return true;
+      } catch {
+        setError("Could not save the corrected requirement. Check your connection and try again.");
+        return false;
+      } finally {
+        busy.current = false;
+        setSaving(false);
+      }
+    },
+    [job.id, job.description, onJobChange, removingId],
+  );
+
   const dismiss = useCallback(() => {
     setProposals(null);
     setIgnored(0);
@@ -109,6 +165,29 @@ export function useRequirements(job: TargetJob, onJobChange: (job: TargetJob) =>
     if (busy.current || !proposals) return;
     const chosen = proposals.filter((p) => p.selected && !p.alreadySaved);
     if (chosen.length === 0) return;
+    const selections: AcceptedRequirement[] = [];
+    for (const p of chosen) {
+      const input: AcceptedRequirement = {
+        name: p.correctedName ?? p.name,
+        importance: p.importance,
+        sourceQuote: p.correctedQuote ?? p.sourceQuote,
+      };
+      const nameError = requirementNameError(input.name);
+      if (nameError) {
+        setError(nameError);
+        return;
+      }
+      if (p.correctedName !== undefined || p.correctedQuote !== undefined) {
+        const checked = validateRequirementCorrection(input, job.description ?? "");
+        if (!checked.ok) {
+          setError(checked.error);
+          return;
+        }
+        selections.push(checked.value);
+      } else {
+        selections.push(input);
+      }
+    }
     busy.current = true;
     setSaving(true);
     setError(null);
@@ -117,11 +196,7 @@ export function useRequirements(job: TargetJob, onJobChange: (job: TargetJob) =>
         method: "POST",
         headers: JSON_HEADERS,
         body: JSON.stringify({
-          requirements: chosen.map((p) => ({
-            name: p.name,
-            importance: p.importance,
-            ...(p.sourceQuote ? { sourceQuote: p.sourceQuote } : {}),
-          })),
+          requirements: selections,
         }),
       });
       if (!res.ok) {
@@ -146,7 +221,7 @@ export function useRequirements(job: TargetJob, onJobChange: (job: TargetJob) =>
       busy.current = false;
       setSaving(false);
     }
-  }, [job.id, proposals, onJobChange]);
+  }, [job.id, job.description, proposals, onJobChange]);
 
   const remove = useCallback(
     async (requirementId: string) => {
@@ -179,6 +254,8 @@ export function useRequirements(job: TargetJob, onJobChange: (job: TargetJob) =>
 
   return {
     proposals,
+    correct,
+    editProposal,
     ignored,
     finding,
     saving,

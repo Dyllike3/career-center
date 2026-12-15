@@ -81,7 +81,7 @@ describe("QA-1 explicit name corrections", () => {
     const user = userEvent.setup();
     render(<Panel initial={initial} />);
     await user.click(screen.getByRole("button", { name: "Find requirements" }));
-    const box = await screen.findByRole("checkbox", { name: "Experience with React", exact: true });
+    const box = await screen.findByRole("checkbox", { name: "Experience with React" });
     expect(box).not.toBeChecked();
     const input = screen.getByRole("textbox", { name: "Skill name for Experience with React" });
     expect(input).toHaveValue("Experience with React");

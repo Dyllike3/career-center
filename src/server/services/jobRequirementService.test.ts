@@ -294,3 +294,38 @@ describe("jobRequirementService", () => {
     });
   });
 });
+
+describe("QA-1 legacy corrections use normal isolated acceptance", () => {
+  beforeEach(() => {
+    resetMemoryJobs();
+    counter = 0;
+  });
+  it("retains legacy identity/qualification while explicitly adding a grounded name; foreign users cannot correct it", async () => {
+    const repo = getMemoryJobRepository();
+    const quote = "1+ year of experience with TypeScript.";
+    const old = {
+      id: newId(),
+      name: "1+ year of experience with TypeScript",
+      importance: "preferred" as const,
+      sourceQuote: quote,
+    };
+    await repo.create(alice.id, job({ description: quote, requirements: [old] }));
+    const { client, completeJson } = llmReturning(null);
+    const input = {
+      requirements: [{ name: "TypeScript", importance: "preferred", sourceQuote: quote }],
+    };
+    expect(await serviceFor(bob, client).accept(JOB_ID, input)).toEqual({
+      ok: false,
+      kind: "not_found",
+    });
+    const corrected = await serviceFor(alice, client).accept(JOB_ID, input);
+    expect(corrected.ok && corrected.value.job.requirements[0]).toEqual(old);
+    expect((await repo.get(alice.id, JOB_ID))?.requirements).toHaveLength(2);
+    expect((await repo.get(alice.id, JOB_ID))?.requirements[1]).toMatchObject({
+      name: "TypeScript",
+      importance: "preferred",
+      sourceQuote: quote,
+    });
+    expect(completeJson).not.toHaveBeenCalled();
+  });
+});
