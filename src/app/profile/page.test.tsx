@@ -247,6 +247,10 @@ describe("Career Profile page", () => {
   // unsubmitted skill edit without any warning (Next.js client navigation does not
   // fire beforeunload).
   describe("leaving with an unsaved skill edit", () => {
+    // The page lives at /profile; links to "/" and "/jobs" leave it.
+    beforeEach(() => window.history.pushState({}, "", "/profile"));
+    afterEach(() => window.history.pushState({}, "", "/"));
+
     /** Click an internal link; returns true when the navigation was allowed. */
     function follow(link: HTMLElement) {
       return fireEvent.click(link, { button: 0 });
@@ -390,7 +394,6 @@ describe("Career Profile page", () => {
     it("does not ask for a link to the page the user is already on (review L4)", async () => {
       const confirm = vi.fn(() => false);
       vi.stubGlobal("confirm", confirm);
-      window.history.pushState({}, "", "/profile");
       const self = document.createElement("a");
       self.href = "/profile";
       self.textContent = "Profile";
@@ -402,7 +405,6 @@ describe("Career Profile page", () => {
         expect(confirm).not.toHaveBeenCalled();
       } finally {
         self.remove();
-        window.history.pushState({}, "", "/");
       }
     });
 

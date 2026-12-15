@@ -19,13 +19,18 @@ function isPlainInternalClick(event: MouseEvent): boolean {
   const anchor = event.target instanceof Element ? event.target.closest("a[href]") : null;
   if (!(anchor instanceof HTMLAnchorElement)) return false;
   if ((anchor.target && anchor.target !== "_self") || anchor.hasAttribute("download")) return false;
-  const url = new URL(anchor.href, window.location.href);
+  let url: URL;
+  try {
+    url = new URL(anchor.href, window.location.href);
+  } catch {
+    // The browser cannot follow an unparseable address either.
+    return false;
+  }
   // Other sites unload the page, so the `unload` prompt covers them.
   if (url.origin !== window.location.origin) return false;
-  // A jump to a fragment of this same page keeps everything on screen.
-  const samePage =
-    url.pathname === window.location.pathname && url.search === window.location.search;
-  return !(samePage && url.hash !== "");
+  // A link to this same page (with or without a fragment) keeps the page and
+  // its drafts mounted, so there is nothing to lose.
+  return url.pathname !== window.location.pathname || url.search !== window.location.search;
 }
 
 /**
