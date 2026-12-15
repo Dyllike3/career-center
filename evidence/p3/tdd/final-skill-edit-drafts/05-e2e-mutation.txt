@@ -1,0 +1,38 @@
+$ (mutation: useLeaveGuard navigate: null) npx playwright test e2e/profile.spec.ts -g "main navigation"
+
+Running 1 test using 1 worker
+
+[1/1] [chromium] › e2e\profile.spec.ts:136:1 › asks before main navigation discards an unsaved skill edit
+  1) [chromium] › e2e\profile.spec.ts:136:1 › asks before main navigation discards an unsaved skill edit 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 0
+
+    Call Log:
+    - Timeout 5000ms exceeded while waiting on the predicate
+
+      154 |   });
+      155 |   await nav.getByRole("link", { name: "Job Center" }).click();
+    > 156 |   await expect.poll(() => dialogs.length).toBe(1);
+          |                                           ^
+      157 |   expect(dialogs[0]).toMatch(/not saved/);
+      158 |   await expect(page).toHaveURL(/\/profile$/);
+      159 |   await expect(item.getByLabel("Skill name")).toHaveValue("TypeScript 5");
+        at E:\career-center\e2e\profile.spec.ts:156:43
+
+    Error Context: test-results\profile-asks-before-main-n-0c51c-cards-an-unsaved-skill-edit-chromium\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\profile-asks-before-main-n-0c51c-cards-an-unsaved-skill-edit-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\profile-asks-before-main-n-0c51c-cards-an-unsaved-skill-edit-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+  1 failed
+    [chromium] › e2e\profile.spec.ts:136:1 › asks before main navigation discards an unsaved skill edit 
+exit=1
