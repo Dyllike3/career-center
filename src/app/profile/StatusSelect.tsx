@@ -10,17 +10,9 @@ interface Props {
 /** Status picker; "Demonstrated" is only selectable once evidence exists. */
 export function StatusSelect({ id, value, onChange, hasEvidence }: Props) {
   return (
-    <select
-      id={id}
-      value={value}
-      onChange={(e) => onChange(e.target.value as SkillStatus)}
-    >
+    <select id={id} value={value} onChange={(e) => onChange(e.target.value as SkillStatus)}>
       {SKILL_STATUSES.map((s) => (
-        <option
-          key={s}
-          value={s}
-          disabled={s === "demonstrated" && !hasEvidence}
-        >
+        <option key={s} value={s} disabled={s === "demonstrated" && !hasEvidence}>
           {STATUS_LABELS[s]}
           {s === "demonstrated" && !hasEvidence ? " (needs evidence)" : ""}
         </option>

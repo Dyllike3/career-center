@@ -1,0 +1,10 @@
+
+ RUN  v5.1.2 E:/career-center
+
+
+ Test Files  1 passed (1)
+      Tests  25 passed (25)
+   Start at  04:09:28
+   Duration  13.98s (tests 94%, environment 4%, setup 1%)
+
+exit=0

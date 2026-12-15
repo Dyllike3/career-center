@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type FormEvent } from "react";
+import { useCallback, useState, type FormEvent } from "react";
 import {
   addEvidence,
   addSkill,
@@ -17,6 +17,7 @@ import {
 } from "@/lib/profile";
 import { SkillItem } from "./SkillItem";
 import { StatusSelect } from "./StatusSelect";
+import { useLeaveGuard } from "./useLeaveGuard";
 import { newId, useProfile } from "./useProfile";
 import styles from "./page.module.css";
 
@@ -27,8 +28,29 @@ const STATUS_DESCRIPTIONS: Record<SkillStatus, string> = {
   unknown: "not assessed yet.",
 };
 
+const DRAFT_PROMPT = "You have an edit that is not saved yet. Leave this page and discard it?";
+const FAILED_SAVE_PROMPT = "Your latest changes are not saved yet. Leave this page anyway?";
+
 export default function ProfilePage() {
-  const { profile, loaded, error: storageError, save, retry } = useProfile();
+  const { profile, loaded, error: storageError, unsaved, save, retry } = useProfile();
+  const [drafts, setDrafts] = useState<ReadonlySet<string>>(() => new Set());
+  const setDraft = useCallback((skillId: string, dirty: boolean) => {
+    setDrafts((current) => {
+      if (current.has(skillId) === dirty) return current;
+      const next = new Set(current);
+      if (dirty) next.add(skillId);
+      else next.delete(skillId);
+      return next;
+    });
+  }, []);
+  const hasDraft = drafts.size > 0;
+  // A save still in flight continues after client navigation, so only a failed
+  // save or a typed draft needs to stop an internal link.
+  const saveFailed = unsaved && storageError !== null;
+  useLeaveGuard({
+    unload: unsaved || hasDraft,
+    navigate: hasDraft ? DRAFT_PROMPT : saveFailed ? FAILED_SAVE_PROMPT : null,
+  });
   const [name, setName] = useState("");
   const [status, setStatus] = useState<SkillStatus>("unknown");
   const [addError, setAddError] = useState<string | null>(null);
@@ -164,6 +186,7 @@ export default function ProfilePage() {
                 }}
                 onAddEvidence={(input) => apply(addEvidence(profile, skill.id, input, newId()))}
                 onRemoveEvidence={(evidenceId) => handleRemoveEvidence(skill.id, evidenceId)}
+                onDraftChange={setDraft}
               />
             ))}
           </ul>
