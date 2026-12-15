@@ -1,27 +1,18 @@
-> **Security correction (2026-12-14):** CodeQL analysis completed successfully, but the separate [CodeQL security check 151541399257](https://github.com/Dyllike3/career-center/runs/151541399257) failed with a high-severity `js/incomplete-sanitization` finding in `e2e/helpers.ts`. PR #24 is **not security-green**. The finding must be fixed and the separate security check rerun successfully; workflow success alone is insufficient. Historical success snapshots below describe workflow execution, not absence of security alerts.
+# Showcase — submission-ready fields (not submitted)
 
-# Showcase submission — template, not submitted
-
-| Required field | Value / action |
+| Field | Value |
 | --- | --- |
-| Project name | Career Center |
-| Authors | [Partner A name, Partner B name — personally confirm] |
-| Repository | https://github.com/Dyllike3/career-center |
-| Integration PR | https://github.com/Dyllike3/career-center/pull/24 |
-| Public production URL | [PENDING: verify production, not localhost or an authenticated preview] |
-| Thumbnail | [PENDING: public image/link showing synthetic data only] |
-| Demo video | [PENDING: public 5–10 minute recording URL] |
-| Paired technical blog | [PENDING: published URL; draft is not publication] |
-| Individual reflections | [Each partner's separate ≥500-word artifact, per original handout] |
-| Submission destination/deadline | [Verify Canvas instructions, exact time and timezone] |
-| Receipt | [Actual confirmation URL/screenshot/date after submission] |
+| Project | Career Center |
+| Authors | Partner A and Partner B — each confirm exact name for Canvas |
+| GitHub repository | https://github.com/Dyllike3/career-center |
+| Release PR | https://github.com/Dyllike3/career-center/pull/26 |
+| Deployed URL | https://career-center-xi.vercel.app (Vercel READY; confirm in independent private window before submission) |
+| Thumbnail | [Sanitized original staging home screenshot](https://github.com/Dyllike3/career-center/blob/089d956d175c872ddb7bdd2629950de99a2a38a2/evidence/p3/deploy/qa/screenshots/02-home-signed-out.png?raw=true) — historical A-only staging, no credentials; preferably replace with current integrated public home screenshot |
+| Video | Pending actual 5–10 minute recording/upload; [script](demo-recording-script.md) |
+| Blog | [Editorial draft](technical-blog-draft.md); pending both authors' confirmation and public publication URL |
+| Reflections | Each partner confirms/writes their own ~500-word reflection |
+| Submission | Verify exact Canvas instructions, deadline and timezone; attach required links and preserve receipt |
 
-Suggested short description (authors must approve): Evidence-based career planning with explicit skill statuses, grounded proposals, saved-job analysis, portfolio recommendations, time-budgeted plans and application tracking. Missing evidence stays Unknown; proposals require user confirmation.
+**Project description:** Career Center is an evidence-based career planning application combining skill profiles, interview-guided clarification, saved-job gap analysis, portfolio recommendations, time-budgeted action plans and application tracking. It distinguishes missing information from confirmed skill gaps and requires user confirmation before saving proposals. Next.js and Supabase support a user-scoped full-stack workflow.
 
-Current disclosure: integrated remote CI/CodeQL passed at `7caa918`; AI PR Review skipped; live Supabase/RLS/production verification pending. Real AI client is unavailable. Earlier work Claude Code; OpenAI Codex takeover after the usage limit. Author-estimated percentages remain personally unconfirmed.
-
-- [ ] Verify every URL in a signed-out browser and the video's duration/readability.
-- [ ] Ensure deployment and screen captures match the described commit/environment.
-- [ ] Complete reciprocal human reviews and final rubric audit.
-- [ ] Confirm Slack approval evidence and course Q1/deadline.
-- [ ] Submit manually and preserve receipt; no submission is claimed by this template.
+**Validation:** 737 tests, 30 Playwright E2E, 94.98% line coverage on integrated candidate; eight live SQL RLS test groups; main-triggered Vercel production deployment and 20 signed-out app HTTP checks through the Vercel connector. Real provider integration and AI PR-review execution remain unavailable/skipped; fresh signup, public access and signed-in integrated live QA remain to verify. Human review sign-offs are not fabricated.

@@ -1,5 +1,3 @@
-> **Security correction (2026-12-14):** CodeQL analysis completed successfully, but the separate [CodeQL security check 151541399257](https://github.com/Dyllike3/career-center/runs/151541399257) failed with a high-severity `js/incomplete-sanitization` finding in `e2e/helpers.ts`. PR #24 is **not security-green**. The finding must be fixed and the separate security check rerun successfully; workflow success alone is insufficient. Historical success snapshots below describe workflow execution, not absence of security alerts.
-
 # Career Center
 
 An evidence-based career planning tool. Career Center helps you record what you
@@ -10,22 +8,23 @@ assuming that a resume (or the lack of a line on it) tells the whole story.
 
 It began as a single-person homework project (*Project 3 — Custom Skill and MCP
 Integration*) and is now the **P3 production project, built by two partners**.
-The A/B integration is published in [draft PR #24](https://github.com/Dyllike3/career-center/pull/24). CI and CodeQL passed at `7caa918`; live production verification and reciprocal human review remain open. Status per rubric item: [docs/p3-checklist.md](docs/p3-checklist.md).
+The A/B integration and QA revisions are merged in [release PR #26](https://github.com/Dyllike3/career-center/pull/26).
+**Production:** [Career Center](https://career-center-xi.vercel.app) (Vercel READY at `71f6503`).
+See the [production release record](evidence/p3/deploy/production-release-2026-12-14.md) and [current rubric checklist](docs/p3-checklist.md).
 
 ## Status (P3)
 
 | Area | State |
 | --- | --- |
-| Auth, user isolation, server-persisted profile | Built and tested with the in-memory backend; Supabase + RLS code written, **not yet run against a real project** |
-| AI Resume Import (`/resume-import`) | Built and tested with a deterministic fake LLM; the real Anthropic provider awaits dependency approval |
-| Career Profile (`/profile`) | Built (homework T1, now saved on the server per user) |
-| Gap Analysis (`/gap-analysis`) | Saved-job production analysis plus preserved manual quick check; locally verified |
-| Adaptive Interview | Built with deterministic pending proposals; integrated local and remote tests passed; live backend verification pending |
-| Experiences & Projects (`/experience`) | Built; Portfolio reads this same session-owned project source |
-| Job Center, Portfolio, Planner, Applications | Built with memory and mocked Supabase backends; live database verification pending |
-| CI/CD | PR #22/#24 CI, Dependency Review, audit, Gitleaks, coverage, E2E, build and CodeQL passed; AI review skipped; deployment unverified |
-| Deployment | Not deployed yet (needs Supabase + Vercel accounts) |
-| Tests | 647 local combined tests, 94.47% lines, 22 parallel E2E; integrated remote jobs passed (see evidence index) |
+| Auth and per-user profile | Supabase Auth verified in A-only staging; live SQL isolation passed; fresh production signup/email and two-user browser flows pending |
+| AI Resume Import and JD extraction | Deterministic fake-provider tests pass; real Anthropic client is not enabled; production explicitly returns 503, never fake results |
+| Career Profile, Adaptive Interview, Experiences & Projects | Implemented; A-only live QA and integrated regression evidence recorded |
+| Gap Analysis, Job Center, Portfolio, Planner, Applications | Integrated; memory/fake E2E, live SQL/RLS and signed-out HTTP checks passed; authenticated integrated live UI validation remains |
+| Database | All eight migrations applied, 11 RLS tables/44 policies; eight isolation groups and client-grant regression passed |
+| CI/CD | Both release-candidate required CI summaries and CodeQL security check passed; main CI/CodeQL passed; paid AI PR review skipped |
+| Deployment | Main-triggered Vercel production READY; 20 application-session-free HTTP checks passed via authenticated Vercel connector; independent public browser check remains |
+| Tests | 737 tests, 30 Playwright E2E, 94.98% lines / 92.93% statements on integrated candidate |
+| Peer review | B approved A #1–#7; nine A-directed AI-assisted C.L.E.A.R. COMMENT reviews published on B #16–#24; genuine remaining personal sign-offs separate |
 
 Architecture (with Mermaid diagram): [docs/architecture.md](docs/architecture.md).
 Security model: [docs/security.md](docs/security.md). Evidence index:
@@ -153,15 +152,18 @@ evidence/           Real execution evidence (homework + evidence/p3)
 
 ## Limitations
 
-- Supabase, RLS, and the Anthropic provider have not yet been exercised against
-  real services; deployment is pending.
-- Profile saves are last-write-wins (no optimistic locking yet).
-- Resume import takes plain text only (no PDF/DOCX).
-- Gap Analysis uses exact, case-insensitive name matching ("JS" and
-  "JavaScript" differ). Saved-job analysis is computed on demand; the manual quick check is historical functionality.
+- Production uses real Supabase, not the memory backend. New signup email configuration and two-user authenticated live QA remain to verify. Preview protection is retained.
+- The real LLM provider is a fail-closed stub. Adding an API key alone is insufficient; neither extraction nor the skipped AI PR-review action is claimed as live-model success.
+- Profile saves are last-write-wins; skill rename and project-link update are not atomic. The manual quick-check role is scoped per account in browser storage, not synchronized between devices.
+- Resume Import takes plain text only (no PDF/DOCX); skill matching is exact and case-insensitive. Missing skills stay Unknown, not inferred gaps.
+- Historical Windows symlink errors, E2E timing issues, and CodeQL/CI failures remain in the evidence. The CodeQL finding was fixed and the separate candidate security check passed.
 
-Current publication and A/B validation: [A/B integration report](docs/ab-integration-report.md). Eight B feature draft PRs #16–#23 and integration draft #24 are published. Partner B manually submitted C.L.E.A.R. comments and current-head approvals on A PRs #1–#7; Partner A review of B #16–#24 remains pending. [Verified results](evidence/p3/submission-readiness/README.md).
+## Submission materials
 
-Submission drafts: [demo](docs/demo-outline.md), [paired technical blog](docs/technical-blog-draft.md), [showcase template](docs/showcase-submission-template.md), [factual retrospective](docs/retrospective-evidence-summary.md). Drafts are not published deliverables or individual reflections.
+- [Production release and actual verification](evidence/p3/deploy/production-release-2026-12-14.md)
+- [Rubric audit](docs/p3-checklist.md) · [Final submission handoff](docs/final-submission-handoff.md)
+- [Paired technical blog — editorial draft](docs/technical-blog-draft.md)
+- [9-minute recording script](docs/demo-recording-script.md) · [Showcase template](docs/showcase-submission-template.md)
+- [Sprint 1 retrospective draft](docs/sprints/sprint-1/retrospective.md) · [Sprint 2 retrospective draft](docs/sprints/sprint-2/retrospective.md)
 
-Security remediation: [exact CodeQL finding, RED/GREEN and full local validation](evidence/p3/security-codeql/README.md). Current local fix: 653 tests, 22 E2E; published PR security check remains failed until the new head is pushed and remotely cleared.
+The recording, paired author confirmation/publication, authentic standups, individual reflections, remaining personal review and course-form submissions are not claimed complete. See the handoff.

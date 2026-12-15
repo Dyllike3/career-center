@@ -1,8 +1,6 @@
-> **Security correction (2026-12-14):** CodeQL analysis completed successfully, but the separate [CodeQL security check 151541399257](https://github.com/Dyllike3/career-center/runs/151541399257) failed with a high-severity `js/incomplete-sanitization` finding in `e2e/helpers.ts`. PR #24 is **not security-green**. The finding must be fixed and the separate security check rerun successfully; workflow success alone is insufficient. Historical success snapshots below describe workflow execution, not absence of security alerts.
-
 # Production setup: complete integrated Career Center
 
-Updated 2026-12-14 Pacific. **Live verification boxes remain open until performed with real evidence.** PR #24 is published and its CI/CodeQL passed; AI PR Review skipped. B approved A PRs #1–#7 manually; A review of B #16–#24 remains pending. [Evidence](../evidence/p3/submission-readiness/README.md). Use only fictional accounts/data you control. Never copy keys,passwords,JWTs,confirmation token hashes,real resumes or browser traces containing cookies into public evidence.
+Current release: [production record](../evidence/p3/deploy/production-release-2026-12-14.md), https://career-center-xi.vercel.app, main `71f6503`. All seven original migrations plus the least-privilege correction and eight RLS test groups completed. Main and candidate CI passed. The runbook below preserves the detailed reproduction checklist: **do not reapply existing migrations**. Consult the release record for completed checks. The signup Site URL/SMTP, independent public access, authenticated live matrix, real AI and genuine review confirmations remain outstanding. Never publish credentials or token-bearing traces.
 
 ## 1. Before a cloud deployment
 
@@ -11,7 +9,7 @@ Updated 2026-12-14 Pacific. **Live verification boxes remain open until performe
 - [ ] Confirm feature scope: real AI is not enabled. Decide whether a safe 503 unavailable message is an approved temporary release limitation or whether real-provider work is required before release.
 - [ ] Create/use a disposable Supabase test project before applying unfamiliar SQL to a production database. Verify PostgreSQL support for the migration syntax,including column-targeted composite-FK SET NULL.
 
-## 2. Apply all seven migrations in order
+## 2. Apply migrations in order (fresh project only)
 
 | Order | File | Scope |
 | --- | --- | --- |
@@ -22,6 +20,7 @@ Updated 2026-12-14 Pacific. **Live verification boxes remain open until performe
 | 5 |`supabase/migrations/0020_recommendations.sql` |recommendations and project ownership |
 | 6 |`supabase/migrations/0021_plans.sql` |plans,items,budget rules,atomic creation RPC,status-only grants |
 | 7 |`supabase/migrations/0030_applications.sql` |application stages,dates,notes,owned job reference |
+| 8 |`supabase/migrations/20261215040952_restrict_client_table_privileges.sql` |revoke unnecessary authenticated table-level privileges |
 
 - [ ] Review each migration and apply once in Supabase SQL Editor or the team's approved migration workflow. Do not edit an already-applied migration; use a new repair migration if needed.
 - [ ] Record exact Git SHA,database version,migration order and success/error outputs. Do not mark a failing migration applied.
