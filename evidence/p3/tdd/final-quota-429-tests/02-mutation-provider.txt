@@ -1,0 +1,68 @@
+# Mutation: src/server/llm/openai.ts quota branch throws new LlmUnavailableError("x") instead of LlmQuotaExceededError
+$ git diff -- src/server/llm/openai.ts
+diff --git a/src/server/llm/openai.ts b/src/server/llm/openai.ts
+index f88a013..fc4ae07 100644
+--- a/src/server/llm/openai.ts
++++ b/src/server/llm/openai.ts
+@@ -50,7 +50,7 @@ async function reserveDemoCall(): Promise<void> {
+   } catch {
+     throw new LlmUnavailableError("AI quota verification failed.");
+   }
+-  if (!allowed) throw new LlmQuotaExceededError();
++  if (!allowed) throw new LlmUnavailableError("x");
+ }
+ 
+ /** No raw provider data is included in any thrown/logged error. */
+$ npx vitest run --reporter=verbose src/server/llm/openai.test.ts src/app/api/resume-import/resume-import.test.ts
+2026-12-14T21:53:17-08:00
+
+ RUN  v5.1.2 E:/career-center-wt/quota-route-tests
+
+ ✓ src/server/llm/openai.test.ts > OpenAI demo provider > requires an explicit OpenAI selection and does not silently switch an existing provider 12ms
+ ✓ src/server/llm/openai.test.ts > OpenAI demo provider > reserves once, sends a bounded structured request, and preserves the resume validator 4ms
+ ✓ src/server/llm/openai.test.ts > OpenAI demo provider > keeps the JD schema and downstream requirement validation 1ms
+ × src/server/llm/openai.test.ts > OpenAI demo provider > does not contact OpenAI when no quota reservation is available 3ms
+   → expected Error: x to be an instance of LlmQuotaExceededError
+ ✓ src/server/llm/openai.test.ts > OpenAI demo provider > fails closed when quota RPC fails 0ms
+ ✓ src/server/llm/openai.test.ts > OpenAI demo provider > fails closed with no configured key 0ms
+ ✓ src/server/llm/openai.test.ts > OpenAI demo provider > rejects oversized outbound payloads before reservation 1ms
+ ✓ src/server/llm/openai.test.ts > OpenAI demo provider > rejects incomplete, refused or invalid output without retry 0ms
+ ✓ src/server/llm/openai.test.ts > OpenAI demo provider > rejects incomplete, refused or invalid output without retry 0ms
+ ✓ src/server/llm/openai.test.ts > OpenAI demo provider > rejects incomplete, refused or invalid output without retry 1ms
+ ✓ src/server/llm/openai.test.ts > OpenAI demo provider > masks upstream failures and does not retry 1ms
+ ✓ src/server/llm/openai.test.ts > OpenAI demo provider > masks transport failures and never makes another request 0ms
+ ✓ src/app/api/resume-import/resume-import.test.ts > /api/resume-import > requires sign-in for both endpoints 13ms
+ ✓ src/app/api/resume-import/resume-import.test.ts > /api/resume-import > extract returns validated proposals and saves nothing 9ms
+ ✓ src/app/api/resume-import/resume-import.test.ts > /api/resume-import > extract marks skills that are already in the user's profile 2ms
+ ✓ src/app/api/resume-import/resume-import.test.ts > /api/resume-import > extract validates the text: blank → 400, over 50 000 characters → 413 1ms
+ ✓ src/app/api/resume-import/resume-import.test.ts > /api/resume-import > invalid model output → 502 ai_invalid_output, nothing saved, no raw output leaked 1ms
+ ✓ src/app/api/resume-import/resume-import.test.ts > /api/resume-import > provider failure → 503 ai_unavailable 1ms
+ ✓ src/app/api/resume-import/resume-import.test.ts > /api/resume-import > demo quota exhausted → 429 ai_unavailable, generic message, no upstream detail, nothing saved 1ms
+ ✓ src/app/api/resume-import/resume-import.test.ts > /api/resume-import > an AI-proposed confirmed gap is rejected, not proposed 0ms
+ ✓ src/app/api/resume-import/resume-import.test.ts > /api/resume-import > accept saves only the submitted (selected) skills and never overwrites existing ones 1ms
+ ✓ src/app/api/resume-import/resume-import.test.ts > /api/resume-import > accept rejects confirmed-gap and demonstrated-without-evidence with 400 0ms
+ ✓ src/app/api/resume-import/resume-import.test.ts > /api/resume-import > accept writes only to the signed-in user's profile 1ms
+ ✓ src/app/api/resume-import/resume-import.test.ts > /api/resume-import > a resume with injected instructions: an obeying model output is still validated, nothing saved 1ms
+ ✓ src/app/api/resume-import/resume-import.test.ts > /api/resume-import > accept refuses (400, nothing saved) when the profile would exceed its skill limit 4ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/server/llm/openai.test.ts > OpenAI demo provider > does not contact OpenAI when no quota reservation is available
+AssertionError: expected Error: x to be an instance of LlmQuotaExceededError
+ ❯ src/server/llm/openai.test.ts:149:63
+    147|     rpc.mockResolvedValueOnce({ data: false, error: null });
+    148|     // The quota-specific subclass is what the routes map to 429; the …
+    149|     await expect(getLlmClient().completeJson(resumeRequest())).rejects…
+       |                                                               ^
+    150|       LlmQuotaExceededError,
+    151|     );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 24 passed (25)
+   Start at  21:53:18
+   Duration  451ms (setup 63%, transform 14%, import 11%, tests 11%, worker 1%)
+
+exit=1

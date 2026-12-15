@@ -1,0 +1,105 @@
+2026-12-14T21:53:33-08:00
+$ npm run typecheck
+
+> career-center@0.1.0 typecheck
+> next typegen && tsc --noEmit
+
+Generating route types...
+✓ Types generated successfully
+exit=0
+$ npm run lint
+
+> career-center@0.1.0 lint
+> eslint
+
+exit=0
+$ npm test
+
+> career-center@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.2 E:/career-center-wt/quota-route-tests
+
+ ❯ scripts/cli.test.mjs (9 tests | 4 failed) 3802ms
+   ❯ format-check-changed.mjs (4)
+     × passes when nothing relevant changed (and ignores package-lock.json and Markdown) 162ms
+     × fails on an unformatted changed file whose name has spaces, passes once formatted 161ms
+     × does not check files that were deleted, and falls back to HEAD~1 for a missing base 160ms
+     × treats an all-zero base (new branch push) as HEAD~1 247ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  scripts/cli.test.mjs > format-check-changed.mjs > passes when nothing relevant changed (and ignores package-lock.json and Markdown)
+Error: EPERM: operation not permitted, symlink 'E:\career-center-wt\quota-route-tests\node_modules' -> 'C:\Users\xiaow\AppData\Local\Temp\cc-cli-2QijnC\node_modules'
+ ❯ scripts/cli.test.mjs:92:5
+     90| describe("format-check-changed.mjs", () => {
+     91|   beforeEach(() => {
+     92|     symlinkSync(join(ROOT, "node_modules"), join(dir, "node_modules"));
+       |     ^
+     93|     copyFileSync(join(ROOT, ".prettierrc.json"), join(dir, ".prettierr…
+     94|     git("add", ".prettierrc.json");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  scripts/cli.test.mjs > format-check-changed.mjs > fails on an unformatted changed file whose name has spaces, passes once formatted
+Error: EPERM: operation not permitted, symlink 'E:\career-center-wt\quota-route-tests\node_modules' -> 'C:\Users\xiaow\AppData\Local\Temp\cc-cli-aKTasX\node_modules'
+ ❯ scripts/cli.test.mjs:92:5
+     90| describe("format-check-changed.mjs", () => {
+     91|   beforeEach(() => {
+     92|     symlinkSync(join(ROOT, "node_modules"), join(dir, "node_modules"));
+       |     ^
+     93|     copyFileSync(join(ROOT, ".prettierrc.json"), join(dir, ".prettierr…
+     94|     git("add", ".prettierrc.json");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  scripts/cli.test.mjs > format-check-changed.mjs > does not check files that were deleted, and falls back to HEAD~1 for a missing base
+Error: EPERM: operation not permitted, symlink 'E:\career-center-wt\quota-route-tests\node_modules' -> 'C:\Users\xiaow\AppData\Local\Temp\cc-cli-D5XZGH\node_modules'
+ ❯ scripts/cli.test.mjs:92:5
+     90| describe("format-check-changed.mjs", () => {
+     91|   beforeEach(() => {
+     92|     symlinkSync(join(ROOT, "node_modules"), join(dir, "node_modules"));
+       |     ^
+     93|     copyFileSync(join(ROOT, ".prettierrc.json"), join(dir, ".prettierr…
+     94|     git("add", ".prettierrc.json");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  scripts/cli.test.mjs > format-check-changed.mjs > treats an all-zero base (new branch push) as HEAD~1
+Error: EPERM: operation not permitted, symlink 'E:\career-center-wt\quota-route-tests\node_modules' -> 'C:\Users\xiaow\AppData\Local\Temp\cc-cli-wky8cS\node_modules'
+ ❯ scripts/cli.test.mjs:92:5
+     90| describe("format-check-changed.mjs", () => {
+     91|   beforeEach(() => {
+     92|     symlinkSync(join(ROOT, "node_modules"), join(dir, "node_modules"));
+       |     ^
+     93|     copyFileSync(join(ROOT, ".prettierrc.json"), join(dir, ".prettierr…
+     94|     git("add", ".prettierrc.json");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed | 62 passed (63)
+      Tests  4 failed | 746 passed (750)
+   Start at  21:53:43
+   Duration  11.68s (environment 38%, tests 31%, setup 20%, transform 6%, import 4%)
+
+Environment  jsdom was created 63 times · 55.83s total, 38% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+
+exit=1
+2026-12-14T21:53:55-08:00
+
+# Re-run of the only failing file, to check it is environmental (Windows symlink EPERM), not caused by this change
+$ npx vitest run scripts/cli.test.mjs
+2026-12-14T21:54:03-08:00
+      1       Tests  4 failed | 5 passed (9)
+      1  Test Files  1 failed (1)
+      1 Error: EPERM: operation not permitted, symlink 'E:\career-center-wt\quota-route-tests\node_modules' -> 'C:\Users\xiaow\AppData\Local\Temp\cc-cli-MOPLVp\node_modules'
+      1 Error: EPERM: operation not permitted, symlink 'E:\career-center-wt\quota-route-tests\node_modules' -> 'C:\Users\xiaow\AppData\Local\Temp\cc-cli-mgKCDt\node_modules'
+      1 Error: EPERM: operation not permitted, symlink 'E:\career-center-wt\quota-route-tests\node_modules' -> 'C:\Users\xiaow\AppData\Local\Temp\cc-cli-oYWdip\node_modules'
+      1 Error: EPERM: operation not permitted, symlink 'E:\career-center-wt\quota-route-tests\node_modules' -> 'C:\Users\xiaow\AppData\Local\Temp\cc-cli-rnrIRo\node_modules'
+      1 ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+exit=1
+$ git diff --stat -- scripts/ (expect empty)

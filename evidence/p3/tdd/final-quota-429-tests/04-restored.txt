@@ -1,0 +1,43 @@
+# After git checkout -- src/server/llm/openai.ts and src/app/api/resume-import/extract/route.ts
+$ git diff --stat
+ src/app/api/resume-import/resume-import.test.ts | 22 +++++++++++++++++++++-
+ src/server/llm/openai.test.ts                   |  4 +++-
+ 2 files changed, 24 insertions(+), 2 deletions(-)
+$ git diff --stat -- src/server/llm/openai.ts src/app/api/resume-import/extract/route.ts (expect empty)
+$ npx vitest run --reporter=verbose src/server/llm/openai.test.ts src/app/api/resume-import/resume-import.test.ts
+2026-12-14T21:53:29-08:00
+
+ RUN  v5.1.2 E:/career-center-wt/quota-route-tests
+
+ ✓ src/server/llm/openai.test.ts > OpenAI demo provider > requires an explicit OpenAI selection and does not silently switch an existing provider 12ms
+ ✓ src/server/llm/openai.test.ts > OpenAI demo provider > reserves once, sends a bounded structured request, and preserves the resume validator 3ms
+ ✓ src/server/llm/openai.test.ts > OpenAI demo provider > keeps the JD schema and downstream requirement validation 1ms
+ ✓ src/server/llm/openai.test.ts > OpenAI demo provider > does not contact OpenAI when no quota reservation is available 1ms
+ ✓ src/server/llm/openai.test.ts > OpenAI demo provider > fails closed when quota RPC fails 0ms
+ ✓ src/server/llm/openai.test.ts > OpenAI demo provider > fails closed with no configured key 0ms
+ ✓ src/server/llm/openai.test.ts > OpenAI demo provider > rejects oversized outbound payloads before reservation 1ms
+ ✓ src/server/llm/openai.test.ts > OpenAI demo provider > rejects incomplete, refused or invalid output without retry 0ms
+ ✓ src/server/llm/openai.test.ts > OpenAI demo provider > rejects incomplete, refused or invalid output without retry 0ms
+ ✓ src/server/llm/openai.test.ts > OpenAI demo provider > rejects incomplete, refused or invalid output without retry 0ms
+ ✓ src/server/llm/openai.test.ts > OpenAI demo provider > masks upstream failures and does not retry 1ms
+ ✓ src/server/llm/openai.test.ts > OpenAI demo provider > masks transport failures and never makes another request 0ms
+ ✓ src/app/api/resume-import/resume-import.test.ts > /api/resume-import > requires sign-in for both endpoints 13ms
+ ✓ src/app/api/resume-import/resume-import.test.ts > /api/resume-import > extract returns validated proposals and saves nothing 9ms
+ ✓ src/app/api/resume-import/resume-import.test.ts > /api/resume-import > extract marks skills that are already in the user's profile 2ms
+ ✓ src/app/api/resume-import/resume-import.test.ts > /api/resume-import > extract validates the text: blank → 400, over 50 000 characters → 413 1ms
+ ✓ src/app/api/resume-import/resume-import.test.ts > /api/resume-import > invalid model output → 502 ai_invalid_output, nothing saved, no raw output leaked 1ms
+ ✓ src/app/api/resume-import/resume-import.test.ts > /api/resume-import > provider failure → 503 ai_unavailable 1ms
+ ✓ src/app/api/resume-import/resume-import.test.ts > /api/resume-import > demo quota exhausted → 429 ai_unavailable, generic message, no upstream detail, nothing saved 1ms
+ ✓ src/app/api/resume-import/resume-import.test.ts > /api/resume-import > an AI-proposed confirmed gap is rejected, not proposed 0ms
+ ✓ src/app/api/resume-import/resume-import.test.ts > /api/resume-import > accept saves only the submitted (selected) skills and never overwrites existing ones 1ms
+ ✓ src/app/api/resume-import/resume-import.test.ts > /api/resume-import > accept rejects confirmed-gap and demonstrated-without-evidence with 400 0ms
+ ✓ src/app/api/resume-import/resume-import.test.ts > /api/resume-import > accept writes only to the signed-in user's profile 0ms
+ ✓ src/app/api/resume-import/resume-import.test.ts > /api/resume-import > a resume with injected instructions: an obeying model output is still validated, nothing saved 1ms
+ ✓ src/app/api/resume-import/resume-import.test.ts > /api/resume-import > accept refuses (400, nothing saved) when the profile would exceed its skill limit 3ms
+
+ Test Files  2 passed (2)
+      Tests  25 passed (25)
+   Start at  21:53:30
+   Duration  397ms (setup 66%, tests 12%, import 12%, transform 8%, worker 1%)
+
+exit=0
