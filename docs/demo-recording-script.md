@@ -35,7 +35,7 @@ Narration: “My manual staging test uncovered a login navigation and confirmati
 ## 8:10–9:00 — Both: production and limitations
 
 On screen: [PR #26](https://github.com/Dyllike3/career-center/pull/26), production URL, [release record](../evidence/p3/deploy/production-release-2026-12-14.md), verified main CI.
-Narration: “Both feature histories are preserved in main, and Vercel automatically deployed the release. Twenty HTTP checks on the production alias passed through the Vercel connector. That evidence does not prove every signed-in browser flow. The real OpenAI client is deployed; authenticated extraction was still pending verification at this draft. Claude AI PR review was skipped, and fresh signup email and remaining human sign-offs require verification. Update narration from actual QA before recording. We distinguish automated tests, actual deployed QA, and personal reviews so the evidence stays accurate. Thanks for watching.”
+Narration: “Both feature histories are preserved in main, and Vercel automatically deployed the release. Twenty HTTP checks on the production alias passed through the Vercel connector. That evidence does not prove every signed-in browser flow. The real OpenAI client is deployed, and on December 14 we observed real authenticated extraction in production with fictional data, within a lifetime demo quota. Claude AI PR review was skipped, and fresh signup email and remaining human sign-offs require verification. Update narration from actual QA before recording. We distinguish automated tests, actual deployed QA, and personal reviews so the evidence stays accurate. Thanks for watching.”
 
 ## Recording checklist
 

@@ -82,7 +82,7 @@ Controls in place (tests: `src/lib/resumeImport.test.ts`, `src/app/api/resume-im
 - **No silent fallback:** production can never use the fake model. The fake is refused when `VERCEL`, `VERCEL_ENV` or `NODE_ENV=production` is set. The real provider is a fail-closed stub (`503`) until the user approves the SDK and paid use.
 
 **Open (must be closed before the real provider is enabled):**
-- **Planted quote:** a sentence planted in the resume that the model quotes *is* verbatim in the user's own document. So it can pass the `demonstrated` quote check. The user still has to tick it. Options are in `production-setup.md` §5.
+- **Planted quote:** a sentence planted in the resume that the model quotes *is* verbatim in the user's own document. So it can pass the `demonstrated` quote check. Resume proposals arrive pre-selected, so the user has to notice and untick it before clicking Add (correction from the final-delivery review, S1). Options are in `production-setup.md` §5.
 - **No rate limit or quota** on `POST /api/resume-import/extract` (§4.3).
 
 ## 5. Secrets and personal data (SA6)

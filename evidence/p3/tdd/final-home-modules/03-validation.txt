@@ -32,7 +32,7 @@ exit=0
 ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
 
  FAIL  scripts/cli.test.mjs > format-check-changed.mjs > passes when nothing relevant changed (and ignores package-lock.json and Markdown)
-Error: EPERM: operation not permitted, symlink 'E:\career-center-wt\home-modules\node_modules' -> 'C:\Users\xiaow\AppData\Local\Temp\cc-cli-6ifFUM\node_modules'
+Error: EPERM: operation not permitted, symlink 'E:\career-center-wt\home-modules\node_modules' -> 'C:\Users\<user>\AppData\Local\Temp\cc-cli-6ifFUM\node_modules'
  ❯ scripts/cli.test.mjs:92:5
      90| describe("format-check-changed.mjs", () => {
      91|   beforeEach(() => {
@@ -44,7 +44,7 @@ Error: EPERM: operation not permitted, symlink 'E:\career-center-wt\home-modules
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
 
  FAIL  scripts/cli.test.mjs > format-check-changed.mjs > fails on an unformatted changed file whose name has spaces, passes once formatted
-Error: EPERM: operation not permitted, symlink 'E:\career-center-wt\home-modules\node_modules' -> 'C:\Users\xiaow\AppData\Local\Temp\cc-cli-UptFGW\node_modules'
+Error: EPERM: operation not permitted, symlink 'E:\career-center-wt\home-modules\node_modules' -> 'C:\Users\<user>\AppData\Local\Temp\cc-cli-UptFGW\node_modules'
  ❯ scripts/cli.test.mjs:92:5
      90| describe("format-check-changed.mjs", () => {
      91|   beforeEach(() => {
@@ -56,7 +56,7 @@ Error: EPERM: operation not permitted, symlink 'E:\career-center-wt\home-modules
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
 
  FAIL  scripts/cli.test.mjs > format-check-changed.mjs > does not check files that were deleted, and falls back to HEAD~1 for a missing base
-Error: EPERM: operation not permitted, symlink 'E:\career-center-wt\home-modules\node_modules' -> 'C:\Users\xiaow\AppData\Local\Temp\cc-cli-TcvL8v\node_modules'
+Error: EPERM: operation not permitted, symlink 'E:\career-center-wt\home-modules\node_modules' -> 'C:\Users\<user>\AppData\Local\Temp\cc-cli-TcvL8v\node_modules'
  ❯ scripts/cli.test.mjs:92:5
      90| describe("format-check-changed.mjs", () => {
      91|   beforeEach(() => {
@@ -68,7 +68,7 @@ Error: EPERM: operation not permitted, symlink 'E:\career-center-wt\home-modules
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
 
  FAIL  scripts/cli.test.mjs > format-check-changed.mjs > treats an all-zero base (new branch push) as HEAD~1
-Error: EPERM: operation not permitted, symlink 'E:\career-center-wt\home-modules\node_modules' -> 'C:\Users\xiaow\AppData\Local\Temp\cc-cli-gktvzw\node_modules'
+Error: EPERM: operation not permitted, symlink 'E:\career-center-wt\home-modules\node_modules' -> 'C:\Users\<user>\AppData\Local\Temp\cc-cli-gktvzw\node_modules'
  ❯ scripts/cli.test.mjs:92:5
      90| describe("format-check-changed.mjs", () => {
      91|   beforeEach(() => {

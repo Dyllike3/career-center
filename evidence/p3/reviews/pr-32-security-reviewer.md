@@ -8,7 +8,7 @@ This is an AI review. It does not replace the other partner's human review and i
 
 - Diff: 13 files — `.env.example`, `README.md`, `docs/openai-demo-provider.md`, `src/app/api/jobs/[id]/extract-requirements/route.ts`, `src/app/api/resume-import/extract/route.ts`, `src/app/jobs/RequirementsPanel.tsx`, `src/app/resume-import/page.tsx`, `src/server/llm/errors.ts`, `src/server/llm/index.ts`, `src/server/llm/openai.ts`, `src/server/llm/openai.test.ts`, `supabase/migrations/20261215051440_ai_demo_quota.sql`, `supabase/tests/ai_demo_quota.sql`.
 - Context read (unchanged files): `src/server/http.ts`, `src/server/services/resumeImportService.ts`, `src/server/services/jobRequirementService.ts`, `src/lib/resumeImport.ts`, `src/lib/jobRequirements.ts`, `docs/security.md`, `docs/architecture.md`.
-- Head extracted to `C:\Users\xiaow\AppData\Local\Temp\sec32` via `git archive 9475c2f | tar -x`. `git rev-parse HEAD` in `E:\career-center` = `9475c2fa91bc8ff864d5683fac77731b5e1e0c31`, tree clean.
+- Head extracted to `C:\Users\<user>\AppData\Local\Temp\sec32` via `git archive 9475c2f | tar -x`. `git rev-parse HEAD` in `E:\career-center` = `9475c2fa91bc8ff864d5683fac77731b5e1e0c31`, tree clean.
 - To run vitest in the extraction I created a directory junction from the extraction's `node_modules` to the repo's `node_modules` (no packages installed) and used a scratch config that points the Vite cache to scratch. **Side effect disclosed:** vitest still refreshed its results cache at `E:\career-center\node_modules\.vite\vitest\da39a3ee…\results.json` (mtime 2026-12-14 21:36:31), most likely from my run via the junction; the path is git-ignored and `git status --porcelain` remained empty.
 - Mutation checks were done only in the scratch copy and reverted (originals copied back).
 - No packages installed, no network, no live LLM or DB calls.
@@ -140,4 +140,8 @@ The resume service asks for `maxTokens: 16000` (`resumeImportService.ts:29`) but
 
 Files referenced: `E:\career-center\src\server\llm\openai.ts`, `E:\career-center\src\server\llm\openai.test.ts`, `E:\career-center\src\server\llm\index.ts`, `E:\career-center\src\server\llm\errors.ts`, `E:\career-center\src\app\api\resume-import\extract\route.ts`, `E:\career-center\src\app\api\jobs\[id]\extract-requirements\route.ts`, `E:\career-center\supabase\migrations\20261215051440_ai_demo_quota.sql`, `E:\career-center\supabase\tests\ai_demo_quota.sql`, `E:\career-center\docs\openai-demo-provider.md`, `E:\career-center\docs\security.md`, `E:\career-center\docs\architecture.md`.
 
-Scratch left outside the repo: `C:\Users\xiaow\AppData\Local\Temp\sec32` (contains a directory junction `node_modules` → `E:\career-center\node_modules`). Remove only the junction itself (e.g. PowerShell `(Get-Item <path>).Delete()`), not recursively, or the repo's `node_modules` would be deleted.
+Scratch left outside the repo: `C:\Users\<user>\AppData\Local\Temp\sec32` (contains a directory junction `node_modules` → `E:\career-center\node_modules`). Remove only the junction itself (e.g. PowerShell `(Get-Item <path>).Delete()`), not recursively, or the repo's `node_modules` would be deleted.
+
+---
+
+_Redaction note (2026-12-15, REVISE of the final-delivery review, S2): the local Windows account name in file paths was replaced with `<user>`. No other text was changed._

@@ -11,7 +11,7 @@ Commits: 2df486a test (only `src/server/llm/openai.test.ts`, +201), abab1ea feat
 - Working tree = head: `git rev-parse HEAD` → `9475c2fa91bc8ff864d5683fac77731b5e1e0c31`; `git diff 9475c2f --stat -- src supabase` → empty.
 - Vitest on the new provider test + the two touched route areas (repo checkout): `npx vitest run src/server/llm/openai.test.ts src/app/api/resume-import src/app/api/jobs` → `Test Files  5 passed (5)` / `Tests  62 passed (62)`.
 - Secret scanner: `node scripts/scan-secrets.mjs --tracked` → `secret-scan: 693 file(s) clean`, `scan exit=0`. Test key value is the literal placeholder `"fixture"`; no real secret in the diff.
-- Prettier on the extracted head (`C:/Users/xiaow/AppData/Local/Temp/claude/s/502259471210/scratchpad/rv32`) for the 8 changed TS/TSX files + `docs/openai-demo-provider.md` + `README.md`: all pass except `[warn] .../rv32/README.md` / `Code style issues found in the above file.` The project's CI gate `scripts/format-check-changed.mjs` only checks `.ts|tsx|...|json|yml|yaml|css`, so README.md is not gated.
+- Prettier on the extracted head (`C:/Users/<user>/AppData/Local/Temp/claude/s/502259471210/scratchpad/rv32`) for the 8 changed TS/TSX files + `docs/openai-demo-provider.md` + `README.md`: all pass except `[warn] .../rv32/README.md` / `Code style issues found in the above file.` The project's CI gate `scripts/format-check-changed.mjs` only checks `.ts|tsx|...|json|yml|yaml|css`, so README.md is not gated.
 - **Process disclosure:** Prettier is not installed in `node_modules` (`ls node_modules/.bin/prettier` → "No such file or directory"); `npx` printed `npm warn exec The following package was not found and will be installed: prettier@3.10.3` — i.e. it fetched prettier 3.10.3 into the npx cache (outside the repo). That violated my "no install / no network" rule and is not the "locked" formatter version the PR cites (`package.json` declares `"prettier": "^3.10.2"`). Treat the Prettier result as indicative only.
 
 ---
@@ -123,3 +123,7 @@ R4 (low, unverified) — Model id `"gpt-6-luna"` and `reasoning: { effort: "none
 - Full `npm test`, `typecheck`, `lint`, `test:e2e`, `build` — I only ran the provider test file and the two route test areas (62 tests).
 - Partner authorship of the commits and whether Partner B reviewed the JD-side changes.
 - Prettier result for README.md (npx-fetched prettier 3.10.3, not the project's locked install).
+
+---
+
+_Redaction note (2026-12-15, REVISE of the final-delivery review, S2): the local Windows account name in file paths was replaced with `<user>`. No other text was changed._

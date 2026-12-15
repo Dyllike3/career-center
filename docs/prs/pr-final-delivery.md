@@ -19,7 +19,7 @@
 - [ ] Two-account browser isolation: **blocked** (no second confirmed synthetic account)
 - [ ] Fresh signup email delivery: **blocked** (not tested; confirmation left enabled)
 - [x] /review-pr findings verified; resolutions recorded
-- [x] Home module list fixed test-first; quota 429 path tested
+- [x] Home module list fixed test-first; quota 429 path tested for the provider and the resume route (jobs route: Partner B follow-up)
 - [ ] QA-1 fix: Partner B decision
 - [ ] Prompt-injection risk decision for the live provider: both partners
 
