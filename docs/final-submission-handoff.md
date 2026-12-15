@@ -1,5 +1,9 @@
 # Final submission handoff — current technical release
 
+> **Latest verified status (Dec 14, 2026 PT):** OpenAI demo release: `9475c2f`, [PR #32](https://github.com/Dyllike3/career-center/pull/32), [main CI](https://github.com/Dyllike3/career-center/actions/runs/49470260911), [CodeQL](https://github.com/Dyllike3/career-center/actions/runs/49470260907). Production alias verified READY on deployment `dpl_ED6a6fWxKnLXG8WDgi3UJYp93dxk`. 749 tests and 30 Playwright E2E passed; 94.91% lines, 92.89% statements. The real OpenAI provider is explicitly enabled with a shared lifetime limit of 30 attempts and 8 per account. Read-only quota audit showed zero reservations. Real authenticated extraction remains unverified. The owner reports Site URL corrected and successful public access/login; fresh signup email and the complete two-account browser matrix remain pending.
+
+Use [final execution handoff](final-execution-handoff.md) for the consolidated remaining work.
+
 **Production:** https://career-center-xi.vercel.app · **Repository:** https://github.com/Dyllike3/career-center · **Merged release:** [#26](https://github.com/Dyllike3/career-center/pull/26) · [Verification](../evidence/p3/deploy/production-release-2026-12-14.md).
 
 ## Prepared and verified
@@ -24,4 +28,4 @@
 | Each | Write/verify personal ~500-word reflection | Individual authentic text |
 | A/B | Verify course approval, deadline and roles interpretation; fill Showcase and Canvas | Original instructions, actual submission receipt |
 
-A public production deployment exists but independent public-browser access has not been verified. Do not treat the preview URL as the production submission link. The real AI provider is still disabled; do not present fake output as live extraction. The repository records the user-directed decision to release before remaining personal reviews; this does not satisfy the course's human-review requirement by itself.
+The owner reports successful public access/login; independent automated authenticated validation remains incomplete. Do not treat the preview URL as the production submission link. The real OpenAI provider is deployed; actual authenticated extraction remains unverified. Do not present fake output as live extraction. The repository records the user-directed decision to release before remaining personal reviews; this does not satisfy the course's human-review requirement by itself.

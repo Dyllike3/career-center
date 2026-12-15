@@ -1,5 +1,7 @@
 # Showcase — submission-ready fields (not submitted)
 
+> **Latest verified status (Dec 14, 2026 PT):** OpenAI demo release: `9475c2f`, [PR #32](https://github.com/Dyllike3/career-center/pull/32), [main CI](https://github.com/Dyllike3/career-center/actions/runs/49470260911), [CodeQL](https://github.com/Dyllike3/career-center/actions/runs/49470260907). Production alias verified READY on deployment `dpl_ED6a6fWxKnLXG8WDgi3UJYp93dxk`. 749 tests and 30 Playwright E2E passed; 94.91% lines, 92.89% statements. The real OpenAI provider is explicitly enabled with a shared lifetime limit of 30 attempts and 8 per account. Read-only quota audit showed zero reservations. Real authenticated extraction remains unverified. The owner reports Site URL corrected and successful public access/login; fresh signup email and the complete two-account browser matrix remain pending.
+
 | Field | Value |
 | --- | --- |
 | Project | Career Center |
@@ -15,4 +17,4 @@
 
 **Project description:** Career Center is an evidence-based career planning application combining skill profiles, interview-guided clarification, saved-job gap analysis, portfolio recommendations, time-budgeted action plans and application tracking. It distinguishes missing information from confirmed skill gaps and requires user confirmation before saving proposals. Next.js and Supabase support a user-scoped full-stack workflow.
 
-**Validation:** 737 tests, 30 Playwright E2E, 94.98% line coverage on integrated candidate; eight live SQL RLS test groups; main-triggered Vercel production deployment and 20 signed-out app HTTP checks through the Vercel connector. Real provider integration and AI PR-review execution remain unavailable/skipped; fresh signup, public access and signed-in integrated live QA remain to verify. Human review sign-offs are not fabricated.
+**Validation:** 749 tests, 30 Playwright E2E, 94.91% line coverage on latest main CI; eight live SQL RLS test groups; main-triggered Vercel production deployment and 20 signed-out app HTTP checks through the Vercel connector. OpenAI provider deployed with a bounded demo quota; live extraction and signed-in integrated QA remain to verify. Claude AI PR-review remains skipped. Owner reports public access/login; fresh signup email remains to verify. Human review sign-offs are not fabricated.
