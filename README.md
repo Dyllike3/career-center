@@ -1,6 +1,6 @@
 # Career Center
 
-> **Latest verified status (Dec 14, 2026 PT):** OpenAI demo release: `9475c2f`, [PR #32](https://github.com/Dyllike3/career-center/pull/32), [main CI](https://github.com/Dyllike3/career-center/actions/runs/49470260911), [CodeQL](https://github.com/Dyllike3/career-center/actions/runs/49470260907). Production alias verified READY on deployment `dpl_ED6a6fWxKnLXG8WDgi3UJYp93dxk`. 749 tests and 30 Playwright E2E passed; 94.91% lines, 92.89% statements. The real OpenAI provider is explicitly enabled with a shared lifetime limit of 30 attempts and 8 per account. Read-only quota audit showed zero reservations. Real authenticated extraction remains unverified. The owner reports Site URL corrected and successful public access/login; fresh signup email and the complete two-account browser matrix remain pending.
+> **Latest verified status (Dec 14, 2026 PT):** OpenAI demo release: `9475c2f`, [PR #32](https://github.com/Dyllike3/career-center/pull/32), [main CI](https://github.com/Dyllike3/career-center/actions/runs/49470260911), [CodeQL](https://github.com/Dyllike3/career-center/actions/runs/49470260907). Production alias verified READY on deployment `dpl_ED6a6fWxKnLXG8WDgi3UJYp93dxk`. 749 tests and 30 Playwright E2E passed; 94.91% lines, 92.89% statements. The real OpenAI provider is explicitly enabled with a shared lifetime limit of 30 attempts and 8 per account. Read-only quota audit showed zero reservations. Update (same day, later): real authenticated extraction was observed in production by Claude Code through Playwright MCP. 2 of 4 authorized attempts were used, both returned 200, and proposals were saved only after explicit selection ([final QA](evidence/p3/final-qa/README.md)). The single-account integrated browser matrix passed with one medium defect (QA-1: real-AI requirement names do not match profile skills in saved-job Gap Analysis). The owner reports Site URL corrected and successful public access/login. Fresh signup email and two-account browser isolation remain pending: no second confirmed test account was available.
 
 [Final execution handoff](docs/final-execution-handoff.md).
 
@@ -21,10 +21,10 @@ See the [production release record](evidence/p3/deploy/production-release-2026-1
 | Area | State |
 | --- | --- |
 | Auth and per-user profile | Supabase Auth verified in A-only staging; live SQL isolation passed; fresh production signup/email and two-user browser flows pending |
-| AI Resume Import and JD extraction | OpenAI Responses provider implemented and mock-tested; explicit `LLM_PROVIDER=openai` and server-only key required; 30 global/8 per-account demo attempts, real signed-in smoke pending (OpenAI enabled in Production) |
+| AI Resume Import and JD extraction | OpenAI Responses provider enabled in Production (explicit `LLM_PROVIDER=openai`, server-only key, 30 global/8 per-account lifetime attempts). Real signed-in resume and JD extraction observed 2026-12-14 ([final QA](evidence/p3/final-qa/README.md)); real requirement names do not yet match profile skills (QA-1) |
 | Career Profile, Adaptive Interview, Experiences & Projects | Implemented; A-only live QA and integrated regression evidence recorded |
-| Gap Analysis, Job Center, Portfolio, Planner, Applications | Integrated; memory/fake E2E, live SQL/RLS and signed-out HTTP checks passed; authenticated integrated live UI validation remains |
-| Database | All eight migrations applied, 11 RLS tables/44 policies; eight isolation groups and client-grant regression passed |
+| Gap Analysis, Job Center, Portfolio, Planner, Applications | Integrated; signed-in production browser matrix passed for one account (persistence, validation, reload, 375 px). Two-account browser isolation pending |
+| Database | Nine migrations in the repo. The first eight were verified live (11 RLS tables/44 policies, eight isolation groups, client-grant regression); the ninth (`ai_demo_quota`) has a reported live fixture check ([provider doc](docs/openai-demo-provider.md)) not observed by Claude |
 | CI/CD | Both release-candidate required CI summaries and CodeQL security check passed; main CI/CodeQL passed; paid AI PR review skipped |
 | Deployment | Main-triggered Vercel production READY; 20 application-session-free HTTP checks passed via authenticated Vercel connector; independent public browser check remains |
 | Tests | 749 tests, 30 Playwright E2E, 94.91% lines / 92.89% statements on latest main CI |
@@ -157,7 +157,7 @@ evidence/           Real execution evidence (homework + evidence/p3)
 ## Limitations
 
 - Production uses real Supabase, not the memory backend. New signup email configuration and two-user authenticated live QA remain to verify. Preview protection is retained.
-- The OpenAI demo provider is explicitly selected and quota-limited. Real authenticated extraction needs a live smoke test; the Anthropic stub and Claude-specific AI PR-review action remain unavailable/skipped. See [provider setup and limits](docs/openai-demo-provider.md).
+- The OpenAI demo provider is explicitly selected and quota-limited (no refund on failures). Live extraction works, but real requirement names are phrases that do not match profile skill names (QA-1, Partner B). The Anthropic stub stays disabled; the Claude AI PR-review workflow is skipped in GitHub Actions, and only a local `claude -p` run exists ([evidence](evidence/p3/claude-p/README.md)). See [provider setup and limits](docs/openai-demo-provider.md).
 - Profile saves are last-write-wins; skill rename and project-link update are not atomic. The manual quick-check role is scoped per account in browser storage, not synchronized between devices.
 - Resume Import takes plain text only (no PDF/DOCX); skill matching is exact and case-insensitive. Missing skills stay Unknown, not inferred gaps.
 - Historical Windows symlink errors, E2E timing issues, and CodeQL/CI failures remain in the evidence. The CodeQL finding was fixed and the separate candidate security check passed.
