@@ -387,6 +387,48 @@ describe("Career Profile page", () => {
       expect(screen.getByLabelText("Skill name")).toHaveValue("Rust");
     });
 
+    it("does not ask for a link to the page the user is already on (review L4)", async () => {
+      const confirm = vi.fn(() => false);
+      vi.stubGlobal("confirm", confirm);
+      window.history.pushState({}, "", "/profile");
+      const self = document.createElement("a");
+      self.href = "/profile";
+      self.textContent = "Profile";
+      try {
+        await renderPage();
+        await startEditing("TypeScript 5");
+        document.body.appendChild(self);
+        expect(follow(self)).toBe(true);
+        expect(confirm).not.toHaveBeenCalled();
+      } finally {
+        self.remove();
+        window.history.pushState({}, "", "/");
+      }
+    });
+
+    it("lets a link with an unparseable address through without an error (review O4)", async () => {
+      const confirm = vi.fn(() => false);
+      vi.stubGlobal("confirm", confirm);
+      const errors: unknown[] = [];
+      const onError = (event: ErrorEvent) => {
+        errors.push(event.error);
+        event.preventDefault();
+      };
+      window.addEventListener("error", onError);
+      const broken = document.createElement("a");
+      broken.setAttribute("href", "http://[broken");
+      try {
+        await renderPage();
+        await startEditing("TypeScript 5");
+        document.body.appendChild(broken);
+        expect(follow(broken)).toBe(true);
+        expect(errors).toEqual([]);
+      } finally {
+        broken.remove();
+        window.removeEventListener("error", onError);
+      }
+    });
+
     it("does not intercept links opened in a new tab or with a modifier key", async () => {
       const confirm = vi.fn(() => false);
       vi.stubGlobal("confirm", confirm);

@@ -1,0 +1,63 @@
+
+ RUN  v5.1.2 E:/career-center
+
+ ❯ src/app/profile/page.test.tsx (29 tests | 2 failed) 14900ms
+   ❯ Career Profile page (29)
+     ❯ leaving with an unsaved skill edit (12)
+       × does not ask for a link to the page the user is already on (review L4) 659ms
+       × lets a link with an unparseable address through without an error (review O4) 586ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/app/profile/page.test.tsx > Career Profile page > leaving with an unsaved skill edit > does not ask for a link to the page the user is already on (review L4)
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/app/profile/page.test.tsx:401:30
+    399|         await startEditing("TypeScript 5");
+    400|         document.body.appendChild(self);
+    401|         expect(follow(self)).toBe(true);
+       |                              ^
+    402|         expect(confirm).not.toHaveBeenCalled();
+    403|       } finally {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/app/profile/page.test.tsx > Career Profile page > leaving with an unsaved skill edit > lets a link with an unparseable address through without an error (review O4)
+AssertionError: expected [ TypeError: Invalid URL { …(3) } ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   TypeError {
++     "message": "Invalid URL",
++     "code": "ERR_INVALID_URL",
++     "input": "http://[broken",
++     "base": "http://localhost:3000/",
++   },
++ ]
+
+ ❯ src/app/profile/page.test.tsx:425:24
+    423|         document.body.appendChild(broken);
+    424|         expect(follow(broken)).toBe(true);
+    425|         expect(errors).toEqual([]);
+       |                        ^
+    426|       } finally {
+    427|         broken.remove();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 27 passed (29)
+   Start at  04:20:20
+   Duration  15.81s (tests 95%, environment 3%, setup 1%)
+
+exit=1
