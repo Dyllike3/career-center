@@ -325,3 +325,54 @@ describe("requirement routes", () => {
     });
   });
 });
+
+describe("QA-1 grounded concise acceptance", () => {
+  beforeEach(() => {
+    vi.stubEnv("CAREER_CENTER_BACKEND", "memory");
+    vi.stubEnv("LLM_PROVIDER", "fake");
+    resetMemoryBackend();
+    resetMemoryJobs();
+    signInAs("alice@example.com");
+  });
+  afterEach(() => {
+    setLlmClientForTests(null);
+    vi.unstubAllEnvs();
+  });
+  it("rejects phrase-shaped acceptance, then saves explicitly corrected grounded names without calling AI", async () => {
+    const quote = "Experience with React. 1+ year of experience with TypeScript.";
+    const id = await createJob(quote);
+    const llm = vi.fn();
+    setLlmClientForTests({ completeJson: llm });
+    const rejected = await accept(id, {
+      requirements: [
+        {
+          name: "Experience with React",
+          importance: "required",
+          sourceQuote: "Experience with React.",
+        },
+      ],
+    });
+    expect(rejected.status).toBe(400);
+    expect(await jobRequirements(id)).toEqual([]);
+    const corrected = await accept(id, {
+      requirements: [
+        { name: "React", importance: "required", sourceQuote: "Experience with React." },
+        {
+          name: "TypeScript",
+          importance: "preferred",
+          sourceQuote: "1+ year of experience with TypeScript.",
+        },
+      ],
+    });
+    expect(corrected.status).toBe(200);
+    expect((await jobRequirements(id)).map((r: { name: string }) => r.name)).toEqual([
+      "React",
+      "TypeScript",
+    ]);
+    signInAs("bob@example.com");
+    expect(
+      (await accept(id, { requirements: [{ name: "React", importance: "required" }] })).status,
+    ).toBe(404);
+    expect(llm).not.toHaveBeenCalled();
+  });
+});

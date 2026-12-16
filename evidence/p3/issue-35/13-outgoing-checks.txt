@@ -1,0 +1,6 @@
+
+> career-center@0.1.0 scan:secrets
+> node scripts/scan-secrets.mjs --tracked
+
+secret-scan: 796 file(s) clean
+secret-scan: 13 file(s) clean

@@ -1,0 +1,244 @@
+
+> career-center@0.1.0 scan:secrets
+> node scripts/scan-secrets.mjs --tracked
+
+secret-scan: 796 file(s) clean
+secret-scan: 13 file(s) clean
+evidence/p3/issue-35/06-coverage.txt:42: new blank line at EOF.
+evidence/p3/issue-35/10-quality-hooks-final.txt:49: trailing whitespace.
++              
+evidence/p3/issue-35/10-quality-hooks-final.txt:52: trailing whitespace.
++              
+evidence/p3/issue-35/11-coverage-final.txt:33: trailing whitespace.
++File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+evidence/p3/issue-35/11-coverage-final.txt:35: trailing whitespace.
++All files          |   92.79 |    87.14 |    94.6 |   94.83 |                   
+evidence/p3/issue-35/11-coverage-final.txt:36: trailing whitespace.
++ src               |   72.72 |    85.71 |   66.66 |   78.57 |                   
+evidence/p3/issue-35/11-coverage-final.txt:37: trailing whitespace.
++  proxy.ts         |   72.72 |    85.71 |   66.66 |   78.57 | 50-57             
+evidence/p3/issue-35/11-coverage-final.txt:38: trailing whitespace.
++ src/app           |   54.23 |    31.81 |   58.82 |   52.83 |                   
+evidence/p3/issue-35/11-coverage-final.txt:39: trailing whitespace.
++  AppHeader.tsx    |       0 |        0 |       0 |       0 | 7-43              
+evidence/p3/issue-35/11-coverage-final.txt:40: trailing whitespace.
++  ...OutButton.tsx |       0 |      100 |       0 |       0 | 1-24              
+evidence/p3/issue-35/11-coverage-final.txt:41: trailing whitespace.
++  layout.tsx       |       0 |      100 |       0 |       0 | 5-12              
+evidence/p3/issue-35/11-coverage-final.txt:42: trailing whitespace.
++  ...oredString.ts |   82.85 |    58.33 |      80 |    86.2 | 13,31,47,59       
+evidence/p3/issue-35/11-coverage-final.txt:43: trailing whitespace.
++ ...api/auth/login |   92.59 |       75 |     100 |   95.83 |                   
+evidence/p3/issue-35/11-coverage-final.txt:44: trailing whitespace.
++  route.ts         |   92.59 |       75 |     100 |   95.83 | 55                
+evidence/p3/issue-35/11-coverage-final.txt:45: trailing whitespace.
++ ...pi/auth/logout |   83.33 |       50 |     100 |   83.33 |                   
+evidence/p3/issue-35/11-coverage-final.txt:46: trailing whitespace.
++  route.ts         |   83.33 |       50 |     100 |   83.33 | 12                
+evidence/p3/issue-35/11-coverage-final.txt:47: trailing whitespace.
++ ...erview/answers |   93.75 |     87.5 |     100 |    90.9 |                   
+evidence/p3/issue-35/11-coverage-final.txt:48: trailing whitespace.
++  route.ts         |   93.75 |     87.5 |     100 |    90.9 | 25                
+evidence/p3/issue-35/11-coverage-final.txt:49: trailing whitespace.
++ .../[id]/decision |   93.33 |     87.5 |     100 |     100 |                   
+evidence/p3/issue-35/11-coverage-final.txt:50: trailing whitespace.
++  route.ts         |   93.33 |     87.5 |     100 |     100 | 17                
+evidence/p3/issue-35/11-coverage-final.txt:51: trailing whitespace.
++ ...view/questions |      80 |       50 |     100 |     100 |                   
+evidence/p3/issue-35/11-coverage-final.txt:52: trailing whitespace.
++  route.ts         |      80 |       50 |     100 |     100 | 8                 
+evidence/p3/issue-35/11-coverage-final.txt:53: trailing whitespace.
++ ...t-requirements |   81.25 |     62.5 |     100 |   86.66 |                   
+evidence/p3/issue-35/11-coverage-final.txt:54: trailing whitespace.
++  route.ts         |   81.25 |     62.5 |     100 |   86.66 | 29,39             
+evidence/p3/issue-35/11-coverage-final.txt:55: trailing whitespace.
++ ...ans/[id]/items |    87.5 |       75 |     100 |     100 |                   
+evidence/p3/issue-35/11-coverage-final.txt:56: trailing whitespace.
++  route.ts         |    87.5 |       75 |     100 |     100 | 14                
+evidence/p3/issue-35/11-coverage-final.txt:57: trailing whitespace.
++ ...pp/api/profile |      95 |      100 |     100 |   94.44 |                   
+evidence/p3/issue-35/11-coverage-final.txt:58: trailing whitespace.
++  route.ts         |      95 |      100 |     100 |   94.44 | 29                
+evidence/p3/issue-35/11-coverage-final.txt:59: trailing whitespace.
++ ...-import/accept |   83.33 |    66.66 |     100 |   88.88 |                   
+evidence/p3/issue-35/11-coverage-final.txt:60: trailing whitespace.
++  route.ts         |   83.33 |    66.66 |     100 |   88.88 | 15                
+evidence/p3/issue-35/11-coverage-final.txt:61: trailing whitespace.
++ ...import/extract |   88.88 |    83.33 |     100 |   94.11 |                   
+evidence/p3/issue-35/11-coverage-final.txt:62: trailing whitespace.
++  route.ts         |   88.88 |    83.33 |     100 |   94.11 | 39                
+evidence/p3/issue-35/11-coverage-final.txt:63: trailing whitespace.
++ ...p/applications |   80.89 |    77.96 |   72.22 |      84 |                   
+evidence/p3/issue-35/11-coverage-final.txt:64: trailing whitespace.
++  Applications.tsx |    84.7 |     80.7 |   74.28 |    87.5 | 77,163-196,238    
+evidence/p3/issue-35/11-coverage-final.txt:65: trailing whitespace.
++  page.tsx         |       0 |        0 |       0 |       0 | 4-7               
+evidence/p3/issue-35/11-coverage-final.txt:66: trailing whitespace.
++ ...p/auth/confirm |     100 |     87.5 |     100 |     100 |                   
+evidence/p3/issue-35/11-coverage-final.txt:67: trailing whitespace.
++  route.ts         |     100 |     87.5 |     100 |     100 | 36                
+evidence/p3/issue-35/11-coverage-final.txt:68: trailing whitespace.
++ ...app/experience |   90.34 |    79.02 |   94.11 |   95.16 |                   
+evidence/p3/issue-35/11-coverage-final.txt:69: trailing whitespace.
++  page.tsx         |   90.34 |    79.02 |   94.11 |   95.16 | ...83,224,275,406 
+evidence/p3/issue-35/11-coverage-final.txt:70: trailing whitespace.
++ ...p/gap-analysis |   96.37 |    89.77 |     100 |   99.13 |                   
+evidence/p3/issue-35/11-coverage-final.txt:71: trailing whitespace.
++  ...pAnalysis.tsx |   96.38 |     91.3 |     100 |     100 | 51,57,83,87       
+evidence/p3/issue-35/11-coverage-final.txt:72: trailing whitespace.
++  page.tsx         |   96.36 |    88.09 |     100 |   97.91 | 53                
+evidence/p3/issue-35/11-coverage-final.txt:73: trailing whitespace.
++ src/app/interview |   91.66 |    86.31 |   96.42 |    95.6 |                   
+evidence/p3/issue-35/11-coverage-final.txt:74: trailing whitespace.
++  page.tsx         |   91.66 |    86.31 |   96.42 |    95.6 | 42,48,177-178     
+evidence/p3/issue-35/11-coverage-final.txt:75: trailing whitespace.
++ src/app/jobs      |   91.66 |    85.08 |   96.47 |   92.38 |                   
+evidence/p3/issue-35/11-coverage-final.txt:76: trailing whitespace.
++  ...orrection.tsx |   83.33 |    68.75 |   85.71 |   82.14 | 33-34,41-42,86    
+evidence/p3/issue-35/11-coverage-final.txt:77: trailing whitespace.
++  ...entsPanel.tsx |   94.44 |    94.73 |      90 |   93.75 | 132               
+evidence/p3/issue-35/11-coverage-final.txt:78: trailing whitespace.
++  page.tsx         |      96 |    96.49 |   95.23 |    98.5 | 162               
+evidence/p3/issue-35/11-coverage-final.txt:79: trailing whitespace.
++  useJobs.ts       |   94.93 |       80 |     100 |   95.16 | 58,104,136        
+evidence/p3/issue-35/11-coverage-final.txt:80: trailing whitespace.
++  ...quirements.ts |   89.04 |    75.64 |     100 |   89.92 | ...18,236-237,246 
+evidence/p3/issue-35/11-coverage-final.txt:81: trailing whitespace.
++ src/app/login     |      96 |    83.67 |      75 |   97.87 |                   
+evidence/p3/issue-35/11-coverage-final.txt:82: trailing whitespace.
++  LoginForm.tsx    |   97.14 |    82.92 |      80 |     100 | 44,81-84,96-99    
+evidence/p3/issue-35/11-coverage-final.txt:83: trailing whitespace.
++  ...Navigation.ts |       0 |      100 |       0 |       0 | 11                
+evidence/p3/issue-35/11-coverage-final.txt:84: trailing whitespace.
++  ...IfSignedIn.ts |     100 |       75 |     100 |     100 | 16                
+evidence/p3/issue-35/11-coverage-final.txt:85: trailing whitespace.
++ src/app/planner   |   82.02 |    63.88 |   71.87 |   85.89 |                   
+evidence/p3/issue-35/11-coverage-final.txt:86: trailing whitespace.
++  Planner.tsx      |   85.88 |    67.64 |   74.19 |   89.33 | 83,102,121-156    
+evidence/p3/issue-35/11-coverage-final.txt:87: trailing whitespace.
++  page.tsx         |       0 |        0 |       0 |       0 | 4-7               
+evidence/p3/issue-35/11-coverage-final.txt:88: trailing whitespace.
++ src/app/portfolio |   83.95 |    69.04 |   81.81 |   89.85 |                   
+evidence/p3/issue-35/11-coverage-final.txt:89: trailing whitespace.
++  Portfolio.tsx    |   88.31 |     72.5 |   85.71 |   93.93 | 63-64,83,102      
+evidence/p3/issue-35/11-coverage-final.txt:90: trailing whitespace.
++  page.tsx         |       0 |        0 |       0 |       0 | 4-7               
+evidence/p3/issue-35/11-coverage-final.txt:91: trailing whitespace.
++ src/app/profile   |   95.38 |    88.43 |      98 |   98.81 |                   
+evidence/p3/issue-35/11-coverage-final.txt:92: trailing whitespace.
++  SkillItem.tsx    |   97.82 |    94.73 |     100 |     100 | 51,179            
+evidence/p3/issue-35/11-coverage-final.txt:93: trailing whitespace.
++  page.tsx         |     100 |       95 |     100 |     100 | 79-88             
+evidence/p3/issue-35/11-coverage-final.txt:94: trailing whitespace.
++  useLeaveGuard.ts |   91.42 |    83.87 |     100 |     100 | 17,19,21-30       
+evidence/p3/issue-35/11-coverage-final.txt:95: trailing whitespace.
++  useProfile.ts    |   91.37 |       75 |    90.9 |   96.07 | 24,105            
+evidence/p3/issue-35/11-coverage-final.txt:96: trailing whitespace.
++ .../resume-import |   87.64 |    77.27 |   95.65 |   88.88 |                   
+evidence/p3/issue-35/11-coverage-final.txt:97: trailing whitespace.
++  page.tsx         |   87.64 |    77.27 |   95.65 |   88.88 | ...,82-83,146-147 
+evidence/p3/issue-35/11-coverage-final.txt:98: trailing whitespace.
++ src/lib           |   96.78 |    95.71 |     100 |   97.29 |                   
+evidence/p3/issue-35/11-coverage-final.txt:99: trailing whitespace.
++  applications.ts  |   94.44 |    97.61 |     100 |   93.65 | 66-67,71-72       
+evidence/p3/issue-35/11-coverage-final.txt:100: trailing whitespace.
++  careerHistory.ts |   96.58 |    95.95 |     100 |   97.91 | 70-71             
+evidence/p3/issue-35/11-coverage-final.txt:101: trailing whitespace.
++  interview.ts     |   97.93 |    95.87 |     100 |     100 | 145,159,271-272   
+evidence/p3/issue-35/11-coverage-final.txt:102: trailing whitespace.
++  ...quirements.ts |   99.09 |    96.25 |     100 |   99.04 | 230               
+evidence/p3/issue-35/11-coverage-final.txt:103: trailing whitespace.
++  jobs.ts          |   98.71 |    96.49 |     100 |   98.41 | 149               
+evidence/p3/issue-35/11-coverage-final.txt:104: trailing whitespace.
++  planner.ts       |     100 |    97.72 |     100 |     100 | 135,162           
+evidence/p3/issue-35/11-coverage-final.txt:105: trailing whitespace.
++  portfolio.ts     |     100 |    96.66 |     100 |     100 | 72                
+evidence/p3/issue-35/11-coverage-final.txt:106: trailing whitespace.
++  profile.ts       |   96.22 |     95.6 |     100 |     100 | 86,143,175,192    
+evidence/p3/issue-35/11-coverage-final.txt:107: trailing whitespace.
++  profileInput.ts  |   90.74 |    86.25 |     100 |   89.89 | ...,93-94,127-128 
+evidence/p3/issue-35/11-coverage-final.txt:108: trailing whitespace.
++  profileRules.ts  |   96.15 |      100 |     100 |   95.23 | 24                
+evidence/p3/issue-35/11-coverage-final.txt:109: trailing whitespace.
++  resumeImport.ts  |   95.27 |    92.15 |     100 |   95.68 | ...60-261,265,279 
+evidence/p3/issue-35/11-coverage-final.txt:110: trailing whitespace.
++ src/server        |   95.65 |    91.37 |     100 |   96.66 |                   
+evidence/p3/issue-35/11-coverage-final.txt:111: trailing whitespace.
++  config.ts        |   93.75 |    96.55 |     100 |   93.33 | 47                
+evidence/p3/issue-35/11-coverage-final.txt:112: trailing whitespace.
++  historyRoutes.ts |    90.9 |       75 |     100 |   94.44 | 26                
+evidence/p3/issue-35/11-coverage-final.txt:113: trailing whitespace.
++  http.ts          |     100 |    90.47 |     100 |     100 | 32,67             
+evidence/p3/issue-35/11-coverage-final.txt:114: trailing whitespace.
++ src/server/auth   |     100 |    91.11 |     100 |     100 |                   
+evidence/p3/issue-35/11-coverage-final.txt:115: trailing whitespace.
++  credentials.ts   |     100 |       85 |     100 |     100 | 13-16             
+evidence/p3/issue-35/11-coverage-final.txt:116: trailing whitespace.
++  index.ts         |     100 |    88.88 |     100 |     100 | 29                
+evidence/p3/issue-35/11-coverage-final.txt:117: trailing whitespace.
++ src/server/db     |   89.08 |    64.28 |   96.42 |   93.52 |                   
+evidence/p3/issue-35/11-coverage-final.txt:118: trailing whitespace.
++  index.ts         |   66.66 |       50 |     100 |      50 | 19,24,31,40       
+evidence/p3/issue-35/11-coverage-final.txt:119: trailing whitespace.
++  memory.ts        |   98.55 |    95.83 |     100 |     100 | 76                
+evidence/p3/issue-35/11-coverage-final.txt:120: trailing whitespace.
++  supabase.ts      |   94.11 |     62.5 |     100 |     100 | 36-41,54          
+evidence/p3/issue-35/11-coverage-final.txt:121: trailing whitespace.
++  ...aseHistory.ts |   86.11 |       50 |   81.81 |    93.1 | 48,61             
+evidence/p3/issue-35/11-coverage-final.txt:122: trailing whitespace.
++  ...eInterview.ts |      80 |    63.15 |     100 |      90 | 77-84             
+evidence/p3/issue-35/11-coverage-final.txt:123: trailing whitespace.
++ ...b/applications |   97.91 |    86.95 |     100 |     100 |                   
+evidence/p3/issue-35/11-coverage-final.txt:124: trailing whitespace.
++  index.ts         |   97.91 |    86.95 |     100 |     100 | 21,49-51,121-126  
+evidence/p3/issue-35/11-coverage-final.txt:125: trailing whitespace.
++ ...server/db/jobs |   89.56 |    72.36 |     100 |   98.85 |                   
+evidence/p3/issue-35/11-coverage-final.txt:126: trailing whitespace.
++  index.ts         |   66.66 |       50 |     100 |      50 | 12                
+evidence/p3/issue-35/11-coverage-final.txt:127: trailing whitespace.
++  memory.ts        |   95.34 |     87.5 |     100 |     100 | 35,54             
+evidence/p3/issue-35/11-coverage-final.txt:128: trailing whitespace.
++  supabase.ts      |   86.95 |    68.96 |     100 |     100 | ...61,170,175,189 
+evidence/p3/issue-35/11-coverage-final.txt:129: trailing whitespace.
++ ...erver/db/plans |   97.56 |     87.5 |   93.75 |   96.87 |                   
+evidence/p3/issue-35/11-coverage-final.txt:130: trailing whitespace.
++  index.ts         |   97.56 |     87.5 |   93.75 |   96.87 | 63                
+evidence/p3/issue-35/11-coverage-final.txt:131: trailing whitespace.
++ ...r/db/portfolio |   97.77 |    88.57 |     100 |     100 |                   
+evidence/p3/issue-35/11-coverage-final.txt:132: trailing whitespace.
++  index.ts         |   97.77 |    88.57 |     100 |     100 | 61-68,107,115     
+evidence/p3/issue-35/11-coverage-final.txt:133: trailing whitespace.
++ src/server/llm    |   94.84 |    91.02 |     100 |   96.47 |                   
+evidence/p3/issue-35/11-coverage-final.txt:134: trailing whitespace.
++  fake.ts          |   95.65 |    91.66 |     100 |     100 | 63                
+evidence/p3/issue-35/11-coverage-final.txt:135: trailing whitespace.
++  openai.ts        |   92.98 |    86.04 |     100 |   94.23 | 27,43,70          
+evidence/p3/issue-35/11-coverage-final.txt:136: trailing whitespace.
++ ...erver/services |   96.66 |    91.97 |   98.78 |   98.34 |                   
+evidence/p3/issue-35/11-coverage-final.txt:137: trailing whitespace.
++  ...ionService.ts |   96.29 |       95 |     100 |     100 | 38                
+evidence/p3/issue-35/11-coverage-final.txt:138: trailing whitespace.
++  ...oryService.ts |     100 |    93.33 |     100 |     100 | 121               
+evidence/p3/issue-35/11-coverage-final.txt:139: trailing whitespace.
++  ...iewService.ts |    90.9 |    83.33 |     100 |    92.1 | 68,111-112        
+evidence/p3/issue-35/11-coverage-final.txt:140: trailing whitespace.
++  ...entService.ts |   97.29 |    92.59 |     100 |     100 | 80,93             
+evidence/p3/issue-35/11-coverage-final.txt:141: trailing whitespace.
++  jobService.ts    |   94.73 |    90.47 |     100 |     100 | 92,99             
+evidence/p3/issue-35/11-coverage-final.txt:142: trailing whitespace.
++  ...lioService.ts |   96.42 |    92.85 |      90 |   95.83 | 23                
+evidence/p3/issue-35/11-coverage-final.txt:143: trailing whitespace.
++  ...ileService.ts |     100 |     87.5 |     100 |     100 | 30                
+evidence/p3/issue-35/11-coverage-final.txt:144: trailing whitespace.
++  ...ortService.ts |   95.65 |     87.5 |     100 |     100 | 60                
+evidence/p3/issue-35/11-coverage-final.txt:145: trailing whitespace.
++ ...erver/supabase |   85.71 |      100 |   66.66 |   85.71 |                   
+evidence/p3/issue-35/11-coverage-final.txt:146: trailing whitespace.
++  server.ts        |   85.71 |      100 |   66.66 |   85.71 | 17                
+evidence/p3/issue-35/12-build.txt:14: trailing whitespace.
++  Generating static pages using 7 workers (6/27) 
+evidence/p3/issue-35/12-build.txt:20: trailing whitespace.
++  Generating static pages using 7 workers (13/27) 
+evidence/p3/issue-35/12-build.txt:21: trailing whitespace.
++  Generating static pages using 7 workers (20/27) 
+evidence/p3/issue-35/12-build.txt:74: new blank line at EOF.

@@ -1,0 +1,7 @@
+
+> career-center@0.1.0 format:check:changed
+> node scripts/format-check-changed.mjs
+
+format-check: 9 changed file(s) against f777de3549c7288b8bed3162991a9aa5d60d4e43
+Checking formatting...
+All matched files use Prettier code style!

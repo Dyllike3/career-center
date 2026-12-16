@@ -1,0 +1,11 @@
+found 0 vulnerabilities
+
+    ○
+    │╲
+    │ ○
+    ○ ░
+    ░    gitleaks
+
+12:55PM INF 193 commits scanned.
+12:55PM INF scanned ~5292810 bytes (5.29 MB) in 3.1s
+12:55PM INF no leaks found
