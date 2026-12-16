@@ -1,0 +1,38 @@
+# Mutation checks for the tests added after the REVISE review (E1, E2, E3, O5)
+# Each mutation was applied to the working file, the named test file was run, and the file was restored from a copy.
+# A first O5 attempt matched "selected: false," twice and was aborted before any change; it is not counted.
+
+### E1 capture phase
+mutation in src/app/profile/useLeaveGuard.ts: 'document.addEventListener("click", onClick, true);' -> 'document.addEventListener("click", onClick, false);'
+       × does not ask when nothing was changed, or after Cancel or a successful Save 397ms
+       × cancels the click before handlers on the link itself run 675ms
+       × lets an internal link through while a save is still in flight (review E3) 266ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  3 failed | 29 passed (32)
+
+### E2 status-only draft
+mutation in src/app/profile/SkillItem.tsx: '(editName !== skill.name || editStatus !== skill.status)' -> '(editName !== skill.name)'
+       × asks when only the status of an open edit was changed (review E2) 378ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 31 passed (32)
+
+### E3 in-flight save
+mutation in src/app/profile/page.tsx: 'const saveFailed = unsaved && storageError !== null;' -> 'const saveFailed = unsaved;'
+       × lets an internal link through while a save is still in flight (review E3) 267ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 31 passed (32)
+
+### O5 planted claim unticked
+mutation in src/app/resume-import/page.tsx: the row mapping's 'selected: false,' -> 'selected: !s.alreadyInProfile,'
+     × shows proposals for review without saving anything 595ms
+     × selects no proposal automatically, including Demonstrated ones with a quote 464ms
+     × saves nothing when Add is pressed before anything is ticked 1527ms
+     × saves exactly the proposals the user ticked, and nothing they left unticked 484ms
+     × leaves a planted, verbatim-quoted Demonstrated claim unticked and unsaved 4554ms
+     × sends only ticked, possibly edited, skills when accepting 785ms
+     × will not submit Demonstrated without evidence 1509ms
+     × lets the user change a proposal's status before accepting 635ms
+     × reports skills the server skipped because they already exist 1666ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 9 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  9 failed | 5 passed (14)
+

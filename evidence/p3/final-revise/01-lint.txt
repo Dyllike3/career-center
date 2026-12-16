@@ -1,0 +1,6 @@
+$ npm run lint # @ 3786e8f
+
+> career-center@0.1.0 lint
+> eslint
+
+exit=0

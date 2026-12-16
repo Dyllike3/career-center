@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState, type FormEvent } from "react";
+import { useEffect, useId, useState, type FormEvent } from "react";
 import { STATUS_LABELS, type Skill, type SkillStatus } from "@/lib/profile";
 import { evidenceTextError, evidenceUrlError } from "@/lib/profileRules";
 import { StatusSelect } from "./StatusSelect";
@@ -12,9 +12,18 @@ interface Props {
   onRemove: () => void;
   onAddEvidence: (input: { text: string; url: string }) => string | null;
   onRemoveEvidence: (evidenceId: string) => void;
+  /** Reports whether this skill has an edit that is typed but not saved. */
+  onDraftChange?: (skillId: string, dirty: boolean) => void;
 }
 
-export function SkillItem({ skill, onUpdate, onRemove, onAddEvidence, onRemoveEvidence }: Props) {
+export function SkillItem({
+  skill,
+  onUpdate,
+  onRemove,
+  onAddEvidence,
+  onRemoveEvidence,
+  onDraftChange,
+}: Props) {
   const uid = useId();
   const headingId = `${uid}-heading`;
 
@@ -31,6 +40,18 @@ export function SkillItem({ skill, onUpdate, onRemove, onAddEvidence, onRemoveEv
   const [evInvalid, setEvInvalid] = useState({ text: false, url: false });
   const evErrorId = `${uid}-ev-error`;
   const evTextInvalid = evError !== null && evInvalid.text;
+
+  // An open edit form whose values differ from the stored skill, or evidence
+  // typed but not added, would be lost if the user left the page now
+  // (PR #34 review: internal navigation).
+  const editDirty = editing && (editName !== skill.name || editStatus !== skill.status);
+  const dirty = editDirty || evText.trim() !== "" || evUrl.trim() !== "";
+  const skillId = skill.id;
+  useEffect(() => {
+    if (!onDraftChange) return;
+    onDraftChange(skillId, dirty);
+    return () => onDraftChange(skillId, false);
+  }, [onDraftChange, skillId, dirty]);
   const evUrlInvalid = evError !== null && evInvalid.url;
 
   function startEdit() {

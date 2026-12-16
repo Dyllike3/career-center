@@ -1,0 +1,4 @@
+$ npx prettier --check <changed code files> # @ 3786e8f
+Checking formatting...
+All matched files use Prettier code style!
+exit=0

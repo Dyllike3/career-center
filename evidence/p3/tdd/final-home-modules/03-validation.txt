@@ -1,0 +1,304 @@
+### npm run typecheck
+
+> career-center@0.1.0 typecheck
+> next typegen && tsc --noEmit
+
+Generating route types...
+✓ Types generated successfully
+exit=0
+
+### npm run lint
+
+> career-center@0.1.0 lint
+> eslint
+
+exit=0
+
+### npm test
+
+> career-center@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.2 E:/career-center-wt/home-modules
+
+ ❯ scripts/cli.test.mjs (9 tests | 4 failed) 3537ms
+   ❯ format-check-changed.mjs (4)
+     × passes when nothing relevant changed (and ignores package-lock.json and Markdown) 167ms
+     × fails on an unformatted changed file whose name has spaces, passes once formatted 164ms
+     × does not check files that were deleted, and falls back to HEAD~1 for a missing base 158ms
+     × treats an all-zero base (new branch push) as HEAD~1 158ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  scripts/cli.test.mjs > format-check-changed.mjs > passes when nothing relevant changed (and ignores package-lock.json and Markdown)
+Error: EPERM: operation not permitted, symlink 'E:\career-center-wt\home-modules\node_modules' -> 'C:\Users\<user>\AppData\Local\Temp\cc-cli-6ifFUM\node_modules'
+ ❯ scripts/cli.test.mjs:92:5
+     90| describe("format-check-changed.mjs", () => {
+     91|   beforeEach(() => {
+     92|     symlinkSync(join(ROOT, "node_modules"), join(dir, "node_modules"));
+       |     ^
+     93|     copyFileSync(join(ROOT, ".prettierrc.json"), join(dir, ".prettierr…
+     94|     git("add", ".prettierrc.json");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  scripts/cli.test.mjs > format-check-changed.mjs > fails on an unformatted changed file whose name has spaces, passes once formatted
+Error: EPERM: operation not permitted, symlink 'E:\career-center-wt\home-modules\node_modules' -> 'C:\Users\<user>\AppData\Local\Temp\cc-cli-UptFGW\node_modules'
+ ❯ scripts/cli.test.mjs:92:5
+     90| describe("format-check-changed.mjs", () => {
+     91|   beforeEach(() => {
+     92|     symlinkSync(join(ROOT, "node_modules"), join(dir, "node_modules"));
+       |     ^
+     93|     copyFileSync(join(ROOT, ".prettierrc.json"), join(dir, ".prettierr…
+     94|     git("add", ".prettierrc.json");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  scripts/cli.test.mjs > format-check-changed.mjs > does not check files that were deleted, and falls back to HEAD~1 for a missing base
+Error: EPERM: operation not permitted, symlink 'E:\career-center-wt\home-modules\node_modules' -> 'C:\Users\<user>\AppData\Local\Temp\cc-cli-TcvL8v\node_modules'
+ ❯ scripts/cli.test.mjs:92:5
+     90| describe("format-check-changed.mjs", () => {
+     91|   beforeEach(() => {
+     92|     symlinkSync(join(ROOT, "node_modules"), join(dir, "node_modules"));
+       |     ^
+     93|     copyFileSync(join(ROOT, ".prettierrc.json"), join(dir, ".prettierr…
+     94|     git("add", ".prettierrc.json");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  scripts/cli.test.mjs > format-check-changed.mjs > treats an all-zero base (new branch push) as HEAD~1
+Error: EPERM: operation not permitted, symlink 'E:\career-center-wt\home-modules\node_modules' -> 'C:\Users\<user>\AppData\Local\Temp\cc-cli-gktvzw\node_modules'
+ ❯ scripts/cli.test.mjs:92:5
+     90| describe("format-check-changed.mjs", () => {
+     91|   beforeEach(() => {
+     92|     symlinkSync(join(ROOT, "node_modules"), join(dir, "node_modules"));
+       |     ^
+     93|     copyFileSync(join(ROOT, ".prettierrc.json"), join(dir, ".prettierr…
+     94|     git("add", ".prettierrc.json");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed | 62 passed (63)
+      Tests  4 failed | 750 passed (754)
+   Start at  21:54:12
+   Duration  11.82s (environment 37%, tests 30%, setup 21%, transform 8%, import 4%)
+
+Environment  jsdom was created 63 times · 55.66s total, 37% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+
+exit=1
+
+### npm run test:e2e
+
+> career-center@0.1.0 test:e2e
+> playwright test
+
+
+Running 30 tests using 12 workers
+
+  ok  5 [chromium] › e2e\auth.spec.ts:66:1 › the API rejects signed-out requests with a JSON 401 (282ms)
+  ok  9 [chromium] › e2e\home.spec.ts:3:1 › home page loads with the Career Center title (672ms)
+  ok 12 [chromium] › e2e\jobs.spec.ts:4:1 › signed-out visitors are sent to sign in before the Job Center (1.4s)
+  ok  3 [chromium] › e2e\auth.spec.ts:4:1 › signed-out visitors are sent to sign in, then back to the page they wanted (2.8s)
+[WebServer] [api] unexpected error: aborted
+[WebServer] ⨯ Error: aborted
+[WebServer]     at ignore-listed frames {
+[WebServer]   code: 'ECONNRESET'
+[WebServer] }
+  ok 13 [chromium] › e2e\jobs.spec.ts:45:1 › a rejected job keeps what the user typed (3.7s)
+  ok 15 [chromium] › e2e\jobs.spec.ts:75:1 › job description markup is shown as text, never executed (2.7s)
+  ok  4 [chromium] › e2e\auth.spec.ts:58:1 › sign out ends the session (4.5s)
+  ok 19 [chromium] › e2e\login-redirect.spec.ts:50:1 › a failed sign-in stays on the form with an error (1.5s)
+  ok  1 [chromium] › e2e\auth.spec.ts:29:1 › each user only sees their own profile (6.7s)
+  ok  6 [chromium] › e2e\experience.spec.ts:4:1 › experience & projects: add an experience and a linked project, still there after refresh (6.8s)
+  ok 17 [chromium] › e2e\login-redirect.spec.ts:24:1 › signing in from the home page's header link lands on the profile (3.3s)
+  ok 14 [chromium] › e2e\jobs.spec.ts:55:1 › each user only sees their own jobs (6.4s)
+  ok  2 [chromium] › e2e\applications.spec.ts:3:1 › application stage, date and notes persist and filter (7.3s)
+  ok 18 [chromium] › e2e\login-redirect.spec.ts:36:1 › a protected page opened from a home page link is where sign-in returns (3.4s)
+  ok 10 [chromium] › e2e\jobs.spec.ts:9:1 › add, reload, edit, and delete a target job (7.4s)
+  ok  8 [chromium] › e2e\gap-analysis.spec.ts:22:1 › profile → requirements → results, persisted across refresh (7.5s)
+  ok  7 [chromium] › e2e\interview.spec.ts:4:1 › interview: answer with an example, accept it, and the profile shows the evidence (8.0s)
+  ok 21 [chromium] › e2e\mobile-nav.spec.ts:6:1 › at 375 px every main navigation link fits on screen (UI-1) (2.1s)
+  ok 16 [chromium] › e2e\jobs.spec.ts:90:1 › find, select, save, reload, and remove requirements (AI proposes, user confirms) (6.4s)
+  ok 26 [chromium] › e2e\profile.spec.ts:38:1 › removing the last evidence never turns a skill into a confirmed gap (3.2s)
+[WebServer] Error: aborted
+[WebServer]     at ignore-listed frames {
+[WebServer]   code: 'ECONNRESET'
+[WebServer] }
+[WebServer] ⨯ uncaughtException: Error: aborted
+[WebServer]     at ignore-listed frames {
+[WebServer]   code: 'ECONNRESET'
+[WebServer] }
+[WebServer] ⨯ uncaughtException:  Error: aborted
+[WebServer]     at ignore-listed frames {
+[WebServer]   code: 'ECONNRESET'
+[WebServer] }
+  ok 25 [chromium] › e2e\profile.spec.ts:4:1 › add a skill from the home page, refresh, and it is still there (4.0s)
+  ok 28 [chromium] › e2e\profile.spec.ts:104:1 › removing a skill asks first; Cancel keeps it, OK removes it (PROF-2) (3.8s)
+  ok 20 [chromium] › e2e\login-redirect.spec.ts:58:1 › signed-in visitors to /login and /signup are sent on (5.5s)
+  ok 27 [chromium] › e2e\profile.spec.ts:65:1 › an invalid evidence link is refused inline and later edits still persist (4.1s)
+  ok 29 [chromium] › e2e\resume-import.spec.ts:5:1 › resume import: review AI suggestions, add only the chosen ones (3.7s)
+  ok 24 [chromium] › e2e\portfolio.spec.ts:36:1 › portfolio improves the project created in Experience & Projects (5.2s)
+  ok 23 [chromium] › e2e\portfolio.spec.ts:3:1 › portfolio suggestions require confirmation and survive reload (5.4s)
+  ok 30 [chromium] › e2e\target-role-isolation.spec.ts:6:1 › a target role stays with its own account in a shared browser (3.9s)
+  ok 22 [chromium] › e2e\planner.spec.ts:3:1 › budgeted plan persists task progress (6.0s)
+  x  11 [chromium] › e2e\job-gap-analysis.spec.ts:11:1 › analyze a saved job against the profile: every category, Unknown is not a gap, edits show up (13.7s)
+
+
+  1) [chromium] › e2e\job-gap-analysis.spec.ts:11:1 › analyze a saved job against the profile: every category, Unknown is not a gap, edits show up 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('region', { name: 'Job requirements: Demonstrated', exact: true }).getByText('TypeScript', { exact: true })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('region', { name: 'Job requirements: Demonstrated', exact: true }).getByText('TypeScript', { exact: true }) with timeout 5000ms
+      - waiting for getByRole('region', { name: 'Job requirements: Demonstrated', exact: true }).getByText('TypeScript', { exact: true })
+
+
+      44 |   const region = (name: string) =>
+      45 |     page.getByRole("region", { name: `Job requirements: ${name}`, exact: true });
+    > 46 |   await expect(region("Demonstrated").getByText("TypeScript", { exact: true })).toBeVisible();
+         |                                                                                 ^
+      47 |   await expect(region("Self-reported").getByText("React", { exact: true })).toBeVisible();
+      48 |   await expect(region("Confirmed gap").getByText("Kubernetes", { exact: true })).toBeVisible();
+      49 |   // Missing from the profile → Unknown, never a confirmed gap.
+        at E:\career-center-wt\home-modules\e2e\job-gap-analysis.spec.ts:46:81
+
+    Error Context: test-results\job-gap-analysis-analyze-a-0413a--is-not-a-gap-edits-show-up-chromium\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\job-gap-analysis-analyze-a-0413a--is-not-a-gap-edits-show-up-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\job-gap-analysis-analyze-a-0413a--is-not-a-gap-edits-show-up-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [chromium] › e2e\job-gap-analysis.spec.ts:11:1 › analyze a saved job against the profile: every category, Unknown is not a gap, edits show up 
+  29 passed (18.6s)
+exit=1
+
+### npm run test:e2e (rerun of the full suite after the single failure above)
+
+> career-center@0.1.0 test:e2e
+> playwright test
+
+
+Running 30 tests using 12 workers
+
+  ok  4 [chromium] › e2e\auth.spec.ts:66:1 › the API rejects signed-out requests with a JSON 401 (416ms)
+  ok  7 [chromium] › e2e\home.spec.ts:3:1 › home page loads with the Career Center title (1.2s)
+  ok 11 [chromium] › e2e\jobs.spec.ts:4:1 › signed-out visitors are sent to sign in before the Job Center (1.1s)
+  ok  3 [chromium] › e2e\auth.spec.ts:4:1 › signed-out visitors are sent to sign in, then back to the page they wanted (2.7s)
+[WebServer] Error: aborted
+[WebServer]     at ignore-listed frames {
+[WebServer]   code: 'ECONNRESET'
+[WebServer] }
+[WebServer] ⨯ uncaughtException: Error: aborted
+[WebServer]     at ignore-listed frames {
+[WebServer]   code: 'ECONNRESET'
+[WebServer] }
+[WebServer] ⨯ uncaughtException:  Error: aborted
+[WebServer]     at ignore-listed frames {
+[WebServer]   code: 'ECONNRESET'
+[WebServer] }
+[WebServer] ⨯ Error: aborted
+[WebServer]     at ignore-listed frames {
+[WebServer]   code: 'ECONNRESET'
+[WebServer] }
+  ok 15 [chromium] › e2e\jobs.spec.ts:75:1 › job description markup is shown as text, never executed (2.2s)
+  ok 13 [chromium] › e2e\jobs.spec.ts:45:1 › a rejected job keeps what the user typed (3.2s)
+  ok  1 [chromium] › e2e\auth.spec.ts:58:1 › sign out ends the session (4.8s)
+  ok 19 [chromium] › e2e\login-redirect.spec.ts:50:1 › a failed sign-in stays on the form with an error (1.2s)
+  ok 14 [chromium] › e2e\jobs.spec.ts:55:1 › each user only sees their own jobs (5.3s)
+  ok  2 [chromium] › e2e\auth.spec.ts:29:1 › each user only sees their own profile (6.8s)
+  ok 17 [chromium] › e2e\login-redirect.spec.ts:24:1 › signing in from the home page's header link lands on the profile (3.0s)
+  ok  6 [chromium] › e2e\experience.spec.ts:4:1 › experience & projects: add an experience and a linked project, still there after refresh (6.6s)
+  ok 12 [chromium] › e2e\jobs.spec.ts:9:1 › add, reload, edit, and delete a target job (6.6s)
+  ok  8 [chromium] › e2e\gap-analysis.spec.ts:22:1 › profile → requirements → results, persisted across refresh (7.1s)
+  ok  5 [chromium] › e2e\applications.spec.ts:3:1 › application stage, date and notes persist and filter (7.3s)
+  ok 18 [chromium] › e2e\login-redirect.spec.ts:36:1 › a protected page opened from a home page link is where sign-in returns (3.5s)
+  ok 10 [chromium] › e2e\interview.spec.ts:4:1 › interview: answer with an example, accept it, and the profile shows the evidence (7.2s)
+  ok 21 [chromium] › e2e\mobile-nav.spec.ts:6:1 › at 375 px every main navigation link fits on screen (UI-1) (2.0s)
+  ok 16 [chromium] › e2e\jobs.spec.ts:90:1 › find, select, save, reload, and remove requirements (AI proposes, user confirms) (7.0s)
+  ok 26 [chromium] › e2e\profile.spec.ts:38:1 › removing the last evidence never turns a skill into a confirmed gap (3.3s)
+[WebServer] Error: aborted
+[WebServer]     at ignore-listed frames {
+[WebServer]   code: 'ECONNRESET'
+[WebServer] }
+[WebServer] ⨯ uncaughtException: Error: aborted
+[WebServer]     at ignore-listed frames {
+[WebServer]   code: 'ECONNRESET'
+[WebServer] }
+[WebServer] ⨯ uncaughtException:  Error: aborted
+[WebServer]     at ignore-listed frames {
+[WebServer]   code: 'ECONNRESET'
+[WebServer] }
+  ok 20 [chromium] › e2e\login-redirect.spec.ts:58:1 › signed-in visitors to /login and /signup are sent on (5.4s)
+  ok 27 [chromium] › e2e\profile.spec.ts:65:1 › an invalid evidence link is refused inline and later edits still persist (4.1s)
+  ok 28 [chromium] › e2e\profile.spec.ts:104:1 › removing a skill asks first; Cancel keeps it, OK removes it (PROF-2) (4.1s)
+  ok 25 [chromium] › e2e\profile.spec.ts:4:1 › add a skill from the home page, refresh, and it is still there (4.4s)
+  ok 29 [chromium] › e2e\resume-import.spec.ts:5:1 › resume import: review AI suggestions, add only the chosen ones (4.5s)
+  ok 24 [chromium] › e2e\portfolio.spec.ts:36:1 › portfolio improves the project created in Experience & Projects (5.5s)
+  ok 22 [chromium] › e2e\portfolio.spec.ts:3:1 › portfolio suggestions require confirmation and survive reload (5.5s)
+  ok 23 [chromium] › e2e\planner.spec.ts:3:1 › budgeted plan persists task progress (6.1s)
+  ok 30 [chromium] › e2e\target-role-isolation.spec.ts:6:1 › a target role stays with its own account in a shared browser (4.2s)
+  x   9 [chromium] › e2e\job-gap-analysis.spec.ts:11:1 › analyze a saved job against the profile: every category, Unknown is not a gap, edits show up (15.0s)
+
+
+  1) [chromium] › e2e\job-gap-analysis.spec.ts:11:1 › analyze a saved job against the profile: every category, Unknown is not a gap, edits show up 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('region', { name: 'Job requirements: Self-reported', exact: true }).getByText('React', { exact: true })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('region', { name: 'Job requirements: Self-reported', exact: true }).getByText('React', { exact: true }) with timeout 5000ms
+      - waiting for getByRole('region', { name: 'Job requirements: Self-reported', exact: true }).getByText('React', { exact: true })
+
+
+      45 |     page.getByRole("region", { name: `Job requirements: ${name}`, exact: true });
+      46 |   await expect(region("Demonstrated").getByText("TypeScript", { exact: true })).toBeVisible();
+    > 47 |   await expect(region("Self-reported").getByText("React", { exact: true })).toBeVisible();
+         |                                                                             ^
+      48 |   await expect(region("Confirmed gap").getByText("Kubernetes", { exact: true })).toBeVisible();
+      49 |   // Missing from the profile → Unknown, never a confirmed gap.
+      50 |   await expect(region("Unknown").getByText("Docker", { exact: true })).toBeVisible();
+        at E:\career-center-wt\home-modules\e2e\job-gap-analysis.spec.ts:47:77
+
+    Error Context: test-results\job-gap-analysis-analyze-a-0413a--is-not-a-gap-edits-show-up-chromium\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\job-gap-analysis-analyze-a-0413a--is-not-a-gap-edits-show-up-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\job-gap-analysis-analyze-a-0413a--is-not-a-gap-edits-show-up-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [chromium] › e2e\job-gap-analysis.spec.ts:11:1 › analyze a saved job against the profile: every category, Unknown is not a gap, edits show up 
+  29 passed (18.8s)
+exit=1
+
+### Control: npm run test:e2e with src/app/page.tsx temporarily restored to base 9475c2f (restored afterwards with git checkout)
+    Error: expect(locator).toBeVisible() failed
+  1 failed
+    [chromium] › e2e\job-gap-analysis.spec.ts:11:1 › analyze a saved job against the profile: every category, Unknown is not a gap, edits show up 
+  29 passed (19.2s)
+exit=1
+
+### npx playwright test e2e/job-gap-analysis.spec.ts (spec alone, on 2b13b66)
+  ok 1 [chromium] › e2e\job-gap-analysis.spec.ts:11:1 › analyze a saved job against the profile: every category, Unknown is not a gap, edits show up (5.1s)
+  1 passed (7.8s)

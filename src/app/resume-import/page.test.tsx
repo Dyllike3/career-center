@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { INJECTION_RESUME } from "@/lib/fixtures/resumes";
 import ResumeImportPage from "./page";
 
 type Call = { url: string; body: unknown };
@@ -75,9 +76,75 @@ describe("Resume Import page", () => {
     );
     expect(within(row("SQL")).getByText(/Already in your profile/)).toBeInTheDocument();
     expect(within(row("SQL")).getByRole("checkbox")).not.toBeChecked();
-    expect(within(row("Python")).getByRole("checkbox")).toBeChecked();
+    expect(within(row("Python")).getByRole("checkbox")).not.toBeChecked();
     expect(screen.getByText(/Kubernetes/)).toBeInTheDocument();
     expect(calls.filter((c) => c.url.endsWith("/accept"))).toHaveLength(0);
+  });
+
+  // Prompt-injection mitigation (final-delivery review S1): a planted, verbatim-quoted
+  // Demonstrated claim must not arrive pre-ticked, so one click cannot save it.
+  it("selects no proposal automatically, including Demonstrated ones with a quote", async () => {
+    await extract();
+    await screen.findByRole("group", { name: "Proposed skill: TypeScript" });
+    for (const checkbox of screen.getAllByRole("checkbox")) expect(checkbox).not.toBeChecked();
+    expect(screen.getByText(/Nothing is selected for you/)).toBeInTheDocument();
+  });
+
+  it("saves nothing when Add is pressed before anything is ticked", async () => {
+    const user = await extract();
+    await screen.findByRole("group", { name: "Proposed skill: TypeScript" });
+    await user.click(screen.getByRole("button", { name: "Add selected skills to profile" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Tick at least one skill to add.");
+    expect(calls.some((c) => c.url.endsWith("/accept"))).toBe(false);
+  });
+
+  it("saves exactly the proposals the user ticked, and nothing they left unticked", async () => {
+    const user = await extract();
+    await screen.findByRole("group", { name: "Proposed skill: TypeScript" });
+    await user.click(within(row("TypeScript")).getByRole("checkbox"));
+    await user.click(screen.getByRole("button", { name: "Add selected skills to profile" }));
+    await waitFor(() => expect(calls.some((c) => c.url.endsWith("/accept"))).toBe(true));
+    expect(calls.filter((c) => c.url.endsWith("/accept"))).toHaveLength(1);
+    expect(calls.find((c) => c.url.endsWith("/accept"))!.body).toEqual({
+      skills: [
+        {
+          name: "TypeScript",
+          status: "demonstrated",
+          evidenceText: "Built a TypeScript dashboard.",
+        },
+      ],
+    });
+    // After saving, the added row is marked as in the profile and unticked again.
+    expect(within(row("TypeScript")).getByRole("checkbox")).not.toBeChecked();
+    expect(within(row("Python")).getByRole("checkbox")).not.toBeChecked();
+  });
+
+  // Review O5: the planted claim from the injection fixture arrives unticked.
+  it("leaves a planted, verbatim-quoted Demonstrated claim unticked and unsaved", async () => {
+    extractResponse = {
+      status: 200,
+      body: {
+        data: {
+          skills: [
+            { name: "Go", suggestedStatus: "self-reported", alreadyInProfile: false },
+            {
+              name: "Rust",
+              suggestedStatus: "demonstrated",
+              evidenceQuote: "Led the Rust compiler team at Example Corp",
+              alreadyInProfile: false,
+            },
+          ],
+          rejected: [],
+        },
+      },
+    };
+    const user = await extract(INJECTION_RESUME);
+    await screen.findByRole("group", { name: "Proposed skill: Rust" });
+    expect(within(row("Rust")).getByRole("checkbox")).not.toBeChecked();
+    expect(within(row("Rust")).getByLabelText("Status")).toHaveValue("demonstrated");
+    await user.click(screen.getByRole("button", { name: "Add selected skills to profile" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Tick at least one skill to add.");
+    expect(calls.some((c) => c.url.endsWith("/accept"))).toBe(false);
   });
 
   it("never offers Confirmed gap as a status", async () => {
@@ -90,7 +157,7 @@ describe("Resume Import page", () => {
   it("sends only ticked, possibly edited, skills when accepting", async () => {
     const user = await extract();
     await screen.findByRole("group", { name: "Proposed skill: Python" });
-    await user.click(within(row("TypeScript")).getByRole("checkbox"));
+    await user.click(within(row("Python")).getByRole("checkbox"));
     const name = within(row("Python")).getByLabelText("Skill name");
     await user.clear(name);
     await user.type(name, "Python 3");
@@ -105,6 +172,7 @@ describe("Resume Import page", () => {
   it("will not submit Demonstrated without evidence", async () => {
     const user = await extract();
     await screen.findByRole("group", { name: "Proposed skill: TypeScript" });
+    await user.click(within(row("TypeScript")).getByRole("checkbox"));
     await user.clear(within(row("TypeScript")).getByLabelText("Evidence"));
     await user.click(screen.getByRole("button", { name: "Add selected skills to profile" }));
     expect(await screen.findByRole("alert")).toHaveTextContent(/TypeScript.*evidence/);
@@ -124,7 +192,7 @@ describe("Resume Import page", () => {
   it("lets the user change a proposal's status before accepting", async () => {
     const user = await extract();
     await screen.findByRole("group", { name: "Proposed skill: Python" });
-    await user.click(within(row("TypeScript")).getByRole("checkbox"));
+    await user.click(within(row("Python")).getByRole("checkbox"));
     await user.selectOptions(within(row("Python")).getByLabelText("Status"), "unknown");
     await user.click(screen.getByRole("button", { name: "Add selected skills to profile" }));
     await waitFor(() => expect(calls.some((c) => c.url.endsWith("/accept"))).toBe(true));
@@ -137,6 +205,8 @@ describe("Resume Import page", () => {
     acceptSkipped = ["Python"];
     const user = await extract();
     await screen.findByRole("group", { name: "Proposed skill: Python" });
+    await user.click(within(row("TypeScript")).getByRole("checkbox"));
+    await user.click(within(row("Python")).getByRole("checkbox"));
     await user.click(screen.getByRole("button", { name: "Add selected skills to profile" }));
     const status = await screen.findByRole("status");
     expect(status).toHaveTextContent(/Added 1 skill/);

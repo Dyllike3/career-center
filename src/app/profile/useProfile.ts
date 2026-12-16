@@ -31,7 +31,8 @@ async function readError(res: Response, fallback: string, sent?: Profile): Promi
  * user's edit stays on screen, `error` explains that it is not saved, and
  * `retry()` sends the current profile again. Any later successful save also
  * stores the earlier unsaved change, because each save sends the whole profile.
- * While a change is not yet stored, leaving the page asks for confirmation.
+ * `unsaved` is true while a change is not yet stored; the page decides how to
+ * guard leaving (see `useLeaveGuard`).
  */
 export function useProfile() {
   const [profile, setProfile] = useState<Profile>(emptyProfile);
@@ -93,18 +94,7 @@ export function useProfile() {
 
   const retry = useCallback((): void => send(latest.current), [send]);
 
-  useEffect(() => {
-    if (!unsaved) return;
-    const warn = (event: BeforeUnloadEvent) => {
-      event.preventDefault();
-      // Older browsers need returnValue set to show the prompt.
-      event.returnValue = "";
-    };
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, [unsaved]);
-
-  return { profile, loaded, error, save, retry };
+  return { profile, loaded, error, unsaved, save, retry };
 }
 
 export function newId(): string {

@@ -1,0 +1,29 @@
+$ npx playwright test e2e/profile.spec.ts e2e/portfolio.spec.ts e2e/job-gap-analysis.spec.ts # @ 3786e8f, the 3 specs that failed in 04
+
+Running 8 tests using 8 workers
+
+[1/8] [chromium] › e2e\portfolio.spec.ts:36:1 › portfolio improves the project created in Experience & Projects
+[2/8] [chromium] › e2e\job-gap-analysis.spec.ts:11:1 › analyze a saved job against the profile: every category, Unknown is not a gap, edits show up
+[3/8] [chromium] › e2e\profile.spec.ts:4:1 › add a skill from the home page, refresh, and it is still there
+[4/8] [chromium] › e2e\profile.spec.ts:65:1 › an invalid evidence link is refused inline and later edits still persist
+[5/8] [chromium] › e2e\profile.spec.ts:38:1 › removing the last evidence never turns a skill into a confirmed gap
+[6/8] [chromium] › e2e\profile.spec.ts:104:1 › removing a skill asks first; Cancel keeps it, OK removes it (PROF-2)
+[7/8] [chromium] › e2e\profile.spec.ts:136:1 › asks before main navigation discards an unsaved skill edit
+[8/8] [chromium] › e2e\portfolio.spec.ts:3:1 › portfolio suggestions require confirmation and survive reload
+[WebServer] Error: aborted
+[WebServer]     at ignore-listed frames {
+[WebServer]   code: 'ECONNRESET'
+[WebServer] }
+
+[WebServer] ⨯ uncaughtException: Error: aborted
+[WebServer]     at ignore-listed frames {
+[WebServer]   code: 'ECONNRESET'
+[WebServer] }
+
+[WebServer] ⨯ uncaughtException:  Error: aborted
+[WebServer]     at ignore-listed frames {
+[WebServer]   code: 'ECONNRESET'
+[WebServer] }
+
+  8 passed (7.4s)
+exit=0

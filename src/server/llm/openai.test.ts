@@ -8,6 +8,7 @@ import {
 } from "@/lib/jobRequirements";
 import {
   getLlmClient,
+  LlmQuotaExceededError,
   LlmUnavailableError,
   resolveLlmProvider,
   type JsonCompletionRequest,
@@ -144,8 +145,9 @@ describe("OpenAI demo provider", () => {
 
   it("does not contact OpenAI when no quota reservation is available", async () => {
     rpc.mockResolvedValueOnce({ data: false, error: null });
+    // The quota-specific subclass is what the routes map to 429; the parent class maps to 503.
     await expect(getLlmClient().completeJson(resumeRequest())).rejects.toBeInstanceOf(
-      LlmUnavailableError,
+      LlmQuotaExceededError,
     );
     expect(send).not.toHaveBeenCalled();
   });

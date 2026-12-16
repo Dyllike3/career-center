@@ -100,7 +100,9 @@ export default function ResumeImportPage() {
       extraction.skills.map((s, i) => ({
         key: i,
         proposedName: s.name,
-        selected: !s.alreadyInProfile,
+        // Opt-in: nothing is ticked for the user. A planted, verbatim-quoted claim in an
+        // untrusted resume must be chosen deliberately, as in Job Center (review S1).
+        selected: false,
         name: s.name,
         status: s.suggestedStatus,
         evidence: s.evidenceQuote ?? "",
@@ -207,6 +209,12 @@ export default function ResumeImportPage() {
       {rows && (
         <section aria-labelledby="proposals-heading">
           <h2 id="proposals-heading">Suggested skills</h2>
+          {rows.length > 0 && (
+            <p className={styles.muted}>
+              Nothing is selected for you. Tick each skill you want to add, check its status and
+              evidence, then choose Add.
+            </p>
+          )}
           {rows.length === 0 && <p className={styles.muted}>No skills were found in this text.</p>}
           {rows.map((r) => (
             <fieldset

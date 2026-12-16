@@ -1,0 +1,14 @@
+
+ RUN  v5.1.2 E:/career-center
+
+Not implemented: navigation to another Document
+Not implemented: navigation to another Document
+Not implemented: navigation to another Document
+Not implemented: navigation to another Document
+
+ Test Files  1 passed (1)
+      Tests  29 passed (29)
+   Start at  04:21:12
+   Duration  15.89s (tests 95%, environment 4%, setup 1%)
+
+exit=0

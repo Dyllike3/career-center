@@ -1,0 +1,1957 @@
+
+ RUN  v5.1.2 E:/career-center
+
+ ❯ src/app/resume-import/page.test.tsx (13 tests | 8 failed) 8820ms
+   ❯ Resume Import page (13)
+     × shows proposals for review without saving anything 570ms
+     × selects no proposal automatically, including Demonstrated ones with a quote 464ms
+     × saves nothing when Add is pressed before anything is ticked 1520ms
+     × saves exactly the proposals the user ticked, and nothing they left unticked 468ms
+     × sends only ticked, possibly edited, skills when accepting 805ms
+     × will not submit Demonstrated without evidence 1582ms
+     × lets the user change a proposal's status before accepting 644ms
+     × reports skills the server skipped because they already exist 1675ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/app/resume-import/page.test.tsx > Resume Import page > shows proposals for review without saving anything
+Error: [2mexpect([22m[31melement[39m[2m).not.toBeChecked()[22m
+
+Received element is checked:
+  [31m<input
+  checked=""
+  type="checkbox"
+/>[39m
+ ❯ src/app/resume-import/page.test.tsx:78:61
+     76|     expect(within(row("SQL")).getByText(/Already in your profile/)).to…
+     77|     expect(within(row("SQL")).getByRole("checkbox")).not.toBeChecked();
+     78|     expect(within(row("Python")).getByRole("checkbox")).not.toBeChecke…
+       |                                                             ^
+     79|     expect(screen.getByText(/Kubernetes/)).toBeInTheDocument();
+     80|     expect(calls.filter((c) => c.url.endsWith("/accept"))).toHaveLengt…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/8]⎯
+
+ FAIL  src/app/resume-import/page.test.tsx > Resume Import page > selects no proposal automatically, including Demonstrated ones with a quote
+Error: [2mexpect([22m[31melement[39m[2m).not.toBeChecked()[22m
+
+Received element is checked:
+  [31m<input
+  checked=""
+  type="checkbox"
+/>[39m
+ ❯ src/app/resume-import/page.test.tsx:88:82
+     86|     await extract();
+     87|     await screen.findByRole("group", { name: "Proposed skill: TypeScri…
+     88|     for (const checkbox of screen.getAllByRole("checkbox")) expect(che…
+       |                                                                                  ^
+     89|     expect(screen.getByText(/Nothing is selected for you/)).toBeInTheD…
+     90|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/8]⎯
+
+ FAIL  src/app/resume-import/page.test.tsx > Resume Import page > saves nothing when Add is pressed before anything is ticked
+TestingLibraryElementError: Unable to find role="alert"
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<main[39m
+      [33mclass[39m=[32m"page"[39m
+    [36m>[39m
+      [36m<header>[39m
+        [36m<h1>[39m
+          [0mResume Import[0m
+        [36m</h1>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"muted"[39m
+        [36m>[39m
+          [0mPaste the text of your resume. The AI suggests skills; nothing is saved until you review the suggestions and choose which to add. Your resume is treated as data only.[0m
+        [36m</p>[39m
+      [36m</header>[39m
+      [36m<form[39m
+        [33mclass[39m=[32m"form"[39m
+      [36m>[39m
+        [36m<label[39m
+          [33mfor[39m=[32m"resume-file"[39m
+        [36m>[39m
+          [0mLoad a .txt or .md file (optional)[0m
+        [36m</label>[39m
+        [36m<input[39m
+          [33maccept[39m=[32m".txt,.md,text/plain,text/markdown"[39m
+          [33mid[39m=[32m"resume-file"[39m
+          [33mtype[39m=[32m"file"[39m
+        [36m/>[39m
+        [36m<label[39m
+          [33mfor[39m=[32m"resume-text"[39m
+        [36m>[39m
+          [0mResume text[0m
+        [36m</label>[39m
+        [36m<textarea[39m
+          [33maria-describedby[39m=[32m"resume-count"[39m
+          [33mid[39m=[32m"resume-text"[39m
+          [33mrows[39m=[32m"12"[39m
+        [36m>[39m
+          [0mAlex Rivera resume text[0m
+        [36m</textarea>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"muted"[39m
+          [33mid[39m=[32m"resume-count"[39m
+        [36m>[39m
+          [0m23[0m
+          [0m / [0m
+          [0m50,000[0m
+          [0m characters[0m
+        [36m</p>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"muted"[39m
+        [36m>[39m
+          [0mWhen real AI is enabled, your submitted text is processed by OpenAI. Remove personal identifiers and confidential information before extracting.[0m
+        [36m</p>[39m
+        [36m<button[39m
+          [33mtype[39m=[32m"submit"[39m
+        [36m>[39m
+          [0mExtract skills[0m
+        [36m</button>[39m
+      [36m</form>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"notice"[39m
+        [33mrole[39m=[32m"status"[39m
+      [36m>[39m
+        [0mAdded 2 skills to your profile.[0m
+        [0m [0m
+        [36m<a[39m
+          [33mhref[39m=[32m"/profile"[39m
+        [36m>[39m
+          [0mOpen your profile[0m
+        [36m</a>[39m
+      [36m</p>[39m
+      [36m<section[39m
+        [33maria-labelledby[39m=[32m"proposals-heading"[39m
+      [36m>[39m
+        [36m<h2[39m
+          [33mid[39m=[32m"proposals-heading"[39m
+        [36m>[39m
+          [0mSuggested skills[0m
+        [36m</h2>[39m
+        [36m<fieldset[39m
+          [33maria-label[39m=[32m"Proposed skill: TypeScript"[39m
+          [33mclass[39m=[32m"proposal"[39m
+        [36m>[39m
+          [36m<label[39m
+            [33mclass[39m=[32m"inline"[39m
+          [36m>[39m
+            [36m<input[39m
+              [33mchecked[39m=[32m""[39m
+              [33mtype[39m=[32m"checkbox"[39m
+            [36m/>[39m
+            [0m [0m
+            [0mAdd [0m
+            [0mTypeScript[0m
+          [36m</label>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"muted"[39m
+          [36m>[39m
+            [0mAlready in your profile; it will not be changed.[0m
+          [36m</p>[39m
+          [36m<label[39m
+            [33mfor[39m=[32m"name-0"[39m
+          [36m>[39m
+            [0mSkill name[0m
+          [36m</label>[39m
+          [36m<input[39m
+            [33mid[39m=[32m"name-0"[39m
+            [33mmaxlength[39m=[32m"100"[39m
+            [33mvalue[39m=[32m"TypeScript"[39m
+          [36m/>[39m
+          [36m<label[39m
+            [33mfor[39m=[32m"status-0"[39m
+          [36m>[39m
+            [0mStatus[0m
+          [36m</label>[39m
+          [36m<select[39m
+            [33mid[39m=[32m"status-0"[39m
+          [36m>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"demonstrated"[39m
+            [36m>[39m
+              [0mDemonstrated[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"self-reported"[39m
+            [36m>[39m
+              [0mSelf-reported[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"unknown"[39m
+            [36m>[39m
+              [0mUnknown[0m
+            [36m</option>[39m
+          [36m</select>[39m
+          [36m<label[39m
+            [33mfor[39m=[32m"evidence-0"[39m
+          [36m>[39m
+            [0mEvidence[0m
+          [36m</label>[39m
+          [36m<textarea[39m
+            [33mid[39m=[32m"evidence-0"[39m
+            [33mmaxlength[39m=[32m"1000"[39m
+            [33mrows[39m=[32m"2"[39m
+          [36m>[39m
+            [0mBuilt a TypeScript dashboard.[0m
+          [36m</textarea>[39m
+        [36m</fieldset>[39m
+        [36m<fieldset[39m
+          [33maria-label[39m=[32m"Proposed skill: Python"[39m
+          [33mclass[39m=[32m"proposal"[39m
+        [36m>[39m
+          [36m<label[39m
+            [33mclass[39m=[32m"inline"[39m
+          [36m>[39m
+            [36m<input[39m
+              [33mchecked[39m=[32m""[39m
+              [33mtype[39m=[32m"checkbox"[39m
+            [36m/>[39m
+            [0m [0m
+            [0mAdd [0m
+            [0mPython[0m
+          [36m</label>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"muted"[39m
+          [36m>[39m
+            [0mAlready in your profile; it will not be changed.[0m
+          [36m</p>[39m
+          [36m<label[39m
+            [33mfor[39m=[32m"name-1"[39m
+          [36m>[39m
+            [0mSkill name[0m
+          [36m</label>[39m
+          [36m<input[39m
+            [33mid[39m=[32m"name-1"[39m
+            [33mmaxlength[39m=[32m"100"[39m
+            [33mvalue[39m=[32m"Python"[39m
+          [36m/>[39m
+          [36m<label[39m
+            [33mfor[39m=[32m"status-1"[39m
+          [36m>[39m
+            [0mStatus[0m
+          [36m</label>[39m
+          [36m<select[39m
+            [33mid[39m=[32m"status-1"[39m
+          [36m>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"demonstrated"[39m
+            [36m>[39m
+              [0mDemonstrated[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"self-reported"[39m
+            [36m>[39m
+              [0mSelf-reported[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"unknown"[39m
+            [36m>[39m
+              [0mUnknown[0m
+            [36m</option>[39m
+          [36m</select>[39m
+          [36m<label[39m
+            [33mfor[39m=[32m"evidence-1"[39m
+          [36m>[39m
+            [0mEvidence[0m
+          [36m</label>[39m
+          [36m<textarea[39m
+            [33mid[39m=[32m"evidence-1"[39m
+            [33mmaxlength[39m=[32m"1000"[39m
+            [33mrows[39m=[32m"2"[39m
+          [36m/>[39m
+        [36m</fieldset>[39m
+        [36m<fieldset[39m
+          [33maria-label[39m=[32m"Proposed skill: SQL"[39m
+          [33mclass[39m=[32m"proposal"[39m
+        [36m>[39m
+          [36m<label[39m
+            [33mclass[39m=[32m"inline"[39m
+          [36m>[39m
+            [36m<input[39m
+              [33mtype[39m=[32m"checkbox"[39m
+            [36m/>[39m
+            [0m [0m
+            [0mAdd [0m
+            [0mSQL[0m
+          [36m</label>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"muted"[39m
+          [36m>[39m
+            [0mAlready in your profile; it will not be changed.[0m
+          [36m</p>[39m
+          [36m<label[39m
+            [33mfor[39m=[32m"name-2"[39m
+          [36m>[39m
+            [0mSkill name[0m
+          [36m</label>[39m
+          [36m<input[39m
+            [33mid[39m=[32m"name-2"[39m
+            [33mmaxlength[39m=[32m"100"[39m
+            [33mvalue[39m=[32m"SQL"[39m
+          [36m/>[39m
+          [36m<label[39m
+            [33mfor[39m=[32m"status-2"[39m
+          [36m>[39m
+            [0mStatus[0m
+          [36m</label>[39m
+          [36m<select[39m
+            [33mid[39m=[32m"status-2"[39m
+          [36m>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"demonstrated"[39m
+            [36m>[39m
+              [0mDemonstrated[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"self-reported"[39m
+            [36m>[39m
+              [0mSelf-reported[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"unknown"[39m
+            [36m>[39m
+              [0mUnknown[0m
+            [36m</option>[39m
+          [36m</select>[39m
+          [36m<label[39m
+            [33mfor[39m=[32m"evidence-2"[39m
+          [36m>[39m
+            [0mEvidence[0m
+          [36m</label>[39m
+          [36m<textarea[39m
+            [33mid[39m=[32m"evidence-2"[39m
+            [33mmaxlength[39m=[32m"1000"[39m
+            [33mrows[39m=[32m"2"[39m
+          [36m/>[39m
+        [36m</fieldset>[39m
+        [36m<button[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [0mAdd selected skills to profile[0m
+        [36m</button>[39m
+      [36m</section>[39m
+      [36m<section[39m
+        [33maria-labelledby[39m=[32m"rejected-heading"[39m
+      [36m>[39m
+        [36m<h2[39m
+          [33mid[39m=[32m"rejected-heading"[39m
+        [36m>[39m
+          [0mNot added[0m
+        [36m</h2>[39m
+        [36m<ul>[39m
+          [36m<li>[39m
+            [0mKubernetes[0m
+            [0m: [0m
+            [0mOnly you can confirm a gap.[0m
+          [36m</li>[39m
+        [36m</ul>[39m
+      [36m</section>[39m
+    [36m</main>[39m
+  [36m</div>[39m
+[36m</body>[39m
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<main[39m
+      [33mclass[39m=[32m"page"[39m
+    [36m>[39m
+      [36m<header>[39m
+        [36m<h1>[39m
+          [0mResume Import[0m
+        [36m</h1>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"muted"[39m
+        [36m>[39m
+          [0mPaste the text of your resume. The AI suggests skills; nothing is saved until you review the suggestions and choose which to add. Your resume is treated as data only.[0m
+        [36m</p>[39m
+      [36m</header>[39m
+      [36m<form[39m
+        [33mclass[39m=[32m"form"[39m
+      [36m>[39m
+        [36m<label[39m
+          [33mfor[39m=[32m"resume-file"[39m
+        [36m>[39m
+          [0mLoad a .txt or .md file (optional)[0m
+        [36m</label>[39m
+        [36m<input[39m
+          [33maccept[39m=[32m".txt,.md,text/plain,text/markdown"[39m
+          [33mid[39m=[32m"resume-file"[39m
+          [33mtype[39m=[32m"file"[39m
+        [36m/>[39m
+        [36m<label[39m
+          [33mfor[39m=[32m"resume-text"[39m
+        [36m>[39m
+          [0mResume text[0m
+        [36m</label>[39m
+        [36m<textarea[39m
+          [33maria-describedby[39m=[32m"resume-count"[39m
+          [33mid[39m=[32m"resume-text"[39m
+          [33mrows[39m=[32m"12"[39m
+        [36m>[39m
+          [0mAlex Rivera resume text[0m
+        [36m</textarea>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"muted"[39m
+          [33mid[39m=[32m"resume-count"[39m
+        [36m>[39m
+          [0m23[0m
+          [0m / [0m
+          [0m50,000[0m
+          [0m characters[0m
+        [36m</p>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"muted"[39m
+        [36m>[39m
+          [0mWhen real AI is enabled, your submitted text is processed by OpenAI. Remove personal identifiers and confidential information before extracting.[0m
+        [36m</p>[39m
+        [36m<button[39m
+          [33mtype[39m=[32m"submit"[39m
+        [36m>[39m
+          [0mExtract skills[0m
+        [36m</button>[39m
+      [36m</form>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"notice"[39m
+        [33mrole[39m=[32m"status"[39m
+      [36m>[39m
+        [0mAdded 2 skills to your profile.[0m
+        [0m [0m
+        [36m<a[39m
+          [33mhref[39m=[32m"/profile"[39m
+        [36m>[39m
+          [0mOpen your profile[0m
+        [36m</a>[39m
+      [36m</p>[39m
+      [36m<section[39m
+        [33maria-labelledby[39m=[32m"proposals-heading"[39m
+      [36m>[39m
+        [36m<h2[39m
+          [33mid[39m=[32m"proposals-heading"[39m
+        [36m>[39m
+          [0mSuggested skills[0m
+        [36m</h2>[39m
+        [36m<fieldset[39m
+          [33maria-label[39m=[32m"Proposed skill: TypeScript"[39m
+          [33mclass[39m=[32m"proposal"[39m
+        [36m>[39m
+          [36m<label[39m
+            [33mclass[39m=[32m"inline"[39m
+          [36m>[39m
+            [36m<input[39m
+              [33mchecked[39m=[32m""[39m
+              [33mtype[39m=[32m"checkbox"[39m
+            [36m/>[39m
+            [0m [0m
+            [0mAdd [0m
+            [0mTypeScript[0m
+          [36m</label>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"muted"[39m
+          [36m>[39m
+            [0mAlready in your profile; it will not be changed.[0m
+          [36m</p>[39m
+          [36m<label[39m
+            [33mfor[39m=[32m"name-0"[39m
+          [36m>[39m
+            [0mSkill name[0m
+          [36m</label>[39m
+          [36m<input[39m
+            [33mid[39m=[32m"name-0"[39m
+            [33mmaxlength[39m=[32m"100"[39m
+            [33mvalue[39m=[32m"TypeScript"[39m
+          [36m/>[39m
+          [36m<label[39m
+            [33mfor[39m=[32m"status-0"[39m
+          [36m>[39m
+            [0mStatus[0m
+          [36m</label>[39m
+          [36m<select[39m
+            [33mid[39m=[32m"status-0"[39m
+          [36m>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"demonstrated"[39m
+            [36m>[39m
+              [0mDemonstrated[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"self-reported"[39m
+            [36m>[39m
+              [0mSelf-reported[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"unknown"[39m
+            [36m>[39m
+              [0mUnknown[0m
+            [36m</option>[39m
+          [36m</select>[39m
+          [36m<label[39m
+            [33mfor[39m=[32m"evidence-0"[39m
+          [36m>[39m
+            [0mEvidence[0m
+          [36m</label>[39m
+          [36m<textarea[39m
+            [33mid[39m=[32m"evidence-0"[39m
+            [33mmaxlength[39m=[32m"1000"[39m
+            [33mrows[39m=[32m"2"[39m
+          [36m>[39m
+            [0mBuilt a TypeScript dashboard.[0m
+          [36m</textarea>[39m
+        [36m</fieldset>[39m
+        [36m<fieldset[39m
+          [33maria-label[39m=[32m"Proposed skill: Python"[39m
+          [33mclass[39m=[32m"proposal"[39m
+        [36m>[39m
+          [36m<label[39m
+            [33mclass[39m=[32m"inline"[39m
+          [36m>[39m
+            [36m<input[39m
+              [33mchecked[39m=[32m""[39m
+              [33mtype[39m=[32m"checkbox"[39m
+            [36m/>[39m
+            [0m [0m
+            [0mAdd [0m
+            [0mPython[0m
+          [36m</label>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"muted"[39m
+          [36m>[39m
+            [0mAlready in your profile; it will not be changed.[0m
+          [36m</p>[39m
+          [36m<label[39m
+            [33mfor[39m=[32m"name-1"[39m
+          [36m>[39m
+            [0mSkill name[0m
+          [36m</label>[39m
+          [36m<input[39m
+            [33mid[39m=[32m"name-1"[39m
+            [33mmaxlength[39m=[32m"100"[39m
+            [33mvalue[39m=[32m"Python"[39m
+          [36m/>[39m
+          [36m<label[39m
+            [33mfor[39m=[32m"status-1"[39m
+          [36m>[39m
+            [0mStatus[0m
+          [36m</label>[39m
+          [36m<select[39m
+            [33mid[39m=[32m"status-1"[39m
+          [36m>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"demonstrated"[39m
+            [36m>[39m
+              [0mDemonstrated[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"self-reported"[39m
+            [36m>[39m
+              [0mSelf-reported[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"unknown"[39m
+            [36m>[39m
+              [0mUnknown[0m
+            [36m</option>[39m
+          [36m</select>[39m
+          [36m<label[39m
+            [33mfor[39m=[32m"evidence-1"[39m
+          [36m>[39m
+            [0mEvidence[0m
+          [36m</label>[39m
+          [36m<textarea[39m
+            [33mid[39m=[32m"evidence-1"[39m
+            [33mmaxlength[39m=[32m"1000"[39m
+            [33mrows[39m=[32m"2"[39m
+          [36m/>[39m
+        [36m</fieldset>[39m
+        [36m<fieldset[39m
+          [33maria-label[39m=[32m"Proposed skill: SQL"[39m
+          [33mclass[39m=[32m"proposal"[39m
+        [36m>[39m
+          [36m<label[39m
+            [33mclass[39m=[32m"inline"[39m
+          [36m>[39m
+            [36m<input[39m
+              [33mtype[39m=[32m"checkbox"[39m
+            [36m/>[39m
+            [0m [0m
+            [0mAdd [0m
+            [0mSQL[0m
+          [36m</label>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"muted"[39m
+          [36m>[39m
+            [0mAlready in your profile; it will not be changed.[0m
+          [36m</p>[39m
+          [36m<label[39m
+            [33mfor[39m=[32m"name-2"[39m
+          [36m>[39m
+            [0mSkill name[0m
+          [36m</label>[39m
+          [36m<input[39m
+            [33mid[39m=[32m"name-2"[39m
+            [33mmaxlength[39m=[32m"100"[39m
+            [33mvalue[39m=[32m"SQL"[39m
+          [36m/>[39m
+          [36m<label[39m
+            [33mfor[39m=[32m"status-2"[39m
+          [36m>[39m
+            [0mStatus[0m
+          [36m</label>[39m
+          [36m<select[39m
+            [33mid[39m=[32m"status-2"[39m
+          [36m>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"demonstrated"[39m
+            [36m>[39m
+              [0mDemonstrated[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"self-reported"[39m
+            [36m>[39m
+              [0mSelf-reported[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"unknown"[39m
+            [36m>[39m
+              [0mUnknown[0m
+            [36m</option>[39m
+          [36m</select>[39m
+          [36m<label[39m
+            [33mfor[39m=[32m"evidence-2"[39m
+          [36m>[39m
+            [0mEvidence[0m
+          [36m</label>[39m
+          [36m<textarea[39m
+            [33mid[39m=[32m"evidence-2"[39m
+            [33mmaxlength[39m=[32m"1000"[39m
+            [33mrows[39m=[32m"2"[39m
+          [36m/>[39m
+        [36m</fieldset>[39m
+        [36m<button[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [0mAdd selected skills to profile[0m
+        [36m</button>[39m
+      [36m</section>[39m
+      [36m<section[39m
+        [33maria-labelledby[39m=[32m"rejected-heading"[39m
+      [36m>[39m
+        [36m<h2[39m
+          [33mid[39m=[32m"rejected-heading"[39m
+        [36m>[39m
+          [0mNot added[0m
+        [36m</h2>[39m
+        [36m<ul>[39m
+          [36m<li>[39m
+            [0mKubernetes[0m
+            [0m: [0m
+            [0mOnly you can confirm a gap.[0m
+          [36m</li>[39m
+        [36m</ul>[39m
+      [36m</section>[39m
+    [36m</main>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/app/resume-import/page.test.tsx:96:25
+     94|     await screen.findByRole("group", { name: "Proposed skill: TypeScri…
+     95|     await user.click(screen.getByRole("button", { name: "Add selected …
+     96|     expect(await screen.findByRole("alert")).toHaveTextContent("Tick a…
+       |                         ^
+     97|     expect(calls.some((c) => c.url.endsWith("/accept"))).toBe(false);
+     98|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/8]⎯
+
+ FAIL  src/app/resume-import/page.test.tsx > Resume Import page > saves exactly the proposals the user ticked, and nothing they left unticked
+AssertionError: expected { Object (skills) } to deeply equal { skills: [ { …(3) } ] }
+
+- Expected
++ Received
+
+  {
+    "skills": [
+      {
+-       "evidenceText": "Built a TypeScript dashboard.",
+-       "name": "TypeScript",
+-       "status": "demonstrated",
++       "name": "Python",
++       "status": "self-reported",
+      },
+    ],
+  }
+
+ ❯ src/app/resume-import/page.test.tsx:107:64
+    105|     await waitFor(() => expect(calls.some((c) => c.url.endsWith("/acce…
+    106|     expect(calls.filter((c) => c.url.endsWith("/accept"))).toHaveLengt…
+    107|     expect(calls.find((c) => c.url.endsWith("/accept"))!.body).toEqual…
+       |                                                                ^
+    108|       skills: [
+    109|         { name: "TypeScript", status: "demonstrated", evidenceText: "B…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/8]⎯
+
+ FAIL  src/app/resume-import/page.test.tsx > Resume Import page > sends only ticked, possibly edited, skills when accepting
+AssertionError: expected { skills: [ { …(3) } ] } to deeply equal { skills: [ { …(2) } ] }
+
+- Expected
++ Received
+
+  {
+    "skills": [
+      {
+-       "name": "Python 3",
+-       "status": "self-reported",
++       "evidenceText": "Built a TypeScript dashboard.",
++       "name": "TypeScript",
++       "status": "demonstrated",
+      },
+    ],
+  }
+
+ ❯ src/app/resume-import/page.test.tsx:133:64
+    131|     await user.click(screen.getByRole("button", { name: "Add selected …
+    132|     await waitFor(() => expect(calls.some((c) => c.url.endsWith("/acce…
+    133|     expect(calls.find((c) => c.url.endsWith("/accept"))!.body).toEqual…
+       |                                                                ^
+    134|       skills: [{ name: "Python 3", status: "self-reported" }],
+    135|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/8]⎯
+
+ FAIL  src/app/resume-import/page.test.tsx > Resume Import page > will not submit Demonstrated without evidence
+TestingLibraryElementError: Unable to find role="alert"
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<main[39m
+      [33mclass[39m=[32m"page"[39m
+    [36m>[39m
+      [36m<header>[39m
+        [36m<h1>[39m
+          [0mResume Import[0m
+        [36m</h1>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"muted"[39m
+        [36m>[39m
+          [0mPaste the text of your resume. The AI suggests skills; nothing is saved until you review the suggestions and choose which to add. Your resume is treated as data only.[0m
+        [36m</p>[39m
+      [36m</header>[39m
+      [36m<form[39m
+        [33mclass[39m=[32m"form"[39m
+      [36m>[39m
+        [36m<label[39m
+          [33mfor[39m=[32m"resume-file"[39m
+        [36m>[39m
+          [0mLoad a .txt or .md file (optional)[0m
+        [36m</label>[39m
+        [36m<input[39m
+          [33maccept[39m=[32m".txt,.md,text/plain,text/markdown"[39m
+          [33mid[39m=[32m"resume-file"[39m
+          [33mtype[39m=[32m"file"[39m
+        [36m/>[39m
+        [36m<label[39m
+          [33mfor[39m=[32m"resume-text"[39m
+        [36m>[39m
+          [0mResume text[0m
+        [36m</label>[39m
+        [36m<textarea[39m
+          [33maria-describedby[39m=[32m"resume-count"[39m
+          [33mid[39m=[32m"resume-text"[39m
+          [33mrows[39m=[32m"12"[39m
+        [36m>[39m
+          [0mAlex Rivera resume text[0m
+        [36m</textarea>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"muted"[39m
+          [33mid[39m=[32m"resume-count"[39m
+        [36m>[39m
+          [0m23[0m
+          [0m / [0m
+          [0m50,000[0m
+          [0m characters[0m
+        [36m</p>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"muted"[39m
+        [36m>[39m
+          [0mWhen real AI is enabled, your submitted text is processed by OpenAI. Remove personal identifiers and confidential information before extracting.[0m
+        [36m</p>[39m
+        [36m<button[39m
+          [33mtype[39m=[32m"submit"[39m
+        [36m>[39m
+          [0mExtract skills[0m
+        [36m</button>[39m
+      [36m</form>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"notice"[39m
+        [33mrole[39m=[32m"status"[39m
+      [36m>[39m
+        [0mAdded 1 skill to your profile.[0m
+        [0m [0m
+        [36m<a[39m
+          [33mhref[39m=[32m"/profile"[39m
+        [36m>[39m
+          [0mOpen your profile[0m
+        [36m</a>[39m
+      [36m</p>[39m
+      [36m<section[39m
+        [33maria-labelledby[39m=[32m"proposals-heading"[39m
+      [36m>[39m
+        [36m<h2[39m
+          [33mid[39m=[32m"proposals-heading"[39m
+        [36m>[39m
+          [0mSuggested skills[0m
+        [36m</h2>[39m
+        [36m<fieldset[39m
+          [33maria-label[39m=[32m"Proposed skill: TypeScript"[39m
+          [33mclass[39m=[32m"proposal"[39m
+        [36m>[39m
+          [36m<label[39m
+            [33mclass[39m=[32m"inline"[39m
+          [36m>[39m
+            [36m<input[39m
+              [33mchecked[39m=[32m""[39m
+              [33mtype[39m=[32m"checkbox"[39m
+            [36m/>[39m
+            [0m [0m
+            [0mAdd [0m
+            [0mTypeScript[0m
+          [36m</label>[39m
+          [36m<label[39m
+            [33mfor[39m=[32m"name-0"[39m
+          [36m>[39m
+            [0mSkill name[0m
+          [36m</label>[39m
+          [36m<input[39m
+            [33mid[39m=[32m"name-0"[39m
+            [33mmaxlength[39m=[32m"100"[39m
+            [33mvalue[39m=[32m"TypeScript"[39m
+          [36m/>[39m
+          [36m<label[39m
+            [33mfor[39m=[32m"status-0"[39m
+          [36m>[39m
+            [0mStatus[0m
+          [36m</label>[39m
+          [36m<select[39m
+            [33mid[39m=[32m"status-0"[39m
+          [36m>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"demonstrated"[39m
+            [36m>[39m
+              [0mDemonstrated[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"self-reported"[39m
+            [36m>[39m
+              [0mSelf-reported[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"unknown"[39m
+            [36m>[39m
+              [0mUnknown[0m
+            [36m</option>[39m
+          [36m</select>[39m
+          [36m<label[39m
+            [33mfor[39m=[32m"evidence-0"[39m
+          [36m>[39m
+            [0mEvidence[0m
+          [36m</label>[39m
+          [36m<textarea[39m
+            [33mid[39m=[32m"evidence-0"[39m
+            [33mmaxlength[39m=[32m"1000"[39m
+            [33mrows[39m=[32m"2"[39m
+          [36m/>[39m
+        [36m</fieldset>[39m
+        [36m<fieldset[39m
+          [33maria-label[39m=[32m"Proposed skill: Python"[39m
+          [33mclass[39m=[32m"proposal"[39m
+        [36m>[39m
+          [36m<label[39m
+            [33mclass[39m=[32m"inline"[39m
+          [36m>[39m
+            [36m<input[39m
+              [33mchecked[39m=[32m""[39m
+              [33mtype[39m=[32m"checkbox"[39m
+            [36m/>[39m
+            [0m [0m
+            [0mAdd [0m
+            [0mPython[0m
+          [36m</label>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"muted"[39m
+          [36m>[39m
+            [0mAlready in your profile; it will not be changed.[0m
+          [36m</p>[39m
+          [36m<label[39m
+            [33mfor[39m=[32m"name-1"[39m
+          [36m>[39m
+            [0mSkill name[0m
+          [36m</label>[39m
+          [36m<input[39m
+            [33mid[39m=[32m"name-1"[39m
+            [33mmaxlength[39m=[32m"100"[39m
+            [33mvalue[39m=[32m"Python"[39m
+          [36m/>[39m
+          [36m<label[39m
+            [33mfor[39m=[32m"status-1"[39m
+          [36m>[39m
+            [0mStatus[0m
+          [36m</label>[39m
+          [36m<select[39m
+            [33mid[39m=[32m"status-1"[39m
+          [36m>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"demonstrated"[39m
+            [36m>[39m
+              [0mDemonstrated[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"self-reported"[39m
+            [36m>[39m
+              [0mSelf-reported[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"unknown"[39m
+            [36m>[39m
+              [0mUnknown[0m
+            [36m</option>[39m
+          [36m</select>[39m
+          [36m<label[39m
+            [33mfor[39m=[32m"evidence-1"[39m
+          [36m>[39m
+            [0mEvidence[0m
+          [36m</label>[39m
+          [36m<textarea[39m
+            [33mid[39m=[32m"evidence-1"[39m
+            [33mmaxlength[39m=[32m"1000"[39m
+            [33mrows[39m=[32m"2"[39m
+          [36m/>[39m
+        [36m</fieldset>[39m
+        [36m<fieldset[39m
+          [33maria-label[39m=[32m"Proposed skill: SQL"[39m
+          [33mclass[39m=[32m"proposal"[39m
+        [36m>[39m
+          [36m<label[39m
+            [33mclass[39m=[32m"inline"[39m
+          [36m>[39m
+            [36m<input[39m
+              [33mtype[39m=[32m"checkbox"[39m
+            [36m/>[39m
+            [0m [0m
+            [0mAdd [0m
+            [0mSQL[0m
+          [36m</label>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"muted"[39m
+          [36m>[39m
+            [0mAlready in your profile; it will not be changed.[0m
+          [36m</p>[39m
+          [36m<label[39m
+            [33mfor[39m=[32m"name-2"[39m
+          [36m>[39m
+            [0mSkill name[0m
+          [36m</label>[39m
+          [36m<input[39m
+            [33mid[39m=[32m"name-2"[39m
+            [33mmaxlength[39m=[32m"100"[39m
+            [33mvalue[39m=[32m"SQL"[39m
+          [36m/>[39m
+          [36m<label[39m
+            [33mfor[39m=[32m"status-2"[39m
+          [36m>[39m
+            [0mStatus[0m
+          [36m</label>[39m
+          [36m<select[39m
+            [33mid[39m=[32m"status-2"[39m
+          [36m>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"demonstrated"[39m
+            [36m>[39m
+              [0mDemonstrated[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"self-reported"[39m
+            [36m>[39m
+              [0mSelf-reported[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"unknown"[39m
+            [36m>[39m
+              [0mUnknown[0m
+            [36m</option>[39m
+          [36m</select>[39m
+          [36m<label[39m
+            [33mfor[39m=[32m"evidence-2"[39m
+          [36m>[39m
+            [0mEvidence[0m
+          [36m</label>[39m
+          [36m<textarea[39m
+            [33mid[39m=[32m"evidence-2"[39m
+            [33mmaxlength[39m=[32m"1000"[39m
+            [33mrows[39m=[32m"2"[39m
+          [36m/>[39m
+        [36m</fieldset>[39m
+        [36m<button[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [0mAdd selected skills to profile[0m
+        [36m</button>[39m
+      [36m</section>[39m
+      [36m<section[39m
+        [33maria-labelledby[39m=[32m"rejected-heading"[39m
+      [36m>[39m
+        [36m<h2[39m
+          [33mid[39m=[32m"rejected-heading"[39m
+        [36m>[39m
+          [0mNot added[0m
+        [36m</h2>[39m
+        [36m<ul>[39m
+          [36m<li>[39m
+            [0mKubernetes[0m
+            [0m: [0m
+            [0mOnly you can confirm a gap.[0m
+          [36m</li>[39m
+        [36m</ul>[39m
+      [36m</section>[39m
+    [36m</main>[39m
+  [36m</div>[39m
+[36m</body>[39m
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<main[39m
+      [33mclass[39m=[32m"page"[39m
+    [36m>[39m
+      [36m<header>[39m
+        [36m<h1>[39m
+          [0mResume Import[0m
+        [36m</h1>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"muted"[39m
+        [36m>[39m
+          [0mPaste the text of your resume. The AI suggests skills; nothing is saved until you review the suggestions and choose which to add. Your resume is treated as data only.[0m
+        [36m</p>[39m
+      [36m</header>[39m
+      [36m<form[39m
+        [33mclass[39m=[32m"form"[39m
+      [36m>[39m
+        [36m<label[39m
+          [33mfor[39m=[32m"resume-file"[39m
+        [36m>[39m
+          [0mLoad a .txt or .md file (optional)[0m
+        [36m</label>[39m
+        [36m<input[39m
+          [33maccept[39m=[32m".txt,.md,text/plain,text/markdown"[39m
+          [33mid[39m=[32m"resume-file"[39m
+          [33mtype[39m=[32m"file"[39m
+        [36m/>[39m
+        [36m<label[39m
+          [33mfor[39m=[32m"resume-text"[39m
+        [36m>[39m
+          [0mResume text[0m
+        [36m</label>[39m
+        [36m<textarea[39m
+          [33maria-describedby[39m=[32m"resume-count"[39m
+          [33mid[39m=[32m"resume-text"[39m
+          [33mrows[39m=[32m"12"[39m
+        [36m>[39m
+          [0mAlex Rivera resume text[0m
+        [36m</textarea>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"muted"[39m
+          [33mid[39m=[32m"resume-count"[39m
+        [36m>[39m
+          [0m23[0m
+          [0m / [0m
+          [0m50,000[0m
+          [0m characters[0m
+        [36m</p>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"muted"[39m
+        [36m>[39m
+          [0mWhen real AI is enabled, your submitted text is processed by OpenAI. Remove personal identifiers and confidential information before extracting.[0m
+        [36m</p>[39m
+        [36m<button[39m
+          [33mtype[39m=[32m"submit"[39m
+        [36m>[39m
+          [0mExtract skills[0m
+        [36m</button>[39m
+      [36m</form>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"notice"[39m
+        [33mrole[39m=[32m"status"[39m
+      [36m>[39m
+        [0mAdded 1 skill to your profile.[0m
+        [0m [0m
+        [36m<a[39m
+          [33mhref[39m=[32m"/profile"[39m
+        [36m>[39m
+          [0mOpen your profile[0m
+        [36m</a>[39m
+      [36m</p>[39m
+      [36m<section[39m
+        [33maria-labelledby[39m=[32m"proposals-heading"[39m
+      [36m>[39m
+        [36m<h2[39m
+          [33mid[39m=[32m"proposals-heading"[39m
+        [36m>[39m
+          [0mSuggested skills[0m
+        [36m</h2>[39m
+        [36m<fieldset[39m
+          [33maria-label[39m=[32m"Proposed skill: TypeScript"[39m
+          [33mclass[39m=[32m"proposal"[39m
+        [36m>[39m
+          [36m<label[39m
+            [33mclass[39m=[32m"inline"[39m
+          [36m>[39m
+            [36m<input[39m
+              [33mchecked[39m=[32m""[39m
+              [33mtype[39m=[32m"checkbox"[39m
+            [36m/>[39m
+            [0m [0m
+            [0mAdd [0m
+            [0mTypeScript[0m
+          [36m</label>[39m
+          [36m<label[39m
+            [33mfor[39m=[32m"name-0"[39m
+          [36m>[39m
+            [0mSkill name[0m
+          [36m</label>[39m
+          [36m<input[39m
+            [33mid[39m=[32m"name-0"[39m
+            [33mmaxlength[39m=[32m"100"[39m
+            [33mvalue[39m=[32m"TypeScript"[39m
+          [36m/>[39m
+          [36m<label[39m
+            [33mfor[39m=[32m"status-0"[39m
+          [36m>[39m
+            [0mStatus[0m
+          [36m</label>[39m
+          [36m<select[39m
+            [33mid[39m=[32m"status-0"[39m
+          [36m>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"demonstrated"[39m
+            [36m>[39m
+              [0mDemonstrated[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"self-reported"[39m
+            [36m>[39m
+              [0mSelf-reported[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"unknown"[39m
+            [36m>[39m
+              [0mUnknown[0m
+            [36m</option>[39m
+          [36m</select>[39m
+          [36m<label[39m
+            [33mfor[39m=[32m"evidence-0"[39m
+          [36m>[39m
+            [0mEvidence[0m
+          [36m</label>[39m
+          [36m<textarea[39m
+            [33mid[39m=[32m"evidence-0"[39m
+            [33mmaxlength[39m=[32m"1000"[39m
+            [33mrows[39m=[32m"2"[39m
+          [36m/>[39m
+        [36m</fieldset>[39m
+        [36m<fieldset[39m
+          [33maria-label[39m=[32m"Proposed skill: Python"[39m
+          [33mclass[39m=[32m"proposal"[39m
+        [36m>[39m
+          [36m<label[39m
+            [33mclass[39m=[32m"inline"[39m
+          [36m>[39m
+            [36m<input[39m
+              [33mchecked[39m=[32m""[39m
+              [33mtype[39m=[32m"checkbox"[39m
+            [36m/>[39m
+            [0m [0m
+            [0mAdd [0m
+            [0mPython[0m
+          [36m</label>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"muted"[39m
+          [36m>[39m
+            [0mAlready in your profile; it will not be changed.[0m
+          [36m</p>[39m
+          [36m<label[39m
+            [33mfor[39m=[32m"name-1"[39m
+          [36m>[39m
+            [0mSkill name[0m
+          [36m</label>[39m
+          [36m<input[39m
+            [33mid[39m=[32m"name-1"[39m
+            [33mmaxlength[39m=[32m"100"[39m
+            [33mvalue[39m=[32m"Python"[39m
+          [36m/>[39m
+          [36m<label[39m
+            [33mfor[39m=[32m"status-1"[39m
+          [36m>[39m
+            [0mStatus[0m
+          [36m</label>[39m
+          [36m<select[39m
+            [33mid[39m=[32m"status-1"[39m
+          [36m>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"demonstrated"[39m
+            [36m>[39m
+              [0mDemonstrated[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"self-reported"[39m
+            [36m>[39m
+              [0mSelf-reported[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"unknown"[39m
+            [36m>[39m
+              [0mUnknown[0m
+            [36m</option>[39m
+          [36m</select>[39m
+          [36m<label[39m
+            [33mfor[39m=[32m"evidence-1"[39m
+          [36m>[39m
+            [0mEvidence[0m
+          [36m</label>[39m
+          [36m<textarea[39m
+            [33mid[39m=[32m"evidence-1"[39m
+            [33mmaxlength[39m=[32m"1000"[39m
+            [33mrows[39m=[32m"2"[39m
+          [36m/>[39m
+        [36m</fieldset>[39m
+        [36m<fieldset[39m
+          [33maria-label[39m=[32m"Proposed skill: SQL"[39m
+          [33mclass[39m=[32m"proposal"[39m
+        [36m>[39m
+          [36m<label[39m
+            [33mclass[39m=[32m"inline"[39m
+          [36m>[39m
+            [36m<input[39m
+              [33mtype[39m=[32m"checkbox"[39m
+            [36m/>[39m
+            [0m [0m
+            [0mAdd [0m
+            [0mSQL[0m
+          [36m</label>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"muted"[39m
+          [36m>[39m
+            [0mAlready in your profile; it will not be changed.[0m
+          [36m</p>[39m
+          [36m<label[39m
+            [33mfor[39m=[32m"name-2"[39m
+          [36m>[39m
+            [0mSkill name[0m
+          [36m</label>[39m
+          [36m<input[39m
+            [33mid[39m=[32m"name-2"[39m
+            [33mmaxlength[39m=[32m"100"[39m
+            [33mvalue[39m=[32m"SQL"[39m
+          [36m/>[39m
+          [36m<label[39m
+            [33mfor[39m=[32m"status-2"[39m
+          [36m>[39m
+            [0mStatus[0m
+          [36m</label>[39m
+          [36m<select[39m
+            [33mid[39m=[32m"status-2"[39m
+          [36m>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"demonstrated"[39m
+            [36m>[39m
+              [0mDemonstrated[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"self-reported"[39m
+            [36m>[39m
+              [0mSelf-reported[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"unknown"[39m
+            [36m>[39m
+              [0mUnknown[0m
+            [36m</option>[39m
+          [36m</select>[39m
+          [36m<label[39m
+            [33mfor[39m=[32m"evidence-2"[39m
+          [36m>[39m
+            [0mEvidence[0m
+          [36m</label>[39m
+          [36m<textarea[39m
+            [33mid[39m=[32m"evidence-2"[39m
+            [33mmaxlength[39m=[32m"1000"[39m
+            [33mrows[39m=[32m"2"[39m
+          [36m/>[39m
+        [36m</fieldset>[39m
+        [36m<button[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [0mAdd selected skills to profile[0m
+        [36m</button>[39m
+      [36m</section>[39m
+      [36m<section[39m
+        [33maria-labelledby[39m=[32m"rejected-heading"[39m
+      [36m>[39m
+        [36m<h2[39m
+          [33mid[39m=[32m"rejected-heading"[39m
+        [36m>[39m
+          [0mNot added[0m
+        [36m</h2>[39m
+        [36m<ul>[39m
+          [36m<li>[39m
+            [0mKubernetes[0m
+            [0m: [0m
+            [0mOnly you can confirm a gap.[0m
+          [36m</li>[39m
+        [36m</ul>[39m
+      [36m</section>[39m
+    [36m</main>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/app/resume-import/page.test.tsx:145:25
+    143|     await user.clear(within(row("TypeScript")).getByLabelText("Evidenc…
+    144|     await user.click(screen.getByRole("button", { name: "Add selected …
+    145|     expect(await screen.findByRole("alert")).toHaveTextContent(/TypeSc…
+       |                         ^
+    146|     expect(calls.some((c) => c.url.endsWith("/accept"))).toBe(false);
+    147|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/8]⎯
+
+ FAIL  src/app/resume-import/page.test.tsx > Resume Import page > lets the user change a proposal's status before accepting
+AssertionError: expected { skills: [ { …(3) } ] } to deeply equal { Object (skills) }
+
+- Expected
++ Received
+
+  {
+    "skills": [
+      {
+-       "name": "Python",
+-       "status": "unknown",
++       "evidenceText": "Built a TypeScript dashboard.",
++       "name": "TypeScript",
++       "status": "demonstrated",
+      },
+    ],
+  }
+
+ ❯ src/app/resume-import/page.test.tsx:166:64
+    164|     await user.click(screen.getByRole("button", { name: "Add selected …
+    165|     await waitFor(() => expect(calls.some((c) => c.url.endsWith("/acce…
+    166|     expect(calls.find((c) => c.url.endsWith("/accept"))!.body).toEqual…
+       |                                                                ^
+    167|       skills: [{ name: "Python", status: "unknown" }],
+    168|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/8]⎯
+
+ FAIL  src/app/resume-import/page.test.tsx > Resume Import page > reports skills the server skipped because they already exist
+TestingLibraryElementError: Unable to find role="status"
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<main[39m
+      [33mclass[39m=[32m"page"[39m
+    [36m>[39m
+      [36m<header>[39m
+        [36m<h1>[39m
+          [0mResume Import[0m
+        [36m</h1>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"muted"[39m
+        [36m>[39m
+          [0mPaste the text of your resume. The AI suggests skills; nothing is saved until you review the suggestions and choose which to add. Your resume is treated as data only.[0m
+        [36m</p>[39m
+      [36m</header>[39m
+      [36m<form[39m
+        [33mclass[39m=[32m"form"[39m
+      [36m>[39m
+        [36m<label[39m
+          [33mfor[39m=[32m"resume-file"[39m
+        [36m>[39m
+          [0mLoad a .txt or .md file (optional)[0m
+        [36m</label>[39m
+        [36m<input[39m
+          [33maccept[39m=[32m".txt,.md,text/plain,text/markdown"[39m
+          [33mid[39m=[32m"resume-file"[39m
+          [33mtype[39m=[32m"file"[39m
+        [36m/>[39m
+        [36m<label[39m
+          [33mfor[39m=[32m"resume-text"[39m
+        [36m>[39m
+          [0mResume text[0m
+        [36m</label>[39m
+        [36m<textarea[39m
+          [33maria-describedby[39m=[32m"resume-count"[39m
+          [33mid[39m=[32m"resume-text"[39m
+          [33mrows[39m=[32m"12"[39m
+        [36m>[39m
+          [0mAlex Rivera resume text[0m
+        [36m</textarea>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"muted"[39m
+          [33mid[39m=[32m"resume-count"[39m
+        [36m>[39m
+          [0m23[0m
+          [0m / [0m
+          [0m50,000[0m
+          [0m characters[0m
+        [36m</p>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"muted"[39m
+        [36m>[39m
+          [0mWhen real AI is enabled, your submitted text is processed by OpenAI. Remove personal identifiers and confidential information before extracting.[0m
+        [36m</p>[39m
+        [36m<button[39m
+          [33mtype[39m=[32m"submit"[39m
+        [36m>[39m
+          [0mExtract skills[0m
+        [36m</button>[39m
+      [36m</form>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"error"[39m
+        [33mrole[39m=[32m"alert"[39m
+      [36m>[39m
+        [0mTick at least one skill to add.[0m
+      [36m</p>[39m
+      [36m<section[39m
+        [33maria-labelledby[39m=[32m"proposals-heading"[39m
+      [36m>[39m
+        [36m<h2[39m
+          [33mid[39m=[32m"proposals-heading"[39m
+        [36m>[39m
+          [0mSuggested skills[0m
+        [36m</h2>[39m
+        [36m<fieldset[39m
+          [33maria-label[39m=[32m"Proposed skill: TypeScript"[39m
+          [33mclass[39m=[32m"proposal"[39m
+        [36m>[39m
+          [36m<label[39m
+            [33mclass[39m=[32m"inline"[39m
+          [36m>[39m
+            [36m<input[39m
+              [33mchecked[39m=[32m""[39m
+              [33mtype[39m=[32m"checkbox"[39m
+            [36m/>[39m
+            [0m [0m
+            [0mAdd [0m
+            [0mTypeScript[0m
+          [36m</label>[39m
+          [36m<label[39m
+            [33mfor[39m=[32m"name-0"[39m
+          [36m>[39m
+            [0mSkill name[0m
+          [36m</label>[39m
+          [36m<input[39m
+            [33mid[39m=[32m"name-0"[39m
+            [33mmaxlength[39m=[32m"100"[39m
+            [33mvalue[39m=[32m"TypeScript"[39m
+          [36m/>[39m
+          [36m<label[39m
+            [33mfor[39m=[32m"status-0"[39m
+          [36m>[39m
+            [0mStatus[0m
+          [36m</label>[39m
+          [36m<select[39m
+            [33mid[39m=[32m"status-0"[39m
+          [36m>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"demonstrated"[39m
+            [36m>[39m
+              [0mDemonstrated[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"self-reported"[39m
+            [36m>[39m
+              [0mSelf-reported[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"unknown"[39m
+            [36m>[39m
+              [0mUnknown[0m
+            [36m</option>[39m
+          [36m</select>[39m
+          [36m<label[39m
+            [33mfor[39m=[32m"evidence-0"[39m
+          [36m>[39m
+            [0mEvidence[0m
+          [36m</label>[39m
+          [36m<textarea[39m
+            [33mid[39m=[32m"evidence-0"[39m
+            [33mmaxlength[39m=[32m"1000"[39m
+            [33mrows[39m=[32m"2"[39m
+          [36m>[39m
+            [0mBuilt a TypeScript dashboard.[0m
+          [36m</textarea>[39m
+        [36m</fieldset>[39m
+        [36m<fieldset[39m
+          [33maria-label[39m=[32m"Proposed skill: Python"[39m
+          [33mclass[39m=[32m"proposal"[39m
+        [36m>[39m
+          [36m<label[39m
+            [33mclass[39m=[32m"inline"[39m
+          [36m>[39m
+            [36m<input[39m
+              [33mchecked[39m=[32m""[39m
+              [33mtype[39m=[32m"checkbox"[39m
+            [36m/>[39m
+            [0m [0m
+            [0mAdd [0m
+            [0mPython[0m
+          [36m</label>[39m
+          [36m<label[39m
+            [33mfor[39m=[32m"name-1"[39m
+          [36m>[39m
+            [0mSkill name[0m
+          [36m</label>[39m
+          [36m<input[39m
+            [33mid[39m=[32m"name-1"[39m
+            [33mmaxlength[39m=[32m"100"[39m
+            [33mvalue[39m=[32m"Python"[39m
+          [36m/>[39m
+          [36m<label[39m
+            [33mfor[39m=[32m"status-1"[39m
+          [36m>[39m
+            [0mStatus[0m
+          [36m</label>[39m
+          [36m<select[39m
+            [33mid[39m=[32m"status-1"[39m
+          [36m>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"demonstrated"[39m
+            [36m>[39m
+              [0mDemonstrated[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"self-reported"[39m
+            [36m>[39m
+              [0mSelf-reported[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"unknown"[39m
+            [36m>[39m
+              [0mUnknown[0m
+            [36m</option>[39m
+          [36m</select>[39m
+          [36m<label[39m
+            [33mfor[39m=[32m"evidence-1"[39m
+          [36m>[39m
+            [0mEvidence[0m
+          [36m</label>[39m
+          [36m<textarea[39m
+            [33mid[39m=[32m"evidence-1"[39m
+            [33mmaxlength[39m=[32m"1000"[39m
+            [33mrows[39m=[32m"2"[39m
+          [36m/>[39m
+        [36m</fieldset>[39m
+        [36m<fieldset[39m
+          [33maria-label[39m=[32m"Proposed skill: SQL"[39m
+          [33mclass[39m=[32m"proposal"[39m
+        [36m>[39m
+          [36m<label[39m
+            [33mclass[39m=[32m"inline"[39m
+          [36m>[39m
+            [36m<input[39m
+              [33mtype[39m=[32m"checkbox"[39m
+            [36m/>[39m
+            [0m [0m
+            [0mAdd [0m
+            [0mSQL[0m
+          [36m</label>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"muted"[39m
+          [36m>[39m
+            [0mAlready in your profile; it will not be changed.[0m
+          [36m</p>[39m
+          [36m<label[39m
+            [33mfor[39m=[32m"name-2"[39m
+          [36m>[39m
+            [0mSkill name[0m
+          [36m</label>[39m
+          [36m<input[39m
+            [33mid[39m=[32m"name-2"[39m
+            [33mmaxlength[39m=[32m"100"[39m
+            [33mvalue[39m=[32m"SQL"[39m
+          [36m/>[39m
+          [36m<label[39m
+            [33mfor[39m=[32m"status-2"[39m
+          [36m>[39m
+            [0mStatus[0m
+          [36m</label>[39m
+          [36m<select[39m
+            [33mid[39m=[32m"status-2"[39m
+          [36m>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"demonstrated"[39m
+            [36m>[39m
+              [0mDemonstrated[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"self-reported"[39m
+            [36m>[39m
+              [0mSelf-reported[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"unknown"[39m
+            [36m>[39m
+              [0mUnknown[0m
+            [36m</option>[39m
+          [36m</select>[39m
+          [36m<label[39m
+            [33mfor[39m=[32m"evidence-2"[39m
+          [36m>[39m
+            [0mEvidence[0m
+          [36m</label>[39m
+          [36m<textarea[39m
+            [33mid[39m=[32m"evidence-2"[39m
+            [33mmaxlength[39m=[32m"1000"[39m
+            [33mrows[39m=[32m"2"[39m
+          [36m/>[39m
+        [36m</fieldset>[39m
+        [36m<button[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [0mAdd selected skills to profile[0m
+        [36m</button>[39m
+      [36m</section>[39m
+      [36m<section[39m
+        [33maria-labelledby[39m=[32m"rejected-heading"[39m
+      [36m>[39m
+        [36m<h2[39m
+          [33mid[39m=[32m"rejected-heading"[39m
+        [36m>[39m
+          [0mNot added[0m
+        [36m</h2>[39m
+        [36m<ul>[39m
+          [36m<li>[39m
+            [0mKubernetes[0m
+            [0m: [0m
+            [0mOnly you can confirm a gap.[0m
+          [36m</li>[39m
+        [36m</ul>[39m
+      [36m</section>[39m
+    [36m</main>[39m
+  [36m</div>[39m
+[36m</body>[39m
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<main[39m
+      [33mclass[39m=[32m"page"[39m
+    [36m>[39m
+      [36m<header>[39m
+        [36m<h1>[39m
+          [0mResume Import[0m
+        [36m</h1>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"muted"[39m
+        [36m>[39m
+          [0mPaste the text of your resume. The AI suggests skills; nothing is saved until you review the suggestions and choose which to add. Your resume is treated as data only.[0m
+        [36m</p>[39m
+      [36m</header>[39m
+      [36m<form[39m
+        [33mclass[39m=[32m"form"[39m
+      [36m>[39m
+        [36m<label[39m
+          [33mfor[39m=[32m"resume-file"[39m
+        [36m>[39m
+          [0mLoad a .txt or .md file (optional)[0m
+        [36m</label>[39m
+        [36m<input[39m
+          [33maccept[39m=[32m".txt,.md,text/plain,text/markdown"[39m
+          [33mid[39m=[32m"resume-file"[39m
+          [33mtype[39m=[32m"file"[39m
+        [36m/>[39m
+        [36m<label[39m
+          [33mfor[39m=[32m"resume-text"[39m
+        [36m>[39m
+          [0mResume text[0m
+        [36m</label>[39m
+        [36m<textarea[39m
+          [33maria-describedby[39m=[32m"resume-count"[39m
+          [33mid[39m=[32m"resume-text"[39m
+          [33mrows[39m=[32m"12"[39m
+        [36m>[39m
+          [0mAlex Rivera resume text[0m
+        [36m</textarea>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"muted"[39m
+          [33mid[39m=[32m"resume-count"[39m
+        [36m>[39m
+          [0m23[0m
+          [0m / [0m
+          [0m50,000[0m
+          [0m characters[0m
+        [36m</p>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"muted"[39m
+        [36m>[39m
+          [0mWhen real AI is enabled, your submitted text is processed by OpenAI. Remove personal identifiers and confidential information before extracting.[0m
+        [36m</p>[39m
+        [36m<button[39m
+          [33mtype[39m=[32m"submit"[39m
+        [36m>[39m
+          [0mExtract skills[0m
+        [36m</button>[39m
+      [36m</form>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"error"[39m
+        [33mrole[39m=[32m"alert"[39m
+      [36m>[39m
+        [0mTick at least one skill to add.[0m
+      [36m</p>[39m
+      [36m<section[39m
+        [33maria-labelledby[39m=[32m"proposals-heading"[39m
+      [36m>[39m
+        [36m<h2[39m
+          [33mid[39m=[32m"proposals-heading"[39m
+        [36m>[39m
+          [0mSuggested skills[0m
+        [36m</h2>[39m
+        [36m<fieldset[39m
+          [33maria-label[39m=[32m"Proposed skill: TypeScript"[39m
+          [33mclass[39m=[32m"proposal"[39m
+        [36m>[39m
+          [36m<label[39m
+            [33mclass[39m=[32m"inline"[39m
+          [36m>[39m
+            [36m<input[39m
+              [33mchecked[39m=[32m""[39m
+              [33mtype[39m=[32m"checkbox"[39m
+            [36m/>[39m
+            [0m [0m
+            [0mAdd [0m
+            [0mTypeScript[0m
+          [36m</label>[39m
+          [36m<label[39m
+            [33mfor[39m=[32m"name-0"[39m
+          [36m>[39m
+            [0mSkill name[0m
+          [36m</label>[39m
+          [36m<input[39m
+            [33mid[39m=[32m"name-0"[39m
+            [33mmaxlength[39m=[32m"100"[39m
+            [33mvalue[39m=[32m"TypeScript"[39m
+          [36m/>[39m
+          [36m<label[39m
+            [33mfor[39m=[32m"status-0"[39m
+          [36m>[39m
+            [0mStatus[0m
+          [36m</label>[39m
+          [36m<select[39m
+            [33mid[39m=[32m"status-0"[39m
+          [36m>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"demonstrated"[39m
+            [36m>[39m
+              [0mDemonstrated[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"self-reported"[39m
+            [36m>[39m
+              [0mSelf-reported[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"unknown"[39m
+            [36m>[39m
+              [0mUnknown[0m
+            [36m</option>[39m
+          [36m</select>[39m
+          [36m<label[39m
+            [33mfor[39m=[32m"evidence-0"[39m
+          [36m>[39m
+            [0mEvidence[0m
+          [36m</label>[39m
+          [36m<textarea[39m
+            [33mid[39m=[32m"evidence-0"[39m
+            [33mmaxlength[39m=[32m"1000"[39m
+            [33mrows[39m=[32m"2"[39m
+          [36m>[39m
+            [0mBuilt a TypeScript dashboard.[0m
+          [36m</textarea>[39m
+        [36m</fieldset>[39m
+        [36m<fieldset[39m
+          [33maria-label[39m=[32m"Proposed skill: Python"[39m
+          [33mclass[39m=[32m"proposal"[39m
+        [36m>[39m
+          [36m<label[39m
+            [33mclass[39m=[32m"inline"[39m
+          [36m>[39m
+            [36m<input[39m
+              [33mchecked[39m=[32m""[39m
+              [33mtype[39m=[32m"checkbox"[39m
+            [36m/>[39m
+            [0m [0m
+            [0mAdd [0m
+            [0mPython[0m
+          [36m</label>[39m
+          [36m<label[39m
+            [33mfor[39m=[32m"name-1"[39m
+          [36m>[39m
+            [0mSkill name[0m
+          [36m</label>[39m
+          [36m<input[39m
+            [33mid[39m=[32m"name-1"[39m
+            [33mmaxlength[39m=[32m"100"[39m
+            [33mvalue[39m=[32m"Python"[39m
+          [36m/>[39m
+          [36m<label[39m
+            [33mfor[39m=[32m"status-1"[39m
+          [36m>[39m
+            [0mStatus[0m
+          [36m</label>[39m
+          [36m<select[39m
+            [33mid[39m=[32m"status-1"[39m
+          [36m>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"demonstrated"[39m
+            [36m>[39m
+              [0mDemonstrated[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"self-reported"[39m
+            [36m>[39m
+              [0mSelf-reported[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"unknown"[39m
+            [36m>[39m
+              [0mUnknown[0m
+            [36m</option>[39m
+          [36m</select>[39m
+          [36m<label[39m
+            [33mfor[39m=[32m"evidence-1"[39m
+          [36m>[39m
+            [0mEvidence[0m
+          [36m</label>[39m
+          [36m<textarea[39m
+            [33mid[39m=[32m"evidence-1"[39m
+            [33mmaxlength[39m=[32m"1000"[39m
+            [33mrows[39m=[32m"2"[39m
+          [36m/>[39m
+        [36m</fieldset>[39m
+        [36m<fieldset[39m
+          [33maria-label[39m=[32m"Proposed skill: SQL"[39m
+          [33mclass[39m=[32m"proposal"[39m
+        [36m>[39m
+          [36m<label[39m
+            [33mclass[39m=[32m"inline"[39m
+          [36m>[39m
+            [36m<input[39m
+              [33mtype[39m=[32m"checkbox"[39m
+            [36m/>[39m
+            [0m [0m
+            [0mAdd [0m
+            [0mSQL[0m
+          [36m</label>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"muted"[39m
+          [36m>[39m
+            [0mAlready in your profile; it will not be changed.[0m
+          [36m</p>[39m
+          [36m<label[39m
+            [33mfor[39m=[32m"name-2"[39m
+          [36m>[39m
+            [0mSkill name[0m
+          [36m</label>[39m
+          [36m<input[39m
+            [33mid[39m=[32m"name-2"[39m
+            [33mmaxlength[39m=[32m"100"[39m
+            [33mvalue[39m=[32m"SQL"[39m
+          [36m/>[39m
+          [36m<label[39m
+            [33mfor[39m=[32m"status-2"[39m
+          [36m>[39m
+            [0mStatus[0m
+          [36m</label>[39m
+          [36m<select[39m
+            [33mid[39m=[32m"status-2"[39m
+          [36m>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"demonstrated"[39m
+            [36m>[39m
+              [0mDemonstrated[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"self-reported"[39m
+            [36m>[39m
+              [0mSelf-reported[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"unknown"[39m
+            [36m>[39m
+              [0mUnknown[0m
+            [36m</option>[39m
+          [36m</select>[39m
+          [36m<label[39m
+            [33mfor[39m=[32m"evidence-2"[39m
+          [36m>[39m
+            [0mEvidence[0m
+          [36m</label>[39m
+          [36m<textarea[39m
+            [33mid[39m=[32m"evidence-2"[39m
+            [33mmaxlength[39m=[32m"1000"[39m
+            [33mrows[39m=[32m"2"[39m
+          [36m/>[39m
+        [36m</fieldset>[39m
+        [36m<button[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [0mAdd selected skills to profile[0m
+        [36m</button>[39m
+      [36m</section>[39m
+      [36m<section[39m
+        [33maria-labelledby[39m=[32m"rejected-heading"[39m
+      [36m>[39m
+        [36m<h2[39m
+          [33mid[39m=[32m"rejected-heading"[39m
+        [36m>[39m
+          [0mNot added[0m
+        [36m</h2>[39m
+        [36m<ul>[39m
+          [36m<li>[39m
+            [0mKubernetes[0m
+            [0m: [0m
+            [0mOnly you can confirm a gap.[0m
+          [36m</li>[39m
+        [36m</ul>[39m
+      [36m</section>[39m
+    [36m</main>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/app/resume-import/page.test.tsx:178:33
+    176|     await user.click(within(row("Python")).getByRole("checkbox"));
+    177|     await user.click(screen.getByRole("button", { name: "Add selected …
+    178|     const status = await screen.findByRole("status");
+       |                                 ^
+    179|     expect(status).toHaveTextContent(/Added 1 skill/);
+    180|     expect(status).toHaveTextContent(/Skipped \(already in your profil…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/8]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  8 failed | 5 passed (13)
+   Start at  04:06:25
+   Duration  9.99s (tests 89%, environment 7%, setup 2%, import 1%)
+
+exit=1

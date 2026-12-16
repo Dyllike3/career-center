@@ -32,6 +32,7 @@ Error:
 | 404 | `not_found` | Resource does not exist **for this user**. |
 | 409 | `conflict` | Duplicate (e.g. skill name already in the profile). |
 | 413 | `payload_too_large` | Body over the endpoint's limit (resume text > 50 000 chars). |
+| 429 | `ai_unavailable` | The shared demo AI quota is exhausted (OpenAI provider only; 30 lifetime attempts, 8 per account). Message: "The demo AI request limit has been reached." Nothing was saved. |
 | 502 | `ai_invalid_output` | The LLM answered but its output failed validation. Nothing was saved. |
 | 503 | `ai_unavailable` | The LLM call failed or is not configured. Nothing was saved. |
 | 500 | `internal` | Unexpected error. Message is generic; details go to server logs only. |
@@ -95,7 +96,7 @@ returned quote is the resume's own wording. Otherwise the proposal is downgraded
 to `self-reported` without a quote. `confirmed-gap` items go to `rejected`
 (at most 100 entries, labels at most 100 characters). Errors: `502
 ai_invalid_output` (model output failed validation; raw output is never
-returned), `503 ai_unavailable` (provider down or not enabled).
+returned), `429 ai_unavailable` (demo quota exhausted), `503 ai_unavailable` (provider down or not enabled).
 
 ### `POST /api/resume-import/accept`
 
@@ -211,7 +212,7 @@ the body is ignored).
 
 **Requirement endpoints [built in #11, memory backend and mocked Supabase only]**
 
-- `extract-requirements`: `404` for a missing, non-UUID, or other user's job; `400 validation_failed` with `fields.description` when the job has no description; `502 ai_invalid_output` when the model output fails validation (the raw output is never returned or logged); `503 ai_unavailable` when no LLM is available. The `anthropic` provider still fails closed, so only the fake provider answers today.
+- `extract-requirements`: `404` for a missing, non-UUID, or other user's job; `400 validation_failed` with `fields.description` when the job has no description; `502 ai_invalid_output` when the model output fails validation (the raw output is never returned or logged); `429 ai_unavailable` when the demo quota is exhausted; `503 ai_unavailable` when no LLM is available. With `LLM_PROVIDER=openai` the OpenAI demo provider answers (PR #32); the `anthropic` provider still fails closed.
 - `ProposedRequirement` = `{ name, importance: "required" | "preferred", sourceQuote?, alreadySaved }`. A name must appear in the description (whole word, case-insensitive); a `sourceQuote` is kept only if verbatim (15–300 characters, whitespace may differ) and is returned in the description's own wording.
 - `POST /requirements`: 1–50 items, `name` 1–100, `importance` required or preferred, `sourceQuote` optional but must be verbatim in the job's current description. A name already saved (any case) is skipped, never overwritten. At most 50 requirements per job (`409 conflict`). Body limit 128 KiB, `415`/`413`/`400` as for jobs. `id` or `userId` in the body is ignored.
 - Known limitation (accepted): editing a job's description does not re-check the `sourceQuote` of requirements saved earlier, so a saved quote can quote text that has since been edited out. New saves are always checked against the current description.

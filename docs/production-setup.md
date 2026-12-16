@@ -1,12 +1,16 @@
 # Production setup: complete integrated Career Center
 
-Current release: [production record](../evidence/p3/deploy/production-release-2026-12-14.md), https://career-center-xi.vercel.app, main `71f6503`. All seven original migrations plus the least-privilege correction and eight RLS test groups completed. Main and candidate CI passed. The runbook below preserves the detailed reproduction checklist: **do not reapply existing migrations**. Consult the release record for completed checks. The signup Site URL/SMTP, independent public access, authenticated live matrix, real AI and genuine review confirmations remain outstanding. Never publish credentials or token-bearing traces.
+> **Latest verified status (Dec 14, 2026 PT):** OpenAI demo release: `9475c2f`, [PR #32](https://github.com/Dyllike3/career-center/pull/32), [main CI](https://github.com/Dyllike3/career-center/actions/runs/49470260911), [CodeQL](https://github.com/Dyllike3/career-center/actions/runs/49470260907). Production alias verified READY on deployment `dpl_ED6a6fWxKnLXG8WDgi3UJYp93dxk`. 749 tests and 30 Playwright E2E passed; 94.91% lines, 92.89% statements. The real OpenAI provider is explicitly enabled with a shared lifetime limit of 30 attempts and 8 per account. Read-only quota audit showed zero reservations. Update (same day, later): real authenticated extraction was observed in production through Playwright MCP, 2 of 4 authorized attempts, both `200` ([final QA](../evidence/p3/final-qa/README.md)). The owner reports Site URL corrected and successful public access/login; fresh signup email and the complete two-account browser matrix remain pending.
+
+This runbook's earlier staging checks are historical; do not reapply live migrations. See [final execution handoff](final-execution-handoff.md).
+
+Current release: [production record](../evidence/p3/deploy/production-release-2026-12-14.md), https://career-center-xi.vercel.app, main `9475c2f`. All seven original migrations, least-privilege correction and private AI quota migration applied; eight original RLS test groups passed, and the owner reports a passing quota fixture check (not observed by Claude). Main and candidate CI passed. The runbook below preserves the detailed reproduction checklist: **do not reapply existing migrations**. Consult the release record for completed checks. The signup Site URL/SMTP, independent public access, two-account live matrix and genuine review confirmations remain outstanding; the single-account matrix and real AI extraction were observed on 2026-12-14 ([final QA](../evidence/p3/final-qa/README.md)). Never publish credentials or token-bearing traces.
 
 ## 1. Before a cloud deployment
 
 - [ ] Complete Partner A human review of the final candidate. Dependency Review already passed on #22/#24; preserve that gate.
 - [x] Integration `p3/ab-integration` is published at `7caa91851f64ceeda48b951a4345bd965f2cbec9`; its own remote CI and CodeQL passed. Later documentation changes need review/checks before release.
-- [ ] Confirm feature scope: real AI is not enabled. Decide whether a safe 503 unavailable message is an approved temporary release limitation or whether real-provider work is required before release.
+- [x] OpenAI demo provider implemented and deployed; live authenticated fictional-input extraction observed 2026-12-14 ([final QA](../evidence/p3/final-qa/README.md)).
 - [ ] Create/use a disposable Supabase test project before applying unfamiliar SQL to a production database. Verify PostgreSQL support for the migration syntax,including column-targeted composite-FK SET NULL.
 
 ## 2. Apply migrations in order (fresh project only)
@@ -21,6 +25,7 @@ Current release: [production record](../evidence/p3/deploy/production-release-20
 | 6 |`supabase/migrations/0021_plans.sql` |plans,items,budget rules,atomic creation RPC,status-only grants |
 | 7 |`supabase/migrations/0030_applications.sql` |application stages,dates,notes,owned job reference |
 | 8 |`supabase/migrations/20261215040952_restrict_client_table_privileges.sql` |revoke unnecessary authenticated table-level privileges |
+| 9 |`supabase/migrations/20261215051440_ai_demo_quota.sql` |private lifetime demo quota and authenticated reservation RPC |
 
 - [ ] Review each migration and apply once in Supabase SQL Editor or the team's approved migration workflow. Do not edit an already-applied migration; use a new repair migration if needed.
 - [ ] Record exact Git SHA,database version,migration order and success/error outputs. Do not mark a failing migration applied.
@@ -79,9 +84,10 @@ Vercel owner configuration:
 |`CAREER_CENTER_BACKEND` |`supabase` (explicit recommended; URL also selects it) |
 |`NEXT_PUBLIC_SUPABASE_URL` |the intended project's public URL |
 |`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` |its publishable key |
-|`LLM_PROVIDER` |`anthropic` for the current explicit 503 fail-closed behavior |
+|`LLM_PROVIDER` |`openai` for approved Production demo |
+|`OPENAI_API_KEY` |server-only Sensitive key configured by the owner; never expose or log |
 
-- [ ] Do not set memory/fake backend,test-backend bypass flag,service-role key or paid AI key. Do not choose a fake provider on Vercel.
+- [ ] Do not set memory/fake backend, test-backend bypass flag or service-role key. Keep the approved OpenAI key server-only. Do not choose a fake provider on Vercel.
 - [ ] Verify Preview and Production use the intended database/projects; isolate staging resources from real user data where possible.
 - [ ] Redeploy after environment changes: running deployments keep their build-time values. [Environment variables](https://vercel.com/docs/environment-variables).
 - [ ] Inspect first-deployment behavior carefully: current Vercel docs say a new project's first deployment is Production even from a nonproduction branch,and uses Production variables. Do not call an old-main first import the final release. Subsequent nonproduction-branch deployments are previews. Inspect environment,SHA and domain before sharing it. [Environments](https://vercel.com/docs/deployments/environments).
@@ -102,7 +108,7 @@ For every row,use separate browsers or private sessions A and B. Keep only ficti
 | Portfolio |Existing project→improve proposal;unchecked selection→save→reload |No save on generation;stale rename/status selection rejected;foreign project unavailable |
 | Planner |Create feasible plan,split tasks,total effort retained,status update/reload |Overcapacity rejected;foreign IDs inaccessible;failed RPC has no partial plan |
 | Applications |Create/edit stage,date,notes,job link;filter;reload |B cannot see/change A;optional clears work;disjoint updates preserved |
-| AI endpoints |With current provider,explicit 503 and nothing saved |No fake fallback. Test existing data retention. This does NOT verify real-model extraction. |
+| AI endpoints |One real fictional resume and one fictional JD extraction, verify proposals/explicit acceptance |Fail closed without saving on errors; quota denial before provider call; no fake fallback |
 
 If real AI is required: seek explicit dependency/provider/cost approval,implement and independently review the real client,add per-user quotas/rate limits/timeouts,address planted-quote injection concerns,then test mocked failures and an approved live fictional-input smoke. Do not merely add a key to the existing stub.
 

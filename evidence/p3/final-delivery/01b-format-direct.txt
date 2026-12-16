@@ -1,0 +1,6 @@
+$ npx prettier --check --ignore-unknown src/app/api/resume-import/resume-import.test.ts src/app/page.test.tsx src/app/page.tsx src/server/llm/openai.test.ts  # 2026-12-14T21:58:59-08:00 @ adf036f
+Checking formatting...
+All matched files use Prettier code style!
+exit=0
+
+Note: scripts/format-check-changed.mjs exits 1 silently on Windows because execFileSync('npx') has no shell (npx is npx.cmd); see 01-format-changed.txt.

@@ -130,3 +130,35 @@ test("removing a skill asks first; Cancel keeps it, OK removes it (PROF-2)", asy
   await page.reload();
   await expect(page.getByRole("listitem", { name: "Kubernetes" })).toHaveCount(0);
 });
+
+// PR #34 review (Partner B, live): following a main-navigation link discarded an
+// unsubmitted skill edit. Next.js navigates client-side, so beforeunload never fired.
+test("asks before main navigation discards an unsaved skill edit", async ({ page }, info) => {
+  await signIn(page, testEmail(info));
+  await page.getByLabel("Skill name").fill("Typescript");
+  const saved = page.waitForResponse(
+    (r) => r.url().endsWith("/api/profile") && r.request().method() === "PUT" && r.ok(),
+  );
+  await page.getByRole("button", { name: "Add skill" }).click();
+  await saved;
+
+  const item = page.getByRole("listitem", { name: "Typescript" });
+  await item.getByRole("button", { name: "Edit Typescript" }).click();
+  await item.getByLabel("Skill name").fill("TypeScript 5");
+
+  const nav = page.getByRole("navigation", { name: "Main" });
+  const dialogs: string[] = [];
+  page.once("dialog", (d) => {
+    dialogs.push(d.message());
+    void d.dismiss();
+  });
+  await nav.getByRole("link", { name: "Job Center" }).click();
+  await expect.poll(() => dialogs.length).toBe(1);
+  expect(dialogs[0]).toMatch(/not saved/);
+  await expect(page).toHaveURL(/\/profile$/);
+  await expect(item.getByLabel("Skill name")).toHaveValue("TypeScript 5");
+
+  page.once("dialog", (d) => void d.accept());
+  await nav.getByRole("link", { name: "Job Center" }).click();
+  await expect(page).toHaveURL(/\/jobs$/);
+});

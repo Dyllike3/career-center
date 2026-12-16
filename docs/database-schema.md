@@ -137,3 +137,13 @@ partial **unique** index on `(user_id, skill_id) where decision = 'pending'`
 
 All follow the conventions above (owner column, RLS, four policies). Gap
 analysis results are computed on demand and not stored (architecture D7).
+
+## Demo AI quota (PR #32, `20261215051440_ai_demo_quota.sql`)
+
+| Object | Notes |
+| --- | --- |
+| `career_center_private.ai_demo_quota` | Single row (`singleton boolean primary key default true check (singleton)`), `calls` (global count) and `per_user` jsonb counter keyed by `auth.uid()`. RLS enabled with **no policies**, and all table privileges revoked from `public`, `anon` and `authenticated`: deny-by-default for clients. |
+| `career_center_private.reserve_ai_call()` | `security definer`, `search_path = ''`. Atomically increments the counters only while `calls < 30` and the caller's count `< 8`; returns `false` when the limit is reached or there is no `auth.uid()`. Execute is granted to `authenticated` only. |
+| `public.reserve_ai_call()` | Wrapper the server calls over the session-bound client before every OpenAI request. Execute is granted to `authenticated` only (not `anon`). |
+
+No refund on failed provider calls. The `authenticated` role has `usage` on schema `career_center_private`, so keep that schema out of the PostgREST exposed schemas (review finding S18). Fixture: `supabase/tests/ai_demo_quota.sql` (checks the `authenticated` table privileges; `anon` table privileges are not checked, finding S19).

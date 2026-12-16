@@ -1,0 +1,8 @@
+$ npx playwright test e2e/job-gap-analysis.spec.ts # 2026-12-14T21:59:01-08:00
+
+Running 1 test using 1 worker
+
+  ok 1 [chromium] › e2e\job-gap-analysis.spec.ts:11:1 › analyze a saved job against the profile: every category, Unknown is not a gap, edits show up (4.5s)
+
+  1 passed (6.8s)
+exit=0
