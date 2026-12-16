@@ -40,4 +40,25 @@ Template (copy for each entry):
 
 ## Partner B
 
-<!-- Partner B entries go here (Partner B writes these) -->
+> **Added December 15, 2026 PT — retrospective progress notes for Partner B (Yunmengze Fang).** These are evidence-based summaries of completed work, prepared after the milestones for personal confirmation. No historical standup message, meeting or approval is inferred.
+
+### Work milestone 1 — December 14 PT: publication, integration and security
+
+- **Completed:** Published eight feature/tooling PRs (#16–#23) and integrated Partner A's release branch in PR #24, retaining both histories and resolving ten conflicts. A subsequent CodeQL finding in the E2E URL helper was addressed with regression tests and exact URL comparison. Updated technical documentation and evidence.
+- **Next recorded work:** Verify remote security checks and coordinate integration with Partner A's QA branch.
+- **Blockers:** Initial dependency-review access error and CodeQL security finding required separate verification; production AI and live database behavior were not yet fully verified.
+- **Evidence:** [PR #24](https://github.com/Dyllike3/career-center/pull/24), commits `7caa918`, `842a5ec`.
+
+### Work milestone 2 — December 15 PT: production QA and review
+
+- **Completed:** Submitted formal approvals for A's original seven PRs (recorded before the final production QA), with assistance preparing review comments. Participated in production verification using synthetic accounts. The automated report recorded 41 passing, two failing and three blocked or unrun checks; persistence and sequential two-account isolation passed for the records tested. Recorded unsaved-edit and Jobs accessibility findings and submitted follow-up review comments on #32 and #34.
+- **Next recorded work:** Address the real JD skill-name mismatch assigned to B; coordinate remaining release decisions.
+- **Blockers:** Paid extraction and populated recommendation/planner flows were not exercised in B's run. A's live extraction evidence is separate.
+- **Evidence:** [PR #34 discussion](https://github.com/Dyllike3/career-center/pull/34#issuecomment-7729507727), [Issue #35](https://github.com/Dyllike3/career-center/issues/35).
+
+### Work milestone 3 — December 15 PT: QA-1 repair and final handoff
+
+- **Completed:** Implemented concise grounded JD skill names and explicit correction of phrase-shaped requirements; retained exact matching, original quotes and user confirmation. Preserved RED `1b71425` → GREEN `60e897b` → REFACTOR `53c9284`. PR #36 passed 792 tests, 32 E2E cases and 94.83% line coverage, with separate CodeQL clearance. PRs #34 and #36 merged; Issue #35 closed.
+- **Next / remaining:** Confirm personal reflection, AI disclosure and submission materials; preserve the final release and remaining known limitations.
+- **Blockers / limits:** No additional paid provider request was made for the repair. CI Claude review remains skipped; personal review and actual submission evidence are separate from automated results.
+- **Evidence:** [PR #36](https://github.com/Dyllike3/career-center/pull/36), [Issue #35](https://github.com/Dyllike3/career-center/issues/35), [final main CI](https://github.com/Dyllike3/career-center/actions/runs/49701596034).

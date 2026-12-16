@@ -40,4 +40,25 @@ Template (copy for each entry):
 
 ## Partner B
 
-<!-- Partner B entries go here (Partner B writes these) -->
+> **Added December 15, 2026 PT — retrospective progress notes for Partner B (Yunmengze Fang).** Prepared from actual Git/PR evidence after the work, for Partner B's personal confirmation. The milestone dates are not standup submission dates. These are not contemporaneous async standups; original dated messages should be added if available.
+
+### Work milestone 1 — December 13 PT: Job Center and JD extraction
+
+- **Completed:** Developed session-scoped target job CRUD and requirement extraction with explicit selection, verbatim source validation and no automatic profile status changes. Retained implementation-skill usage and test evidence.
+- **Next recorded work:** Connect saved job requirements to the shared profile and gap analysis.
+- **Blockers:** Real provider and deployed database behavior were not yet verified; deterministic test fixtures were used.
+- **Evidence:** [PR #16](https://github.com/Dyllike3/career-center/pull/16), [PR #17](https://github.com/Dyllike3/career-center/pull/17), commits `58195b7`, `9ba0202`.
+
+### Work milestone 2 — December 13 PT: CI and independent review tooling
+
+- **Completed:** Prepared CI quality, coverage, E2E, audit and secret-scanning gates; developed the review skill and reviewer definitions with iteration evidence. Preserved the distinction between local simulations and actual Claude invocations.
+- **Next recorded work:** Publish the branches and verify the remote checks and actual review workflow.
+- **Blockers:** Remote checks and fresh-session named agent execution were not yet established at this milestone.
+- **Evidence:** [PR #22](https://github.com/Dyllike3/career-center/pull/22), [PR #23](https://github.com/Dyllike3/career-center/pull/23), commits `70c986e`, `4b2aa29`.
+
+### Work milestone 3 — December 13 PT: Gap Analysis and downstream features
+
+- **Completed:** Implemented saved-job Gap Analysis, deterministic portfolio recommendations, time-budgeted planning and application tracking. Preserved exact matching and the distinction between Unknown and confirmed gaps. Refactor commits record the completed feature branches.
+- **Next recorded work:** Publish all eight B branches and integrate the shared application with Partner A.
+- **Blockers:** Combined application behavior, production persistence and peer sign-off still required verification.
+- **Evidence:** [PR #18](https://github.com/Dyllike3/career-center/pull/18), [PR #19](https://github.com/Dyllike3/career-center/pull/19), [PR #20](https://github.com/Dyllike3/career-center/pull/20), [PR #21](https://github.com/Dyllike3/career-center/pull/21); commits `44ac106`, `5b33641`, `7e53dff`, `d5f0086`.
